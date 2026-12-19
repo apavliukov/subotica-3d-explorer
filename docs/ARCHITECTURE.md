@@ -1,66 +1,133 @@
 # Subotica 3D Explorer architecture
 
-**MVP recommendation, 2026-12-18.** The application is still in discovery. The [survey inventory](DATA_SOURCES.md) fits a static site. Think of the Python stage as an Artisan command that prepares page data ahead of time. Visitors only need static files. No running backend, database, queue or browser API keys are required.
+The [public walk](https://subotica.pavliukov.com/) renders in the browser.
+Python prepares the map at build time. Cloudflare serves the static files
+and runs a small Worker for client error reports. The walk needs no database,
+live OSM requests or browser API keys. It can run without the reporting endpoint.
 
 ## Data flow
 
 ```text
-Pinned OSM XML + field observations + approved route + manual selection
-                ↓ Python in Docker
-       scene.json + quality report
-                ↓ site build
-HTML + CSS + JS with Three.js + data + licenses
-                ↓ Cloudflare Workers Static Assets
-      Browser builds the scene once
+Pinned OSM extract + survey register + selection rules
+  └─ Python import ─┬─ quality-report.json and overhead.svg (local review)
+                   └─ scene.json + client source + public files
+                        └─ Node tests and Vite build → build/walk/
+
+Cloudflare Workers Static Assets ── HTML, JS, CSS, scene.json ──→ Browser
+Cloudflare Workers Static Assets ←── scheduled HTTP checks ───── GitHub Actions
+Browser ── POST /client-error ──→ Worker ── validated events ──→ Workers Logs
 ```
 
-### 1. Prepare data locally
+## Data preparation
 
-[Model and skill choices](WORKFLOW.md) · [Survey fields and sample JSON](FIELDWORK.md)
+The [snapshot check](survey/README.md#check-the-retained-snapshot) verifies
+the retained OSM extract against its recorded checksum. Refresh the snapshot
+separately from the build. Preserve the [source metadata](DATA_SOURCES.md)
+and [field observations](FIELDWORK.md) when reviewing coverage changes.
 
-- Run the [local snapshot check](survey/README.md#check-the-retained-snapshot) and
-  [building import](survey/README.md#import-and-review-the-buildings). The building
-  scene, inventory report and overhead view are generated under `build/import/`.
-- Refresh sources separately. Keep the sanitized snapshot in Git with its hash, boundary, date and license. Read only local inputs during processing. Review coverage changes on refresh.
-- Use the Python standard library for XML and JSON, pyproj for metric coordinates and Shapely for rings, intersections and path widths. Defer GeoPandas, PostGIS and a map server.
-- Retain complete intersecting buildings in the inventory. Cap walking at the square boundary to avoid slicing through outer walls. Buffer road centerlines into strips, clip roads to the boundary, merge like surfaces and remove overlaps with buildings and explicit plazas. Prioritize mapped polygons and report conflicts.
-- Apply the [scene selection rules](survey/SELECTION.md) using the approved route, OSM geometry and manual decisions. Emit the selected buildings in scene.json and list pending decisions with reasons in the quality report. Retain snapshots and route revisions referenced by manual decisions for comparison after updates.
-- Render only parts where they cover the parent without overlap. Handle uncovered remainders separately or flag for review before release. Use the parent for collisions and preserve courtyard holes.
-- Normalize valid height units first. Otherwise estimate 3.3 m per floor or fall back to 9 m. Both are assumptions. A total height already includes the roof. Keep documented corrections separate by ID with evidence and preserve original tags.
+The [Python import](../scripts/import_buildings.py) joins the survey register
+to OSM objects by type and ID. It reads local inputs, projects coordinates
+with pyproj and uses Shapely for polygon operations. The December 18, 2026
+baseline contains 97 parent buildings. The [selection rules](survey/SELECTION.md)
+and the importer's explicit omissions leave 78 in the scene. The other 19
+remain in the inventory with reasons for review. A baseline mismatch stops
+the build.
 
-### 2. Python to browser contract
+- Keep complete footprints for buildings that intersect the study square.
+  City Hall has four courtyard holes and two parts. The import checks part
+  coverage against the parent. The browser draws the parts in place of the
+  parent to avoid overlapping walls.
+- Use a valid OSM height first, converting feet to meters where necessary.
+  Otherwise estimate 3.3 m per floor, preferring observed floor counts over
+  OSM levels. Use 9 m when neither count is available. Preserve the origin
+  and rule for each height. City Hall's parent has no height of its own.
+- The [surface import](../scripts/osm_surfaces.py) buffers road centerlines,
+  clips surfaces to the square and resolves overlaps with mapped plazas and
+  buildings. It removes obstacles from accessible routes, reserves clearance
+  for the 0.3 m player radius and keeps the component reachable from spawn.
 
-`scene.json` schema 2 includes the source hash, projected center, bounds, units,
-spawn and player radius. Buildings carry OSM type and ID, parent key for parts,
-and polygon rings with holes. Surface layers carry a kind, material class, source
-OSM keys and polygon rings. The `walkable` polygon is the component reachable
-from spawn, inset for the player radius. Coordinates are relative to the
-projected center. Three.js uses X east, Y up and Z south. One unit equals one meter.
+`make import` writes `scene.json`, `quality-report.json` and `overhead.svg`
+to `build/import/`. Only the scene enters the site build. Survey notes and
+review decisions stay out of the public building records. The footer links
+to the scene, the sanitized OSM extract and the source license.
 
-Store each derived value with origin and rule. City Hall's main block has four floors from `osm` and a height of 13.2 m marked `estimated` using levels × 3.3. Use `observed` for documented checks and `ai_suggestion` for unverified proposals. Exclude suggestions from automatic builds. Sort by stable keys, round to centimeters after geometric operations and validate again. Omit contacts and edit history from public output.
+## Python to browser contract
 
-### 3. Browser runtime
+The client checks the schema version, units and axes before building the
+scene. Schema 2 uses meters relative to `center_utm` in EPSG:32634. A point
+`[east, south]` maps to Three.js X and Z, with Y pointing up.
 
-Run the [City Hall walk](WALK.md) to preview the imported scene locally.
+| Fields in `scene.json` | Purpose |
+| --- | --- |
+| `source_sha256`, `attribution` | Identify the source snapshot and its license. |
+| `bounds`, `spawn`, `player_radius_m` | Define the study area, starting position and player clearance. |
+| `buildings`, `building_parts` | Carry OSM identities, tags, levels, heights and polygon rings with holes. Each part identifies its parent. |
+| `surfaces` | Group polygons by kind and material with their source OSM keys. |
+| `walkable` | Constrain the player's center to the connected polygon computed during import. |
 
-Use plain JavaScript, Three.js with its add-ons and Vite for development and builds. Pin versions and use relative asset paths. Extrude rings with holes, group geometry by material and instance repeated benches and trees. Start with flat ground, ambient and directional lights and no dynamic shadows.
+## Browser runtime
 
-The surrounding building geometry shares one mesh with vertex colors for
-walls and roofs. City Hall's main block and tower remain separate meshes.
-Render when the camera moves, the player switches or resets the view, or
-the canvas resizes. Standing still leaves the last frame on screen.
+[main.js](../site/src/main.js) fetches the scene and draws the orientation
+map before requesting WebGL 2. If WebGL 2 is unavailable, the map stays
+visible with an explanation. The walking and overhead cameras share one
+[Three.js scene](../site/src/world.js).
 
-Click to capture the mouse, use WASD to move and Esc to release. The camera
-uses a 1.65 m eye height. The import reserves 0.3 m for the player around the
-route perimeter, study boundary, buildings and fountains. The browser
-subdivides movement and slides along the imported walking area. Show an
-explanatory fallback without WebGL 2.
+The client extrudes footprints and merges surrounding walls, roofs and
+window relief into a mesh with vertex colors. It builds the [City Hall
+facade, tower and roof](CITY_HALL_MODEL.md), [theatre](p3/THEATRE.md),
+[library details](p3/LIBRARY.md) and fountains procedurally. Repeated benches,
+lamps and trees use instanced geometry. A change to these models can alter
+the walk while leaving the scene hash unchanged.
 
-### 4. Build and operations
+The [walking controls](WALK.md) use pointer lock and WASD at an eye height
+of 1.65 m. Movement is subdivided to slide along obstacles. Collision checks
+combine the imported walking polygon with furniture placed by the client.
+Camera movement, view changes, reset and resize request new frames. An idle
+view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
-1. Use separate Python and Node Dockerfile stages, pinned base images, hashed dependencies and package-lock. Use the same commands locally and in Actions. Visitors need no Docker installation.
-2. On pull requests and pushes to `main`, check the snapshot hash, geometry, courtyards, part coverage, duplicates, spawn clearance, attribution and asset limits. Compare the scene from the standalone import with the packaged scene and probe the built site over HTTP. Review changed snapshot statistics.
-3. Publish the untextured baseline to Cloudflare Workers Static Assets with the Cloudflare CLI (`cf`), then add materials in P1. Follow the [deployment and rollback instructions](DEPLOYMENT.md).
-4. At launch, check the public page, asset responses and scene hash against the approved build, and walk the route in a browser. Reuse the HTTP probe for monitoring after launch. Actions reports build and local probe failures. The browser status area shows load and WebGL failures.
+## Build and deployment
 
-**When to add complexity.** If scene construction slows startup, benchmark prebuilt GLB geometry. Use Blender for a custom City Hall silhouette if needed. Introduce spatial chunks only after area growth and measured pressure. Defer Terraform while there is no infrastructure to provision.
+The [Dockerfile](../Dockerfile) pins the Python and Node base images.
+Python installs dependencies with hashes and Node uses `npm ci`.
+[CI](../.github/workflows/ci.yml) runs `make deploy-dry-run` on pull requests
+targeting `main` and pushes to `main`.
+
+1. Docker generates the scene, runs Node tests against it and builds the
+   Vite client in a fresh directory. A successful build replaces `build/walk/`.
+2. Verification compares the packaged scene with an independent import,
+   checks the headers and OSM download, enforces asset limits and serves
+   the build locally for the [HTTP probe](../scripts/check_walk_http.py).
+   Wrangler validates the Worker and assets without publishing.
+3. On pushes to `main` with `DEPLOY_PRODUCTION=true`, Wrangler deploys
+   [site/worker.js](../site/worker.js) and the verified assets using
+   [wrangler.json](../wrangler.json). Matching files are served directly.
+   Fingerprinted JS and CSS can be cached for a year. The page and scene
+   use default revalidation.
+4. `make check-live` checks the public JS and CSS references and file bytes
+   against the release build and compares the scene SHA-256. A mismatch
+   fails the job after publication. Recovery is manual. See the
+   [deployment and rollback instructions](DEPLOYMENT.md).
+
+## Availability and client errors
+
+[Public walk availability](../.github/workflows/uptime.yml) runs the HTTP
+probe with `--uptime` every 15 minutes or on manual dispatch. It checks the
+page, attribution, linked JS and CSS, response types and nonempty scene
+geometry without a local build. The workflow retries twice at ten-second intervals. A
+third failure marks the run as failed. Alerts depend on GitHub Actions notification
+settings. The probe cannot verify rendering or interaction.
+
+The [browser monitor](../site/src/monitor.js) runs only in production builds
+on `subotica.pavliukov.com`. It reports scene loading and initialization
+failures, missing or lost WebGL contexts, runtime errors from the entry
+bundle and unhandled promise rejections. It sends at most one report per
+kind per page load. A failed report does not interrupt the walk. If the
+entry script never loads, it cannot report the failure.
+
+The Worker accepts `POST /client-error` with a matching origin and validates
+the error kind, bundle filename and line/column headers. Only runtime errors
+include a source position. The client omits cookies, page paths, exception
+text and stacks. Accepted reports produce a structured `walk-client-error`
+event in Workers Logs and an HTTP 204 response. Origin checks do not
+authenticate reports. Cloudflare controls retention and request metadata.
+See the [monitoring runbook](DEPLOYMENT.md#monitoring) for verification.
