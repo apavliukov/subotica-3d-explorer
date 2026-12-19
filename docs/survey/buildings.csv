@@ -1,0 +1,98 @@
+ref,osm_type,osm_id,version,street,number,osm_levels,status,observed_levels,observed_on,source,notes,url
+1,relation,1180039,32,Трг слободе,1,,parts,,,,,https://www.openstreetmap.org/relation/1180039
+2,way,79584687,4,,,,observed,1,2026-12-18,personal_observation,public toilet,https://www.openstreetmap.org/way/79584687
+3,relation,1180037,10,Штросмајерова,3,2,osm,,,,,https://www.openstreetmap.org/relation/1180037
+4,way,77765203,3,Трг републике,2,4,osm,,,,,https://www.openstreetmap.org/way/77765203
+5,way,77765202,2,,,,observed,2,,,,https://www.openstreetmap.org/way/77765202
+6,way,77894252,3,Штросмајерова,6,,todo,,,,,https://www.openstreetmap.org/way/77894252
+7,way,77894282,3,Петра Драпшина,1,,todo,,,,,https://www.openstreetmap.org/way/77894282
+8,way,77894266,3,Штросмајерова,4,,todo,,,,,https://www.openstreetmap.org/way/77894266
+9,way,77894311,3,Штросмајерова,8,,todo,,,,,https://www.openstreetmap.org/way/77894311
+10,way,77765201,1,,,,observed,2,,,,https://www.openstreetmap.org/way/77765201
+11,way,77765205,3,Трг републике,6,,observed,2,,,,https://www.openstreetmap.org/way/77765205
+12,way,77691084,3,Петра Драпшина,2,,todo,,,,,https://www.openstreetmap.org/way/77691084
+13,way,77810122,8,Трг слободе,2,4,osm,,,,,https://www.openstreetmap.org/way/77810122
+14,way,77894278,1,,,,todo,,,,,https://www.openstreetmap.org/way/77894278
+15,way,77894291,4,Штросмајерова,10,,todo,,,,,https://www.openstreetmap.org/way/77894291
+16,way,77810121,15,Корзо,2,,todo,,,,,https://www.openstreetmap.org/way/77810121
+17,way,77765204,1,,,,todo,,,,,https://www.openstreetmap.org/way/77765204
+18,way,77765200,6,,,,observed,2,,,,https://www.openstreetmap.org/way/77765200
+19,way,77691071,3,Матка Вуковића,1,,todo,,,,,https://www.openstreetmap.org/way/77691071
+20,way,77894343,2,Штросмајерова,8v,,todo,,,,,https://www.openstreetmap.org/way/77894343
+21,way,77894247,1,Strossmajerova,,,todo,,,,,https://www.openstreetmap.org/way/77894247
+22,way,77765212,5,Трг цара Јована Ненада,1,,todo,,,,,https://www.openstreetmap.org/way/77765212
+23,way,77894340,4,Штросмајерова,12,,todo,,,,,https://www.openstreetmap.org/way/77894340
+24,way,79401086,3,Трг слободе,6,,todo,,,,,https://www.openstreetmap.org/way/79401086
+25,way,77765207,5,Трг цара Јована Ненада,3,,todo,,,,,https://www.openstreetmap.org/way/77765207
+26,way,77894338,2,Штросмајерова,8a,,todo,,,,,https://www.openstreetmap.org/way/77894338
+27,way,77810159,8,Трг слободе,3,4,osm,,,,,https://www.openstreetmap.org/way/77810159
+28,way,77810174,4,Štrosmajerova,5,2,osm,,,,,https://www.openstreetmap.org/way/77810174
+29,way,673392489,4,,,,todo,,,,,https://www.openstreetmap.org/way/673392489
+30,way,77691073,2,Петра Драпшина,2a,,todo,,,,,https://www.openstreetmap.org/way/77691073
+31,way,77810148,5,,,6,osm,,,,,https://www.openstreetmap.org/way/77810148
+32,way,77894309,1,,,,todo,,,,,https://www.openstreetmap.org/way/77894309
+33,way,77894322,3,Петра Драпшина,3,,todo,,,,,https://www.openstreetmap.org/way/77894322
+34,way,77810171,5,Браће Радића,2,,todo,,,,,https://www.openstreetmap.org/way/77810171
+35,way,77765210,3,Трг републике,10,2,osm,,,,,https://www.openstreetmap.org/way/77765210
+36,way,77894366,4,Штросмајерова,14,,todo,,,,,https://www.openstreetmap.org/way/77894366
+37,relation,1180038,4,Корзо,1,3,osm,,,,,https://www.openstreetmap.org/relation/1180038
+38,way,77765208,6,Трг цара Јована Ненада,9,,observed,2,,,,https://www.openstreetmap.org/way/77765208
+39,way,77691104,1,,,,todo,,,,,https://www.openstreetmap.org/way/77691104
+40,way,77765211,4,,,,todo,,,,,https://www.openstreetmap.org/way/77765211
+41,way,77810112,1,,,,todo,,,,,https://www.openstreetmap.org/way/77810112
+42,way,77894334,1,,,,todo,,,,,https://www.openstreetmap.org/way/77894334
+43,way,77810120,2,,,,todo,,,,,https://www.openstreetmap.org/way/77810120
+44,way,79469503,8,Цара Душана,2,,todo,,,,,https://www.openstreetmap.org/way/79469503
+45,way,79401090,2,Браће Радића,4,,todo,,,,,https://www.openstreetmap.org/way/79401090
+46,way,77691081,1,,,,todo,,,,,https://www.openstreetmap.org/way/77691081
+47,way,77894357,1,,,,todo,,,,,https://www.openstreetmap.org/way/77894357
+48,way,77765206,4,Трг цара Јована Ненада,7,,todo,,,,,https://www.openstreetmap.org/way/77765206
+49,way,77894386,3,Штросмајерова,16,,todo,,,,,https://www.openstreetmap.org/way/77894386
+50,way,673392490,6,,,,todo,,,,,https://www.openstreetmap.org/way/673392490
+51,way,77810116,4,Вука Караџића,5,,todo,,,,,https://www.openstreetmap.org/way/77810116
+52,way,77691115,5,Матка Вуковића,3,,todo,,,,,https://www.openstreetmap.org/way/77691115
+53,way,77894354,2,Штросмајерова,12b,,todo,,,,,https://www.openstreetmap.org/way/77894354
+54,way,77810070,3,Аге Мамужића,3,,todo,,,,,https://www.openstreetmap.org/way/77810070
+55,way,77810072,3,Аге Мамужића,6,,todo,,,,,https://www.openstreetmap.org/way/77810072
+56,way,77810095,4,Штросмајерова,7,,todo,,,,,https://www.openstreetmap.org/way/77810095
+57,way,79130418,3,Браће Радића,6,,todo,,,,,https://www.openstreetmap.org/way/79130418
+58,way,77894319,3,Петра Драпшина,5,,todo,,,,,https://www.openstreetmap.org/way/77894319
+59,way,77894352,1,,,,todo,,,,,https://www.openstreetmap.org/way/77894352
+60,way,77691075,1,,,,todo,,,,,https://www.openstreetmap.org/way/77691075
+61,way,77810099,5,Корзо,3,2,osm,,,,,https://www.openstreetmap.org/way/77810099
+62,way,77894347,3,Петра Драпшина,7,,todo,,,,,https://www.openstreetmap.org/way/77894347
+63,way,77685130,2,,,,todo,,,,,https://www.openstreetmap.org/way/77685130
+64,way,77685048,2,Трг републике,16,,todo,,,,,https://www.openstreetmap.org/way/77685048
+65,way,77685062,3,Димитрија Туцовића,1,,todo,,,,,https://www.openstreetmap.org/way/77685062
+66,way,77894350,2,Штросмајерова,8b,,todo,,,,,https://www.openstreetmap.org/way/77894350
+67,way,77691090,3,Петра Драпшина,4,,todo,,,,,https://www.openstreetmap.org/way/77691090
+68,way,77685068,3,Рудић,2,,todo,,,,,https://www.openstreetmap.org/way/77685068
+69,way,77685163,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685163
+70,way,79469504,1,,,,todo,,,,,https://www.openstreetmap.org/way/79469504
+71,way,77685235,4,Трг цара Јована Ненада,11,,todo,,,,,https://www.openstreetmap.org/way/77685235
+72,way,77810092,4,Аге Мамужића,5,,todo,,,,,https://www.openstreetmap.org/way/77810092
+73,way,77810190,5,Браће Радића,8,,todo,,,,,https://www.openstreetmap.org/way/77810190
+74,way,77810081,4,Штросмајерова,9,,todo,,,,,https://www.openstreetmap.org/way/77810081
+75,way,77685221,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685221
+76,way,77685082,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685082
+77,way,77691074,3,Петра Драпшина,6,,todo,,,,,https://www.openstreetmap.org/way/77691074
+78,way,77685155,3,Димитрија Туцовића,2,,todo,,,,,https://www.openstreetmap.org/way/77685155
+79,way,1015962587,1,,,,todo,,,,,https://www.openstreetmap.org/way/1015962587
+80,way,77810192,1,,,,todo,,,,,https://www.openstreetmap.org/way/77810192
+81,way,77810146,3,Аге Мамужића,7,,todo,,,,,https://www.openstreetmap.org/way/77810146
+82,way,77685091,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685091
+83,way,77691087,3,Петра Драпшина,8,,todo,,,,,https://www.openstreetmap.org/way/77691087
+84,way,79130419,1,,,,todo,,,,,https://www.openstreetmap.org/way/79130419
+85,way,1029437605,3,Браће Радића,10,,todo,,,,,https://www.openstreetmap.org/way/1029437605
+86,relation,1187621,7,Штросмајерова,11,,todo,,,,,https://www.openstreetmap.org/relation/1187621
+87,way,77685066,4,Димитрија Туцовића,3,,todo,,,,,https://www.openstreetmap.org/way/77685066
+88,way,77810090,3,Аге Мамужића,9,,todo,,,,,https://www.openstreetmap.org/way/77810090
+89,way,77691089,3,Петра Драпшина,10,,todo,,,,,https://www.openstreetmap.org/way/77691089
+90,way,77685200,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685200
+91,way,77685170,1,,,,todo,,,,,https://www.openstreetmap.org/way/77685170
+92,way,77810150,5,Браће Радића,12,,todo,,,,,https://www.openstreetmap.org/way/77810150
+93,way,77685227,5,Димитрија Туцовића,4,,todo,,,,,https://www.openstreetmap.org/way/77685227
+94,way,77810078,3,Аге Мамужића,11,,todo,,,,,https://www.openstreetmap.org/way/77810078
+95,way,77685192,2,Димитрија Туцовића,5,,todo,,,,,https://www.openstreetmap.org/way/77685192
+96,way,77810140,3,Браће Радића,14,,todo,,,,,https://www.openstreetmap.org/way/77810140
+97,way,79130420,2,Максима Горког,14,,todo,,,,,https://www.openstreetmap.org/way/79130420

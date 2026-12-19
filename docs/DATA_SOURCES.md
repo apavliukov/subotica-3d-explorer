@@ -1,0 +1,52 @@
+# Geographic data for central Subotica
+
+Discovery on 2026-12-18. **Verified** means present in the extract or cited documentation. No field measurements informed this baseline. Mapped objects may differ from current conditions.
+
+## Verified boundary and method
+
+A one-time [OSM XML request](https://api.openstreetmap.org/api/0.6/map?bbox=19.662,46.097,19.668,46.103) with a buffer returned 1,737,874 bytes. The original response including contributor metadata had SHA-256 `85ab2549ffd9cf684a6293fecaff22a53cffcd54b4228008a0736943338991f8`. The project retains a [filtered snapshot, register and map](survey/README.md). The live URL changes over time. A hash can verify a copy but cannot recover it. See the [field guide](FIELDWORK.md).
+
+The brief leaves the exact center open. We chose the centroid of [City Hall, relation 1180039 v32](https://www.openstreetmap.org/relation/1180039), accounting for courtyard holes. Keep latitude 46.09969053°, longitude 19.66455239° fixed for comparisons even if the outline changes.
+
+1. Project longitude and latitude from WGS84 into UTM zone 34N meters (EPSG:32634, pyproj 3.8.0, XY order). Center E 396779.413, N 5105990.736. Extend 150 m in each grid direction for a 9 ha square.
+2. Connect way nodes in reference order. Build polygons for area features. For multipolygon relations join outer fragments and subtract inner rings. The intersecting multipolygons checked in this extract had no missing member ways.
+3. Use Shapely 2.2.0 to select intersections including the boundary. Count by OSM type and ID. Count buildings separately from parts. Measure line length after clipping. Use these discovery figures as regression checks for this snapshot only.
+
+## Verified building inventory
+
+97 valid polygons (93 ways and 4 relations), 59 fully inside and 38 crossing or touching the boundary. No counted building way was also a member of a counted building relation. This includes possible annexes and courtyard buildings. Use the [scene selection rules](survey/SELECTION.md) to derive the rendered subset from the full inventory. Types include 85 generic buildings, 8 apartments, 2 civic buildings, 1 retail building and 1 university.
+
+| Parent tag | Present out of 97 | Missing |
+|---|---:|---:|
+| height | 0 | 97 |
+| building:levels | 9 | 88 |
+| roof:levels | 1 | 96 |
+| roof:shape, roof:height, building:material, building:colour (each) | 0 | 97 |
+| building:architecture | 5 | 92 |
+| architect | 2 | 95 |
+| start_date, wikidata (each) | 7 | 90 |
+| name | 9 | 88 |
+| addr:street | 67 | 30 |
+| addr:housenumber | 66 | 31 |
+
+**City Hall reference case.** The parent records Art Nouveau architecture, architects, start date 1912-09-15, two outer fragments and four courtyards. Two building parts cover the 4,550.2 m² footprint. The symmetric difference between their union and the parent has zero area before rounding. Check overlaps separately. [Part 21304031](https://www.openstreetmap.org/relation/21304031) covers 85.2 m² with height=76. [Part 21304032](https://www.openstreetmap.org/relation/21304032) covers 4,465.0 m² with building:levels=4. The tall part likely represents the tower. Its crown shape is unknown.
+
+## Verified streets and surroundings
+
+| Selection | Count |
+|---|---:|
+| Motor vehicle ways | 21 (11 residential, 7 service, 3 tertiary) |
+| Walking ways | 74 (61 footway, 13 pedestrian) |
+| Cycleways | 9 |
+| Pedestrian polygons | 1 highway=pedestrian area plus 8 area:highway=pedestrian |
+| Crossing nodes | 19 |
+| Benches, trees, fountains, parks | 116, 28, 5, 3 |
+
+The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
+
+## Recommended sources and publication terms
+
+- Use [OpenStreetMap](https://www.openstreetmap.org/copyright) under ODbL 1.0. Keep a small extract without editor names or IDs. The [API policy](https://operations.osmfoundation.org/policies/api/) reserves the editing interface used for discovery for map editing. Keep it out of builds. Refresh from [Geofabrik Serbia](https://download.geofabrik.de/europe/serbia.html) under the same data license. Extract the buffered area locally with complete relation members. Retain XML, date and hash. Regular builds and browsers can skip the regional PBF and extraction tool.
+- Follow [OSMF attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) and [ODbL sections 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/). Keep a visible [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) link in the scene and extract description. Public use of a derivative database carries share-alike and access obligations. Publish the source extract and machine-readable derivative database under ODbL with notice and license link alongside releases. Separate data, code and art. Retain attribution on exported views.
+- Supplement with dated personal observations and ground photos with authorship recorded. Check rights and exclude faces and license plates before publishing or sending to a model. Verify attribution and adaptation rights per third-party image. Skip unverified images and commercial panoramas. OSM licensing does not cover unrelated photos.
+- Defer satellite imagery, cadastral records and elevation data. Rights and accuracy remain unverified for this site. A flat walking prototype can proceed without them.
