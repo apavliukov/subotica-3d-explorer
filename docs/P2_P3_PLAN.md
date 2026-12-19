@@ -79,6 +79,8 @@ before and after detailing and record asset sizes.
 
 ### P2.6 — Integration and performance · 2–4 h
 
+See the [integration checks and hardware results](PERFORMANCE.md#p26-city-hall-integration).
+
 Check scale, orientation, minimap, view switching, wall stops and the P0
 trajectory. For GLB, test a missing asset and successful replacement.
 Repeat the [benchmark protocol](PERFORMANCE.md) after substantial geometry

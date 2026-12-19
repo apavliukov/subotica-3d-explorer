@@ -145,3 +145,48 @@ while walking, up from 17 and 5,834. Overhead peaked at 32 calls and
 48,355 triangles. Neither browser rendered during the two idle seconds.
 Pointer release, reset, overhead view, resize and return to street view
 passed. Local logs and captures are in `build/p1.5/`.
+
+## P2.6 City Hall integration
+
+The production build at `c665443` retained the P1.5 scene hash and the
+same camera, minimap and collision code. The runs used the P0 protocol
+above on the i7-8550U with Intel UHD 620. Chrome 159.0.8154.112 used
+ANGLE/Vulkan on Xvfb. Firefox 156.0 used Xwayland with device
+`renderD128` (Intel `8086:5917`). Both counters include instanced draws
+and multiply the submitted triangle count by the number of instances.
+
+| Browser | Three cold loads (ms) | Median (ms) | Mean FPS | Walking p95 (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Chrome | 856, 790, 780 | 790 | 55.2 | 16.8 |
+| Chrome repeat | 801, 787, 724 | 787 | 55.1 | 16.8 |
+| Firefox | 1,683, 1,022, 1,327 | 1,327 | 57.7 | 17.2 |
+
+All three walks cleared the 30 FPS minimum and fell short of the preferred
+60 FPS. Chrome recorded 16.8 ms in both runs versus 33.3 ms twice in
+P1.5. These samples alone cannot establish a lasting improvement.
+
+| Peak per frame | P1.5 walk | P2.6 walk | P1.5 overhead | P2.6 overhead |
+| --- | ---: | ---: | ---: | ---: |
+| Draw calls | 29 | 30 | 32 | 33 |
+| Submitted triangles | 48,038 | 54,660 | 48,355 | 54,977 |
+
+The tower replaces 776 triangles with 7,297. The main roof adds 101
+triangles and one draw call. The four startup responses totaled 205,897
+gzip bytes (+2,056). HTML accounted for 1,144 bytes, CSS for 1,556,
+JavaScript for 154,570 and scene JSON for 48,627. The two paving maps
+and shared City Hall map are 128 × 128 each. The Blue Fountain map is
+128 × 64. Together they need about 0.29 MiB of RGBA8 texels including
+mipmaps, excluding driver overhead. The procedural model has no GLB
+request or replacement step.
+
+The street and north-up captures agree with the minimap on the starting
+position northwest of the tower and the orientation of the four open
+courts. The marker turned to 170° and returned to the spawn point on
+reset. Pointer release, overhead switching, resize and return to street
+view passed. No frames rendered during the two idle seconds.
+
+After `make import` and installing site dependencies, run
+`node --test site/test/*.test.js`. The tests check the 76 m tip, roof
+boundaries, both north facade stops on the P0 route and the 0.3 m
+player clearance at the tower storefront. Local browser logs and
+captures are in `build/p2.6/`.

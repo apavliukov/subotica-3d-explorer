@@ -157,5 +157,5 @@ There are no new asset requests. The Vite production JavaScript grew
 from 605.95 to 607.38 kB (156.52 to 157.04 kB gzip) against P2.4
 at `22b5ea6`. Tower geometry grew from 6,932 to 7,297 triangles.
 The roof remains at 101 triangles. Both meshes still draw once each.
-The comparison used Chrome with SwiftShader. Hardware walk timings
-belong to P2.6.
+The comparison used Chrome with SwiftShader.
+See the [hardware walk timings](PERFORMANCE.md#p26-city-hall-integration).
