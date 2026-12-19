@@ -1,0 +1,167 @@
+# P2 and P3 delivery plan
+
+P2 covers City Hall. P3 starts with the reported National Theatre height
+discrepancy and continues around the square. The optional API pilot can run
+independently. Neither milestone depends on paid services.
+
+## P2 — City Hall tower and roof
+
+Start from [P1.5](PERFORMANCE.md#p15-textured-walk) at commit `093c455`.
+Keep the retained OSM snapshot, register, imported footprints, four open
+courtyards, collision boundaries and walking route unchanged. Model the
+tower and main block separately. The mapped tower tip is 76 m. The main
+block's 13.2 m is an estimate from four floors. Document the eave and ridge
+assumptions before adding a roof to that volume.
+
+### P2.1 — Architectural references · 1–2 h
+
+Prepare `docs/CITY_HALL_MODEL.md` with a component diagram, proportions,
+source IDs and uncertainties. Use the December 19 local review in
+`build/fieldwork/city-hall-review/review.md`.
+
+| Reference | Decision it supports |
+| --- | --- |
+| 002–004 and 050 | Frontage and corner alignment. The tower top is cropped. |
+| 033 and 15:33:49 | Compare the park and Blue Fountain silhouettes. Branches obscure part of 033. |
+| 15:33:00 and 15:35:09 | Roof layout and tower junction |
+| 15:33:27 | Gallery, clock faces, roof slopes and tile pattern |
+
+Start with these views. Seek a clear full profile from the park or Liberty
+Square if the second silhouette remains ambiguous. Separate mapped values,
+measurements and visual estimates. Record which details remain hidden.
+
+### P2.2 — Prototype and modeling decision · 1–3 h
+
+Block out the shaft, gallery, clock section, roof and spire using the
+existing procedural model. Compare two street views and an oblique aerial
+view before committing to a format. Check the base against relation
+21304031 v1 and the tip against 76 m. Record the decision in the model notes.
+
+| Option | When to choose it |
+| --- | --- |
+| Procedural Three.js | Simple profiles reproduce the silhouette and give a compact build. |
+| Blender to GLB | The roof junction or ornament needs direct mesh editing. |
+| Blender Python to GLB | Repeated variants justify maintaining an export script. |
+
+Keep P1 facades and ordinary buildings procedural. If adopting GLB, keep
+the editable source under `assets/city-hall/`, export to
+`site/public/models/city-hall-tower.glb`, include it in the production
+build and verify the served asset. Keep the P1 tower available on load
+failure. Display only one tower at a time.
+
+### P2.3 — Tower geometry · 3–7 h
+
+Match the silhouette first. Shape the base and shaft, grouped recessed
+windows, projecting cornices, gallery openings and rails, clock surrounds,
+roof transitions and spire. Compare untextured renders with the two street
+references. Aim for at most 20,000 additional triangles.
+
+### P2.4 — Main roof and junction · 2–5 h
+
+Build the slopes, ridges, gables and tower junction around the four courts
+of relation 21304032 v3. Check street, raised and north-up views for gaps,
+flicker, intersections and covered courtyards. Aim for at most 12,000
+additional triangles. Recheck the tower silhouette against the new roof.
+
+### P2.5 — Materials and detail · 2–5 h
+
+Reuse the P1 palette and shared materials. Prioritize the ceramic roof
+pattern, plaster, stone, metal and glass at walking distance. Add clock
+hands and markings, trim, railings and ceramic accents where visible.
+Use small shared texture atlases if needed. Compare the same cameras
+before and after detailing and record asset sizes.
+
+### P2.6 — Integration and performance · 2–4 h
+
+Check scale, orientation, minimap, view switching, wall stops and the P0
+trajectory. For GLB, test a missing asset and successful replacement.
+Repeat the [benchmark protocol](PERFORMANCE.md) after substantial geometry
+changes and at completion. Use the same browser backends as P1.5 on Intel
+UHD 620, 1280×720 at DPR 1, three cold loads at 10 Mbps and the one-minute
+walk. Count instanced geometry. Chrome reached 33.3 ms twice in P1.5.
+
+| Metric | P2 planning target | Project limit |
+| --- | ---: | ---: |
+| Compressed startup | ≤3 MB total, including ≤1.5 MB GLB and ≤1 MB new textures if used | ≤5 MB |
+| Median cold load | ≤6 s | ≤6 s |
+| Peak submitted triangles | ≤85,000 | ≤100,000 |
+| Peak draw calls | ≤15 above the matching P1.5 view | ≤100 |
+| Texture memory | ≤64 MiB | ≤64 MiB |
+| Walking mean FPS | 60 preferred | ≥30 |
+| Walking p95 interval | ≤33.3 ms | ≤33.3 ms |
+
+If a budget slips, isolate the expensive component. Batch compatible
+geometry and materials, simplify hidden details and reduce texture cost.
+Consider distance-based detail only if measurements justify it. After two
+unsuccessful measured attempts, review the rendering design with Astra.
+
+### P2.7 — Portfolio and sign-off · 1–4 h
+
+Add stage six to the [portfolio](PORTFOLIO.md). Pair the default street
+and north-up views with P0.6 and P1.5. Capture the Blue Fountain, park,
+Liberty Square and a raised 45° view as well. Record camera settings,
+build, attribution, benchmark results and remaining approximations.
+Check the final screenshots against the P2.1 references.
+
+P2.1–P2.7 total **12–30 active hours**, excluding field trips and waiting.
+
+## P2.B — Optional API pilot · 3–6 h
+
+Compare manual and assisted review on the same five buildings of varying
+complexity. Record visible floors, window groups, materials, roof form,
+uncertainty and evidence. Compare review time including corrections, errors,
+cost and usefulness for facade generation. Keep suggestions out of automatic
+builds. Expand only if review time falls without sacrificing accuracy.
+
+Follow the [spending controls](COST_ESTIMATE.md#spending-controls).
+The default cap is $0. A separate spending decision can enable a $1 pilot
+within a $10 total ceiling. Verify prices, cache responses, log usage and
+cost, and disable automatic retries. No runtime API dependency.
+
+## P3 — Surrounding buildings
+
+### P3.1 — National Theatre height and volumes
+
+The first reported discrepancy is the theatre at Корзо 2, survey ref 16,
+`way/77810121` v15. P1.5 uses one estimated 9 m fallback. The register has
+no observed level count. The correct height remains open.
+
+1. Capture the P1.5 view across the New Fountain and an oblique side view.
+   Compare [frames 046, 048 and 049](WALK.md#p13-theatre-and-library-facades)
+   with the roofline and neighboring buildings.
+2. Check the historic frontage, portico, glazed return and newer volume
+   separately. Seek a reliable height or scaled reference for each distinct
+   roofline. Flag missing views. A floor count alone may misrepresent a
+   tall auditorium or portico.
+3. Follow [fieldwork rules](FIELDWORK.md) and [height provenance](ARCHITECTURE.md).
+   Keep original tags and observations intact. Key corrections by type and
+   ID, cite evidence and label visual estimates. If wings differ, keep the
+   shared floor count open. Do not infer meters from one unscaled photo.
+4. Adjust supported volumes and their facade overlays together. Compare
+   identical cameras before and after. Check roof steps, window alignment,
+   portico depth, ground contact, collisions and the overhead footprint.
+   Report unresolved heights explicitly.
+
+### P3.2 — Library and square frontages
+
+Check City Library (`way/79469503` v8) next. It also uses 9 m in P1.5.
+Compare frames 051–053 and 047. Audit the remaining visible frontages
+around Liberty Square and the Blue Fountain. Rank discrepancies by their
+effect on the street skyline and the quality of available evidence.
+
+### P3.3 — Remaining buildings and verification
+
+Review all 78 selected buildings against the 97-object inventory. Track
+fallback heights, missing windows, unfinished facades, roof shapes and
+evidence gaps per object. P1.3 added windows to 44 of 75 surrounding
+buildings using a walkability heuristic. Inspect the remaining cases for
+visible blank walls before adding detail. Preserve the 19 exclusions
+unless a separate selection review changes them.
+
+Work in small street-by-street batches. Prioritize height and volume,
+then roofline, openings and materials. Keep paired views and a list of
+unresolved objects for each batch. Repeat the P0 route and compare both
+browsers with the accepted P2 build. Estimate P3 effort after the audit.
+
+Dynamic shadows, time of day, animated water, traffic, pedestrians,
+interiors and expansion beyond 300 × 300 m remain separate backlog items.

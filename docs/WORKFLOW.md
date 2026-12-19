@@ -2,7 +2,7 @@
 
 Recommendations dated 2026-12-18. [Field guide](FIELDWORK.md) · [Milestones and estimates](TECHNICAL_RESEARCH.md) · [Architecture](ARCHITECTURE.md)
 
-**Start with GPT-6.2 Sol at Standard speed.** Reserve GPT-6.3 Astra for the main design decisions described in the brief. The user selects the model. This guide does not switch models automatically.
+Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major design decisions. The user selects the model. This guide does not switch models automatically.
 
 ## Current checkpoint
 
@@ -24,9 +24,9 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 
 ### New session
 
-Select **GPT-6.2 Sol at Standard speed** for P1.
+Select **GPT-6.3 Astra** for [P2.1 and P2.2](P2_P3_PLAN.md), then return to Sol for implementation.
 
-> Review the P1.5 measurements and paired views before choosing the next milestone.
+> Start P2.1 with the City Hall references. Compare the tower silhouette and roof junction from street and aerial views before choosing a modeling approach.
 
 ## When to switch
 
@@ -45,6 +45,7 @@ Select **GPT-6.2 Sol at Standard speed** for P1.
 | P1.4. Fountains and street furniture | Sol, then Astra if fitting the fountain reference to the mapped footprint requires changing shared surface or collision rules | Bring Astra the reference, map footprint and proposed rule changes. Use the documented circular nozzle layout for the first New Fountain model |
 | P1.5. Performance and comparison views | Sol, then Astra if two measured attempts leave a budget miss that calls for a rendering redesign | Compare the same P0 route and bring Astra the browser measurements and the rendering trade-offs |
 | P2. Detailed City Hall tower | Astra for silhouette and roof-junction decisions, then Sol for implementation | Compare street and aerial views before committing to the custom model |
+| P3. Surrounding buildings | Sol, with Astra for ambiguous volumes | Start with the National Theatre height, then check the library and remaining frontages |
 | Any small, well-defined edit | GPT-6 Luna | Labels, table formatting or known test cases with unchanged logic |
 
 **Astra trigger.** Switch when incompatible options affect both data and rendering, or when Sol has isolated a failure but made no progress in two meaningful attempts. Stay with Sol when inputs, rules and expected results are clear. Run bulk calculations in scripts.
