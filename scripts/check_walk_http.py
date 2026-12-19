@@ -82,11 +82,12 @@ def main():
     target.add_argument("url", nargs="?", help="Walk home page URL")
     parser.add_argument("--scene", type=Path, default=Path("build/walk/scene.json"),
                         help="Scene from the expected release build")
+    parser.add_argument("--uptime", action="store_true", help="Check availability without a release build")
     args = parser.parse_args()
     try:
         target_url = local_walk(args.scene.parent) if args.local else nullcontext(args.url)
         with target_url as base_url:
-            check_walk(base_url, args.scene)
+            check_walk(base_url, None if args.uptime else args.scene)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Walk check failed: {error}\n")
 
@@ -103,13 +104,14 @@ def check_walk(base_url, scene_path):
             raise ValueError(f"Missing attribution: {text}")
     if not page.modules or not page.styles:
         raise ValueError("Missing JavaScript module or stylesheet")
-    expected = WalkPage()
-    expected.feed((scene_path.parent / "index.html").read_text(encoding="utf-8"))
-    for kind in ("modules", "styles"):
-        actual = getattr(page, kind)
-        wanted = getattr(expected, kind)
-        if actual != wanted:
-            raise ValueError(f"Client {kind} mismatch: expected {sorted(wanted)}, got {sorted(actual)}")
+    if scene_path:
+        expected = WalkPage()
+        expected.feed((scene_path.parent / "index.html").read_text(encoding="utf-8"))
+        for kind in ("modules", "styles"):
+            actual = getattr(page, kind)
+            wanted = getattr(expected, kind)
+            if actual != wanted:
+                raise ValueError(f"Client {kind} mismatch: expected {sorted(wanted)}, got {sorted(actual)}")
     for paths, content_types in (
         (page.modules, ("text/javascript", "application/javascript")),
         (page.styles, ("text/css",)),
@@ -118,16 +120,21 @@ def check_walk(base_url, scene_path):
             url = urljoin(base_url, path)
             if urlsplit(url).netloc != urlsplit(base_url).netloc:
                 raise ValueError(f"Expected a local asset: {url}")
-            local = (scene_path.parent / urlsplit(path).path.lstrip("/")).resolve()
-            if scene_path.parent.resolve() not in local.parents:
-                raise ValueError(f"Asset outside release directory: {path}")
-            if fetch(url, *content_types) != local.read_bytes():
-                raise ValueError(f"Client asset content mismatch: {path}")
+            content = fetch(url, *content_types)
+            if scene_path:
+                local = (scene_path.parent / urlsplit(path).path.lstrip("/")).resolve()
+                if scene_path.parent.resolve() not in local.parents:
+                    raise ValueError(f"Asset outside release directory: {path}")
+                if content != local.read_bytes():
+                    raise ValueError(f"Client asset content mismatch: {path}")
 
     body = fetch(urljoin(base_url, "scene.json"), "application/json")
     scene = json.loads(body)
     if not all(scene.get(key) for key in ("buildings", "surfaces", "walkable")):
         raise ValueError("The scene is missing geometry")
+    if not scene_path:
+        print("Walk available")
+        return
     actual_hash = hashlib.sha256(body).hexdigest()
     expected_hash = hashlib.sha256(scene_path.read_bytes()).hexdigest()
     if actual_hash != expected_hash:

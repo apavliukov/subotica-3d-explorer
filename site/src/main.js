@@ -1,9 +1,15 @@
+import { installMonitor } from './monitor.js';
 import './style.css';
 import { OrthographicCamera, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
 import { createFurnitureCollisionCheck } from './street-furniture.js';
+
+const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
+  ? installMonitor(window, import.meta.url)
+  : () => {};
+let startupStage = 'scene';
 
 const worldElement = document.querySelector('#world');
 const map = document.querySelector('#map');
@@ -30,6 +36,7 @@ async function initialize() {
     throw new Error('The scene data version or coordinate system is unsupported. Rebuild the walk.');
   }
 
+  startupStage = 'initialize';
   const [west, north, east, south] = data.bounds;
   const [spawnX, spawnZ] = data.spawn;
   const drawMap = createMinimap(map, data);
@@ -53,10 +60,12 @@ async function initialize() {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) {
+    report('webgl-unavailable');
     showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
     return;
   }
 
+  canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   worldElement.append(canvas);
@@ -191,4 +200,7 @@ async function initialize() {
   }
 }
 
-initialize().catch(error => showStatus(error.message));
+initialize().catch(error => {
+  showStatus(error.message);
+  report(startupStage);
+});

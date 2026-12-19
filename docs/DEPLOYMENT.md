@@ -5,11 +5,11 @@ Production deployment is opt-in.
 
 ## Prepare Cloudflare
 
-Install the Cloudflare CLI (`cf`). This deployment was verified with `cf` 1.2.0.
-If needed, run `cf auth login` and sign in with the account that manages
-`pavliukov.com`. [Install and sign in](https://developers.cloudflare.com/cf/get-started/)
+Use Node.js 24 and npm. The Makefile runs Wrangler 4.176.0 via npx.
+For a manual deployment, run `npx wrangler@4.176.0 login` with the account
+that manages `pavliukov.com`.
 
-[`cloudflare.config.ts`](../cloudflare.config.ts) configures the
+[`wrangler.json`](../wrangler.json) configures the
 `subotica-3d-explorer` Worker with the custom domain `subotica.pavliukov.com`.
 It disables the `workers.dev` route and version preview URLs.
 [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
@@ -22,10 +22,11 @@ Run from the repository root. Each command includes the previous checks.
 | --- | --- |
 | `make build` | Docker runs the Node.js 24 tests against the generated scene and builds the Vite client in a fresh directory. A successful build replaces `build/walk/`. |
 | `make verify` | Docker and Python 3 check the snapshot, independent scene import, headers, OSM extract, asset limits and local HTTP responses. |
-| `make deploy-dry-run` | Adds Cloudflare CLI validation. CI runs this command. |
+| `make deploy-dry-run` | Adds Wrangler validation. CI runs this command. |
 
-The dry run prepares `build/walk/` for an assets-only Worker and writes local
-build output under `.cloudflare/`. It requires no login. The upload directory
+The dry run bundles `site/worker.js` alongside the static assets without
+publishing. Matching assets are served directly. The Worker handles error
+reports and returns 404 for unknown paths. The upload directory
 contains the built application, generated scene, and sanitized OSM extract.
 The footer links to both data downloads and their license. Survey review files
 stay outside the upload directory.
@@ -86,9 +87,35 @@ route, switch to overhead view, and confirm that the OSM attribution and both
 data downloads are visible and work. The status area reports scene loading and
 WebGL failures. Browser developer tools provide more detail.
 
+## Monitoring
+
+On the default branch, **Actions → Public walk availability** checks the
+public page, attribution, local JS and CSS, and scene geometry every 15 minutes.
+It retries twice after ten-second pauses. Use **Run workflow** for a manual
+check and enable GitHub Actions failure notifications for alerts. Check the
+last run time if alerts go quiet. Scheduled jobs can be delayed or disabled.
+The check does not execute WebGL or require a local release.
+
+```sh
+python3 scripts/check_walk_http.py --uptime https://subotica.pavliukov.com/
+```
+
+In Cloudflare, open **Workers & Pages → subotica-3d-explorer → Observability →
+Logs** and search for `walk-client-error`. The production client reports each
+kind once per page load. Look for `scene`, `initialize`, `webgl-unavailable`,
+`webgl-lost`, `runtime` and `rejection`. Match the bundle filename to a build.
+Only runtime errors from that bundle include a line and column. Other events
+use `0:0`. Reports omit cookies, exception text, stacks and page paths.
+The endpoint validates headers and origin, but reports can be forged.
+Cloudflare controls log retention and request metadata.
+
+After publishing, block `scene.json` in browser developer tools and reload.
+Expect a visible error, a POST to `/client-error` returning 204 and a `scene`
+entry in Logs. Unblock the scene and reload. An unavailable page or missing
+entry script cannot report its own failure.
+
 ## Restore an earlier release
 
-Rebuild the last known good commit in a separate clean checkout. From the
-checkout containing `cloudflare.config.ts`, run `cf deploy` with the absolute
-path to the restored `build/walk/` directory. Rerun the public HTTP check with
-`--scene` pointing to the restored `scene.json`, then repeat the browser checks.
+From a clean checkout of a known good revision with the Worker, run
+`make deploy` and `make check-live`. For older static releases, restore the
+corresponding Cloudflare version and check whether logging is still active.

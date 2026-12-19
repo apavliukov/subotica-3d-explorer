@@ -2,6 +2,12 @@
   "$schema": "https://unpkg.com/wrangler@4.176.0/config-schema.json",
   "name": "subotica-3d-explorer",
   "compatibility_date": "2026-12-19",
+  "main": "site/worker.js",
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false, "persist": true }
+  },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [

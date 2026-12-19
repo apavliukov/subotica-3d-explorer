@@ -18,7 +18,7 @@ FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a728
 WORKDIR /app
 COPY site/package.json site/package-lock.json ./
 RUN npm ci
-COPY site/index.html site/vite.config.js ./
+COPY site/index.html site/worker.js site/vite.config.js ./
 COPY site/src/ ./src/
 COPY site/public/_headers ./public/_headers
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/

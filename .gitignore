@@ -4,3 +4,4 @@
 /site/node_modules/
 /site/public/scene.json
 __pycache__/
+/.wrangler/

@@ -2,6 +2,7 @@
 
 PORT ?= 8080
 PYTHON ?= python3
+WRANGLER ?= npx --yes wrangler@4.176.0
 
 .PHONY: help check-snapshot import build serve run verify deploy-dry-run deploy check-live
 
@@ -45,10 +46,10 @@ verify: check-snapshot import build
 	$(PYTHON) scripts/check_walk_http.py --local
 
 deploy-dry-run: verify
-	cf deploy ./build/walk --dry-run
+	$(WRANGLER) deploy --dry-run
 
 deploy: verify
-	cf deploy ./build/walk
+	$(WRANGLER) deploy
 
 check-live:
 	$(PYTHON) scripts/check_walk_http.py https://subotica.pavliukov.com/
