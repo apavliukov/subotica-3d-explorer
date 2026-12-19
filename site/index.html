@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f4ed">
+    <link rel="icon" href="data:,">
+    <title>City Centre Walk · Subotica 3D Explorer</title>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="identity">
+        <span class="mark" aria-hidden="true">S</span>
+        <span>Subotica <strong>3D Explorer</strong></span>
+      </div>
+      <div class="views" role="group" aria-label="Camera view">
+        <button id="walk-view" aria-pressed="true" disabled>Street view</button>
+        <button id="overhead-view" aria-pressed="false" disabled>Overhead</button>
+      </div>
+    </header>
+    <main>
+      <section class="viewport" aria-label="Subotica city centre explorer">
+        <div id="world"></div>
+        <div class="location">
+          <p>Subotica, Serbia</p>
+          <h1>City Hall</h1>
+        </div>
+        <div id="reticle" aria-hidden="true" hidden></div>
+        <aside class="map" aria-label="Orientation map">
+          <div class="map-header"><span>Study area</span><span>↑ N</span></div>
+          <canvas id="map" width="360" height="360" role="img" aria-label="Footprints and current position, north up"></canvas>
+          <div class="map-footer"><span><i></i> City Hall</span><span class="scale"><i></i>50 m</span></div>
+        </aside>
+        <div id="controls" class="controls">
+          <button id="start" class="primary" disabled>Start walking <span aria-hidden="true">↗</span></button>
+          <button id="reset" class="secondary" disabled>Reset view</button>
+          <p id="walk-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move <span>·</span> Mouse to look <span>·</span> <kbd>Esc</kbd> to release</p>
+          <p id="overhead-help" hidden>North is up. The outline marks the 300 m study square.</p>
+        </div>
+        <p id="status" class="status" role="status">Loading the City Hall walk…</p>
+      </section>
+    </main>
+    <footer class="credits">
+      <span>Buildings and streets · December 2026</span>
+      <span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

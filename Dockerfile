@@ -11,5 +11,20 @@ COPY scripts/import_buildings.py scripts/osm_geometry.py scripts/osm_surfaces.py
 COPY docs/survey/buildings.csv docs/survey/
 ENTRYPOINT ["python", "-B", "scripts/import_buildings.py"]
 
+FROM import-buildings AS walk-data
+RUN python -B scripts/import_buildings.py --output /generated
+
+FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS walk-build
+WORKDIR /app
+COPY site/package.json site/package-lock.json ./
+RUN npm ci
+COPY site/index.html site/vite.config.js ./
+COPY site/src/ ./src/
+COPY --from=walk-data /generated/scene.json ./public/scene.json
+RUN npm run build
+
+FROM scratch AS walk-output
+COPY --from=walk-build /app/dist/ /
+
 FROM python AS snapshot-check
 ENTRYPOINT ["python", "scripts/check_snapshot.py"]

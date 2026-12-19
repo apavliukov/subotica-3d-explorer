@@ -12,3 +12,10 @@
 !docs/survey/buildings.csv
 !docs/survey/SHA256SUMS
 !docs/survey/subotica-2026-12-18.osm.gz
+!site/
+!site/index.html
+!site/package.json
+!site/package-lock.json
+!site/vite.config.js
+!site/src/
+!site/src/**

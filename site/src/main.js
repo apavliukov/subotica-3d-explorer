@@ -1,0 +1,174 @@
+import './style.css';
+import { OrthographicCamera, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
+import { createMinimap } from './minimap.js';
+
+const worldElement = document.querySelector('#world');
+const map = document.querySelector('#map');
+const start = document.querySelector('#start');
+const reset = document.querySelector('#reset');
+const walkView = document.querySelector('#walk-view');
+const overheadView = document.querySelector('#overhead-view');
+const walkHelp = document.querySelector('#walk-help');
+const overheadHelp = document.querySelector('#overhead-help');
+const reticle = document.querySelector('#reticle');
+const status = document.querySelector('#status');
+const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+
+function showStatus(message = '') {
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+async function initialize() {
+  const response = await fetch(new URL(`${import.meta.env.BASE_URL}scene.json`, document.baseURI));
+  if (!response.ok) throw new Error(`Scene data could not be loaded (HTTP ${response.status}).`);
+  const data = await response.json();
+  if (data.schema_version !== 2 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
+    throw new Error('The scene data version or coordinate system is unsupported. Rebuild the walk.');
+  }
+
+  const [west, north, east, south] = data.bounds;
+  const [spawnX, spawnZ] = data.spawn;
+  const drawMap = createMinimap(map, data);
+  const walking = new PerspectiveCamera(72, 1, 0.15, 620);
+  const overhead = new OrthographicCamera(-1, 1, 1, -1, 0.1, 520);
+  const centerX = (west + east) / 2;
+  const centerZ = (north + south) / 2;
+  overhead.position.set(centerX, 165, centerZ);
+  overhead.up.set(0, 0, -1);
+  overhead.lookAt(centerX, 0, centerZ);
+  const heading = new Vector3();
+
+  function resetWalk() {
+    walking.position.set(spawnX, EYE_HEIGHT, spawnZ);
+    walking.lookAt(0, 30, -23);
+    walking.getWorldDirection(heading);
+  }
+
+  resetWalk();
+  drawMap(walking.position, heading);
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!context) {
+    showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
+    return;
+  }
+
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  worldElement.append(canvas);
+  const scene = createWorld(data);
+  const boundary = studyOutline(data.bounds);
+  scene.add(boundary);
+  const blocked = createCollisionCheck(data);
+  if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
+  const lock = new PointerLockControls(walking, canvas);
+  const keys = new Set();
+  const stride = new Vector3();
+  const right = new Vector3();
+  let currentView = 'walk';
+  let previous = 0;
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = worldElement;
+    const aspect = width / Math.max(height, 1);
+    renderer.setSize(width, height, false);
+    walking.aspect = aspect;
+    walking.updateProjectionMatrix();
+    const halfHeight = Math.max((south - north) / 2 + 7, ((east - west) / 2 + 7) / aspect);
+    overhead.left = -halfHeight * aspect;
+    overhead.right = halfHeight * aspect;
+    overhead.top = halfHeight;
+    overhead.bottom = -halfHeight;
+    overhead.updateProjectionMatrix();
+  }
+
+  function updateControls() {
+    const isWalk = currentView === 'walk';
+    start.hidden = !isWalk || lock.isLocked;
+    reset.hidden = !isWalk || lock.isLocked;
+    walkHelp.hidden = !isWalk;
+    overheadHelp.hidden = isWalk;
+    reticle.hidden = !lock.isLocked || !isWalk;
+    walkView.setAttribute('aria-pressed', String(isWalk));
+    overheadView.setAttribute('aria-pressed', String(!isWalk));
+  }
+
+  function setView(view) {
+    currentView = view;
+    if (view === 'overhead' && lock.isLocked) lock.unlock();
+    keys.clear();
+    showStatus();
+    updateControls();
+  }
+
+  async function beginWalk() {
+    if (currentView !== 'walk' || lock.isLocked) return;
+    showStatus();
+    try {
+      await canvas.requestPointerLock();
+    } catch {
+      showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+    }
+  }
+
+  start.addEventListener('click', beginWalk);
+  canvas.addEventListener('click', beginWalk);
+  reset.addEventListener('click', resetWalk);
+  walkView.addEventListener('click', () => setView('walk'));
+  overheadView.addEventListener('click', () => setView('overhead'));
+
+  // PointerLockControls dispatches its events around the native state change.
+  document.addEventListener('pointerlockchange', () => {
+    keys.clear();
+    updateControls();
+    if (currentView === 'walk' && !lock.isLocked) start.focus();
+  });
+  document.addEventListener('pointerlockerror', () => {
+    showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+  });
+  window.addEventListener('keydown', event => {
+    if (currentView !== 'walk' || !lock.isLocked || !walkKeys.has(event.code)) return;
+    event.preventDefault();
+    keys.add(event.code);
+  });
+  window.addEventListener('keyup', event => keys.delete(event.code));
+  window.addEventListener('blur', () => keys.clear());
+  document.addEventListener('visibilitychange', () => keys.clear());
+
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    renderer.setAnimationLoop(null);
+    if (lock.isLocked) lock.unlock();
+    showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
+    for (const button of [start, reset, walkView, overheadView]) button.disabled = true;
+  });
+  new ResizeObserver(resize).observe(worldElement);
+  resize();
+  showStatus();
+  updateControls();
+  for (const button of [start, reset, walkView, overheadView]) button.disabled = false;
+
+  renderer.setAnimationLoop(time => {
+    const delta = Math.min((time - previous) / 1000, 0.05);
+    previous = time;
+    walking.getWorldDirection(heading);
+    if (currentView === 'walk' && lock.isLocked && keys.size > 0) {
+      const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+      const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+      stride.set(heading.x, 0, heading.z).normalize();
+      right.set(-stride.z, 0, stride.x);
+      stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
+      movePlayer(walking.position, stride.x * delta * 4, stride.z * delta * 4, blocked);
+    }
+    drawMap(walking.position, heading);
+    const isOverhead = currentView === 'overhead';
+    boundary.visible = isOverhead;
+    scene.fog.near = isOverhead ? 280 : 120;
+    renderer.render(scene, isOverhead ? overhead : walking);
+  });
+}
+
+initialize().catch(error => showStatus(error.message));
