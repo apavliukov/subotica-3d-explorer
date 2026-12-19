@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 class WalkPage(HTMLParser):
@@ -21,7 +21,14 @@ class WalkPage(HTMLParser):
         if tag == "a" and attrs.get("href"):
             self.links.add(attrs["href"])
         if tag == "script" and attrs.get("type") == "module" and attrs.get("src"):
-            self.modules.add(attrs["src"])
+            source = attrs["src"]
+            url = urlsplit(source)
+            # Cloudflare Web Analytics injects a module script into the public page.
+            if url.scheme == "https" and url.netloc == "static.cloudflareinsights.com" and (
+                url.path == "/beacon.min.js" or url.path.startswith("/beacon.min.js/")
+            ):
+                return
+            self.modules.add(source)
         if tag == "link" and attrs.get("href"):
             relation = attrs.get("rel")
             if relation == "stylesheet":
@@ -31,7 +38,8 @@ class WalkPage(HTMLParser):
 
 
 def fetch(url, *content_types):
-    with urlopen(url, timeout=10) as response:
+    request = Request(url, headers={"User-Agent": "SuboticaWalkCheck/1.0"})
+    with urlopen(request, timeout=10) as response:
         content_type = response.headers.get_content_type()
         if response.status != 200 or content_type not in content_types:
             raise ValueError(f"{url}: HTTP {response.status}, content type {content_type}")

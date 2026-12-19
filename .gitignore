@@ -1,4 +1,5 @@
 /build/
+/.cloudflare/
 /site/dist/
 /site/node_modules/
 /site/public/scene.json
