@@ -114,7 +114,7 @@ screenshots are under `build/p1.2/`.
 ## P1.5 textured walk
 
 The production build at `8612a64` used the same scene JSON as P0.6.
-The [paired captures](PORTFOLIO.md#stage-four-and-five-comparison) show
+The [paired captures](PORTFOLIO.md#stages-four-to-six) show
 the default start and north-up overhead view. Both browsers ran the P0
 route on the Core i7-8550U laptop with Intel UHD 620.
 

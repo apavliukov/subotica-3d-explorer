@@ -1,6 +1,6 @@
 # City Hall tower and roof
 
-[P2.1–P2.5](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
+[P2.1–P2.8](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
 
 ## Evidence
 
@@ -159,3 +159,24 @@ at `22b5ea6`. Tower geometry grew from 6,932 to 7,297 triangles.
 The roof remains at 101 triangles. Both meshes still draw once each.
 The comparison used Chrome with SwiftShader.
 See the [hardware walk timings](PERFORMANCE.md#p26-city-hall-integration).
+
+## P2.8 reference notes
+
+Five user-supplied views prompted a second review after P2.7. Local copies
+are in `build/fieldwork/city-hall-review/p2.8/`, outside Git. Each time
+below completes the filename `AIR_Screenshot_2026-12-19_HH-MM-SS.png`.
+The times identify screenshots. The original photography dates are unknown.
+
+| File time | Evidence for the next model |
+| --- | --- |
+| 20-24-16 | Looking from the Blue Fountain, the clock tower stands left of the entrance. A separate narrow red bay immediately to the right rises above the eaves, with grouped arched windows and a steep faceted cap. The corner pavilion lies farther out. |
+| 20-26-18 | The frontal silhouette separates the scalloped entrance crest from the small turret. Its ball finial sits just above the crest in this view. Pale edging follows the rounded steps around the central niche. |
+| 20-26-53 | The close roof view shows pale hip ribs, a flared lower skirt, a curved dormer and dense patterned tiles near the tip. Lower hipped roofs carry smaller finials. |
+| 20-27-40 | The raised view locates the turret beside the gable where the cross ridge meets it. Corner pavilions have distinct caps. Small green lanterns rise farther back over the side wings. |
+| 20-28-01 | White lattice bands with green diamonds hang in descending points from the ridges. Broad lower slopes stay plain terracotta. Above the clock gallery, a curved copper skirt frames dormers below a dark vent band. Rounded clock shoulders taper into the spire. |
+
+Use ridge-relative texture coordinates on the main slopes and denser
+ornament near the tips of the caps. Preserve the distinct pale patterned
+entrance roof. Treat new heights and hidden junctions as visual estimates.
+Keep these details within the existing building model and preserve the
+source geometry and survey register.

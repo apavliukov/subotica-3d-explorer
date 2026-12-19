@@ -1,8 +1,8 @@
 # Subotica Explorer portfolio case study
 
-The first public release closes P0 with the untextured walk. Preserve it as
-stage four before starting the visual work. The portfolio can use the images
-and story independently of the interactive walk.
+The same street camera follows City Hall from a plain extrusion to a
+clock tower with a gallery and spire. The north-up view shows how the
+roof fits around four courtyards.
 
 | Stage | What the image should show | Status |
 | --- | --- | --- |
@@ -11,9 +11,10 @@ and story independently of the interactive walk.
 | 3. Streets and square | Road and path surfaces, paved squares and fountain footprints | Reconstruction with the street and plaza geometry enabled |
 | 4. First public walk | The complete untextured route, with the minimap, City Hall courtyards and the overhead view | Captured from the P0.6 build before publication |
 | 5. Textured walk | Landmark facades, paving, fountains and street furniture | Captured from the P1.5 production build |
+| 6. City Hall tower and roof | Gallery, clocks, spire and patterned roof | P2.6 production pair and four P2.7 camera studies |
 
 Stages one to three have no separate browser builds in Git. Caption new
-images of those stages as reconstructions. Stage five uses the same cameras as stage four.
+images of those stages as reconstructions. Stages four to six share the same two default cameras.
 
 ## Capture controls
 
@@ -33,15 +34,69 @@ build or preset, view and reconstruction status next to each image. The
 portfolio page can pair each image with one sentence about what became possible
 at that stage.
 
-## Stage four and five comparison
+## Stages four to six
 
-Both stages are direct Chrome 159 captures on Intel UHD 620 at 1280×720
-and DPR 1. The P0.6 reference frames predate the release footer links.
-The [P1.5 benchmark](PERFORMANCE.md#p15-textured-walk) used build `8612a64`.
-Both builds served the same scene SHA-256
+The six images below are direct Chrome 159 captures on Intel UHD 620
+at 1280 × 720 and DPR 1. P0.6 predates the release footer links.
+[P1.5](PERFORMANCE.md#p15-textured-walk) used `8612a64` and
+[P2.6](PERFORMANCE.md#p26-city-hall-integration) used `c665443`.
+All three served the same scene SHA-256
 `d192af4694ef2aedbc2c6f328247494f363eae9f3e06f7cec746802cc4eea59a`.
 
-| Stage four · P0.6 | Stage five · P1.5 |
+| Stage four · P0.6 | Stage five · P1.5 | Stage six · P2.6 |
+| --- | --- | --- |
+| ![P0.6 plain tower](portfolio/p0.6-street.png) | ![P1.5 textured shaft](portfolio/p1.5-street.png) | ![P2.6 clock tower and entrance gable](portfolio/p2.6-street.png) |
+| ![P0.6 north-up footprints](portfolio/p0.6-overhead.png) | ![P1.5 north-up flat roof](portfolio/p1.5-overhead.png) | ![P2.6 pitched roof around four open courts](portfolio/p2.6-overhead.png) |
+
+The street camera looks from (−30, 1.65, −61) toward (0, 30, −23)
+with a 72° vertical field of view. The orthographic camera looks straight
+down from (0, 165, 0) with north up and 314 m of vertical coverage.
+
+## Stage six camera review
+
+![City Hall across the Blue Fountain with the shaft left of the entrance gable](portfolio/p2.7-blue.png)
+
+**Blue Fountain.** The four pale strips and the position of the shaft
+beside the entrance match frames 002–004. The photographs crop the top.
+The model simplifies the scalloped crest into a triangular gable.
+
+| Park | Liberty Square |
 | --- | --- |
-| ![P0.6 street view from the City Hall start](portfolio/p0.6-street.png) | ![P1.5 street view from the City Hall start](portfolio/p1.5-street.png) |
-| ![P0.6 north-up overhead view](portfolio/p0.6-overhead.png) | ![P1.5 north-up overhead view](portfolio/p1.5-overhead.png) |
+| ![Clock and gallery above the park roof](portfolio/p2.7-park.png) | ![Two clock faces above the square arcade](portfolio/p2.7-square.png) |
+| As in 032–033, the near slope hides the lower shaft. The gallery projects beyond the clock housing. Branches obscure some of the original rail. | The arcade turns the corner below the tower. Compare 050 and 076. The small corner finial is missing and the upper window surrounds are simplified. |
+
+![Raised view across the shaft, clock housing and adjoining roof slopes](portfolio/p2.7-raised.png)
+
+**45° above the square.** The transverse ridge meets the shaft beside
+the taller entrance gable. The [P2.1 aerial references](CITY_HALL_MODEL.md#evidence)
+support the offset and diamond pattern. The roof valleys, flashing and
+tile spacing remain approximate. Only the 76 m tip has a mapped height.
+The 13.2 m eaves, typical 20 m ridges and 24 m gable are estimates.
+The clock hands stay at 10:10.
+
+### Capture settings and sign-off
+
+The four studies used a local capture build from `21d5352` with the same
+scene and model as P2.6. The camera was set before rendering and the
+header, controls and map were hidden. The attribution footer stayed visible.
+Chrome, GPU, viewport and DPR matched the production pair. Coordinates
+are metres east, up and south. The three ground cameras lie inside the
+walking area. The raised camera looks down 45° over a 102 m horizontal run.
+
+| Camera | Position XYZ | Target XYZ | Vertical FOV |
+| --- | --- | --- | ---: |
+| Blue Fountain | (−51, 1.65, −95) | (0, 32, −10) | 54° |
+| Park | (56, 1.65, 50) | (0, 31, −10) | 55° |
+| Liberty Square | (83, 1.65, −15) | (0, 31, −10) | 57° |
+| Raised | (−48, 114, −100) | (0, 12, −10) | 51° |
+
+P2 met the required [walk budgets](PERFORMANCE.md#p26-city-hall-integration).
+Chrome averaged 55.2 and 55.1 FPS with a 16.8 ms p95. Firefox averaged
+57.7 FPS with a 17.2 ms p95. All three fell short of the preferred 60 FPS.
+Startup totaled 205,897 gzip bytes. The busiest view submitted 54,977
+triangles in 33 calls. These captures preserve the baseline for the
+[P2.8 roof and facade corrections](CITY_HALL_MODEL.md#p28-reference-notes).
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+See the [retained extract and import instructions](survey/README.md).

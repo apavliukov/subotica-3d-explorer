@@ -18,15 +18,17 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 10. **Done · P1.2.** The [Blue Fountain facade pilot](WALK.md#p12-blue-fountain-facade-pilot) uses frames 002 and 005–007 for the entrance, base and window rhythm. Local comparison screenshots from the same starting camera are under `build/p1.2/`. Chrome and Firefox completed the [P0 route on Intel UHD 620](PERFORMANCE.md#p12-facade-pilot).
 11. **Done · P1.3.** [City Hall and surrounding windows](WALK.md#p13-city-hall-and-surrounding-windows) and the [theatre and library](WALK.md#p13-theatre-and-library-facades) use the P1.2 palette. Local street views are under `build/p1.3/`.
 12. **Done · P1.4.** [Both fountains and street furniture](WALK.md#p14-fountains-and-street-furniture) are in the walk. The P0 route produced the same trajectory with the furniture in place. Local street and raised views are under `build/p1.4/`.
-13. **Done · P1.5.** [Chrome and Firefox met the P0 route budgets](PERFORMANCE.md#p15-textured-walk) on Intel UHD 620. Chrome reached the 33.3 ms p95 limit twice. The [portfolio](PORTFOLIO.md#stage-four-and-five-comparison) pairs both views with P0.6.
+13. **Done · P1.5.** [Chrome and Firefox met the P0 route budgets](PERFORMANCE.md#p15-textured-walk) on Intel UHD 620. Chrome reached the 33.3 ms p95 limit twice. The [portfolio](PORTFOLIO.md#stages-four-to-six) pairs both views with P0.6.
+14. **Done · P2.1–P2.5.** The [City Hall model](CITY_HALL_MODEL.md) uses procedural geometry for the tower and the pitched roof around the four courtyards.
+15. **Done · P2.6–P2.7.** The [hardware walks](PERFORMANCE.md#p26-city-hall-integration) met the required budgets. [Stage six](PORTFOLIO.md#stage-six-camera-review) records the baseline views for P2.8 and remaining approximations.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
 ### New session
 
-Select **GPT-6.3 Astra** for [P2.1 and P2.2](P2_P3_PLAN.md), then return to Sol for implementation.
+Start [P2.8](P2_P3_PLAN.md#p28--architectural-fidelity-pass) before the National Theatre.
 
-> Start P2.1 with the City Hall references. Compare the tower silhouette and roof junction from street and aerial views before choosing a modeling approach.
+> Read the [five reference notes](CITY_HALL_MODEL.md#p28-reference-notes) and use the local photos in `build/fieldwork/city-hall-review/p2.8/`. Correct the north entrance turret, scalloped gable, corner roofs, ridge ornament and clock roof in one procedural pass. Compare the three specified cameras against P2.7, then move to P3.1.
 
 ## When to switch
 

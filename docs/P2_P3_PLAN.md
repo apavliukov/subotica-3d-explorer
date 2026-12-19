@@ -105,6 +105,8 @@ unsuccessful measured attempts, review the rendering design with Astra.
 
 ### P2.7 — Portfolio and sign-off · 1–4 h
 
+See the [completed stage six review](PORTFOLIO.md#stage-six-camera-review).
+
 Add stage six to the [portfolio](PORTFOLIO.md). Pair the default street
 and north-up views with P0.6 and P1.5. Capture the Blue Fountain, park,
 Liberty Square and a raised 45° view as well. Record camera settings,
@@ -112,6 +114,33 @@ build, attribution, benchmark results and remaining approximations.
 Check the final screenshots against the P2.1 references.
 
 P2.1–P2.7 total **12–30 active hours**, excluding field trips and waiting.
+
+### P2.8 — Architectural fidelity pass
+
+The [P2.7 captures](PORTFOLIO.md#stage-six-camera-review) are the baseline.
+Use the [five new references](CITY_HALL_MODEL.md#p28-reference-notes)
+for one focused pass before P3.1. The original time estimate excludes this work.
+
+1. Add the small pointed turret immediately right of the north entrance.
+2. Shape the scalloped entrance gable and its pale trim.
+3. Give the projecting corner bays hipped roofs and finials.
+4. Replace the uniform tile repeat with white and green ridge bands.
+5. Refine the curved copper profile around the clock and gallery.
+
+Reuse procedural Three.js geometry and shared materials. Parameterize the
+roof and finial profiles. Include side-wing lanterns only if they can reuse
+that geometry. Defer fine ironwork, relief carving and the coat of arms.
+Use the supplied evidence without a new reference search.
+
+Compare the Blue Fountain, park and raised 45° cameras at the
+[P2.7 settings](PORTFOLIO.md#capture-settings-and-sign-off). Check the
+roof junctions, four open courts, 76 m tip and unchanged collision route.
+Run the City Hall tests and check submitted triangles including instances,
+draw calls, texture memory and compressed startup against P2.6. Refresh
+the portfolio once after review. If the counts stay in budget and the
+walk remains smooth, repeat the full hardware benchmark after P3.
+Investigate regressions immediately. Keep P2.6 timings attributed to their
+original build.
 
 ## P2.B — Optional API pilot · 3–6 h
 
