@@ -24,12 +24,14 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 16. **Done · P2.8.** The [three camera comparisons](PORTFOLIO.md#p28-camera-review) and [performance check](PERFORMANCE.md#p28-city-hall-check) cover the revised City Hall roof.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
+17. **Done · P3.1a.** The [theatre comparison](p3/THEATRE.md) records both P2.8 cameras and the missing roof step.
 
 ### New session
 
-Start P3.1a in the [P3 delivery order](P2_P3_PLAN.md#delivery-order).
-Check the National Theatre volumes against the New Fountain and oblique views.
-The current 9 m fallback is an estimate.
+Continue [P3.1b](p3/THEATRE.md#p31b--height-evidence). Check the new
+wing's ground datum and roof boundaries before changing the 9 m fallback.
+If these remain unresolved, carry the gap into the [P3 queue](P2_P3_PLAN.md#delivery-order)
+and proceed to the library.
 
 ### Optional City Hall follow-up
 
