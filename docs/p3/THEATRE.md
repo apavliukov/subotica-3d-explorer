@@ -41,10 +41,67 @@ construction references. The passage does not establish today's finished
 roof edges, the vertical datum relative to the walk, or the dividing line
 inside the mapped polygon.
 
-Keep the shared level count open. Do not apply either figure to the entire
-building or scale the portico from the new wing. Next, match a dimensioned
-section or roof plan to the two street fronts and verify the ground datum.
-Until then retain the fallback and keep the skyline discrepancy open.
-Any split must preserve the parent footprint and collision boundary. Check
-the union and overlaps before rounding, then align the cladding and glazing
-with the supported roof steps and repeat both views.
+The [envelope schedule on page 8](https://subotica.ls.gov.rs/web/wp-content/uploads/2025/08/Sluzbeni-list-broj-30.pdf#page=8)
+also assigns **22.43 m to the central section**. Use one high zone for
+the centre and square frontage. The documented step down to Korzo is
+**4.13 m** assuming a common project datum. The walk uses a flat ground
+plane at y = 0. Equating that plane with project zero is a modelling
+assumption. No tolerance for the finished heights is available.
+
+### Roof zones and orientation
+
+![North-up theatre footprint with two proposed roof breaks](theatre-volumes.svg)
+
+The [elevated view published by B92](https://www.b92.net/data/images/2024-04-05/14311_shutterstock-1989820907_orig.jpg)
+shows a continuous upper roof behind a long glazed wall, a lower flat
+wing along Korzo and a pitched roof over the entrance. The pale end wall
+faces the square as in frame 046. The [university catalogue, PDF p. 81](https://kabinet505.ftn.uns.ac.rs/wp-content/uploads/PDF/newness.pdf#page=81)
+shows the auditorium in isolation and cannot locate the roof breaks.
+
+**Facade correction.** The [historical study, PDF p. 70](https://scen.uns.ac.rs/h-content/uploads/2024/06/Javni-objekti-i-javni-prostori-Subotice-kao-ambijentalne-pozornice-KPGT-a-Specijalisticki-rad_Renata-Balzam-scen.pdf#page=70)
+places the entrance facing the junction. In the snapshot Korzo approaches
+that junction from the east along H–G. A–B faces west towards the junction,
+while I–A faces north towards Korzo. Test the portico on A–B, currently
+occupied by the side windows. Its exact span and recess remain open.
+Check the side bays around B–C against frame 048 before moving them.
+The upper glazing belongs along the internal roof step, so extending the
+existing B–C glass straight up would obscure the historic frontage.
+
+### Candidate geometry
+
+A through I follow the original node order of way 77810121 v15, starting
+at node 914835724. Join D (893434946) to G (6306169433) to approximate
+the glazed wall between the square and Korzo. Extend A–I to meet D–G at
+J, approximately (123.79, −55.28) m east/south. This extends a mapped
+direction without adding a surveyed node. Both dashed lines are inferred.
+
+| Zone | Ring | Plan area | Height decision |
+|---|---|---:|---|
+| Historic frontage | A B C D J I | 325.62 m² | Keep 9 m as the temporary base extrusion. Eaves, ridge and pediment heights remain unknown. |
+| Korzo | I J G H | 103.35 m² | 18.30 m project reference for the lower flat roof |
+| Centre and square | D E F G J | 652.71 m² | 22.43 m project reference for the upper flat roof |
+
+J lies 36.54% of the way from G to D. Moving it to the midpoint shifts it
+5.35 m and increases the Korzo zone to 128.20 m². This sensitivity check
+illustrates the uncertainty of the smaller roof. The photograph supports
+the arrangement but cannot establish J to survey precision.
+
+**Geometry check.** Project the [retained nodes](../survey/README.md)
+to EPSG:32634 before rounding. All references resolved and both the theatre
+and adjoining way 673392489 v4 closed as valid rings. The three valid zones
+cover 1,081.68 m². The union's symmetric difference from the parent and
+maximum pairwise overlap were both 0 m² (acceptance tolerance 0.000001 m²).
+E–F shares 26.62 m with the neighbour and overlaps it by 0 m². Keep the
+parent for collisions and selection. Recompute J from the actual vertices
+when rendering to avoid a crack along D–G.
+
+### Handoff to P3.1c
+
+Use the two municipal references in a visual prototype with the assumed
+ground datum documented. Keep the survey count open and preserve the
+original tags. Check the two baseline views plus a west-facing-facade
+view from the junction and a raised view showing both roof breaks.
+Before treating the model as measured, obtain a section tying project
+zero to paving, an overhead plan locating J and a scaled entrance view
+showing the column bases, cornice and ridge. Exclude rooftop equipment
+from the reference heights until its dimensions are known.

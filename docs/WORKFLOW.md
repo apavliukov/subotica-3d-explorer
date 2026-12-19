@@ -25,13 +25,13 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 17. **Done · P3.1a.** The [theatre comparison](p3/THEATRE.md) records both P2.8 cameras and the missing roof step.
+18. **Done · P3.1b.** The [roof study](p3/THEATRE.md#p31b--height-evidence) separates municipal height references from inferred roof boundaries and records the portico orientation issue.
 
 ### New session
 
-Continue [P3.1b](p3/THEATRE.md#p31b--height-evidence). Check the new
-wing's ground datum and roof boundaries before changing the 9 m fallback.
-If these remain unresolved, carry the gap into the [P3 queue](P2_P3_PLAN.md#delivery-order)
-and proceed to the library.
+Start the [P3.1c theatre prototype](p3/THEATRE.md#handoff-to-p31c).
+Check the roof steps and entrance orientation before refining the facade.
+Keep the historic heights and ground datum flagged as unresolved.
 
 ### Optional City Hall follow-up
 

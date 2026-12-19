@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 534" font-family="sans-serif" fill="#193446">
+  <title>National Theatre — candidate roof zones, north up</title>
+  <desc>Solid lines show the surveyed OSM outline. Dashed lines divide the historic frontage at left, Korzo wing above and square wing at right.</desc>
+  <rect width="740" height="534" fill="#f6f7f3"/>
+  <text x="26" y="34" font-size="20" font-weight="bold">National Theatre · roof study</text>
+  <text x="26" y="56" font-size="14">way/77810121 v15 · north up</text>
+  <g transform="translate(-875 750) scale(10)" stroke-linejoin="round">
+    <path fill="#f4d298" d="M101.172 -60.258 97.174 -42.198 106.856 -40.069 106.212 -37.157 123.791 -55.276 113.135 -57.623Z"/>
+    <path fill="#a6d6cb" d="M123.791 -55.276 133.913 -65.71 113.964 -61.399 113.135 -57.623Z"/>
+    <path fill="#aac8e7" d="M106.212 -37.157 120.512 -23.591 138.987 -42.753 133.913 -65.71Z"/>
+    <g fill="none" stroke="#193446" stroke-width=".24">
+      <path d="M101.172 -60.258 97.174 -42.198 106.856 -40.069 106.212 -37.157 120.512 -23.591 138.987 -42.753 133.913 -65.71 113.964 -61.399 113.135 -57.623Z"/>
+      <path stroke-dasharray=".65 .44" d="M106.212 -37.157 123.791 -55.276 133.913 -65.71 M123.791 -55.276 113.135 -57.623"/>
+    </g>
+  </g>
+  <g font-size="15" font-weight="bold">
+    <text x="119" y="143">A</text><text x="78" y="343">B</text><text x="174" y="367">C</text>
+    <text x="168" y="390">D</text><text x="340" y="523">E</text><text x="522" y="333">F</text>
+    <text x="470" y="91">G</text><text x="245" y="131">H</text><text x="239" y="191">I</text>
+    <text x="370" y="213">J</text>
+  </g>
+  <g font-size="17" text-anchor="middle">
+    <text transform="translate(353 95) rotate(-12)">Korzo</text>
+    <text transform="translate(237 464) rotate(43)">Trg Slobode</text>
+    <text transform="translate(447 463) rotate(-46)">Shared edge · ref 29</text>
+    <text transform="translate(73 233) rotate(-78)">Towards junction</text>
+    <text x="194" y="240">Historic</text><text x="194" y="262">height open</text>
+    <text x="338" y="155">18.3 m*</text><text x="391" y="316">Square wing</text><text x="391" y="339">22.43 m*</text>
+  </g>
+  <g transform="translate(548 126)" font-size="14">
+    <path stroke="#193446" stroke-width="3" d="M0 0H48 M0 38H48" stroke-dasharray="none"/>
+    <path stroke="#f6f7f3" stroke-width="4" d="M0 38H48" stroke-dasharray="4 7"/>
+    <text x="0" y="20">OSM footprint</text><text x="0" y="58">Proposed split</text>
+    <text y="99">* 2013 reference</text><text y="118">Datum unverified</text>
+  </g>
+  <path d="M34 486v10h100v-10" stroke="#193446" stroke-width="2" fill="none"/>
+  <text x="64" y="485" font-size="14">10 m</text>
+  <a href="https://www.openstreetmap.org/copyright"><text x="525" y="515" font-size="13">© OpenStreetMap contributors</text></a>
+</svg>
