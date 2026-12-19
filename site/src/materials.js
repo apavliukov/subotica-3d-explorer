@@ -101,3 +101,31 @@ export function createFountainCeramic() {
   map.anisotropy = 4;
   return new MeshLambertMaterial({ color: '#465ea9', map });
 }
+
+// One repeat covers 16 staggered courses. The white center of the diamond
+// leaves the vertex colors of untiled faces unchanged at UV (0.5, 0.5).
+export function createCityHallMaterial() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  context.fillStyle = masonry.shadow;
+  context.fillRect(0, 0, 128, 128);
+  for (let row = 0; row < 16; row++) {
+    for (let col = -1; col < 16; col++) {
+      const x = col * 8 + (row % 2) * 4;
+      const distance = Math.abs(x + 4 - 64) + Math.abs(row * 8 + 4 - 64);
+      const base = (row + col) % 3 ? masonry.civicRoof : masonry.wood;
+      context.fillStyle = distance <= 8 ? '#ffffff'
+        : distance <= 16 ? masonry.towerRoof
+        : distance <= 24 ? masonry.trim : base;
+      context.fillRect(x, row * 8, 7.5, 7.5);
+    }
+  }
+  context.fillStyle = '#ffffff';
+  context.fillRect(60, 60, 8, 8);
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.anisotropy = 4;
+  return new MeshLambertMaterial({ vertexColors: true, map });
+}

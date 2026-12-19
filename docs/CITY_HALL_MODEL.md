@@ -1,6 +1,6 @@
 # City Hall tower and roof
 
-[P2.1–P2.4](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
+[P2.1–P2.5](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
 
 ## Evidence
 
@@ -128,3 +128,34 @@ After `make import` and installing site dependencies, run
 the rounded scene footprint (4,465.145 m²) within 0.001 m². All internal
 edges pair in opposite directions. The 59 remaining edges follow the wall,
 shaft and court boundaries. The scene data and collision checks are unchanged.
+
+## P2.5 Materials and detail
+
+![P2.4 on the left and P2.5 on the right in Chrome](city-hall-materials.png)
+
+Each row uses the same 450 × 560 camera for both builds. The first four
+repeat the Blue Fountain, park, oblique and north-up views from P2.4.
+The last three target (0.57, y, −23.7).
+
+| Detail | Camera (m) | Target y (m) | Vertical FOV |
+| --- | --- | ---: | ---: |
+| Shop | (−7, 1.65, −34) | 5 | 68° |
+| Gallery | (−14, 41, −45) | 42 | 56° |
+| Clock | (−10, 51, −39) | 50 | 55° |
+
+The pale diamonds are easiest to read on the oblique view. The main
+roof repeats every 4 m in plan along the ridge axes, so steep pitches
+stretch the pattern. The clock housing has three repeats per face and
+a green tint. The spacing, colors and fixed 10:10 hands are illustrative.
+The shop view shows the new stone joints, glazed fanlight and copper
+edge. The gallery adds copper rails above the pale plaster strips.
+The four courts and the silhouette remain unchanged.
+
+The tower and roof share one 128 × 128 canvas texture (64 KiB RGBA,
+about 85 KiB with mipmaps) and one vertex-colored Lambert material.
+There are no new asset requests. The Vite production JavaScript grew
+from 605.95 to 607.38 kB (156.52 to 157.04 kB gzip) against P2.4
+at `22b5ea6`. Tower geometry grew from 6,932 to 7,297 triangles.
+The roof remains at 101 triangles. Both meshes still draw once each.
+The comparison used Chrome with SwiftShader. Hardware walk timings
+belong to P2.6.

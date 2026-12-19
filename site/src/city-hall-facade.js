@@ -255,7 +255,7 @@ function shaftBay(x, spacing, rectangle, polygon) {
     [frame, 0.28, masonry.stone],
     [opening, 0.28, masonry.trim],
     [opening, 0.035, masonry.wood],
-  ], masonry.shadow);
+  ], masonry.glass);
   rectangle(x - 0.045, 33, 0.09, 3.45, masonry.wood, 0.07);
   rectangle(x - spacing * 0.21, 35.8, spacing * 0.42, 0.09, masonry.wood, 0.07);
 
@@ -282,10 +282,12 @@ function gallery(length, rectangle, polygon) {
     block(polygon, x, 39, 0.46, 0.38, -0.23, 0.23, masonry.stone);
     block(polygon, x, 42.58, 0.52, 0.42, -0.26, 0.26, masonry.trim);
     for (let j = 1; j < 5; j++) {
-      block(polygon, x + span * j / 5, 39.14, 0.07, 0.96, -0.035, 0.035, masonry.wood);
+      block(polygon, x + span * j / 5, 39.14, 0.07, 0.96, -0.035, 0.035, masonry.towerRoof);
     }
   }
   block(polygon, length / 2, 39, length, 0.15, -0.08, 0.08, masonry.stone);
+  block(polygon, length / 2, 39.48, length, 0.07, 0.04, 0.09, masonry.copper);
+  block(polygon, length / 2, 40.24, length, 0.07, -0.11, 0.11, masonry.copper);
   block(polygon, length / 2, 40.1, length, 0.14, -0.1, 0.1, masonry.trim);
 }
 
@@ -301,8 +303,21 @@ function clockFace(length, rectangle, polygon) {
     [circle(1.52), 0.32, masonry.trim],
     [circle(1.48), 0.19, masonry.wood],
   ], masonry.archStone);
-  rectangle(x - 0.09, 51, 0.18, 1.09, masonry.shadow, 0.23);
-  rectangle(x, 50.91, 0.87, 0.18, masonry.shadow, 0.24);
+  // Clockwise turns from noon. Keep the four dials fixed at 10:10.
+  function radial(turn, start, end, width, depth) {
+    const angle = turn * Math.PI * 2;
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    const point = (r, w) => [x + r * sin + w * cos, 51 + r * cos - w * sin];
+    polygon([point(start, -width), point(start, width), point(end, width),
+      point(end, -width)], masonry.shadow, depth);
+  }
+  for (let i = 0; i < 12; i++) {
+    const major = i % 3 === 0;
+    radial(i / 12, major ? 1.07 : 1.16, 1.39, major ? 0.085 : 0.055, 0.22);
+  }
+  radial((10 + 10 / 60) / 12, -0.14, 0.82, 0.085, 0.25);
+  radial(10 / 60, -0.17, 1.09, 0.055, 0.28);
+  polygon(circle(0.13), masonry.copper, 0.31);
 }
 
 export function createTowerGeometry(part) {
@@ -329,6 +344,17 @@ export function createTowerGeometry(part) {
         block(polygon, center, 4.1, length, 0.22, 0, 0.24, masonry.stone);
         block(polygon, center, 12.8, length, 0.4, 0, 0.28, masonry.trim);
         addStorefront(center, 4.12, rectangle, polygon);
+        // Stone courses, glazed fanlight and a copper drip edge above the shop.
+        for (const side of [-1, 1]) {
+          for (let y = 0.68; y < 4.1; y += 0.68) {
+            rectangle(center + side * 2.92 - 0.85, y, 1.7, 0.035, masonry.stone, 0.05);
+          }
+        }
+        polygon(arch(center, 2.47, 3.32, 2.49, 0.87), masonry.glass, 0.08);
+        for (const offset of [-0.82, 0, 0.82]) {
+          rectangle(center + offset - 0.04, 2.47, 0.08, offset ? 0.74 : 0.89, masonry.wood, 0.1);
+        }
+        block(polygon, center, 4.32, length, 0.09, 0, 0.27, masonry.copper);
         windowBank(center, 6.5, 3, rectangle, polygon);
       }
       const spacing = length / 4.8;
@@ -379,6 +405,7 @@ export function createTowerGeometry(part) {
   const positions = [];
   const colors = [];
   const color = new Color();
+  const uv = [];
   const centerX = (corners[0][0] + corners[2][0]) / 2;
   const centerZ = (corners[0][1] + corners[2][1]) / 2;
   function ringAt(height, scale) {
@@ -389,9 +416,17 @@ export function createTowerGeometry(part) {
   let lower = ringAt(38, 1);
   for (const [height, scale, shade] of courses) {
     const upper = ringAt(height, scale);
-    color.set(shade);
+    const tiled = shade === masonry.towerRoof && height >= 49;
+    color.set(tiled ? 0xb6ffe2 : shade);
     for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
+      if (tiled) {
+        const bottom = (lower[i][1] - 49) / 2;
+        const top = (height - 49) / 2;
+        uv.push(0, bottom, 3, bottom, 3, top, 0, bottom, 3, top, 0, top);
+      } else {
+        for (let vertex = 0; vertex < 6; vertex++) uv.push(0.5, 0.5);
+      }
       positions.push(...lower[i], ...lower[next], ...upper[next]);
       positions.push(...lower[i], ...upper[next], ...upper[i]);
     }
@@ -415,5 +450,9 @@ export function createTowerGeometry(part) {
   spire.setAttribute('position', new Float32BufferAttribute(positions, 3));
   spire.setAttribute('color', new Float32BufferAttribute(colors, 3));
   spire.computeVertexNormals();
-  return mergeGeometries([reliefGeometry(faces), spire]);
+  spire.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  const relief = reliefGeometry(faces);
+  const plain = new Float32Array(relief.attributes.position.count * 2).fill(0.5);
+  relief.setAttribute('uv', new Float32BufferAttribute(plain, 2));
+  return mergeGeometries([relief, spire]);
 }

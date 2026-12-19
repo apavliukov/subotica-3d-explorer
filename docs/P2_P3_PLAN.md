@@ -69,6 +69,8 @@ additional triangles. Recheck the tower silhouette against the new roof.
 
 ### P2.5 — Materials and detail · 2–5 h
 
+See the [material comparison and asset sizes](CITY_HALL_MODEL.md#p25-materials-and-detail).
+
 Reuse the P1 palette and shared materials. Prioritize the ceramic roof
 pattern, plaster, stone, metal and glass at walking distance. Add clock
 hands and markings, trim, railings and ceramic accents where visible.

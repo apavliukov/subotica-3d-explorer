@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY_HALL_MAIN_BLOCK, createCityHallFacade, createTowerGeometry } from './city-hall-facade.js';
 import { createLandmarkFacade } from './landmark-facades.js';
 import { addFountains } from './fountains.js';
-import { createSurfaceMaterials, masonry } from './materials.js';
+import { createCityHallMaterial, createSurfaceMaterials, masonry } from './materials.js';
 import { addStreetFurniture } from './street-furniture.js';
 
 export const CITY_HALL = 1180039;
@@ -106,18 +106,19 @@ export function createWorld(data) {
     const geometry = mergeGeometries(contextGeometries);
     scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
   }
+  const cityHallMaterial = createCityHallMaterial();
   for (const part of data.building_parts) {
     const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
     const tower = createTowerGeometry(part);
     const mesh = tower
-      ? new Mesh(tower, new MeshLambertMaterial({ vertexColors: true }))
+      ? new Mesh(tower, cityHallMaterial)
       : new Mesh(buildingGeometry(part), materials);
     mesh.name = `${part.osm_type}/${part.osm_id}`;
     scene.add(mesh);
     if (part.osm_type === 'relation' && part.osm_id === CITY_HALL_MAIN_BLOCK) {
       const facade = createCityHallFacade(part);
       if (facade) scene.add(facade);
-      const roof = createCityHallRoof(part);
+      const roof = createCityHallRoof(part, cityHallMaterial);
       if (roof) scene.add(roof);
     }
   }

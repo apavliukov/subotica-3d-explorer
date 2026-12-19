@@ -3,7 +3,7 @@ import { detailMaterial } from './detail-mesh.js';
 import { masonry } from './materials.js';
 
 // Ring indices follow the retained export of relation 21304032 v3.
-export function createCityHallRoof(part) {
+export function createCityHallRoof(part, material = detailMaterial) {
   const rings = part.geometry.coordinates;
   if (part.osm_version !== 3 || part.height_m.value !== 13.2 ||
       part.geometry.type !== 'Polygon' || rings.length !== 5 ||
@@ -31,11 +31,18 @@ export function createCityHallRoof(part) {
 
   const positions = [];
   const colors = [];
-  function fan(origin, chain, shade = masonry.civicRoof) {
-    const color = new Color(shade);
+  const uv = [];
+  function fan(origin, chain, shade) {
+    const color = new Color(shade ?? 0xffffff);
     for (let k = 1; k < chain.length; k++) {
-      positions.push(...origin, ...chain[k - 1], ...chain[k]);
-      for (let n = 0; n < 3; n++) colors.push(color.r, color.g, color.b);
+      for (const point of [origin, chain[k - 1], chain[k]]) {
+        positions.push(...point);
+        colors.push(color.r, color.g, color.b);
+        // Project in the ridge frame so the pattern continues across valley seams.
+        const [x, , z] = point;
+        if (shade) uv.push(0.5, 0.5);
+        else uv.push((0.808 * x - 0.589 * z) / 4, (0.589 * x + 0.808 * z) / 4);
+      }
     }
   }
 
@@ -85,8 +92,9 @@ export function createCityHallRoof(part) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   geometry.computeVertexNormals();
-  const mesh = new Mesh(geometry, detailMaterial);
+  const mesh = new Mesh(geometry, material);
   mesh.name = 'City Hall roof';
   return mesh;
 }
