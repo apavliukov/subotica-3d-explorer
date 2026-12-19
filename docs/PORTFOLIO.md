@@ -97,6 +97,34 @@ Startup totaled 205,897 gzip bytes. The busiest view submitted 54,977
 triangles in 33 calls. These captures preserve the baseline for the
 [P2.8 roof and facade corrections](CITY_HALL_MODEL.md#p28-reference-notes).
 
+### P2.8 camera review
+
+The three views repeat the [P2.7 camera settings](#capture-settings-and-sign-off).
+See the [five reference notes](CITY_HALL_MODEL.md#p28-reference-notes)
+and [performance check](PERFORMANCE.md#p28-city-hall-check).
+
+![Blue Fountain view with a scalloped entrance and a pointed turret to its right](portfolio/p2.8-blue.png)
+
+**Blue Fountain.** The small turret clears the entrance crest and stays
+separate from the corner pavilion. Pale edging follows the stepped curves.
+The rounded shoulders above the clocks flow into the [continuous copper spire](portfolio/p2.8-spire.png).
+
+| Entrance turret | Clock tower |
+| --- | --- |
+| ![Rectangular turret with four slopes and arched dormers](portfolio/p2.8-turret.png) | ![Octagonal gallery, red bays, copper hood and clock faces](portfolio/p2.8-clock.png) |
+| From (−58, 10, −21) toward (−24, 18, −9), 44° | From (−28, 47, −32) toward (0.57, 47, −23.7), 42° |
+
+![View from the park with a white and green band above plain terracotta](portfolio/p2.8-park.png)
+
+**Park.** The lattice follows the long ridge and leaves the lower slope
+plain. The near roof still hides the lower clock tower.
+
+![Raised view of the four courts and the caps along the north frontage](portfolio/p2.8-raised.png)
+
+**Raised 45°.** The hipped corners, pale entrance roof and lanterns are
+visible together. All four courts remain open. Tile spacing varies where
+the slopes change direction. The junctions and finial heights are estimates.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See the [retained extract and import instructions](survey/README.md).

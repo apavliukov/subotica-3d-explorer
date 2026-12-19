@@ -180,3 +180,30 @@ ornament near the tips of the caps. Preserve the distinct pale patterned
 entrance roof. Treat new heights and hidden junctions as visual estimates.
 Keep these details within the existing building model and preserve the
 source geometry and survey register.
+
+### P2.8 implementation
+
+The [roof mesh](../site/src/city-hall-roof.js) keeps the mapped eaves.
+The first 203 triangles form the continuous surface including the scalloped
+24 m crest and two 22 m hips. The topology test checks this section against
+the outer ring and four courts. The remaining triangles add relief and
+overlapping caps. The turret axis is 15 m right of the local origin toward
+the west wing. Its tip reaches 28.3 m. The side lanterns and turret share a profile builder with separate
+side counts and depth ratios.
+
+Two additional user photos in the same directory resolve the tower forms.
+`20-41-36` shows the rectangular entrance turret, four roof slopes and
+arched dormers. The model uses a 0.9 depth-to-width ratio. In `20-46-08`
+the square clock shaft transitions to a gallery around a red core.
+The model clips the corners to form eight faces. Above the shallow canopy
+come the red window bays, curved copper hood and three rows of vent arches.
+Each row has three arches on each broad face and two on each bevel.
+Only the broad faces carry dials. The clock housing uses plain copper.
+
+On typical slopes the tile map repeats every 4 m along the dominant
+horizontal contour axis. Height below the ridge controls ornament depth.
+The entrance uses a denser pale section of the same map. The clock skirt
+and shoulders use additional copper courses around the original shaft.
+The [camera review](PORTFOLIO.md#p28-camera-review) shows the result.
+All new dimensions are visual estimates. OSM geometry, the 76 m tip,
+collision boundaries and survey records are unchanged.

@@ -21,14 +21,25 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 13. **Done · P1.5.** [Chrome and Firefox met the P0 route budgets](PERFORMANCE.md#p15-textured-walk) on Intel UHD 620. Chrome reached the 33.3 ms p95 limit twice. The [portfolio](PORTFOLIO.md#stages-four-to-six) pairs both views with P0.6.
 14. **Done · P2.1–P2.5.** The [City Hall model](CITY_HALL_MODEL.md) uses procedural geometry for the tower and the pitched roof around the four courtyards.
 15. **Done · P2.6–P2.7.** The [hardware walks](PERFORMANCE.md#p26-city-hall-integration) met the required budgets. [Stage six](PORTFOLIO.md#stage-six-camera-review) records the baseline views for P2.8 and remaining approximations.
+16. **Done · P2.8.** The [three camera comparisons](PORTFOLIO.md#p28-camera-review) and [performance check](PERFORMANCE.md#p28-city-hall-check) cover the revised City Hall roof.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
 ### New session
 
-Start [P2.8](P2_P3_PLAN.md#p28--architectural-fidelity-pass) before the National Theatre.
+Start [P3.1](P2_P3_PLAN.md#p31--national-theatre-height-and-volumes).
+Check the National Theatre volumes against the New Fountain and oblique views.
+The current 9 m fallback is an estimate.
 
-> Read the [five reference notes](CITY_HALL_MODEL.md#p28-reference-notes) and use the local photos in `build/fieldwork/city-hall-review/p2.8/`. Correct the north entrance turret, scalloped gable, corner roofs, ridge ornament and clock roof in one procedural pass. Compare the three specified cameras against P2.7, then move to P3.1.
+### Optional City Hall follow-up
+
+Keep P3.1 next. Revisit the facades only if time and tokens permit.
+
+- [ ] Compare the [P2.8 views](PORTFOLIO.md#p28-camera-review) with the
+  [reference photos](CITY_HALL_MODEL.md#p28-reference-notes). Record any
+  remaining differences in bay proportions, windows and entrances by facade.
+- [ ] Correct the most visible discrepancies supported by the photos and
+  compare the affected views again using the same cameras.
 
 ## When to switch
 

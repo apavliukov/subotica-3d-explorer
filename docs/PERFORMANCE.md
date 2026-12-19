@@ -190,3 +190,23 @@ After `make import` and installing site dependencies, run
 boundaries, both north facade stops on the P0 route and the 0.3 m
 player clearance at the tower storefront. Local browser logs and
 captures are in `build/p2.6/`.
+
+## P2.8 City Hall check
+
+The Vite production build ran in Chrome 159 on Intel UHD 620 with Vulkan
+at 1280 × 720 and DPR 1. The first P2.8 model averaged 57.2 FPS
+with a 16.8 ms p95. After the tower corrections, the standard four 15 s
+legs reached both facade stops at 52.1 FPS and 33.3 ms p95, exactly at
+the frame interval limit. Median cold load was 764 ms. Idle rendered
+zero frames. These single runs do not isolate the cause of the change.
+Repeat the full browser comparison after P3.
+
+| Metric | P2.6 | P2.8 |
+| --- | ---: | ---: |
+| Walking calls / submitted triangles | 30 / 54,660 | 30 / 57,775 |
+| Overhead calls / submitted triangles | 33 / 54,977 | 33 / 58,092 |
+| Startup gzip bytes | 205,897 | 207,369 |
+| Procedural texture memory with mipmaps | 0.29 MiB | 0.29 MiB |
+
+Counts include instances. The roof grew from 101 to 1,488 triangles and
+the tower from 7,297 to 9,025. Both share the existing 128 × 128 map.

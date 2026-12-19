@@ -1,4 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
+import { arch, reliefGeometry } from './facade-relief.js';
 import { detailMaterial } from './detail-mesh.js';
 import { masonry } from './materials.js';
 
@@ -32,32 +33,55 @@ export function createCityHallRoof(part, material = detailMaterial) {
   const positions = [];
   const colors = [];
   const uv = [];
-  function fan(origin, chain, shade) {
-    const color = new Color(shade ?? 0xffffff);
+  function fan(origin, chain, shade, pale = false, cap = false) {
+    const color = new Color(shade ?? (pale ? '#fff4d6' : 0xffffff));
     for (let k = 1; k < chain.length; k++) {
-      for (const point of [origin, chain[k - 1], chain[k]]) {
+      const triangle = [origin, chain[k - 1], chain[k]];
+      const local = triangle.map(([x, y, z]) => [0.808 * x - 0.589 * z, y, 0.589 * x + 0.808 * z]);
+      // Use the dominant horizontal contour axis. Height measures drop from the ridge.
+      const [[u, y, v], [r, h, t], [l, j, m]] = local;
+      const du = (r - u) * (j - y) - (l - u) * (h - y);
+      const dv = (t - v) * (j - y) - (m - v) * (h - y);
+      const peak = Math.max(20, y, h, j);
+      const axis = Math.abs(du) > Math.abs(dv) ? 0 : 2;
+      for (const [index, point] of triangle.entries()) {
         positions.push(...point);
         colors.push(color.r, color.g, color.b);
-        // Project in the ridge frame so the pattern continues across valley seams.
-        const [x, , z] = point;
         if (shade) uv.push(0.5, 0.5);
-        else uv.push((0.808 * x - 0.589 * z) / 4, (0.589 * x + 0.808 * z) / 4);
+        else if (pale) uv.push(local[index][0] / 3, 0.98 + (local[index][2] + 12.8) / 48);
+        else if (cap) uv.push(local[index][axis] / 2.2, 0.98 - (26.5 - point[1]) / 7.6);
+        else uv.push(local[index][axis] / 4, 0.98 - (peak - point[1]) / (peak - 13.2) * 0.94);
       }
     }
   }
 
-  function gable(index, peakHeight, end) {
-    const start = wall[index];
-    const finish = wall[(index + 1) % (wall.length - 1)];
-    const peak = [(start[0] + finish[0]) / 2, peakHeight, (start[2] + finish[2]) / 2];
-    const inset = [peak[0], peakHeight - 0.65, peak[2]];
-    fan(inset, [finish, peak, start], masonry.trim);
-    fan(inset, [start, finish], masonry.civicWall);
+  function hip(index, u, end) {
+    const start = wall[index], finish = wall[index + 1];
+    const peak = ridge(u, -22, 22);
+    fan(peak, [start, finish]);
     fan(end, [start, peak, finish]);
+    return peak;
   }
-  gable(34, 20, a);
-  gable(24, 24, c);
-  gable(13, 20, e);
+  const corners = [hip(34, -46, a), hip(13, 45, e)];
+
+  // Rounded shoulders and central niche, mirrored about the entrance.
+  const start = wall[24], finish = wall[25];
+  const facade = (x, y) => [start[0] + (finish[0] - start[0]) * x, y,
+    start[2] + (finish[2] - start[2]) * x];
+  const half = [[0, 13.2], [0.025, 14.6], [0.07, 15.5], [0.13, 16],
+    [0.16, 16.1], [0.18, 17.4], [0.22, 18.3], [0.28, 18.8], [0.32, 18.9],
+    [0.34, 20.1], [0.38, 21], [0.405, 21.2], [0.42, 22.5], [0.45, 23.5]];
+  const outline = [...half, [0.5, 24], ...half.toReversed().map(([x, y]) => [1 - x, y])];
+  const edge = outline.map(([x, y]) => facade(x, y));
+  const inner = outline.map(([x, y]) => facade(0.5 + (x - 0.5) * 0.95, 13.2 + (y - 13.2) * 0.95));
+  inner[0] = start;
+  inner[inner.length - 1] = finish;
+  for (let k = 1; k < edge.length; k++) {
+    if (k < edge.length - 1) fan(inner[k - 1], [inner[k], edge[k]], masonry.trim);
+    if (k > 1) fan(inner[k - 1], [edge[k], edge[k - 1]], masonry.trim);
+  }
+  fan(facade(0.5, 14), [...inner.toReversed(), finish], masonry.civicWall);
+  fan(c, edge, undefined, true);
   fan(a, [wall[29], ...wall.slice(30, 35)]);
   fan(b, [...wall.slice(26, 30), a]);
   fan(c, [wall[25], wall[26], b]);
@@ -89,10 +113,102 @@ export function createCityHallRoof(part, material = detailMaterial) {
   fan(j, [east[6], east[7], i]);
   fan(m, [e, ...east.slice(1, 7), j]);
 
+  const surfaceVertices = positions.length / 3;
+  // Profiles use height and circumradius in metres. Half-step rotation puts
+  // a flat face toward the fountain. Decreasing angles keep normals outward.
+  function profile([x, , z], sides, courses, depthRatio = 1) {
+    let previous;
+    for (const [height, radius, shade] of courses) {
+      const ring = Array.from({ length: sides }, (_, k) => {
+        const angle = -Math.PI / 2 - (k - 0.5) * 2 * Math.PI / sides;
+        const [dx, y, dz] = ridge(radius * Math.cos(angle), radius * depthRatio * Math.sin(angle), height);
+        return [x + dx, y, z + dz];
+      });
+      if (previous) {
+        for (let k = 0; k < sides; k++) {
+          const next = (k + 1) % sides;
+          fan(previous[k], [previous[next], ring[next], ring[k]], shade, false, true);
+          if (!shade) {
+            // Narrow ceramic ribs follow the break in pitch.
+            const rib = (points, neighbor) => {
+              const [u, y, v] = points[k];
+              const dx = points[neighbor][0] - u, dz = points[neighbor][2] - v;
+              const t = 0.09 / Math.hypot(dx, dz);
+              return [u + dx * t, y + 0.055, v + dz * t];
+            };
+            const prev = (k + sides - 1) % sides;
+            const low = rib(previous, next);
+            const high = rib(ring, next);
+            const top = ring[k].with(1, height + 0.065);
+            const bottom = previous[k].with(1, previous[k][1] + 0.065);
+            fan(bottom, [low, high, top, rib(ring, prev), rib(previous, prev)], masonry.trim);
+          }
+        }
+      }
+      if (!previous) fan([x, height, z], [ring[0], ...ring.toReversed()], masonry.shadow);
+      previous = ring;
+    }
+    return previous.map(([u, , v]) => [u, v]);
+  }
+  function finial(center, base, scale) {
+    profile(center, 8, [[-0.1, 0.16], [0.4, 0.12], [0.6, 0.36], [0.9, 0.36],
+      [1.1, 0.12], [2, 0.01]].map(([y, r]) => [base + y * scale, r * scale, masonry.stone]));
+  }
+  for (const corner of corners) finial(corner, 22, 0.85);
+  for (const center of [w, m]) {
+    profile(center, 8, [[17, 1.6], [21, 1.6, masonry.copper], [22, 1.4, masonry.shadow],
+      [22.2, 1.9, masonry.copper], [24.6, 0.15, masonry.copper]]);
+    finial(center, 24.6, 0.55);
+  }
+  const turret = ridge(-15, -21);
+  // The entrance bay is rectangular. Its four hips meet under the ball.
+  const turretWalls = profile(turret, 4, [
+    [12.6, 4.25], [13.1, 4.65, masonry.stone], [18.6, 4.65, masonry.civicWall],
+  ], 0.9);
+  profile(turret, 4, [
+    [18.6, 4.65], [19, 4.95, masonry.trim], [19.35, 5.2, masonry.wood],
+    [20.5, 4.15], [26.5, 0.13],
+  ], 0.9);
+  finial(turret, 26.5, 0.9);
+
+  const openings = reliefGeometry([
+    [[start[0], start[2]], [finish[0], finish[2]], (length, rect, polygon) => {
+      const x = length / 2;
+      polygon(arch(x, 19.5, 3.2, 21, 1.65), masonry.trim, 0.08);
+      polygon(arch(x, 19.85, 2.5, 21, 1.28), masonry.shadow, 0.1);
+      for (let n = -4; n <= 4; n++) {
+        polygon(arch(x + n * 1.1, 16, 0.8, 17.3, 0.45), masonry.glass, 0.08);
+      }
+    }],
+    ...turretWalls.map((point, i) => [
+      point, turretWalls[(i + 1) % 4], (length, rect, polygon) => {
+        const center = length / 2;
+        for (const offset of [-1.3, 0, 1.3]) {
+          const x = center + offset;
+          polygon(arch(x, 14.8, 1.24, 17, 0.78), masonry.trim, 0.04);
+          polygon(arch(x, 15, 0.93, 17, 0.55), masonry.glass, 0.06);
+        }
+        // Small curved dormer in the flared foot of the pyramid.
+        const dormer = arch(center, 19, 3.4, 19.44, 1.25);
+        for (let j = 1; j < dormer.length; j++) {
+          const a = dormer[j - 1], b = dormer[j];
+          polygon([[...a, -0.8], [...b, -0.8], [...b, 0.42], [...a, 0.42]], masonry.wood);
+        }
+        polygon(dormer, masonry.trim, 0.42);
+        polygon(arch(center, 19, 3, 19.4, 1.09), masonry.civicWall, 0.45);
+        polygon(arch(center, 19, 1.44, 19.25, 0.54), masonry.shadow, 0.48);
+      },
+    ]),
+  ]);
+  positions.push(...openings.attributes.position.array);
+  colors.push(...openings.attributes.color.array);
+  while (uv.length < positions.length / 3 * 2) uv.push(0.5, 0.5);
+
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.userData.surfaceVertices = surfaceVertices;
   geometry.computeVertexNormals();
   const mesh = new Mesh(geometry, material);
   mesh.name = 'City Hall roof';

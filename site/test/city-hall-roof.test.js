@@ -7,8 +7,9 @@ import { createCityHallRoof } from '../src/city-hall-roof.js';
 test('roof meets the shaft and all five eave rings without gaps or folded slopes', () => {
   const part = scene.building_parts.find(p => p.osm_id === 21304032);
   const rings = structuredClone(part.geometry.coordinates);
-  const positions = createCityHallRoof(part).geometry.attributes.position.array;
-  assert.ok(positions.length / 9 <= 12000);
+  const { attributes, userData } = createCityHallRoof(part).geometry;
+  const positions = attributes.position.array.subarray(0, userData.surfaceVertices * 3);
+  assert.ok(attributes.position.count / 3 <= 12000);
   const edges = new Set();
   let area = 0;
   for (let i = 0; i < positions.length; i += 9) {
@@ -46,7 +47,37 @@ test('roof meets the shaft and all five eave rings without gaps or folded slopes
   assert.deepEqual(part.geometry.coordinates, rings);
 });
 
-test('ceramic mapping covers both roofs and leaves relief faces untiled', () => {
+function pointsAt(position, height) {
+  const points = new Set();
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) === Math.fround(height)) points.add([position.getX(i), position.getZ(i)].join());
+  }
+  return points.size;
+}
+
+test('the gallery roof, copper hood and clock housing have eight sides', () => {
+  const tower = createTowerGeometry(scene.building_parts.find(p => p.osm_id === 21304031));
+  for (const height of [43.27, 46.43, 52.75]) {
+    assert.equal(pointsAt(tower.attributes.position, height), 8);
+  }
+});
+
+test('the entrance turret stands right of the crest and below the clock gallery', () => {
+  const part = scene.building_parts.find(p => p.osm_id === 21304032);
+  const { attributes: { position }, userData } = createCityHallRoof(part).geometry;
+  // Four wall corners and four hips above the flared skirt.
+  assert.equal(pointsAt(position, 13.1), 4);
+  assert.equal(pointsAt(position, 20.5), 4);
+  const heights = position.array.filter((_, i) => i % 3 === 1);
+  assert.equal(Math.max(...heights.slice(0, userData.surfaceVertices)), 24);
+  const tip = Math.max(...heights);
+  assert.ok(tip > 26 && tip < 29);
+  const i = heights.indexOf(tip);
+  const u = 0.808 * position.getX(i) - 0.589 * position.getZ(i);
+  assert.ok(u < -12 && u > -21);
+});
+
+test('ceramic mapping stays on the roof and leaves the copper clock housing plain', () => {
   const tower = createTowerGeometry(scene.building_parts.find(p => p.osm_id === 21304031));
   const roof = createCityHallRoof(scene.building_parts.find(p => p.osm_id === 21304032));
   for (const geometry of [tower, roof.geometry]) {
@@ -61,7 +92,8 @@ test('ceramic mapping covers both roofs and leaves relief faces untiled', () => 
       assert.ok(Math.abs((c - a) * (f - b) - (d - b) * (e - a)) > 1e-8);
       tiled++;
     }
-    assert.ok(tiled > 0 && tiled < position.count / 3);
+    if (geometry === tower) assert.equal(tiled, 0);
+    else assert.ok(tiled > 0 && tiled < position.count / 3);
   }
   tower.computeBoundingBox();
   assert.equal(tower.boundingBox.max.y, 76);

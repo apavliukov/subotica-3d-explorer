@@ -274,8 +274,9 @@ function shaftBay(x, spacing, rectangle, polygon) {
 }
 
 function gallery(length, rectangle, polygon) {
-  const span = length / 6;
-  for (let i = 0; i < 6; i++) {
+  const bays = Math.round(length / 1.6);
+  const span = length / bays;
+  for (let i = 0; i < bays; i++) {
     const x = i * span;
     // Each corner post belongs to the face starting at that corner.
     block(polygon, x, 39, 0.34, 4, -0.17, 0.17, masonry.wood);
@@ -289,6 +290,33 @@ function gallery(length, rectangle, polygon) {
   block(polygon, length / 2, 39.48, length, 0.07, 0.04, 0.09, masonry.copper);
   block(polygon, length / 2, 40.24, length, 0.07, -0.11, 0.11, masonry.copper);
   block(polygon, length / 2, 40.1, length, 0.14, -0.1, 0.1, masonry.trim);
+}
+
+function galleryWindow(length, rectangle, polygon) {
+  const x = length / 2;
+  // Red arched wall projects through the lower edge of the copper hood.
+  profile(polygon, arch(x, 44, 2.86, 45.1, 1.28), 0, [
+    [arch(x, 44, 2.86, 45.1, 1.28), 0.62, masonry.wood],
+    [arch(x, 44, 2.59, 45.08, 1.12), 0.68, masonry.copper],
+  ], masonry.civicWall);
+  polygon(arch(x, 44.1, 1.55, 45, 0.7), masonry.trim, 0.7);
+  for (const side of [-1, 1]) {
+    rectangle(x + side * 0.32 - 0.23, 44.13, 0.46, 0.8, masonry.shadow, 0.72);
+  }
+}
+
+function ventBand(count) {
+  return (length, rectangle, polygon) => {
+    const span = length / count;
+    for (let row = 0; row < 3; row++) {
+      const base = 47.2 + row * 0.57;
+      rectangle(0, base, length, 0.07, masonry.wood, 0.06);
+      for (let i = 0; i < count; i++) {
+        const x = (i + 0.5) * span;
+        polygon(arch(x, base + 0.1, span * 0.79, base + 0.18, 0.31), masonry.shadow, 0.035);
+      }
+    }
+  };
 }
 
 function clockFace(length, rectangle, polygon) {
@@ -373,27 +401,44 @@ export function createTowerGeometry(part) {
     [38.55, 1.16, masonry.shadow],
     [38.86, 1.16, masonry.trim],
     [39, 1.16, masonry.stone],
-    [39, 0.62, masonry.plinth],
-    [43, 0.62, masonry.shadow],
-    [43, 1.14, masonry.wood],
-    [43.32, 1.14, masonry.civicWall],
-    [43.32, 1.18, masonry.shadow],
-    [43.54, 1.18, masonry.copper],
-    [43.88, 1.08, masonry.copper],
-    [45, 0.92, masonry.copper],
-    [46.35, 0.83, masonry.copper],
-    [47.7, 0.8, masonry.copper],
-    [48, 0.84, masonry.towerRoof],
-    [48, 0.88, masonry.shadow],
-    [48.6, 0.88, masonry.towerRoof],
-    [49, 0.8, masonry.towerRoof],
-    [53, 0.8, masonry.towerRoof],
-    [53.55, 0.79, masonry.towerRoof],
-    [54.2, 0.73, masonry.towerRoof],
-    [55.5, 0.56, masonry.towerRoof],
-    [56.6, 0.48, masonry.copper],
-    [58, 0.42, masonry.copper],
-    [62, 0.29, masonry.copper],
+    [39, 0.66, masonry.plinth],
+    [43, 0.66, masonry.civicWall],
+    [43, 1.19, masonry.wood],
+    [43.14, 1.19, masonry.shadow],
+    [43.27, 1.08, masonry.wood],
+    [43.6, 0.94, masonry.wood],
+    [44, 0.83, masonry.wood],
+    [45.18, 0.83, masonry.civicWall],
+    [45.18, 0.95, masonry.shadow],
+    [45.32, 0.95, masonry.copper],
+    [45.6, 0.91, masonry.copper],
+    [46.43, 0.89, masonry.copper],
+    [46.72, 0.87, masonry.copper],
+    [46.95, 0.82, masonry.copper],
+    [47.2, 0.75, masonry.copper],
+    [48.91, 0.75, '#534d41'],
+    [48.91, 0.84, masonry.shadow],
+    [49.05, 0.84, masonry.copper],
+    [49.42, 0.79, masonry.copper],
+    [49.88, 0.77, masonry.copper],
+    [51.65, 0.77, masonry.copper],
+    // The clock shoulders flow directly into the taper of the copper spire.
+    [52.25, 0.76, masonry.copper],
+    [52.75, 0.735, masonry.copper],
+    [53.1, 0.70, masonry.copper],
+    [53.4, 0.655, masonry.copper],
+    [53.7, 0.60, masonry.copper],
+    [54, 0.55, masonry.copper],
+    [54.3, 0.51, masonry.copper],
+    [54.6, 0.477, masonry.copper],
+    [54.9, 0.451, masonry.copper],
+    [55.2, 0.431, masonry.copper],
+    [55.6, 0.412, masonry.copper],
+    [56, 0.398, masonry.copper],
+    [56.6, 0.382, masonry.copper],
+    [57.4, 0.363, masonry.copper],
+    [59, 0.328, masonry.copper],
+    [62, 0.264, masonry.copper],
     [66, 0.18, masonry.copper],
     [66.35, 0.2, masonry.wood],
     [67, 0.12, masonry.shadow],
@@ -405,38 +450,45 @@ export function createTowerGeometry(part) {
   const positions = [];
   const colors = [];
   const color = new Color();
-  const uv = [];
   const centerX = (corners[0][0] + corners[2][0]) / 2;
   const centerZ = (corners[0][1] + corners[2][1]) / 2;
+  // Clip each corner over the projecting stone cornice. Even edges follow
+  // the four shaft walls and odd edges are the narrower diagonal faces.
   function ringAt(height, scale) {
-    return corners.map(([x, z]) => [
-      centerX + (x - centerX) * scale, height, centerZ + (z - centerZ) * scale,
-    ]);
+    const cut = Math.min(0.2, Math.max(0, height - 38) * 0.2);
+    return corners.flatMap(([x, z], i) => {
+      const [u, v] = corners[(i + 1) % 4];
+      return [cut, 1 - cut].map(t => [
+        centerX + (x + (u - x) * t - centerX) * scale, height,
+        centerZ + (z + (v - z) * t - centerZ) * scale,
+      ]);
+    });
   }
   let lower = ringAt(38, 1);
   for (const [height, scale, shade] of courses) {
     const upper = ringAt(height, scale);
-    const tiled = shade === masonry.towerRoof && height >= 49;
-    color.set(tiled ? 0xb6ffe2 : shade);
-    for (let i = 0; i < 4; i++) {
-      const next = (i + 1) % 4;
-      if (tiled) {
-        const bottom = (lower[i][1] - 49) / 2;
-        const top = (height - 49) / 2;
-        uv.push(0, bottom, 3, bottom, 3, top, 0, bottom, 3, top, 0, top);
-      } else {
-        for (let vertex = 0; vertex < 6; vertex++) uv.push(0.5, 0.5);
-      }
-      positions.push(...lower[i], ...lower[next], ...upper[next]);
-      positions.push(...lower[i], ...upper[next], ...upper[i]);
+    color.set(shade);
+    for (let i = 0; i < upper.length; i++) {
+      const next = (i + 1) % upper.length;
+      // At the square base the short sides collapse to a single point.
+      if (i % 2 === 0 || lower[i][1] > 38) positions.push(...lower[i], ...lower[next], ...upper[next]);
+      if (i % 2 === 0 || height > 38) positions.push(...lower[i], ...upper[next], ...upper[i]);
     }
     while (colors.length < positions.length) colors.push(color.r, color.g, color.b);
     lower = upper;
   }
 
-  for (const [scale, draw] of [[1.08, gallery], [0.8, clockFace]]) {
-    const outline = ringAt(0, scale).map(([x, , z]) => [x, z]);
-    outline.forEach((start, i) => faces.push([start, outline[(i + 1) % 4], draw]));
+  for (const [scale, broad, narrow] of [
+    [1.08, gallery, gallery],
+    [0.83, galleryWindow],
+    [0.75, ventBand(3), ventBand(2)],
+    [0.77, clockFace],
+  ]) {
+    const outline = ringAt(39, scale).map(([x, , z]) => [x, z]);
+    outline.forEach((start, i) => {
+      const draw = i % 2 === 0 ? broad : narrow;
+      if (draw) faces.push([start, outline[(i + 1) % outline.length], draw]);
+    });
   }
   const axis = [corners[3], corners[0]].map(([x, z], i) => [
     (x + corners[2 - i][0]) / 2, (z + corners[2 - i][1]) / 2,
@@ -450,9 +502,9 @@ export function createTowerGeometry(part) {
   spire.setAttribute('position', new Float32BufferAttribute(positions, 3));
   spire.setAttribute('color', new Float32BufferAttribute(colors, 3));
   spire.computeVertexNormals();
-  spire.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  const relief = reliefGeometry(faces);
-  const plain = new Float32Array(relief.attributes.position.count * 2).fill(0.5);
-  relief.setAttribute('uv', new Float32BufferAttribute(plain, 2));
-  return mergeGeometries([relief, spire]);
+  const tower = mergeGeometries([reliefGeometry(faces), spire]);
+  // Sample the neutral swatch of the shared roof material on all metalwork.
+  const plain = new Float32Array(tower.attributes.position.count * 2).fill(0.5);
+  tower.setAttribute('uv', new Float32BufferAttribute(plain, 2));
+  return tower;
 }

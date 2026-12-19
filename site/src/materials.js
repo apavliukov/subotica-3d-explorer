@@ -102,7 +102,7 @@ export function createFountainCeramic() {
   return new MeshLambertMaterial({ color: '#465ea9', map });
 }
 
-// One repeat covers 16 staggered courses. The white center of the diamond
+// One repeat covers 16 staggered courses. The white swatch
 // leaves the vertex colors of untiled faces unchanged at UV (0.5, 0.5).
 export function createCityHallMaterial() {
   const canvas = document.createElement('canvas');
@@ -113,11 +113,13 @@ export function createCityHallMaterial() {
   for (let row = 0; row < 16; row++) {
     for (let col = -1; col < 16; col++) {
       const x = col * 8 + (row % 2) * 4;
-      const distance = Math.abs(x + 4 - 64) + Math.abs(row * 8 + 4 - 64);
-      const base = (row + col) % 3 ? masonry.civicRoof : masonry.wood;
-      context.fillStyle = distance <= 8 ? '#ffffff'
-        : distance <= 16 ? masonry.towerRoof
-        : distance <= 24 ? masonry.trim : base;
+      // Interlocking diamonds taper to isolated points below the ridge.
+      const dx = Math.abs((x + 4) % 64 - 32) / 8;
+      const diamond = dx + Math.abs(row - 3);
+      const base = (row + col) % 3 ? '#a15a46' : '#92513e';
+      context.fillStyle = row === 0 || Math.abs(diamond - 4) <= 0.5 ? '#fff6dc'
+        : diamond <= 1.5 || (row === 6 && dx <= 1) ? '#356c53'
+        : diamond <= 2.5 ? masonry.trim : base;
       context.fillRect(x, row * 8, 7.5, 7.5);
     }
   }
