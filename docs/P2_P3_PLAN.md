@@ -157,13 +157,36 @@ cost, and disable automatic retries. No runtime API dependency.
 
 ## P3 — Surrounding buildings
 
+Use P2.8 (`8178fa8`) as the visual baseline. P2.6 remains the last
+[hardware measurement](PERFORMANCE.md#p26-city-hall-integration).
+Keep the optional City Hall facade review and P2.B off the critical path.
+
+### Delivery order
+
+| Step | Deliverable | Ready to move on when |
+|---|---|---|
+| P3.1a | Theatre baseline and photo comparison | Two reproducible cameras, mapped facade segments and evidence gaps for each volume are recorded. |
+| P3.1b | Theatre height decision | Each proposed roof height has a source, datum and uncertainty. Keep the fallback for unsupported changes and list the measurement needed. |
+| P3.1c | Theatre implementation if supported | Tests cover the affected roof and facade extents. Paired views and the overhead check pass. Skip geometry changes if the evidence is insufficient. |
+| P3.2a | Library comparison | Repeat the same evidence and geometry checks using the square and oblique views. |
+| P3.2b | Square frontage queue | Identify visible objects by type, ID and version. Rank skyline errors ahead of surface detail. |
+| P3.3a | Full inventory audit and effort estimate | Reconcile 78 selected and 19 excluded objects. Give each selected object a disposition, evidence reference or gap, and street batch. |
+| P3.3b | Street batches | Record changed IDs, paired views and outstanding observations per batch. Recheck the walking route after each geometry change. |
+| P3.3c | Phase review | Publish the comparison and open issues in the project docs. Record both browser runs and any regressions against the [walk budgets](PERFORMANCE.md). |
+
+For each implementation batch, run the site tests and production build.
+If import logic or data changes, also repeat the snapshot and reproducibility
+checks. Verify that City Hall and unrelated buildings retain their geometry.
+Record progress in [Workflow](WORKFLOW.md) so the next session can resume
+at the first open step.
+
 ### P3.1 — National Theatre height and volumes
 
 The first reported discrepancy is the theatre at Корзо 2, survey ref 16,
 `way/77810121` v15. P1.5 uses one estimated 9 m fallback. The register has
 no observed level count. The correct height remains open.
 
-1. Capture the P1.5 view across the New Fountain and an oblique side view.
+1. Capture the P2.8 walk from the P1.5 view across the New Fountain and an oblique side view.
    Compare [frames 046, 048 and 049](WALK.md#p13-theatre-and-library-facades)
    with the roofline and neighboring buildings.
 2. Check the historic frontage, portico, glazed return and newer volume

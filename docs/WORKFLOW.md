@@ -27,7 +27,7 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 
 ### New session
 
-Start [P3.1](P2_P3_PLAN.md#p31--national-theatre-height-and-volumes).
+Start P3.1a in the [P3 delivery order](P2_P3_PLAN.md#delivery-order).
 Check the National Theatre volumes against the New Fountain and oblique views.
 The current 9 m fallback is an estimate.
 
