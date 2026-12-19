@@ -58,3 +58,55 @@ public release check.
   seconds. Walking targets are at least 30 FPS with a 95th-percentile frame
   interval at or below 33.3 ms. Draw-call and triangle budgets are 100 and
   100,000 per frame.
+
+## P1.2 facade pilot
+
+Use the optimized P0.6 results above for comparison. The production build
+serves the same scene JSON (SHA-256
+`d192af4694ef2aedbc2c6f328247494f363eae9f3e06f7cec746802cc4eea59a`).
+The north facade adds one mesh with 1,752 triangles. The two procedural
+paving patterns use the existing surface meshes and require no network
+requests. The P0 startup response totaled 193,912 gzip bytes, compared with
+195,683 bytes for this pilot.
+
+The pilot uses the same 1280 × 720 viewport, 10 Mbps local transfer cap
+and four 15-second walking segments on the Intel UHD 620 laptop.
+
+| Browser | Cold load, median P0 → P1.2 | Mean FPS P0 → P1.2 | Walking p95 P0 → P1.2 | Peak walking draw calls P0 → P1.2 | Peak walking triangles P0 → P1.2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Firefox 156.0 | 600 → 670 ms | 57.8 → 57.7 | 17.2 → 17.2 ms | 17 → 18 | 5,834 → 7,586 |
+
+Firefox rendered no frames during the two-second idle sample. Pointer
+release, reset, overhead view, resize and return to street view passed.
+
+### Chrome pointer lock and repeat run
+
+On the shared Xwayland desktop, the native active window switched away from
+the benchmark window while Playwright still reported page focus. With focus
+emulation disabled, Chrome reported that the page lacked focus. In the
+interrupted runs, Chrome released the pointer without an application call to
+release it. The Start walking button also emitted a DOM blur when it was
+hidden after capture, including on successful runs.
+
+Both full routes passed on an isolated Xvfb display. Chrome 159.0.8154.112
+held native pointer lock through all four walking segments. The WebGL
+renderer reported Intel UHD Graphics 620 through ANGLE/Vulkan. The original
+P0.6 Chrome measurements above used Xwayland and ANGLE/OpenGL. The isolated
+comparison uses the optimized P0.6 build and P1.2 with the same browser and
+backend.
+
+| Measurement | P0.6 Chrome, isolated | P1.2 Chrome, isolated |
+| --- | ---: | ---: |
+| Cold load, median of three | 590 ms | 661 ms |
+| Compressed startup | 193,912 bytes | 195,683 bytes |
+| Walking, mean FPS | 51.1 | 56.2 |
+| Walking, 95th-percentile frame interval | 33.4 ms | 16.8 ms |
+| Peak walking draw calls | 17 | 18 |
+| Overhead draw calls per render | 18 | 19 |
+| Peak walking triangles | 5,834 | 7,586 |
+| Renders in two seconds of idle street view | 0 | 0 |
+
+P1.2 met the frame and transfer budgets in both browsers. The isolated Chrome
+timings are single-route observations. Pointer release, reset, overhead view,
+resize and return to street view passed. Local traces and comparison
+screenshots are under `build/p1.2/`.

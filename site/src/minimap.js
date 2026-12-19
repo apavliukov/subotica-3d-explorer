@@ -1,4 +1,5 @@
-import { CITY_HALL, polygons, surfaceColor } from './world.js';
+import { CITY_HALL, polygons } from './world.js';
+import { surfaceColor } from './materials.js';
 
 export function createMinimap(canvas, data) {
   const context = canvas.getContext('2d');

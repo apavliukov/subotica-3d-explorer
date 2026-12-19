@@ -1,0 +1,84 @@
+import { CanvasTexture, MeshLambertMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+
+export const masonry = {
+  civicWall: '#98574f',
+  civicRoof: '#675949',
+  towerRoof: '#536854',
+  trim: '#c7b594',
+  stone: '#adaba0',
+  archStone: '#c0bdb2',
+  plinth: '#81827d',
+  shadow: '#302e2a',
+  glass: '#4e5c60',
+  wood: '#766c56',
+  copper: '#748e83',
+};
+
+const surfaceColors = {
+  plaza: { default: '#b6aa94', stone: '#b6b0a4', asphalt: '#9b9384', unpaved: '#bca477' },
+  path: { default: '#b8aa93', stone: '#b6b0a4', asphalt: '#999386', unpaved: '#b6a27d' },
+  cycleway: { default: '#76877b' },
+  road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },
+  fountain: { default: '#446f77' },
+};
+
+export function surfaceColor(surface) {
+  const palette = surfaceColors[surface.kind];
+  return palette[surface.material] ?? palette.default;
+}
+
+function pavingTexture(interlocking) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#f5f3f0';
+  context.fillRect(0, 0, 128, 128);
+  context.strokeStyle = '#b7b4af';
+  context.lineWidth = interlocking ? 2 : 1.8;
+  context.beginPath();
+
+  for (const y of [0, 64, 128]) {
+    context.moveTo(-16, y);
+    if (interlocking) {
+      for (let x = -16; x <= 128; x += 32) {
+        context.lineTo(x + 8, y);
+        context.lineTo(x + 12, y - 6);
+        context.lineTo(x + 24, y - 6);
+        context.lineTo(x + 28, y);
+      }
+    }
+    context.lineTo(144, y);
+  }
+  for (const x of [0, 64, 128]) {
+    const joint = x + (interlocking ? 16 : 0);
+    context.moveTo(joint, 0);
+    context.lineTo(joint, 64);
+    context.moveTo(joint + 32, 64);
+    context.lineTo(joint + 32, 128);
+  }
+  context.stroke();
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  // Tile spans in meters. Dimensions are visual estimates from frames 054 and 075.
+  const [width, length] = interlocking ? [0.40, 0.32] : [0.80, 0.60];
+  texture.repeat.set(1 / width, 1 / length);
+  texture.rotation = 0.63;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+export function createSurfaceMaterials() {
+  const materials = new Map();
+  return surface => {
+    const color = surfaceColor(surface);
+    const stone = surface.material === 'stone';
+    const kind = stone && surface.kind === 'road' ? 'pavers' : stone ? 'slabs' : 'plain';
+    const key = `${color}/${kind}`;
+    if (!materials.has(key)) {
+      const map = stone ? pavingTexture(kind === 'pavers') : null;
+      materials.set(key, new MeshLambertMaterial({ color, map }));
+    }
+    return materials.get(key);
+  };
+}

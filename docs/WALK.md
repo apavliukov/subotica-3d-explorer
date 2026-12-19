@@ -31,6 +31,21 @@ all targets.
 
 The preview uses flat ground and extruded OSM footprints. Street and path widths
 use OSM values where present and [documented estimates](survey/README.md#review-street-surfaces)
-elsewhere. City Hall's main block uses
-the 13.2 m estimate from four mapped floors. The separate tower uses the mapped
-height of 76 m. The roofs and walls show the surveyed volumes.
+elsewhere. City Hall's main block uses the 13.2 m estimate from four mapped
+floors. The separate tower uses the mapped height of 76 m.
+
+## P1.2 Blue Fountain facade pilot
+
+From the default street view, look to the right of the tower for the main
+entrance. The pilot uses the local fieldwork review from December 19. Frame
+002 establishes the frontage, frame 005 shows the three entrance arches and
+balcony, and frames 006–007 show the adjoining window groups and arcade. The
+pilot uses opaque facade relief over the mapped wall. Bays obscured in the
+photos use an estimated rhythm. The original photos stay in local fieldwork.
+
+The shared palette covers civic brick, pale trim, gray stone, roof colors and
+paving. Frames 054–055 and 074–075 inform the paving. The pilot uses
+0.40 × 0.30 m rectangular slabs on mapped stone plazas and paths, and
+0.20 × 0.16 m interlocking pavers on mapped stone roads. Sizes and the visual
+pattern assignment are estimates. Transitions follow the imported surface
+boundaries. The benchmark uses the [P0.6 route](PERFORMANCE.md).

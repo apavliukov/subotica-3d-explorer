@@ -4,22 +4,12 @@ import {
   Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CITY_HALL_MAIN_BLOCK, createCityHallFacade } from './city-hall-facade.js';
+import { createSurfaceMaterials, masonry } from './materials.js';
 
 export const CITY_HALL = 1180039;
 const CITY_HALL_TOWER = 21304031;
 export const EYE_HEIGHT = 1.65;
-const surfaceColors = {
-  plaza: { default: '#d0ba91', asphalt: '#9b9384', unpaved: '#bca477' },
-  path: { default: '#b8aa93', asphalt: '#999386', unpaved: '#b6a27d' },
-  cycleway: { default: '#76877b' },
-  road: { default: '#777a73', stone: '#979082', unpaved: '#ae9c7e' },
-  fountain: { default: '#446f77' },
-};
-
-export function surfaceColor(surface) {
-  const palette = surfaceColors[surface.kind];
-  return palette[surface.material] ?? palette.default;
-}
 
 export function polygons(geometry) {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
@@ -60,24 +50,20 @@ export function createWorld(data) {
   ground.position.y = -0.02;
   scene.add(ground);
 
-  const materials = new Map();
+  const surfaceMaterial = createSurfaceMaterials();
   for (const surface of data.surfaces) {
-    const color = surfaceColor(surface);
-    if (!materials.has(color)) {
-      materials.set(color, new MeshLambertMaterial({ color }));
-    }
     const geometry = new ShapeGeometry(makeShapes(surface.geometry));
     geometry.rotateX(-Math.PI / 2);
-    scene.add(new Mesh(geometry, materials.get(color)));
+    scene.add(new Mesh(geometry, surfaceMaterial(surface)));
   }
 
   const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
-  const hallWall = new MeshLambertMaterial({ color: 0xbb8257 });
-  const hallRoof = new MeshLambertMaterial({ color: 0x83472e });
+  const hallWall = new MeshLambertMaterial({ color: masonry.civicWall });
+  const hallRoof = new MeshLambertMaterial({ color: masonry.civicRoof });
   const hallMaterials = [hallRoof, hallWall];
   const towerMaterials = [
-    new MeshLambertMaterial({ color: 0x536854 }),
-    new MeshLambertMaterial({ color: 0xab6d49 }),
+    new MeshLambertMaterial({ color: masonry.towerRoof }),
+    hallWall,
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
   const contextGeometries = [];
@@ -104,6 +90,10 @@ export function createWorld(data) {
     const mesh = new Mesh(buildingGeometry(part), materials);
     mesh.name = `${part.osm_type}/${part.osm_id}`;
     scene.add(mesh);
+    if (part.osm_type === 'relation' && part.osm_id === CITY_HALL_MAIN_BLOCK) {
+      const facade = createCityHallFacade(part);
+      if (facade) scene.add(facade);
+    }
   }
   return scene;
 }

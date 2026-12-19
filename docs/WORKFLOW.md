@@ -15,7 +15,7 @@ Recommendations dated 2026-12-18. [Field guide](FIELDWORK.md) · [Milestones and
 7. **Done · P0.6.** The [walk benchmark](PERFORMANCE.md) compares Chrome and Firefox on the laptop GPU. The walk batches the surrounding buildings and redraws as needed.
 8. **Done · P0 release.** The untextured walk is live at `subotica.pavliukov.com`. Stage four is preserved for the [portfolio case study](PORTFOLIO.md).
 9. **Done · P1.1.** The December 19 review indexed 93 originals and selected 46 frames. The local report at `build/fieldwork/city-hall-review/review.md` records the selected views, remaining gaps and supplementary references for the tower, roof and both fountains. The originals are under `build/fieldwork/photos/city-hall/`.
-10. **Next · P1.2.** Use frames 002 and 005–007 to prototype City Hall's Blue Fountain facade with its red walls, pale trim, stone base, entrance arches and window rhythm. Compare it with the untextured scene from the same street viewpoint before extending the palette to the rest of the walk.
+10. **Done · P1.2.** The [Blue Fountain facade pilot](WALK.md#p12-blue-fountain-facade-pilot) uses frames 002 and 005–007 for the entrance, base and window rhythm. Local comparison screenshots from the same starting camera are under `build/p1.2/`. Chrome and Firefox completed the [P0 route on Intel UHD 620](PERFORMANCE.md#p12-facade-pilot).
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
@@ -23,7 +23,7 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 
 Select **GPT-6.2 Sol at Standard speed** for P1.
 
-> Start P1.2 on Sol with the Blue Fountain facade and the selected photos in the local fieldwork report. Use the P0 walk benchmark as the performance baseline and preserve the retained snapshot and survey register.
+> Start P1.3 on Sol with the landmark facade references in the local fieldwork report. Build on the P1.2 palette and preserve the retained snapshot and survey register.
 
 ## When to switch
 
