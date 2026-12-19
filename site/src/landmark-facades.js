@@ -1,3 +1,4 @@
+import { hausbrandtFacade } from './hausbrandt.js';
 import { vojnichFacade } from './vojnich.js';
 import { entrance, roofOrnaments } from './library-ornament.js';
 import { arch, archedWindow, createFacadeRelief, framedWindow } from './facade-relief.js';
@@ -104,6 +105,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 77765210) return hausbrandtFacade(building);
   if (building.osm_type === 'relation') return vojnichFacade(building);
   if (building.osm_type !== 'way' || building.osm_id !== 79469503 ||
       building.height_m.origin !== 'estimated' || building.height_m.rule !== '9 m fallback' ||

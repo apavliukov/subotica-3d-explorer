@@ -30,6 +30,14 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 21. **Done · P3.2b.** The [frontage queue and map](p3/FRONTAGES.md) rank 16 targets and locate the likely turret in 047 outside the study area.
 22. **Done · P3.3a.** The [building audit](p3/AUDIT.md) reconciles 78 selected parents and 19 exclusions, checks blank walls and estimates the remaining work.
 23. **P3.3b · Ref 37 complete.** The [Korzo comparison](p3/FRONTAGES.md#vojnich-palace) shows the street roof and pointed bay from three positions.
+24. **P3.3b · Ref 13.** The [roof comparison](p3/FRONTAGES.md#korzo-corner-roof) supports shipping procedural caps.
+25. **P3.3b · Batch E.** [Seven street fronts](p3/AUDIT.md#batch-e-window-check) gained generic windows. This left 24 buildings without windows.
+26. **P3.3b · Batch H.** [Four street fronts](p3/AUDIT.md#batch-h-window-check) gained 36 generic windows. This left 20 buildings without windows.
+27. **P3.3b · Batch I.** [Four fronts on Браће Радића](p3/AUDIT.md#batch-i-window-check) gained 39 generic windows. This left 19 buildings without windows.
+28. **P3.3b · Batch J.** [Four fronts on Димитрија Туцовића](p3/AUDIT.md#batch-j-window-check) gained 60 generic windows. This left 15 buildings without windows.
+29. **P3.3b · Batch K.** [Three fronts on Трг цара Јована Ненада](p3/AUDIT.md#batch-k-window-check) gained 12 generic windows. Ref 38 now has two confirmed rows. The observation date remains unknown.
+30. **P3.3b · Ref 35.** The [Hausbrandt entrance](p3/FRONTAGES.md#hausbrandt-entrance) uses the clipped corner opposite ref 63.
+31. **P3.3b · Hausbrandt terrace.** [The canopy sign and seating](p3/FRONTAGES.md#hausbrandt-terrace) include seven tables, fourteen chairs and two parasols.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
@@ -72,9 +80,8 @@ without errors.
    deployment and repeat the [public checks](DEPLOYMENT.md#verify-the-published-release).
 
 Use the [P3.3b priorities](P2_P3_PLAN.md#p33--remaining-buildings-and-verification)
-for the remaining capacity. Review usage after ref 37 before starting the
-[Blender pilot for ref 13](P2_P3_PLAN.md#ref-13-blender-pilot). Keep the library and
-historic theatre heights and theatre datum open for fieldwork.
+for the remaining capacity. Keep the library and historic theatre heights
+and theatre datum open for fieldwork.
 
 For this week, allow up to 90% of the total weekly quota for the project,
 including usage already spent. Keep 10% unspent. Check actual usage after

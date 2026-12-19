@@ -1,3 +1,4 @@
+import { korzoRoof } from './korzo-roof.js';
 import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
 import { streetWindows } from './facade-relief.js';
@@ -89,9 +90,12 @@ export function createWorld(data) {
       continue;
     }
     const landmark = createLandmarkFacade(building);
-    const buildingColors = landmark?.mesh ? landmark.palette.map(shade => new Color(shade)) : contextColors;
+    const buildingColors = landmark ? landmark.palette.map(shade => new Color(shade)) : contextColors;
     if (landmark?.mesh) scene.add(landmark.mesh);
+    if (landmark?.geometry) contextGeometries.push(landmark.geometry);
     if (!landmark) {
+      const roof = korzoRoof(building);
+      if (roof) contextGeometries.push(roof);
       const windows = streetWindows(building, blocked);
       if (windows) contextGeometries.push(windows);
     }

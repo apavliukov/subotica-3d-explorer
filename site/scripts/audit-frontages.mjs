@@ -11,7 +11,7 @@ const edges = [];
 const scores = new Map();
 for (const building of scene.buildings) {
   const key = `${building.osm_type}/${building.osm_id}`;
-  const custom = ['relation/1180039', 'relation/1180038', 'way/77810121', 'way/79469503'].includes(key);
+  const custom = ['relation/1180039', 'relation/1180038', 'way/77810121', 'way/79469503', 'way/77765210'].includes(key);
   const windows = custom ? 'custom' : streetWindows(building, blocked) ? 'generic' : 'none';
   results.set(key, { ref: building.ref, key, version: building.osm_version, windows, span: 0 });
   for (const [outline] of polygons(building.geometry)) {

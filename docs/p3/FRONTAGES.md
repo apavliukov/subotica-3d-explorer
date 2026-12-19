@@ -24,14 +24,14 @@ resolve the depth of a roof or the exact division between properties.
 | Ref | OSM object | Top | Evidence and next check |
 |---|---|---:|---|
 | 37 | relation/1180038 v4 | 9.9 | Vojnich palace, Корзо 1. Between the rounded corner and green arcade in 060. The red projecting bay carries a pointed roof above the long eaves in 066 and 069. Check its peak, projection and both roof slopes first. Use 067 for the balcony and arches later. |
-| 13 | way/77810122 v8 | 13.2 | Трг слободе 2. Follow the rounded turn from the square into Корзо in 081. The two small caps, central crest, pitched roof and dormers in 072 are missing. Compare the cornice with 37 in 070 before retaining the full 3.3 m step between flat tops. |
+| 13 | way/77810122 v8 | 13.2 | Трг слободе 2. Follow the rounded turn from the square into Корзо in 081. See the [roof comparison](#korzo-corner-roof) for the caps, crest and dormers. |
 | 4 | way/77765203 v3 | 13.2 | Hungarian General Credit Bank palace. The yellow corner across the opening west of 13 in 049 appears to carry a high roof and finial. The curved plan fits, but the monument hides the base. Obtain a reverse view from 13 tying the crown to the curve and the low row toward the Blue Fountain. |
 
 ### 2. Roofs and facade divisions
 
 | Ref | OSM object | Top | Evidence and next check |
 |---|---|---:|---|
-| 35 | way/77765210 v3 | 6.6 | Likely pink corner on the right in 092–093, opposite 63. The clipped corner, steep cap and long tiled slope change the west end of the row. Follow the eaves toward 18 in a clear view above the stalls. |
+| 35 | way/77765210 v3 | 6.6 | [Hausbrandt entrance](#hausbrandt-entrance) on the right in 092–093, opposite 63. Check the roof join toward 18 above the stalls. |
 | 24 | way/79401086 v3 | 9* | First frontage across the street from 44 toward the park. The white building in 045, 047 and 073 has a low hip, raised centre and projecting bay. Trace its right edge against 27 through the trees before assigning the entire white elevation to 24. |
 | 61 | way/77810099 v5 | 6.6 | Golden Lamb hotel, Корзо 3. The green end of 060–064 has a stepped parapet, deep arcade and short return. Separate the taller roof visible behind it from the front wall. Check the opening widths against 063. |
 | 65 | way/77685062 v3 | 9* | Likely yellow corner on the left of the street in 090. The narrow chamfer and two long runs of arches in 088–089 give a better reference than the generic three window rows. Confirm the join with 64. |
@@ -97,4 +97,97 @@ at 18.5 m. These are visual estimates. The rear roof remains flat.
 The arches are simplified. Balcony, finial, ornament and shopfronts
 remain open for a later pass.
 
+## Korzo corner roof
+
+![Square above and Korzo below, procedural caps left and Blender caps right](korzo-roof.jpg)
+
+Way/77810122 v8, Трг слободе 2. Frame 081 places similar copper-coloured
+caps on either side of the rounded turn. Frame 072 shows three dormers
+on the Корзо side. Frame 070 supports retaining the same 13.2 m eaves as
+the rendered Vojnich palace. The four OSM levels and estimated height,
+footprint and collision checks are unchanged.
+
+The cap centres (east, south) are (70, −77.9) and (74.7, −72.5), about
+7.2 m apart. The 16 m ridge, 17 m tips and simplified crest are visual
+estimates. The rear slopes are inferred. The square-side dormers, corner
+windows and balcony remain open. The generic wall still has four window
+rows while 072 shows shops, two upper rows and the attic.
+
+Chrome at 800 × 500, eye height 1.65 m. Both positions passed the collision
+check. Aim from (55, −54) at (74, 9, −74) and from (94, −60) at (78, 9, −74).
+
+| View | Procedural calls / triangles | Blender calls / triangles |
+| --- | ---: | ---: |
+| Square | 13 / 20,827 | 15 / 21,159 |
+| Корзо | 25 / 50,727 | 27 / 51,059 |
+
+**Keep the procedural caps.** The extra horizontal seams barely register
+at street scale. The entire roof adds 278 triangles to the existing context
+batch. Production JS grew from 161.81 to 162.54 kB gzip. The trial GLB
+alone was 11,880 bytes (about 2.65 kB gzip), before loader code.
+
+Rebuild the trial from the repository root with a fresh output path.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python assets/korzo/cap.py \
+  --python .agents/skills/blender-architecture/scripts/export_glb.py \
+  -- build/cap.glb Cap
+```
+
+GLTFLoader reported one Cap mesh with the Patina material, 204 triangles,
+local X/Z ±1.18 m and Y 0–1.5 m. The trial used the same Lambert colour
+for both variants and placed two copies at Y 15.5 m before drawing the
+first frame. On success they replaced 76 procedural triangles. Blocking
+the request reproduced both procedural PNGs byte for byte. The shipped
+walk has no GLB dependency.
+
+A local Chrome SwiftShader replay sampled every 3 s of the four P0 legs
+at 1280 × 720, with a synchronous pixel read after each draw. The middle
+sample (11th of 20 sorted times) was 195.9 ms procedural and 200.4 ms
+with GLB. Both peaked at 30 calls, with 60,146 and 60,070 triangles
+respectively. The separate GLB meshes could be culled on this route.
+These timings include readback and cannot establish an FPS difference.
+The full Chrome and Firefox run on Intel UHD 620 remains pending.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Hausbrandt entrance
+
+The supplied entrance photo shows three upper windows around a corner,
+a shell over the doorway, an iron canopy and a silver cap. Local frames
+092–093 place this corner opposite ref 63. In the December 18 extract,
+[Hausbrandt node 9370614512](https://www.openstreetmap.org/node/9370614512)
+falls inside way 77765210 v3 (ref 35) and outside way 77765208 v6 (ref 38).
+The three short edges from (−52.30, −108.36) to (−51.19, −104.09) face
+the junction. Ref 38 shares its end walls with 35 and 48. The café's
+listed address alone cannot locate the entrance. Both survey records
+retain their original addresses and counts.
+
+The [five paired views](hausbrandt.jpg) show the entrance, a closer view,
+the lane, the square and the unchanged ref 38 frontage. Camera positions
+in east/south metres and bearings from east toward south are (−62, −103)
+at −19°, (−60, −104) at −17°, (−56, −119) at 49°, (−42, −92) at 246°
+and (−46, −136) at 35°. All cleared the walk and furniture checks in
+Chrome with SwiftShader. The merged geometry adds 1,352 triangles and no
+draw calls in these views.
+
+The two OSM levels remain intact. The model estimates the cornice at
+8.6 m, the tiled ridge at 10.45 m and the cap at 13.45 m above pavement.
+The imported 6.6 m estimate and collision outline are unchanged. The
+roof behind the cap, side openings and canopy extent are provisional.
+The first comparison predates the sign and seating.
+
+### Hausbrandt terrace
+
+The [four paired views](terrace.jpg) show the canopy sign, the entrance
+and the seating along the square. The supplied photo guides the gold
+lettering, bentwood chairs and light parasols. The layout is estimated.
+Five tables sit under the canopy and two under parasols. Each table has
+two chairs. Movement checks cover the seats and tabletops while leaving
+the doorway approach and the aisle between the rows clear.
+
+The two instanced sets add two draw calls. With the lettering, the four
+Chrome SwiftShader views each gained 8,114 triangles. The terrace blocks
+three of the previous screen positions, leaving 5,659 walkable samples.
+The P0 route test still passes.

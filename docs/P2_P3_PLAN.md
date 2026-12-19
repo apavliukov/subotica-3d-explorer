@@ -221,9 +221,13 @@ Treat the street batches as a queue. The full estimate includes optional work.
 1. **Done.** [Ref 37](p3/FRONTAGES.md#vojnich-palace) has a pointed bay
    and a pitched street roof. [Blender and skill setup](WORKFLOW.md#local-tools-verified-on-2026-12-19)
    passed a GLB round trip before ref 13.
-2. Run the [ref 13 Blender pilot](#ref-13-blender-pilot) next.
-   Then consider a shared fix for the seven
-   blank fronts in batch E. Check party walls before extending the fix.
+2. **Ref 13.** The [Blender pilot](p3/FRONTAGES.md#korzo-corner-roof) favours procedural caps. Target GPU checks remain open.
+   **Batch E.** [Seven fronts](p3/AUDIT.md#batch-e-window-check) now use the mapped pavement 3 m from the street walls.
+   **Batch H.** [Four fronts](p3/AUDIT.md#batch-h-window-check) use 2 m on Аге Мамужића. The southern boundary cuts across ref 88.
+   **Batch I.** [Four fronts](p3/AUDIT.md#batch-i-window-check) use 1.5 m or 2 m on Браће Радића.
+   **Batch J.** [Four fronts](p3/AUDIT.md#batch-j-window-check) use 2.75 m on Димитрија Туцовића.
+   **Batch K.** [Three fronts](p3/AUDIT.md#batch-k-window-check) gained four bays. Ref 38 now has two confirmed rows. The observation date remains unknown.
+   Check party walls again before extending the fix to another street.
    Review 4 only once the crown can be tied to the correct footprint.
 3. Defer individual shopfronts, ornament, fine material work and weakly
    supported roof changes until the main checks pass. Carry unresolved

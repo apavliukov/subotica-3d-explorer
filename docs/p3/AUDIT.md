@@ -52,14 +52,151 @@ The order within a run is height and footprint, roof, openings, then finish.
 | B | Трг републике · 4, 5, 11, 18, 35 | Tie the crown in 049 and hip in 093 to the low row from across the fountain. |
 | C | West fountain junction · 65, 63, 64, 68, 69 | Match 088–092 across the junction. Check the shop arches and corner boundaries. |
 | D | Square sightlines · 24, 27, 29, 31, 51 | Check the park pair in 045 and 073, the theatre join in 047 and northern setbacks separately. Keep the off-site spire outside the scene. |
-| E | Штросмајерова west · 8, 6, 9, 15, 23, 36, 49 | Test the seven blank fronts from the opposite pavement and compare both ends. |
+| E | Штросмајерова west · 8, 6, 9, 15, 23, 36, 49 | See the [paired views](#batch-e-window-check) from the opposite pavement and both ends. |
 | F | Park and opposite side of Штросмајерова · 2, 3, 28, 41, 56, 74, 80, 86 | Check the school and toilet separately, then the south end around 74. |
 | G | Матка Вуковића and Петра Драпшина · 19, 52, 12, 7, 30, 33, 67, 58, 77, 62, 83, 89 | Resolve the western approach first. Compare the two sides at 7 and 12 before continuing south. |
-| H | Аге Мамужића · 54, 43, 55, 72, 81, 88, 94 | Check the blank run from 54 through 88 against 55. |
-| I | Браће Радића and library return · 34, 45, 57, 70, 73, 85, 92, 96, 97 | Check 70 from the library side. Review the narrow end views from the boundary. |
-| J | Димитрија Туцовића · 78, 87, 93, 95, 79 | Compare both sides near 78 and 87. Check the gap toward 79. |
-| K | Трг цара Јована Ненада · 17, 22, 25, 40, 48, 38, 71 | Verify 38 and compare the upper rows toward 22. |
+| H | Аге Мамужића · 54, 43, 55, 72, 81, 88, 94 | See the [paired views](#batch-h-window-check) and the boundary at 88 and 94. |
+| I | Браће Радића and library return · 34, 45, 57, 70, 73, 85, 92, 96, 97 | See the [library return and boundary views](#batch-i-window-check). |
+| J | Димитрија Туцовића · 78, 87, 93, 95, 79 | See [both sides and the gap toward 79](#batch-j-window-check). |
+| K | Трг цара Јована Ненада · 17, 22, 25, 40, 48, 38, 71 | See [upper rows and the confirmed count at 38](#batch-k-window-check). |
 | L | Southwest edge · 59, 66 | Recheck only if a closer public view resolves the elevations. |
+
+## Batch E window check
+
+The [before and after sheet](batch-e.jpg) follows Штросмајерова from
+number 4 to 16. The seven middle pairs use the original inventory cameras.
+The first and last pairs look along the street from (−64, 42) at 66° and
+(10, 140) at 248°. All nine positions passed the walk and furniture checks
+in Chrome with SwiftShader at 640 × 360. The inventory above retains the
+P3.3a baseline.
+
+| Street number | Ref | OSM way | Street segments | Bays with windows |
+| --- | --- | --- | ---: | ---: |
+| 4 | 8 | 77894266 v3 | 1 | 2 |
+| 6 | 6 | 77894252 v3 | 3 | 9 |
+| 8 | 9 | 77894311 v3 | 3 | 10 |
+| 10 | 15 | 77894291 v4 | 2 | 4 |
+| 12 | 23 | 77894340 v4 | 1 | 4 |
+| 14 | 36 | 77894366 v4 | 2 | 4 |
+| 16 | 49 | 77894386 v3 | 1 | 5 |
+
+The original 1 m probes fell short of the mapped pavement. Probes 3 m
+outward reached it at 38 of 39 bay centres. The southernmost probe at
+number 16 falls beyond the study boundary. The renderer checks the way
+ID, version and directed endpoints before using 3 m. Party walls, private
+returns and all other buildings retain the standard 1 m check.
+
+Three generic rows on the existing 9 m fallback walls add 114 windows
+and 912 triangles to the merged context mesh. Draw calls stayed unchanged
+in all nine pairs. The repeat screen sampled 5,662 positions and reduced
+the number of parents without generated windows from 31 to 24. Heights,
+storey counts, window spacing and roof profiles still need field evidence.
+No survey observation or collision boundary changed.
+
+## Batch H window check
+
+The [before and after views](batch-h.jpg) follow Аге Мамужића. The seven
+inventory views sit between two views along the street from (53, 101) at
+48° and (82, 148) at 231°. All nine cameras cleared the walk and furniture
+checks in Chrome with SwiftShader at 640 × 360.
+
+| Street number | Ref | OSM way | Bays reaching pavement at 2 m |
+| --- | --- | --- | ---: |
+| 3 | 54 | 77810070 v3 | 2 of 2 |
+| 5 | 72 | 77810092 v4 | 5 of 5 |
+| 7 | 81 | 77810146 v3 | 3 of 3 |
+| 9 | 88 | 77810090 v3 | 2 of 5 |
+
+Only the four directed street edges use 2 m. The 1 m probes missed the
+pavement and 3 m skipped parts of it. The side wall in the ref 54 view
+stays blank. The last three probes at number 9 and the frontage of number
+11 (ref 94, way 77810078 v3) fall beyond the southern walk boundary.
+Refs 43 and 55 retain their existing windows.
+
+The four 9 m fallback walls gained 36 generic windows in three rows.
+Heights, rows, spacing and roof profiles remain estimates. Survey data and
+collisions are unchanged. Each pair added 288 triangles with no extra draw
+calls. The 5,662-position screen now counts 20 parents without windows,
+down from 24 after E. The CSV retains the original baseline.
+
+## Batch I window check
+
+The [paired views](batch-i.jpg) cover all nine inventory cameras on Браће
+Радића plus views from (136, 42) at 68° and (148, 88) at 248°. All eleven
+positions cleared the walk and furniture checks in Chrome with SwiftShader.
+
+| Front | Ref | OSM way | Probe | Bays before → after |
+| --- | --- | --- | ---: | ---: |
+| Браће Радића 2 | 34 | 77810171 v5 | 1.5 m | 1 → 2 |
+| Beside the library | 70 | 79469504 v1 | 2 m | 0 → 7 |
+| Браће Радића 8 | 73 | 77810190 v5 | 1.5 m | 2 → 6 |
+| Браће Радића 10 | 85 | 1029437605 v3 | 1.5 m | 3 → 4 |
+
+At ref 85 a 2 m probe misses the southernmost existing bay. The shorter
+1.5 m offset preserves all four. Across the street ref 70 needs 2 m to
+reach pavement along its full frontage. The library model stays unchanged.
+Refs 45 and 57 already have complete rows. Ref 92 retains one bay near
+the eastern boundary. Refs 96 and 97 remain beyond the walkable edge.
+
+The 13 new bays add 39 generic windows and 312 triangles with no extra
+draw calls in any pair. The 5,662-position screen now counts 19 parents
+without windows. The three rows on 9 m walls remain estimates pending
+elevation evidence. Roofs, survey data and collisions are unchanged.
+
+## Batch J window check
+
+The [paired views](batch-j.jpg) cover the five inventory cameras and two
+views along Димитрија Туцовића from (−126, −148) at 61° and (−98, −108)
+at 235°. All seven positions cleared walk and furniture checks in Chrome
+with SwiftShader.
+
+| Street number | Ref | OSM way | Bays reaching pavement at 2.75 m |
+| --- | --- | --- | ---: |
+| 2 | 78 | 77685155 v3 | 10 of 10 |
+| 3 | 87 | 77685066 v4 | 7 of 7 |
+| 4 | 93 | 77685227 v5 | 1 of 7 |
+| 5 | 95 | 77685192 v2 | 2 of 5 |
+
+At 2.5 m one bay on number 3 misses the pavement. At 3 m number 4
+loses its only bay. The 2.75 m probe works on both sides. The short
+step between the six-bay and single-bay walls of number 3 stays blank.
+The northern boundary limits numbers 4 and 5. The gap toward ref 79
+(way 1015962587 v1) gives a distant view without adjacent mapped pavement,
+so its walls remain unchanged.
+
+Three estimated rows on the existing 9 m walls add 60 generic windows
+and 480 triangles with no extra draw calls in any pair. The 5,662-position
+screen counts 15 parents without windows, down from 19 after I. Heights,
+roof profiles and bay spacing still need field evidence. Survey data and
+collisions are unchanged.
+
+## Batch K window check
+
+The [paired views](batch-k.jpg) cover seven inventory cameras on Трг цара
+Јована Ненада and two views along the square from (−46, −136) at 318°
+and (8, −148) at 177°. All nine positions cleared the walk and furniture
+checks in Chrome with SwiftShader.
+
+| Ref | OSM way | Bays before → after | Change |
+| --- | --- | --- | --- |
+| 38 | 77765208 v6 | 6 → 6 | Two rows instead of three across all six bays. |
+| 40 | 77765211 v4 | 2 → 3 | One window per row on the 2.65 m wall beside the recess. |
+| 48 | 77765206 v4 | 5 → 7 | One bay on the 2.33 m wall next to 38 and one with a 0.5 m pavement probe at the northern edge. |
+| 71 | 77685235 v4 | 7 → 8 | A 3.5 m probe reaches pavement for one more bay near the boundary. |
+
+The 3 m minimum still applies on other walls. The ref 48 camera misses
+both additions. Check the ref 38 and east views for those windows.
+Refs 17, 22 and 25 retain their original rows. Four additional bays add 12 windows and the row change at ref 38
+removes six. The net increase is 48 triangles with no extra draw calls.
+The 5,662-position screen still counts 15 blank parents.
+
+**Ref 38 has two confirmed levels.** The observer confirmed the ground
+floor and one upper floor at Трг цара Јована Ненада 9 but could not recall
+the observation date. The [register](../survey/buildings.csv) preserves
+the count and leaves the date blank. The importer still flags the missing
+date and retains the estimated 9 m height. Only the window layout uses
+the confirmed count for way 77765208 v6 while that fallback applies.
+Roofs and collisions are unchanged.
 
 ## Effort model
 
@@ -116,7 +253,7 @@ scene bytes. Of 97 intersecting parents, 59 lie inside and 38 meet or cross
 the boundary. All register keys, versions and observation fields matched
 the import. The [draft exclusions](../survey/PRELIMINARY_SELECTION.md)
 remain 18 screened candidates and courtyard ref 50. Filter for
-`action=exclude` to see the keys and reasons. Refs 5, 10, 11, 18 and 38
+`action=exclude` to see the keys and reasons. Refs 5, 10, 11 and 18
 have two levels recorded without date or source. Preserve these entries
 and verify them before using them. Ref 10 remains excluded.
 

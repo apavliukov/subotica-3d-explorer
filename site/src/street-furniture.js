@@ -1,5 +1,7 @@
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
+import { cafeTerrace } from './hausbrandt.js';
+import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from './materials.js';
 
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
@@ -126,6 +128,12 @@ function addInstances(scene, name, placements, geometry) {
 
 export function addStreetFurniture(scene, data) {
   if (data.source_sha256 !== snapshot) return;
+  const terrace = cafeTerrace(data);
+  for (const covered of [false, true]) {
+    const sets = terrace.filter(p => p.parasol === covered).map(p => [p.x, p.z, p.angle]);
+    if (sets.length) addInstances(scene, covered ? 'Hausbrandt parasols' : 'Hausbrandt tables',
+      sets, terraceSet(covered));
+  }
   const bench = detailGeometry(benchParts());
   for (const square of squares) {
     addInstances(scene, 'Square benches', square.benches, bench);
@@ -141,6 +149,7 @@ export function createFurnitureCollisionCheck(data) {
     ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
     ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
   ]);
+  supports.push(...terraceObstacles(cafeTerrace(data), radius));
   const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
     [x, z, Math.cos(angle), Math.sin(angle)]));
   return (x, z) => supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||

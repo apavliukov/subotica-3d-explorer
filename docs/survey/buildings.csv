@@ -36,7 +36,7 @@ ref,osm_type,osm_id,version,street,number,osm_levels,status,observed_levels,obse
 35,way,77765210,3,Трг републике,10,2,osm,,,,,https://www.openstreetmap.org/way/77765210
 36,way,77894366,4,Штросмајерова,14,,todo,,,,,https://www.openstreetmap.org/way/77894366
 37,relation,1180038,4,Корзо,1,3,osm,,,,,https://www.openstreetmap.org/relation/1180038
-38,way,77765208,6,Трг цара Јована Ненада,9,,observed,2,,,,https://www.openstreetmap.org/way/77765208
+38,way,77765208,6,Трг цара Јована Ненада,9,,observed,2,,personal_observation,Two above-ground levels including the ground floor confirmed by the observer. Observation date unknown.,https://www.openstreetmap.org/way/77765208
 39,way,77691104,1,,,,todo,,,,,https://www.openstreetmap.org/way/77691104
 40,way,77765211,4,,,,todo,,,,,https://www.openstreetmap.org/way/77765211
 41,way,77810112,1,,,,todo,,,,,https://www.openstreetmap.org/way/77810112

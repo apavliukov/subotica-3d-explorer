@@ -81,11 +81,66 @@ export function reliefGeometry(frontages) {
   return geometry;
 }
 
+// Only these reviewed directed street edges face the offset
+// pavement. A longer probe on a return could reach through a neighbour.
+// Way ID -> [version, pavement distance in metres, street polyline]
+const offsetFronts = new Map([
+  // Штросмајерова 4–16
+  [77894266, [3, 3, [[-74.12, 50.77], [-77.58, 46.04]]]],
+  [77894252, [3, 3, [[-55.66, 75.67], [-62, 67.08], [-67.47, 58.94], [-74.12, 50.77]]]],
+  [77894311, [3, 3, [[-36.63, 101.85], [-42.11, 94.13], [-50.19, 83.39], [-55.66, 75.67]]]],
+  [77894291, [4, 3, [[-27.98, 113.86], [-34.04, 105.29], [-36.63, 101.85]]]],
+  [77894340, [4, 3, [[-18.75, 125.9], [-27.98, 113.86]]]],
+  [77894366, [4, 3, [[-9.23, 138.77], [-16.64, 129.35], [-18.75, 125.9]]]],
+  [77894386, [3, 3, [[2.29, 155.08], [-9.23, 138.77]]]],
+  // Аге Мамужића 3–9
+  [77810070, [3, 2, [[60.13, 98.84], [65.1, 105.81]]]],
+  [77810092, [4, 2, [[71.51, 115.37], [82.12, 130.49]]]],
+  [77810146, [3, 2, [[82.12, 130.49], [89.47, 140.43]]]],
+  [77810090, [3, 2, [[89.25, 141.33], [100.37, 156.59]]]],
+  // Браће Радића 2, 8, 10 and the frontage beside the library
+  [77810171, [5, 1.5, [[123.81, 49.7], [121.77, 42.86]]]],
+  [77810190, [5, 1.5, [[142.04, 102.12], [134.5, 81.69]]]],
+  [1029437605, [3, 1.5, [[147.71, 115.06], [142.04, 102.12]]]],
+  [79469504, [1, 2, [[142.61, 56.73], [151.12, 80.82]]]],
+  // Димитрија Туцовића 2–5
+  [77685155, [3, 2.75, [[-116.71, -146.61], [-98.38, -114.08]]]],
+  [77685066, [4, 2.75, [[-122.05, -118.9], [-132.42, -136.82], [-132.28, -137.33], [-134.67, -141.57]]]],
+  [77685227, [5, 2.75, [[-128.44, -167.59], [-117.59, -146.62]]]],
+  [77685192, [2, 2.75, [[-134.99, -141.45], [-143.7, -157.01]]]],
+  // Трг цара Јована Ненада, near the northern walk boundary
+  [77765206, [4, 0.5, [[0.02, -147.97], [-6.42, -152.94]]]],
+  [77685235, [4, 3.5, [[-50.72, -133.44], [-26.2, -155.71]]]],
+]);
+
+// These short segments continue a street wall and fit one framed window.
+// Keep the standard 3 m minimum on recesses and unreviewed walls.
+const shortFronts = new Map([
+  [77765211, [4, [[7.89, -142.08], [5.86, -143.78]]]],
+  [77765206, [4, [[-27.85, -135.12], [-29.43, -133.41]]]],
+]);
+
+function matchesFront(building, start, end, front) {
+  if (building.osm_type !== 'way' || !front || building.osm_version !== front[0]) return false;
+  const points = front.at(-1);
+  return points.some(([x, z], i) => i > 0 && x === end[0] && z === end[1] &&
+    points[i - 1][0] === start[0] && points[i - 1][1] === start[1]);
+}
+
+function pavementDistance(building, start, end) {
+  const front = offsetFronts.get(building.osm_id);
+  return matchesFront(building, start, end, front) ? front[1] : 1;
+}
+
 // Use the imported walkable area to skip party walls and inaccessible back yards.
 export function streetWindows(building, blocked) {
   const [outline] = building.geometry.coordinates;
   const height = building.height_m.value;
-  const rows = building.levels?.value ?? Math.max(1, Math.round(height / 3.3));
+  // Трг цара Јована Ненада 9 has two confirmed levels but no observation
+  // date. Use the count for windows only while the import retains 9 m.
+  const twoRows = building.osm_type === 'way' && building.osm_id === 77765208 &&
+    building.osm_version === 6 && building.height_m.rule === '9 m fallback';
+  const rows = building.levels?.value ?? (twoRows ? 2 : Math.max(1, Math.round(height / 3.3)));
   const floor = height / rows;
   const frontages = [];
 
@@ -95,16 +150,17 @@ export function streetWindows(building, blocked) {
     const dx = end[0] - start[0];
     const dz = end[1] - start[1];
     const length = Math.hypot(dx, dz);
-    if (length < 3) continue;
+    if (length < 3 && !matchesFront(building, start, end, shortFronts.get(building.osm_id))) continue;
     const bays = Math.round(length / 3.6);
     const spacing = length / bays;
     const width = Math.min(1.55, spacing * 0.52);
+    const distance = pavementDistance(building, start, end);
     const visible = [];
     for (let bay = 0; bay < bays; bay++) {
       const fraction = (bay + 0.5) / bays;
       const x = start[0] + fraction * dx;
       const z = start[1] + fraction * dz;
-      if (blocked(x - dz / length, z + dx / length)) continue;
+      if (blocked(x - distance * dz / length, z + distance * dx / length)) continue;
       visible.push(fraction * length - width / 2);
     }
     if (!visible.length) continue;
