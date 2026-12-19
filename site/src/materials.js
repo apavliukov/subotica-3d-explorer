@@ -19,7 +19,7 @@ const surfaceColors = {
   path: { default: '#b8aa93', stone: '#b6b0a4', asphalt: '#999386', unpaved: '#b6a27d' },
   cycleway: { default: '#76877b' },
   road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },
-  fountain: { default: '#446f77' },
+  fountain: { default: '#446f77', stone: '#8f8e86' },
 };
 
 export function surfaceColor(surface) {
@@ -81,4 +81,23 @@ export function createSurfaceMaterials() {
     }
     return materials.get(key);
   };
+}
+
+export function createFountainCeramic() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#c2bfc1';
+  context.fillRect(0, 0, 128, 64);
+  for (const [i, shade] of ['#f2f0ef', '#dad8d8', '#e9e6e6', '#e4e2e2'].entries()) {
+    context.fillStyle = shade;
+    context.fillRect(i * 32 + 1, 1, 30, 62);
+  }
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.repeat.set(1 / 0.64, 1 / 0.48);
+  map.anisotropy = 4;
+  return new MeshLambertMaterial({ color: '#465ea9', map });
 }

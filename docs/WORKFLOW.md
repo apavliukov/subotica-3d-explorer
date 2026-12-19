@@ -17,6 +17,7 @@ Recommendations dated 2026-12-18. [Field guide](FIELDWORK.md) · [Milestones and
 9. **Done · P1.1.** The December 19 review indexed 93 originals and selected 46 frames. The local report at `build/fieldwork/city-hall-review/review.md` records the selected views, remaining gaps and supplementary references for the tower, roof and both fountains. The originals are under `build/fieldwork/photos/city-hall/`.
 10. **Done · P1.2.** The [Blue Fountain facade pilot](WALK.md#p12-blue-fountain-facade-pilot) uses frames 002 and 005–007 for the entrance, base and window rhythm. Local comparison screenshots from the same starting camera are under `build/p1.2/`. Chrome and Firefox completed the [P0 route on Intel UHD 620](PERFORMANCE.md#p12-facade-pilot).
 11. **Done · P1.3.** [City Hall and surrounding windows](WALK.md#p13-city-hall-and-surrounding-windows) and the [theatre and library](WALK.md#p13-theatre-and-library-facades) use the P1.2 palette. Local street views are under `build/p1.3/`.
+12. **Done · P1.4.** [Both fountains and street furniture](WALK.md#p14-fountains-and-street-furniture) are in the walk. The P0 route produced the same trajectory with the furniture in place. Local street and raised views are under `build/p1.4/`.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
@@ -24,7 +25,7 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 
 Select **GPT-6.2 Sol at Standard speed** for P1.
 
-> Start P1.4 on Sol with the fountain and street furniture references in the local fieldwork report. Preserve the retained snapshot and survey register.
+> Start P1.5 on Sol with the Chrome and Firefox benchmark and matching portfolio views.
 
 ## When to switch
 

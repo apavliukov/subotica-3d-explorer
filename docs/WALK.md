@@ -90,3 +90,27 @@ windows when a point one meter outside its center is walkable. On this
 snapshot 44 of 75 surrounding buildings qualify. Known floor counts set
 the rows. Otherwise the model estimates a row per 3.3 m of scene height.
 These visual estimates stay in the renderer.
+
+## P1.4 Fountains and street furniture
+
+The Blue Fountain (`way/470321158` v5) is northwest of City Hall. Its
+open-season model follows the mapped basin outline. The local December 19
+report records the winter cover in frames 086–087. The
+[municipal aerial](https://subotica.ls.gov.rs/web/wp-content/uploads/2020/07/10-1.jpg)
+and [operating view](https://subotica.ls.gov.rs/web/wp-content/uploads/2020/07/12-2.jpg)
+show the stepped bowls, blue ceramic and the tall centre jet.
+
+The New Fountain (`way/1088742036` v5) is on Liberty Square by the theatre.
+Its paved pad follows the mapped outline and uses the P1.2 paving pattern.
+The fieldwork report's opening-day reference describes 61 central nozzles
+in five rings and 16 outer arc jets. The model estimates the ring spacing,
+the distribution within the five rings and the jet heights. Both fountains
+show a fixed operating pose. The imported walking area still excludes both
+fountain footprints, including the New Fountain's flush pad.
+
+Benches and the Liberty Square trees use selected mapped nodes. Frames 045,
+060, 067 and 086–087 inform the slatted benches, single and triple lanterns
+and tree surrounds. Furniture dimensions, orientations and the placement
+of the lamps and park trees are visual estimates. Solid furniture stops
+movement at its footprint. The route uses the same imported geometry as P0.
+Street and raised views are under `build/p1.4/`.

@@ -1,0 +1,154 @@
+import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
+import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
+import { masonry } from './materials.js';
+
+const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
+const benchWidth = 1.85;
+const benchDepth = 0.66;
+const lampRadius = 0.19;
+const treeRadius = 0.57;
+const iron = '#353935';
+const bark = '#645749';
+
+function facing(x, z, towardX, towardZ) {
+  return [x, z, Math.atan2(towardX - x, towardZ - z)];
+}
+
+// Benches and Liberty Square trees use OSM nodes projected into the retained scene.
+// Park trees, lamp positions and orientations are estimates from the fieldwork views.
+const squares = [
+  {
+    benches: [
+      [-45.68, -45.54], [-54.94, -58.38], [-55.60, -66.16], [-41.92, -75.66],
+      [-29.32, -68.37], [-24.53, -54.23], [-26.32, -47.27],
+    ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
+    lamps: [[-53, -67, 0.55], [-32, -54, 0.55], [-43, -74, 0.55]],
+    trees: [[-61, -58, 2], [-53, -82, 4], [-26, -76, 5]],
+    parkLamps: true,
+  },
+  {
+    benches: [
+      [81.99, -11.63], [86.78, 0.02], [103.73, 13.96], [107.08, 12.89],
+    ].map(([x, z]) => facing(x, z, 96.16, -9.37)),
+    lamps: [[82, -22, 0], [104, 0, 0], [113, -12, 0], [94, 7, 0]],
+    trees: [
+      [34.16, -53.35, 1], [43.22, -41.26, 3], [52.64, -27.38, 4], [61.06, -15.18, 5],
+      [99.64, -32.29, 1], [105.30, -27.81, 3], [110.93, -22.32, 5], [116.26, -16.83, 2],
+    ],
+    parkLamps: false,
+  },
+];
+
+function benchParts() {
+  const parts = [];
+  for (const x of [-0.72, 0.72]) {
+    parts.push(
+      [new BoxGeometry(0.09, 0.08, benchDepth).translate(x, 0.04, 0), iron],
+      [taperedRod([x, 0.05, 0.20], [x, 0.46, 0.22], 0.048, 0.033), iron],
+      [taperedRod([x, 0.05, -0.23], [x, 0.91, -0.27], 0.05, 0.029), iron],
+      [taperedRod([x, 0.67, -0.24], [x, 0.67, 0.25], 0.032, 0.024), iron],
+    );
+  }
+  for (const z of [-0.16, -0.035, 0.09, 0.215]) {
+    parts.push([new BoxGeometry(benchWidth, 0.047, 0.105).translate(0, 0.46, z), masonry.wood]);
+  }
+  for (const y of [0.65, 0.77, 0.89]) {
+    parts.push([new BoxGeometry(benchWidth, 0.087, 0.038)
+      .rotateX(-0.11).translate(0, y, -0.245 - (y - 0.65) * 0.11), masonry.wood]);
+  }
+  return parts;
+}
+
+function lampParts(park) {
+  const parts = [
+    [new CylinderGeometry(0.13, lampRadius, 0.27, 10).translate(0, 0.135, 0), iron],
+    [new CylinderGeometry(0.065, 0.11, 0.58, 10).translate(0, 0.56, 0), iron],
+    [new CylinderGeometry(0.032, 0.059, 2.45, 10).translate(0, 2.05, 0), iron],
+    [new CylinderGeometry(0.086, 0.047, 0.12, 10).translate(0, 3.15, 0), iron],
+  ];
+  for (const x of park ? [-0.50, 0, 0.50] : [0]) {
+    const y = 3.22 - Math.abs(x) * 0.44;
+    const width = park ? 0.18 : 0.23;
+    if (x) {
+      parts.push([taperedRod([0, y - 0.31, 0], [x, y - 0.12, 0], 0.033, 0.023), iron]);
+      parts.push([taperedRod([x, y - 0.12, 0], [x, y + 0.02, 0], 0.026, 0.035), iron]);
+    }
+    parts.push(
+      [new CylinderGeometry(width * 0.57, 0.035, 0.13, 4).rotateY(Math.PI / 4)
+        .translate(x, y + 0.065, 0), iron],
+      [new CylinderGeometry(width, width * 0.55, 0.40, 4).rotateY(Math.PI / 4)
+        .translate(x, y + 0.33, 0), '#ccc7ad'],
+      [new CylinderGeometry(0.045, width * 1.13, 0.17, 4).rotateY(Math.PI / 4)
+        .translate(x, y + 0.61, 0), iron],
+      [new CylinderGeometry(0.009, 0.041, 0.14, 6).translate(x, y + 0.76, 0), iron],
+    );
+  }
+  return parts;
+}
+
+function treeParts() {
+  const parts = [
+    [new CylinderGeometry(treeRadius, treeRadius, 0.08, 12).translate(0, 0.04, 0), masonry.plinth],
+    [new CylinderGeometry(0.47, 0.47, 0.012, 12).translate(0, 0.083, 0), '#514a3d'],
+    [taperedRod([0, 0.07, 0], [0.12, 2.8, 0.08], 0.18, 0.105, 8), bark],
+    [taperedRod([0.12, 2.7, 0.08], [-0.19, 5.9, -0.13], 0.11, 0.024), bark],
+  ];
+  for (let i = 0; i < 7; i++) {
+    const angle = i * 2.4;
+    const y = 1.92 + i * 0.37;
+    const point = (distance, height, turn = 0) => [
+      Math.cos(angle + turn) * distance, height, Math.sin(angle + turn) * distance,
+    ];
+    const fork = point(0.94, y + 1.19);
+    const twig = point(1.78, y + 2.14, 0.16);
+    parts.push(
+      [taperedRod([0.055, y, 0.035], fork, 0.072, 0.044), bark],
+      [taperedRod(fork, twig, 0.044, 0.012, 5), bark],
+      [taperedRod(fork, point(1.42, y + 2.39, -0.4), 0.028, 0.007, 5), bark],
+      [taperedRod(twig, point(2.08, y + 2.75, 0.25), 0.014, 0.004, 5), bark],
+      [taperedRod(twig, point(1.84, y + 2.66, -0.13), 0.012, 0.004, 5), bark],
+    );
+  }
+  return parts;
+}
+
+function addInstances(scene, name, placements, geometry) {
+  const mesh = new InstancedMesh(geometry, detailMaterial, placements.length);
+  mesh.name = name;
+  const matrix = new Matrix4();
+  for (const [index, [x, z, angle]] of placements.entries()) {
+    matrix.makeRotationY(angle).setPosition(x, 0, z);
+    mesh.setMatrixAt(index, matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+}
+
+export function addStreetFurniture(scene, data) {
+  if (data.source_sha256 !== snapshot) return;
+  const bench = detailGeometry(benchParts());
+  for (const square of squares) {
+    addInstances(scene, 'Square benches', square.benches, bench);
+    addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.parkLamps)));
+    if (square.trees.length) addInstances(scene, 'Square trees', square.trees, detailGeometry(treeParts()));
+  }
+}
+
+export function createFurnitureCollisionCheck(data) {
+  if (data.source_sha256 !== snapshot) return () => false;
+  const radius = data.player_radius_m;
+  const supports = squares.flatMap(({ lamps, trees }) => [
+    ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
+    ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
+  ]);
+  const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
+    [x, z, Math.cos(angle), Math.sin(angle)]));
+  return (x, z) => supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||
+    benches.some(([px, pz, cos, sin]) => {
+      const dx = x - px;
+      const dz = z - pz;
+      const across = Math.max(0, Math.abs(dx * cos - dz * sin) - benchWidth / 2);
+      const depth = Math.max(0, Math.abs(dx * sin + dz * cos) - benchDepth / 2);
+      return across ** 2 + depth ** 2 < radius ** 2;
+    });
+}

@@ -7,7 +7,9 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY_HALL_MAIN_BLOCK, createCityHallFacade, createTowerGeometry } from './city-hall-facade.js';
 import { createLandmarkFacade } from './landmark-facades.js';
+import { addFountains } from './fountains.js';
 import { createSurfaceMaterials, masonry } from './materials.js';
+import { addStreetFurniture } from './street-furniture.js';
 
 export const CITY_HALL = 1180039;
 const CITY_HALL_TOWER = 21304031;
@@ -54,10 +56,16 @@ export function createWorld(data) {
 
   const surfaceMaterial = createSurfaceMaterials();
   for (const surface of data.surfaces) {
-    const geometry = new ShapeGeometry(makeShapes(surface.geometry));
+    const shapes = makeShapes(surface.geometry);
+    if (surface.kind === 'fountain') {
+      addFountains(scene, surface, shapes, surfaceMaterial);
+      continue;
+    }
+    const geometry = new ShapeGeometry(shapes);
     geometry.rotateX(-Math.PI / 2);
     scene.add(new Mesh(geometry, surfaceMaterial(surface)));
   }
+  addStreetFurniture(scene, data);
 
   const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
   const hallWall = new MeshLambertMaterial({ color: masonry.civicWall });

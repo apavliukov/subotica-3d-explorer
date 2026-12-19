@@ -3,6 +3,7 @@ import { OrthographicCamera, PerspectiveCamera, Vector3, WebGLRenderer } from 't
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
+import { createFurnitureCollisionCheck } from './street-furniture.js';
 
 const worldElement = document.querySelector('#world');
 const map = document.querySelector('#map');
@@ -62,7 +63,9 @@ async function initialize() {
   const scene = createWorld(data);
   const boundary = studyOutline(data.bounds);
   scene.add(boundary);
-  const blocked = createCollisionCheck(data);
+  const outsideWalkable = createCollisionCheck(data);
+  const hitsFurniture = createFurnitureCollisionCheck(data);
+  const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
   if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
   const lock = new PointerLockControls(walking, canvas);
   const keys = new Set();
