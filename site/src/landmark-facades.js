@@ -1,3 +1,4 @@
+import { goldenLambFacade } from './golden-lamb.js';
 import { hausbrandtFacade } from './hausbrandt.js';
 import { vojnichFacade } from './vojnich.js';
 import { entrance, roofOrnaments } from './library-ornament.js';
@@ -105,6 +106,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 77810099) return goldenLambFacade(building);
   if (building.osm_id === 77765210) return hausbrandtFacade(building);
   if (building.osm_type === 'relation') return vojnichFacade(building);
   if (building.osm_type !== 'way' || building.osm_id !== 79469503 ||

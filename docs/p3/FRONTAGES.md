@@ -191,3 +191,16 @@ The two instanced sets add two draw calls. With the lettering, the four
 Chrome SwiftShader views each gained 8,114 triangles. The terrace blocks
 three of the previous screen positions, leaving 5,659 walkable samples.
 The P0 route test still passes.
+
+### Golden Lamb hotel · ref 61
+
+Way 77810099 v5 at Корзо 3 adjoins the Vojnich palace. Frames 061–064
+show two narrow arches, a wider entrance, a raised side opening and eight
+upper windows. The 10.9 m cornice is a visual estimate against the palace.
+The survey retains two levels and the 6.6 m estimate. The arcade uses
+shallow returns and dark glazing. The passages remain closed and the
+rear roof profile is unresolved.
+
+[Street comparisons](golden-lamb.jpg) from (144, −70) and (131, −67)
+in Chrome with SwiftShader show 1,127 additional triangles and 11 draw
+calls in both versions. Both camera positions cleared collisions.
