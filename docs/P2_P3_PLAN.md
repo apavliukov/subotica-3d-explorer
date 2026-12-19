@@ -15,7 +15,7 @@ assumptions before adding a roof to that volume.
 
 ### P2.1 — Architectural references · 1–2 h
 
-Prepare `docs/CITY_HALL_MODEL.md` with a component diagram, proportions,
+See the [City Hall model notes](CITY_HALL_MODEL.md) with a component diagram, proportions,
 source IDs and uncertainties. Use the December 19 local review in
 `build/fieldwork/city-hall-review/review.md`.
 
@@ -50,6 +50,8 @@ build and verify the served asset. Keep the P1 tower available on load
 failure. Display only one tower at a time.
 
 ### P2.3 — Tower geometry · 3–7 h
+
+See the [completed geometry and camera comparison](CITY_HALL_MODEL.md#p23-tower-geometry).
 
 Match the silhouette first. Shape the base and shaft, grouped recessed
 windows, projecting cornices, gallery openings and rails, clock surrounds,

@@ -44,8 +44,9 @@ export function reliefGeometry(frontages) {
     function polygon(points, shade, depth) {
       color.set(shade);
       for (let i = 1; i < points.length - 1; i++) {
-        for (const [u, y] of [points[0], points[i], points[i + 1]]) {
-          positions.push(x + dx * u - dz * depth, y, z + dz * u + dx * depth);
+        // A vertex can override the face depth for returns and bevels.
+        for (const [u, y, offset = depth] of [points[0], points[i], points[i + 1]]) {
+          positions.push(x + dx * u - dz * offset, y, z + dz * u + dx * offset);
           colors.push(color.r, color.g, color.b);
         }
       }

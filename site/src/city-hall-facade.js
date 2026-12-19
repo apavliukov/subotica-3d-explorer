@@ -223,6 +223,88 @@ export function createCityHallFacade(part) {
 
 // Frame 033 gives the order of the gallery, clock and spire. Heights below
 // the mapped 76 m tip are visual estimates. Keep the footprint at the base.
+// Join successive counterclockwise outlines. Stepping back toward the wall
+// after narrowing the outline creates the inside faces of a recess.
+function profile(polygon, outline, depth, courses, fill) {
+  for (const [next, offset, shade] of courses) {
+    for (let i = 0; i < outline.length; i++) {
+      const j = (i + 1) % outline.length;
+      polygon([[...outline[i], depth], [...outline[j], depth],
+        [...next[j], offset], [...next[i], offset]], shade);
+    }
+    outline = next;
+    depth = offset;
+  }
+  polygon(outline, fill, depth);
+}
+
+function block(polygon, x, y, width, height, back, front, shade) {
+  const left = x - width / 2;
+  const right = x + width / 2;
+  const points = [[left, y], [right, y], [right, y + height], [left, y + height]];
+  profile(polygon, points, back, [[points, front, shade]], shade);
+  polygon(points.reverse(), shade, back);
+}
+
+function shaftBay(x, spacing, rectangle, polygon) {
+  const width = spacing * 0.72;
+  // The red shaft backs the openings in the projecting plaster strips.
+  const frame = arch(x, 32.7, width, 36, 0.84);
+  const opening = arch(x, 33, spacing * 0.42, 36, 0.52);
+  profile(polygon, frame, 0, [
+    [frame, 0.28, masonry.stone],
+    [opening, 0.28, masonry.trim],
+    [opening, 0.035, masonry.wood],
+  ], masonry.shadow);
+  rectangle(x - 0.045, 33, 0.09, 3.45, masonry.wood, 0.07);
+  rectangle(x - spacing * 0.21, 35.8, spacing * 0.42, 0.09, masonry.wood, 0.07);
+
+  for (const side of [-1, 1]) {
+    block(polygon, x + side * (width + 0.32) / 4, 21, (width - 0.32) / 2,
+      11.7, 0, 0.28, masonry.trim);
+  }
+  let bottom = 21;
+  for (const sill of [23, 26, 29, 32]) {
+    block(polygon, x, bottom, 0.32, sill - bottom, 0, 0.28, masonry.trim);
+    rectangle(x - 0.16, sill, 0.32, 0.48, masonry.shadow, 0.03);
+    bottom = sill + 0.48;
+  }
+  block(polygon, x, bottom, 0.32, 32.7 - bottom, 0, 0.28, masonry.trim);
+  block(polygon, x, 20.84, width + 0.12, 0.16, 0, 0.34, masonry.stone);
+}
+
+function gallery(length, rectangle, polygon) {
+  const span = length / 6;
+  for (let i = 0; i < 6; i++) {
+    const x = i * span;
+    // Each corner post belongs to the face starting at that corner.
+    block(polygon, x, 39, 0.34, 4, -0.17, 0.17, masonry.wood);
+    block(polygon, x, 39, 0.46, 0.38, -0.23, 0.23, masonry.stone);
+    block(polygon, x, 42.58, 0.52, 0.42, -0.26, 0.26, masonry.trim);
+    for (let j = 1; j < 5; j++) {
+      block(polygon, x + span * j / 5, 39.14, 0.07, 0.96, -0.035, 0.035, masonry.wood);
+    }
+  }
+  block(polygon, length / 2, 39, length, 0.15, -0.08, 0.08, masonry.stone);
+  block(polygon, length / 2, 40.1, length, 0.14, -0.1, 0.1, masonry.trim);
+}
+
+function clockFace(length, rectangle, polygon) {
+  const x = length / 2;
+  const circle = radius => Array.from({ length: 32 }, (_, i) => {
+    const angle = i * Math.PI / 16;
+    return [x + radius * Math.cos(angle), 51 + radius * Math.sin(angle)];
+  });
+  profile(polygon, circle(1.96), 0, [
+    [circle(1.88), 0.22, masonry.shadow],
+    [circle(1.72), 0.32, masonry.copper],
+    [circle(1.52), 0.32, masonry.trim],
+    [circle(1.48), 0.19, masonry.wood],
+  ], masonry.archStone);
+  rectangle(x - 0.09, 51, 0.18, 1.09, masonry.shadow, 0.23);
+  rectangle(x, 50.91, 0.87, 0.18, masonry.shadow, 0.24);
+}
+
 export function createTowerGeometry(part) {
   if (part.osm_type !== 'relation' || part.osm_id !== 21304031 || part.osm_version !== 1 ||
       part.height_m.value !== 76 || part.geometry.type !== 'Polygon') return null;
@@ -237,49 +319,101 @@ export function createTowerGeometry(part) {
     const end = corners[(index + 1) % corners.length];
     return [start, end, (length, rectangle, polygon) => {
       const center = length / 2;
-      rectangle(0, 0, length, 47, masonry.civicWall, 0);
+      rectangle(0, 0, length, 38, masonry.civicWall, 0);
       if (index === 3) {
         rectangle(0, 0, length, 4.1, masonry.plinth, 0.02);
+        for (const x of [0.42, length - 0.42]) {
+          block(polygon, x, 0, 0.72, 4.1, 0, 0.16, masonry.stone);
+          block(polygon, x, 4.1, 0.56, 8.7, 0, 0.12, masonry.civicWall);
+        }
+        block(polygon, center, 4.1, length, 0.22, 0, 0.24, masonry.stone);
+        block(polygon, center, 12.8, length, 0.4, 0, 0.28, masonry.trim);
         addStorefront(center, 4.12, rectangle, polygon);
         windowBank(center, 6.5, 3, rectangle, polygon);
       }
-      for (const offset of [-1, 0, 1]) {
-        const x = center + offset * 2.05;
-        polygon(arch(x, 20, 1.55, 36, 0.84), masonry.trim, 0.04);
-        polygon(arch(x, 21, 1.03, 36, 0.52), masonry.glass, 0.08);
-        for (let y = 23; y < 36; y += 2.5) rectangle(x - 0.53, y, 1.06, 0.18, masonry.wood, 0.1);
+      const spacing = length / 4.8;
+      for (const offset of [-1.5, -0.5, 0.5, 1.5]) {
+        shaftBay(center + offset * spacing, spacing, rectangle, polygon);
       }
-      rectangle(0, 38, length, 0.72, masonry.trim, 0.04);
-      rectangle(0, 39, length, 4, masonry.shadow, 0.04);
-      for (let i = 0; i <= 6; i++) rectangle(i * (length - 0.4) / 6, 39, 0.4, 4, masonry.stone, 0.09);
-      rectangle(0, 43, length, 4, masonry.towerRoof, 0.05);
-      oval(center, 45, 3.54, 3.54, masonry.archStone, polygon);
-      rectangle(center - 0.09, 45, 0.18, 1.09, masonry.shadow, 0.23);
-      rectangle(center, 44.91, 0.87, 0.18, masonry.shadow, 0.23);
     }];
   });
-  const geometry = reliefGeometry(faces);
+
+  // Each course ends at a height and a fraction of the mapped shaft width.
+  // Equal heights form horizontal ledges. See docs/CITY_HALL_MODEL.md.
+  const courses = [
+    [38, 1.05, masonry.stone],
+    [38.18, 1.05, masonry.trim],
+    [38.55, 1.13, masonry.stone],
+    [38.55, 1.16, masonry.shadow],
+    [38.86, 1.16, masonry.trim],
+    [39, 1.16, masonry.stone],
+    [39, 0.62, masonry.plinth],
+    [43, 0.62, masonry.shadow],
+    [43, 1.14, masonry.wood],
+    [43.32, 1.14, masonry.civicWall],
+    [43.32, 1.18, masonry.shadow],
+    [43.54, 1.18, masonry.copper],
+    [43.88, 1.08, masonry.copper],
+    [45, 0.92, masonry.copper],
+    [46.35, 0.83, masonry.copper],
+    [47.7, 0.8, masonry.copper],
+    [48, 0.84, masonry.towerRoof],
+    [48, 0.88, masonry.shadow],
+    [48.6, 0.88, masonry.towerRoof],
+    [49, 0.8, masonry.towerRoof],
+    [53, 0.8, masonry.towerRoof],
+    [53.55, 0.79, masonry.towerRoof],
+    [54.2, 0.73, masonry.towerRoof],
+    [55.5, 0.56, masonry.towerRoof],
+    [56.6, 0.48, masonry.copper],
+    [58, 0.42, masonry.copper],
+    [62, 0.29, masonry.copper],
+    [66, 0.18, masonry.copper],
+    [66.35, 0.2, masonry.wood],
+    [67, 0.12, masonry.shadow],
+    [71, 0.035, masonry.shadow],
+    [71.4, 0.08, masonry.wood],
+    [71.8, 0.035, masonry.wood],
+    [72, 0.025, masonry.shadow],
+  ];
   const positions = [];
-  const roof = new Color(masonry.towerRoof);
+  const colors = [];
+  const color = new Color();
   const centerX = (corners[0][0] + corners[2][0]) / 2;
   const centerZ = (corners[0][1] + corners[2][1]) / 2;
-  let lower = corners.map(([x, z]) => [x, 47, z]);
-  for (const [height, scale] of [[51, 0.49], [66, 0.12], [76, 0]]) {
-    const upper = corners.map(([x, z]) => [
+  function ringAt(height, scale) {
+    return corners.map(([x, z]) => [
       centerX + (x - centerX) * scale, height, centerZ + (z - centerZ) * scale,
     ]);
+  }
+  let lower = ringAt(38, 1);
+  for (const [height, scale, shade] of courses) {
+    const upper = ringAt(height, scale);
+    color.set(shade);
     for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
       positions.push(...lower[i], ...lower[next], ...upper[next]);
-      if (scale) positions.push(...lower[i], ...upper[next], ...upper[i]);
+      positions.push(...lower[i], ...upper[next], ...upper[i]);
     }
+    while (colors.length < positions.length) colors.push(color.r, color.g, color.b);
     lower = upper;
   }
-  const colors = new Float32Array(positions.length);
-  for (let i = 0; i < positions.length; i += 3) roof.toArray(colors, i);
+
+  for (const [scale, draw] of [[1.08, gallery], [0.8, clockFace]]) {
+    const outline = ringAt(0, scale).map(([x, , z]) => [x, z]);
+    outline.forEach((start, i) => faces.push([start, outline[(i + 1) % 4], draw]));
+  }
+  const axis = [corners[3], corners[0]].map(([x, z], i) => [
+    (x + corners[2 - i][0]) / 2, (z + corners[2 - i][1]) / 2,
+  ]);
+  faces.push([...axis, (length, rectangle, polygon) => {
+    const half = length / 2;
+    block(polygon, half, 71.9, 0.23, 4.1, -0.135, 0.135, masonry.shadow);
+    block(polygon, half, 74.3, 2, 0.18, -0.105, 0.105, masonry.shadow);
+  }]);
   const spire = new BufferGeometry();
   spire.setAttribute('position', new Float32BufferAttribute(positions, 3));
   spire.setAttribute('color', new Float32BufferAttribute(colors, 3));
   spire.computeVertexNormals();
-  return mergeGeometries([geometry, spire]);
+  return mergeGeometries([reliefGeometry(faces), spire]);
 }
