@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Architecture"
+  short_description: "Model street details from photos and export static GLB meshes"
+  default_prompt: "Use $blender-architecture to model a building detail from photos and verify its GLB in the walk."

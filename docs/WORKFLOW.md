@@ -29,6 +29,7 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 20. **Done · P3.2a.** The [library comparison](p3/LIBRARY.md) records the estimated elevations, revised facades and four paired views.
 21. **Done · P3.2b.** The [frontage queue and map](p3/FRONTAGES.md) rank 16 targets and locate the likely turret in 047 outside the study area.
 22. **Done · P3.3a.** The [building audit](p3/AUDIT.md) reconciles 78 selected parents and 19 exclusions, checks blank walls and estimates the remaining work.
+23. **P3.3b · Ref 37 complete.** The [Korzo comparison](p3/FRONTAGES.md#vojnich-palace) shows the street roof and pointed bay from three positions.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
@@ -71,8 +72,8 @@ without errors.
    deployment and repeat the [public checks](DEPLOYMENT.md#verify-the-published-release).
 
 Use the [P3.3b priorities](P2_P3_PLAN.md#p33--remaining-buildings-and-verification)
-for the remaining capacity. Begin with the silhouette of ref 37 on Корзо,
-then reassess after its paired views and tests. Keep the library and
+for the remaining capacity. Review usage after ref 37 before starting the
+[Blender pilot for ref 13](P2_P3_PLAN.md#ref-13-blender-pilot). Keep the library and
 historic theatre heights and theatre datum open for fieldwork.
 
 For this week, allow up to 90% of the total weekly quota for the project,
@@ -133,8 +134,21 @@ Keep Superpowers available without duplicating planning. OpenSpec is available l
 |---|---|
 | OpenStreetMap | Invoke [$osm-building-survey](../.agents/skills/osm-building-survey/SKILL.md) for geometry and field checks. If discovery is stale, open the linked file. The skill supports any region. This project's boundary, IDs and expected counts live in [DATA_SOURCES.md](DATA_SOURCES.md) |
 | Geospatial Python | Use the same skill and specific library documentation. [GeoMaster](https://www.skills.sh/eturkes/claude-scientific-skills/geomaster) covers more disciplines than this task needs |
-| Three.js fundamentals | Start with Three.js documentation and Context7. Compare the [existing skill](https://www.skills.sh/akillness/jeo-skills/threejs-fundamentals) against the pinned version if camera or scene issues recur |
+| Three.js | Use `threejs-fundamentals` for scene setup, `threejs-materials` for surfaces, `threejs-textures` for UVs and color spaces, and `threejs-shaders` for custom GPU effects. Check r186 examples against the pinned r187 API with Context7. |
 | Three.js performance | Repeat the [walk benchmark](PERFORMANCE.md) as the scene grows |
-| Blender and shaders | Wait for a concrete art task |
+| Blender | Use [blender-architecture](../.agents/skills/blender-architecture/SKILL.md) for photo references, mesh placement and static GLB export. |
 
-No third-party skills were installed during discovery. Check content, license, version, commands and dependencies before installing one. Create new skills for repeated decisions. Keep reusable procedures independent of local reference data. Installation alone does not guarantee token savings.
+### Local tools verified on 2026-12-19
+
+The four Three.js skills are user-level Markdown references from
+[cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills/tree/0e181866f095b5f06d005133876e926515390d95/skills)
+(MIT). To reproduce, install the four named directories from that revision
+under `~/.codex/skills/`. Check content, license, version, commands and
+dependencies before updating.
+
+[Blender 4.5.18 LTS](https://download.blender.org/release/Blender4.5/)
+runs locally via `blender`. The Linux x64 archive matched the official SHA-256.
+The project skill uses bundled Python in background mode without an MCP server.
+A 2 m cube at (1, 2, 3) exported as the only mesh and loaded in Three.js
+r187 at (1, 3, −2) with all dimensions preserved. Blender is optional for
+asset authoring. The browser and production build need no Blender installation.

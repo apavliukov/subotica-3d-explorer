@@ -218,10 +218,11 @@ Preserve the exclusions unless a separate selection review changes them.
 For P3.3b, follow the [completion and usage priorities](WORKFLOW.md#new-session).
 Treat the street batches as a queue. The full estimate includes optional work.
 
-1. If capacity permits, test one skyline correction on Корзо. Compare the
-   roof and projecting bay of 37 with 13 in frames 066, 069, 070 and 081.
-   Stop at a recognisable silhouette and check the view from the square.
-2. Next consider the corner caps of 13 and a shared fix for the seven
+1. **Done.** [Ref 37](p3/FRONTAGES.md#vojnich-palace) has a pointed bay
+   and a pitched street roof. [Blender and skill setup](WORKFLOW.md#local-tools-verified-on-2026-12-19)
+   passed a GLB round trip before ref 13.
+2. Run the [ref 13 Blender pilot](#ref-13-blender-pilot) next.
+   Then consider a shared fix for the seven
    blank fronts in batch E. Check party walls before extending the fix.
    Review 4 only once the crown can be tied to the correct footprint.
 3. Defer individual shopfronts, ornament, fine material work and weakly
@@ -235,3 +236,19 @@ browsers with the accepted P2 build. Update the estimate using actual batch resu
 
 Dynamic shadows, time of day, animated water, traffic, pedestrians,
 interiors and expansion beyond 300 × 300 m remain separate backlog items.
+
+#### Ref 13 Blender pilot
+
+- Match both caps on way/77810122 v8 to frames 070, 072 and 081. Check
+  their spacing against the rounded corner and ref 37. Keep the survey
+  footprint and collisions unchanged.
+- Compare a simple procedural profile with a Blender mesh. Follow
+  [blender-architecture](../.agents/skills/blender-architecture/SKILL.md).
+  Reuse one cap if the photos support it. Keep editable sources under
+  `assets/korzo/` and trial the GLB under `site/public/models/`.
+- Compare fixed views from Корзо and the square, bytes, triangles, draw calls
+  and route performance. Ship the GLB only if the visible improvement
+  justifies its cost. Test missing-asset fallback and avoid drawing both
+  variants. Record the decision and paired views before expanding the batch.
+- After the main checks, revisit ref 37's balcony and trim, then City Hall
+  ornament and shared plaster, tile, glass and metal materials as time allows.
