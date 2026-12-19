@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!requirements.txt
+!scripts/
+!scripts/check_snapshot.py
+!scripts/import_buildings.py
+!scripts/osm_geometry.py
+!scripts/osm_surfaces.py
+!docs/
+!docs/survey/
+!docs/survey/README.md
+!docs/survey/buildings.csv
+!docs/survey/SHA256SUMS
+!docs/survey/subotica-2026-12-18.osm.gz
