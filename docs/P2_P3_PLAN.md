@@ -1,4 +1,4 @@
-# P2 and P3 delivery plan
+# P2–P4 delivery plan
 
 P2 covers City Hall. P3 starts with the reported National Theatre height
 discrepancy and continues around the square. The optional API pilot can run
@@ -234,7 +234,7 @@ then roofline, openings and materials. Keep paired views and a list of
 unresolved objects for each batch. Repeat the P0 route and compare both
 browsers with the accepted P2 build. Update the estimate using actual batch results.
 
-Dynamic shadows, time of day, animated water, traffic, pedestrians,
+Time of day, animated water, traffic, pedestrians,
 interiors and expansion beyond 300 × 300 m remain separate backlog items.
 
 #### Ref 13 Blender pilot
@@ -252,3 +252,28 @@ interiors and expansion beyond 300 × 300 m remain separate backlog items.
   variants. Record the decision and paired views before expanding the batch.
 - After the main checks, revisit ref 37's balcony and trim, then City Hall
   ornament and shared plaster, tile, glass and metal materials as time allows.
+
+## P4 — Lighting and materials
+
+**Deferred until after the P3.3c building review.** Use the playable
+[Métro Paris](https://developers.openai.com/showcase/metro-paris) as a
+reference for lighting and surface detail. Keep Three.js and WebGL 2.
+Start with one fixed street view of City Hall from Liberty Square.
+Save the P3 baseline and compare each change at the same camera and resolution.
+
+| Step | Work | What to check |
+| --- | --- | --- |
+| P4.1 | Balance sunlight and ambient fill. Add soft dynamic shadows with PCF filtering. | Cornices cast shadows and objects meet the ground without visible gaps or flicker. |
+| P4.2 | Add an HDR sky and environment lighting. Match the fog to the horizon and test the transition from shade into the square. | Shaded facades retain detail and distant roofs remain legible. |
+| P4.3 | Introduce shared PBR materials for plaster, stone, roof tiles, metal and glass. Use normal and roughness maps where visible. | Windows reflect the sky and surface highlights vary by material. |
+| P4.4 | Trial ground-truth ambient occlusion (GTAO). | Recesses and contact points gain depth without halos or doubled shadows. |
+| P4.5 | Improve paving textures, relief and roughness. | Check joint scale, repetition and seams at walking height. |
+| P4.6 | Tune ACES filmic tone mapping, exposure and color grading. | Preserve pale plaster, roof colors and detail in bright areas. |
+| P4.7 | Refine vegetation and small street details using field references. | Keep sightlines and the walking route clear. |
+| P4.8 | Test subtle bloom, lens scatter and vignetting in street view. | Compare with effects disabled and keep the overhead view clear. |
+
+Repeat the [walk benchmark](PERFORMANCE.md) in Chrome and Firefox on Intel
+UHD 620. Record paired views, transfer size, frame intervals, draw calls and
+triangles. Keep the default within 5 MB compressed on initial load and
+33.3 ms at the 95th percentile while walking. Make costly effects optional
+or defer them if they exceed those budgets.

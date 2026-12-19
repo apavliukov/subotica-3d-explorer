@@ -73,5 +73,6 @@ Active hours for one PHP/Laravel developer learning Python and 3D. Includes tool
 | P2.1–P2.7 | [City Hall tower and roof](P2_P3_PLAN.md) | Compare silhouettes and roof junctions, verify performance and capture stage six | 12–30 |
 | P2.B | Optional API pilot | Five samples, caching, spend log and manual effort comparison | 3–6 |
 | P3 | [Surrounding buildings](P2_P3_PLAN.md#p3--surrounding-buildings) | Check theatre height first, then library and remaining frontages | After audit |
+| P4 | [Lighting and materials](P2_P3_PLAN.md#p4--lighting-and-materials) | After P3.3c, compare a fixed City Hall view and benchmark the walk in both browsers | After P3 review |
 
-First walk in 20–32 cumulative hours. Public technical MVP in 39–65 hours. P1 is estimated at 8–16 hours in total, bringing the cumulative estimate to 47–81 hours. P2 and P3 are excluded from these totals. The optional API pilot is independent of the modeling work.
+First walk in 20–32 cumulative hours. Public technical MVP in 39–65 hours. P1 is estimated at 8–16 hours in total, bringing the cumulative estimate to 47–81 hours. P2 through P4 are excluded from these totals. The optional API pilot is independent of the modeling work.
