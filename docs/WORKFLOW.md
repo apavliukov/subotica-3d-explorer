@@ -1,6 +1,6 @@
 # Working in Codex
 
-Recommendations dated 2026-12-18. [Field guide](FIELDWORK.md) · [Milestones and estimates](TECHNICAL_RESEARCH.md) · [Architecture](ARCHITECTURE.md)
+Updated 2026-12-19. [Field guide](FIELDWORK.md) · [Milestones and estimates](TECHNICAL_RESEARCH.md) · [Architecture](ARCHITECTURE.md)
 
 Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major design decisions. The user selects the model. This guide does not switch models automatically.
 
@@ -13,7 +13,7 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 5. **Done · P0.4.** The [walk](WALK.md) includes streets, paths, plazas and fountains. Exported surfaces share boundaries without area overlaps. The connected walking area reaches all four sides of the study square and stops at its boundary.
 6. **Done · P0.5.** GitHub Actions checks the snapshot, geometry, reproducible scene and built site. The [Cloudflare runbook](DEPLOYMENT.md) covers the untextured baseline release and URL checks.
 7. **Done · P0.6.** The [walk benchmark](PERFORMANCE.md) compares Chrome and Firefox on the laptop GPU. The walk batches the surrounding buildings and redraws as needed.
-8. **Done · P0 release.** The untextured walk is live at `subotica.pavliukov.com`. Stage four is preserved for the [portfolio case study](PORTFOLIO.md).
+8. **Done · P0 release.** The untextured walk was the first release at `subotica.pavliukov.com`. Stage four is preserved for the [portfolio case study](PORTFOLIO.md).
 9. **Done · P1.1.** The December 19 review indexed 93 originals and selected 46 frames. The local report at `build/fieldwork/city-hall-review/review.md` records the selected views, remaining gaps and supplementary references for the tower, roof and both fountains. The originals are under `build/fieldwork/photos/city-hall/`.
 10. **Done · P1.2.** The [Blue Fountain facade pilot](WALK.md#p12-blue-fountain-facade-pilot) uses frames 002 and 005–007 for the entrance, base and window rhythm. Local comparison screenshots from the same starting camera are under `build/p1.2/`. Chrome and Firefox completed the [P0 route on Intel UHD 620](PERFORMANCE.md#p12-facade-pilot).
 11. **Done · P1.3.** [City Hall and surrounding windows](WALK.md#p13-city-hall-and-surrounding-windows) and the [theatre and library](WALK.md#p13-theatre-and-library-facades) use the P1.2 palette. Local street views are under `build/p1.3/`.
@@ -23,7 +23,6 @@ Use GPT-6.2 Sol at Standard speed for implementation and GPT-6.3 Astra for major
 15. **Done · P2.6–P2.7.** The [hardware walks](PERFORMANCE.md#p26-city-hall-integration) met the required budgets. [Stage six](PORTFOLIO.md#stage-six-camera-review) records the baseline views for P2.8 and remaining approximations.
 16. **Done · P2.8.** The [three camera comparisons](PORTFOLIO.md#p28-camera-review) and [performance check](PERFORMANCE.md#p28-city-hall-check) cover the revised City Hall roof.
 
-The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 17. **Done · P3.1a.** The [theatre comparison](p3/THEATRE.md) records both P2.8 cameras and the missing roof step.
 18. **Done · P3.1b.** The [roof study](p3/THEATRE.md#p31b--height-evidence) separates municipal height references from inferred roof boundaries and records the portico orientation issue.
 19. **Done · P3.1c.** The [theatre comparison](p3/THEATRE.md#p31c--walk-comparison) covers the stepped volumes, west portico, seven views and remaining estimates.
@@ -31,13 +30,45 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 21. **Done · P3.2b.** The [frontage queue and map](p3/FRONTAGES.md) rank 16 targets and locate the likely turret in 047 outside the study area.
 22. **Done · P3.3a.** The [building audit](p3/AUDIT.md) reconciles 78 selected parents and 19 exclusions, checks blank walls and estimates the remaining work.
 
+The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
+
+### Brief review · 2026-12-19
+
+The initial review covered sections 8–9 of the original project brief at
+`6c8ac3f`. The deployment and monitoring checks below cover the production
+release at `bcabc8e`.
+
+| Deliverables | Evidence and gaps |
+|---|---|
+| 1–2 · Browser walk and navigation | Chrome loaded the [public walk](https://subotica.pavliukov.com/) and clean build. Both captured the mouse, moved the map marker with W and switched to overhead view. |
+| 3, 5, 10 · Pipeline, Docker and reproduction | The [documented commands](DEPLOYMENT.md#verify-without-publishing) passed in a clean Git archive, including the Cloudflare dry run and local HTTP probe. The import verified 97 parents, 78 selected, four courtyards and two parts. Both scene outputs matched. All five Node test files passed for `bcabc8e`, including the browser reporting and Worker tests. |
+| 4, 9 · AI and costs | [AI decisions](TECHNICAL_RESEARCH.md#ai-and-deterministic-work) and [cost controls](COST_ESTIMATE.md) cover development assistance and a zero API budget. No model calls in the walk or import. The workflow recommends Sol for implementation and Astra for design. Actual primary model usage is unverified. |
+| 6 · CI/CD | [CI built and deployed `bcabc8e`](https://github.com/apavliukov/subotica-3d-explorer/actions/runs/50548347872). Docker ran the Node tests after import. Wrangler published the verified build on push to `main` with `DEPLOY_PRODUCTION=true`. The public release check passed. |
+| 7 · Monitoring and logging | [Public walk availability](https://github.com/apavliukov/subotica-3d-explorer/actions/runs/50548469312) passed on manual dispatch. The workflow checks the page, JS, CSS and scene every 15 minutes with up to two retries. The [monitoring runbook](DEPLOYMENT.md#monitoring) covers alerts and Workers Logs. |
+| 8 · Architecture | [Architecture](ARCHITECTURE.md) covers the pipeline and controls. Document the static asset routing, error-reporting Worker and separate availability and release checks. |
+
+**Release mismatch resolved.** The earlier public and local builds shared a
+scene but used different JavaScript bundles. At `bcabc8e`, `make check-live`
+verified the public JS and CSS references and bytes against the clean build.
+Cloudflare version `c6297d00-620a-4bf6-8c06-7e09e2fcac90` served
+`index-r52hnwye.js` (616,721 bytes) and `index-DGZvxqGY.css` (4,096 bytes).
+The scene SHA-256 remained
+`d192af4694ef2aedbc2c6f328247494f363eae9f3e06f7cec746802cc4eea59a`.
+
+**Production logging verified.** Blocking `scene.json` in one Chrome session
+triggered a `scene` report. The Worker returned HTTP 204. The saved
+`walk-client-error` event matched the browser's Ray ID `a6c9dec419301f09`.
+After unblocking the request and reloading, Chrome rendered the 3D view
+without errors.
+
 ### New session
 
-Start with a short completion check against the project brief. Verify
-the public walk, clean rebuild, data pipeline, CI and deployment,
-monitoring, AI usage notes, costs and reproduction instructions. Record
-any gaps and address blockers first. Preserve time for the P3.3c route,
-both browser runs, regression fixes and documentation.
+1. Reserve 4–8 person-hours for P3.3c per the [audit](p3/AUDIT.md#effort-model).
+   Run the [route](PERFORMANCE.md) in Chrome and Firefox on the target GPU,
+   compare against P2, fix regressions and record remaining approximations.
+2. Update the architecture and release notes, including actual AI use and
+   deviations from the brief. For the next release, confirm the automatic
+   deployment and repeat the [public checks](DEPLOYMENT.md#verify-the-published-release).
 
 Use the [P3.3b priorities](P2_P3_PLAN.md#p33--remaining-buildings-and-verification)
 for the remaining capacity. Begin with the silhouette of ref 37 on Корзо,
