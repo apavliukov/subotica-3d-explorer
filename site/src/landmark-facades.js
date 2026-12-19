@@ -1,20 +1,7 @@
+import { vojnichFacade } from './vojnich.js';
 import { entrance, roofOrnaments } from './library-ornament.js';
-import { arch, createFacadeRelief } from './facade-relief.js';
+import { arch, archedWindow, createFacadeRelief, framedWindow } from './facade-relief.js';
 import { masonry } from './materials.js';
-
-function framedWindow(x, bottom, width, height, rectangle) {
-  rectangle(x - width / 2 - 0.13, bottom - 0.11, width + 0.26, height + 0.22, masonry.archStone, 0.05);
-  rectangle(x - width / 2, bottom, width, height, masonry.glass, 0.08);
-  rectangle(x, bottom, 0.07, height, masonry.wood, 0.10);
-  rectangle(x - width / 2, bottom + height * 0.67, width, 0.07, masonry.wood, 0.10);
-}
-
-function archedWindow(x, bottom, width, spring, rise, rectangle, polygon) {
-  polygon(arch(x, bottom - 0.08, width + 0.27, spring, rise + 0.16), masonry.archStone, 0.065);
-  polygon(arch(x, bottom, width, spring, rise), masonry.glass, 0.09);
-  rectangle(x - width / 2, spring - 0.18, width, 0.09, masonry.wood, 0.11);
-  rectangle(x - 0.035, bottom, 0.07, spring + rise - bottom, masonry.wood, 0.11);
-}
 
 // Visual estimates above pavement. See docs/p3/LIBRARY.md.
 const eaves = 13;
@@ -117,6 +104,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_type === 'relation') return vojnichFacade(building);
   if (building.osm_type !== 'way' || building.osm_id !== 79469503 ||
       building.height_m.origin !== 'estimated' || building.height_m.rule !== '9 m fallback' ||
       building.geometry.coordinates.length !== 1) return null;

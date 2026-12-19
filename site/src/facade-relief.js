@@ -11,6 +11,20 @@ export function arch(x, bottom, width, spring, rise) {
   return outline;
 }
 
+export function framedWindow(x, bottom, width, height, rectangle) {
+  rectangle(x - width / 2 - 0.13, bottom - 0.11, width + 0.26, height + 0.22, masonry.archStone, 0.05);
+  rectangle(x - width / 2, bottom, width, height, masonry.glass, 0.08);
+  rectangle(x, bottom, 0.07, height, masonry.wood, 0.10);
+  rectangle(x - width / 2, bottom + height * 0.67, width, 0.07, masonry.wood, 0.10);
+}
+
+export function archedWindow(x, bottom, width, spring, rise, rectangle, polygon) {
+  polygon(arch(x, bottom - 0.08, width + 0.27, spring, rise + 0.16), masonry.archStone, 0.065);
+  polygon(arch(x, bottom, width, spring, rise), masonry.glass, 0.09);
+  rectangle(x - width / 2, spring - 0.18, width, 0.09, masonry.wood, 0.11);
+  rectangle(x - 0.035, bottom, 0.07, spring + rise - bottom, masonry.wood, 0.11);
+}
+
 const facadeMaterial = new MeshLambertMaterial({ vertexColors: true });
 
 export function createFacadeRelief(building, version, height, name, frontages) {

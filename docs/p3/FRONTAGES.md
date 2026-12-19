@@ -71,3 +71,30 @@ queue covers 16 targets in addition to City Hall, the [theatre](THEATRE.md)
 and the [library](LIBRARY.md). P3.3a still needs a disposition and street
 batch for every selected parent, including the grey context, and a check
 of all 19 exclusions. No observations or geometry changed.
+
+## Vojnich palace
+
+P3.3b, ref 37, Корзо 1. The left column shows the original walk at
+`02d4fbf`. The right column shows the first silhouette pass.
+
+![Korzo front, oblique view and approach from the square, before and after](vojnich.jpg)
+
+Chromium, 800 × 500, vertical FOV 65°, eye height 1.65 m. Camera positions
+(east, south) in metres are (116, −64), (101, −62) and (74, −56).
+All three pass the walkable area check. Aim at (115, −78) at heights
+8, 8 and 7 m respectively. The peak remains visible from the square.
+
+Frames 070 and 081 suggest similar cornice heights for 13 and 37.
+Use 13's estimated 13.2 m eaves for the rendered walls of 37. The
+2026-12-18 snapshot still gives relation/1180038 v4 three levels and
+the import still estimates 9.9 m. The footprint, courtyard and collision
+boundary are unchanged.
+
+Frames 066 and 069 guide the two projecting faces, paired and single
+window rhythm and long roof slopes. The street wing roof is 9 m deep
+with a 17 m ridge. The bay projects 1.85 m starting at 4.6 m and peaks
+at 18.5 m. These are visual estimates. The rear roof remains flat.
+The arches are simplified. Balcony, finial, ornament and shopfronts
+remain open for a later pass.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

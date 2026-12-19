@@ -7,7 +7,7 @@ import { createCollisionCheck } from '../src/world.js';
 const library = scene.buildings.find(b => b.osm_type === 'way' && b.osm_id === 79469503);
 
 test('only the pinned library with its original fallback receives the height override', () => {
-  assert.deepEqual(scene.buildings.filter(createLandmarkFacade), [library]);
+  assert.deepEqual(scene.buildings.filter(b => createLandmarkFacade(b)?.mesh.name === 'City Library facade'), [library]);
   const geometry = structuredClone(library.geometry);
   geometry.coordinates[0][4][0] += 0.1;
   for (const change of [{ geometry }, { osm_version: 9 }, { osm_type: 'relation' },
