@@ -46,6 +46,24 @@ The 104 lines total about 6.12 km inside the square, including parallel paths. O
 
 ## Recommended sources and publication terms
 
+### Project license and third-party material
+
+The project's original source code and its associated code documentation are
+licensed under the MIT License in the repository root [`LICENSE`](../LICENSE).
+This grant does not cover OpenStreetMap data, photographs, other third-party
+material, or material whose rights belong to someone else. Each source keeps
+its own license and attribution requirements.
+
+Before publishing or redistributing a dataset or image, record its source URL,
+author or provider, applicable license and version, required attribution, and
+any changes made. Keep this information with the asset or in a source register
+that identifies it unambiguously. Include attribution and license links in the
+published scene, asset credits, or accompanying documentation as appropriate.
+Do not publish material when its license or permission cannot be verified.
+Photographs taken for the project should record the photographer and date;
+publish them only with the photographer's permission and after removing or
+obscuring identifiable faces and license plates where needed.
+
 - Use [OpenStreetMap](https://www.openstreetmap.org/copyright) under ODbL 1.0. Keep a small extract without editor names or IDs. The [API policy](https://operations.osmfoundation.org/policies/api/) reserves the editing interface used for discovery for map editing. Keep it out of builds. Refresh from [Geofabrik Serbia](https://download.geofabrik.de/europe/serbia.html) under the same data license. Extract the buffered area locally with complete relation members. Retain XML, date and hash. Regular builds and browsers can skip the regional PBF and extraction tool.
 - Follow [OSMF attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) and [ODbL sections 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/). Keep a visible [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) link in the scene and extract description. Public use of a derivative database carries share-alike and access obligations. Publish the source extract and machine-readable derivative database under ODbL with notice and license link alongside releases. Separate data, code and art. Retain attribution on exported views.
 - Supplement with dated personal observations and ground photos with authorship recorded. Check rights and exclude faces and license plates before publishing or sending to a model. Verify attribution and adaptation rights per third-party image. Skip unverified images and commercial panoramas. OSM licensing does not cover unrelated photos.
