@@ -63,10 +63,12 @@ palette and opaque relief on the imported buildings.
 
 Frame IDs refer to the local `build/fieldwork/city-hall-review/` report.
 The oblique theatre frames show the depth only in part, so the portico
-proportions and column spacing are visual estimates. The library figures
-are simplified relief. In P1.3 both models used the imported 9 m fallback.
+proportions and column spacing are visual estimates. The original library figures
+were simplified relief. In P1.3 both models used the imported 9 m fallback.
 [P3.1c](p3/THEATRE.md#p31c--walk-comparison) replaces the theatre shell
 and relief with stepped roofs, upper glazing and a recessed portico.
+[P3.2a](p3/LIBRARY.md) raises the library cornice to an estimated 13 m
+and adds sculpted atlantes, a projecting balcony, a raised gable and two round dormers.
 The facade overlays use edges from the retained OSM snapshot and require
 matching object versions and edge coordinates.
 

@@ -34,9 +34,9 @@ function makeShapes(geometry) {
   });
 }
 
-function buildingGeometry(building) {
+function buildingGeometry(building, height = building.height_m.value) {
   const geometry = new ExtrudeGeometry(makeShapes(building.geometry), {
-    depth: building.height_m.value,
+    depth: height,
     bevelEnabled: false,
   });
   geometry.rotateX(-Math.PI / 2);
@@ -95,7 +95,7 @@ export function createWorld(data) {
       const windows = streetWindows(building, blocked);
       if (windows) contextGeometries.push(windows);
     }
-    const geometry = buildingGeometry(building);
+    const geometry = buildingGeometry(building, landmark?.wallHeight);
     // Context walls and window relief share only positions, normals and vertex colors.
     delete geometry.attributes.uv;
     const colors = new Float32Array(geometry.getAttribute('position').count * 3);

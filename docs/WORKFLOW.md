@@ -27,12 +27,14 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 17. **Done · P3.1a.** The [theatre comparison](p3/THEATRE.md) records both P2.8 cameras and the missing roof step.
 18. **Done · P3.1b.** The [roof study](p3/THEATRE.md#p31b--height-evidence) separates municipal height references from inferred roof boundaries and records the portico orientation issue.
 19. **Done · P3.1c.** The [theatre comparison](p3/THEATRE.md#p31c--walk-comparison) covers the stepped volumes, west portico, seven views and remaining estimates.
+20. **Done · P3.2a.** The [library comparison](p3/LIBRARY.md) records the estimated elevations, revised facades and four paired views.
 
 ### New session
 
-Start [P3.2a](P2_P3_PLAN.md#p32--library-and-square-frontages).
-Compare the City Library with frames 051–053 and 047 from the square and
-oblique cameras. Keep the theatre datum and historic heights open for fieldwork.
+Start [P3.2b](P2_P3_PLAN.md#p32--library-and-square-frontages).
+Rank the remaining Liberty Square and Blue Fountain frontages, including
+the turret beside the library in 047. Keep the library and historic theatre
+heights and theatre datum open for fieldwork.
 
 ### Optional City Hall follow-up
 
