@@ -49,3 +49,44 @@ paving. Frames 054–055 and 074–075 inform the paving. The pilot uses
 0.20 × 0.16 m interlocking pavers on mapped stone roads. Sizes and the visual
 pattern assignment are estimates. Transitions follow the imported surface
 boundaries. The benchmark uses the [P0.6 route](PERFORMANCE.md).
+
+## P1.3 Theatre and library facades
+
+From Liberty Square, face the New Fountain toward the theatre, then turn
+toward the library across the square. Both facades use the P1.2 masonry
+palette and opaque relief on the imported buildings.
+
+| Landmark | Local fieldwork frames from 2026-12-19 | Visible features |
+| --- | --- | --- |
+| [National Theatre, way 77810121 v15](survey/buildings.csv) | 046, 048 and 049 | Pale panel cladding, glazed return, and the older frontage with window bays, a cornice and a columned portico. |
+| [City Library, way 79469503 v8](survey/buildings.csv) | 051–053, with square context in 047 | Arched windows, contrasting ground floor, central balcony, paired figures and a gable with an arched crest. |
+
+Frame IDs refer to the local `build/fieldwork/city-hall-review/` report.
+The oblique theatre frames show the depth only in part, so the portico
+proportions and column spacing are visual estimates. The library figures
+are simplified relief. Both models use the imported 9 m fallback height.
+The facade overlays use edges from the retained OSM snapshot and require
+matching object versions and edge coordinates.
+
+## P1.3 City Hall and surrounding windows
+
+The December 19 review supplies the following street views. The relief uses
+the P1.2 palette and follows the exterior of relation 21304032 v3.
+
+| View | Frames | Features |
+| --- | --- | --- |
+| Strossmayerova | 018–021 | Ground-floor arches, paired windows and scalloped pediments |
+| Park | 032–033, 038–043 | Pale end bays, stone portal, grille and oval lights |
+| Liberty Square | 076–078, 082, 084–085 | Arcade, central door, grouped windows and a green corner canopy |
+
+Frame 033 guides the simplified gallery, clock and spire on relation
+21304031 v1. Their proportions and obscured bay counts are visual estimates.
+The spire ends at the mapped 76 m. Detailed roof junctions belong to P2.
+Local views in `build/p1.3/hall-views.jpg` include the full skyline from
+both sides of City Hall.
+
+The scene batches repeated windows with the surrounding walls. A bay gets
+windows when a point one meter outside its center is walkable. On this
+snapshot 44 of 75 surrounding buildings qualify. Known floor counts set
+the rows. Otherwise the model estimates a row per 3.3 m of scene height.
+These visual estimates stay in the renderer.

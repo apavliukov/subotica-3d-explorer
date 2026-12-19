@@ -1,4 +1,6 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { arch, createFacadeRelief, reliefGeometry } from './facade-relief.js';
 import { masonry } from './materials.js';
 
 export const CITY_HALL_MAIN_BLOCK = 21304032;
@@ -13,16 +15,6 @@ const frontage = [
   [[-27.32, -2.36], [-39.13, 5.99], 4],
   [[-47.69, 0.39], [-59.32, 8.63], 3],
 ];
-
-function arch(x, bottom, width, spring, rise) {
-  const half = width / 2;
-  const outline = [[x - half, bottom], [x + half, bottom]];
-  for (let step = 0; step <= 10; step++) {
-    const angle = Math.PI * step / 10;
-    outline.push([x + half * Math.cos(angle), spring + rise * Math.sin(angle)]);
-  }
-  return outline;
-}
 
 function addStorefront(bay, width, rectangle, polygon) {
   polygon(arch(bay, 0.06, width, 2.54, 1.27), masonry.stone, 0.04);
@@ -81,58 +73,213 @@ function addUpperWindows(bay, width, entrance, rectangle, polygon) {
   }
 }
 
-export function createCityHallFacade(part) {
-  if (part.osm_version !== 3 || part.geometry.type !== 'Polygon' || part.height_m.value !== 13.2) return null;
-  const [outline] = part.geometry.coordinates;
-  const matches = (point, anchor) => point[0] === anchor[0] && point[1] === anchor[1];
-  const positions = [];
-  const colors = [];
-  const color = new Color();
-
-  for (const [start, end, bays, entrance] of frontage) {
-    const edge = outline.findIndex((point, i) => i < outline.length - 1 &&
-      matches(point, start) && matches(outline[i + 1], end));
-    if (edge < 0) return null;
-    const [x, z] = outline[edge];
-    const [ex, ez] = outline[edge + 1];
-    const length = Math.hypot(ex - x, ez - z);
-    const dx = (ex - x) / length;
-    const dz = (ez - z) / length;
-
-    // Positive depth faces the square. All facade details share one draw call.
-    function polygon(points, shade, depth) {
-      color.set(shade);
-      for (let i = 1; i < points.length - 1; i++) {
-        for (const [u, y] of [points[0], points[i], points[i + 1]]) {
-          positions.push(x + dx * u - dz * depth, y, z + dz * u + dx * depth);
-          colors.push(color.r, color.g, color.b);
-        }
-      }
-    }
-
-    function rectangle(left, bottom, width, height, shade, depth) {
-      polygon([[left, bottom], [left + width, bottom], [left + width, bottom + height],
-        [left, bottom + height]], shade, depth);
-    }
-
-    rectangle(0.02, 0.03, length - 0.04, 1.35, masonry.plinth, 0.02);
-    rectangle(0.02, 1.38, length - 0.04, 0.38, masonry.stone, 0.02);
-    rectangle(0.02, 12.55, length - 0.04, 0.26, masonry.trim, 0.04);
-    if (entrance) addEntrance(length, rectangle, polygon);
-
-    const bayWidth = entrance ? 5.65 : (length - 0.50) / bays;
-    for (let i = 0; i < bays; i++) {
-      const bay = length / 2 + (i - (bays - 1) / 2) * bayWidth;
-      if (!entrance) addStorefront(bay, bayWidth * 0.82, rectangle, polygon);
-      addUpperWindows(bay, bayWidth, entrance, rectangle, polygon);
-    }
+function drawFrontage(length, rectangle, polygon, bays, entrance) {
+  rectangle(0.02, 0.03, length - 0.04, 1.35, masonry.plinth, 0.02);
+  rectangle(0.02, 1.38, length - 0.04, 0.38, masonry.stone, 0.02);
+  rectangle(0.02, 12.55, length - 0.04, 0.26, masonry.trim, 0.04);
+  if (entrance) {
+    addEntrance(length, rectangle, polygon);
+    pediment(length / 2, 5.65, rectangle, polygon);
   }
 
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  geometry.computeVertexNormals();
-  const mesh = new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true }));
-  mesh.name = 'City Hall Blue Fountain facade';
-  return mesh;
+  const bayWidth = entrance ? 5.65 : (length - 0.50) / bays;
+  for (let i = 0; i < bays; i++) {
+    const bay = length / 2 + (i - (bays - 1) / 2) * bayWidth;
+    if (!entrance) addStorefront(bay, bayWidth * 0.82, rectangle, polygon);
+    addUpperWindows(bay, bayWidth, entrance, rectangle, polygon);
+  }
+}
+
+// Frames 021 and 078 show three scalloped gables above the principal bays.
+function pediment(center, width, rectangle, polygon) {
+  for (const offset of [-1, 0, 1]) {
+    const x = center + offset * width;
+    const rise = offset === 0 ? 2.35 : 1.62;
+    polygon(arch(x, 11.98, width, 12.63, rise), masonry.civicRoof, 0.12);
+    polygon(arch(x, 12.07, width - 0.46, 12.58, rise - 0.32), masonry.civicWall, 0.14);
+    const count = offset === 0 ? 3 : 1;
+    for (let i = 0; i < count; i++) {
+      const pane = x + (i - (count - 1) / 2) * width * 0.19;
+      polygon(arch(pane, 12.10, width * 0.19, 12.47, 0.38), masonry.trim, 0.16);
+      polygon(arch(pane, 12.12, width * 0.15, 12.46, 0.26), masonry.glass, 0.18);
+    }
+    if (!offset) oval(x, 13.66, 0.77, 0.83, masonry.civicWall, polygon);
+  }
+  rectangle(center - width * 1.5, 11.92, width * 3, 0.17, masonry.stone, 0.2);
+}
+
+function oval(x, y, width, height, fill, polygon) {
+  for (const [scale, color, depth] of [[1, masonry.trim, 0.19], [0.72, fill, 0.21]]) {
+    const points = [];
+    for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      points.push([x + scale * width * Math.cos(angle) / 2, y + scale * height * Math.sin(angle) / 2]);
+    }
+    polygon(points, color, depth);
+  }
+}
+
+// Park portal, stone surround, grille and oval lights in frames 039–043.
+function parkPortal(x, rectangle, polygon) {
+  polygon(arch(x, 0.04, 5.42, 2.63, 2.13), masonry.archStone, 0.09);
+  polygon(arch(x, 0.05, 4.31, 2.58, 1.72), masonry.shadow, 0.11);
+  for (let i = -7; i <= 7; i++) {
+    const offset = i * 0.27;
+    const top = 2.58 + 1.63 * Math.sqrt(1 - (offset / 2.1) ** 2);
+    rectangle(x + offset - 0.035, 0.07, 0.07, top - 0.07, masonry.plinth, 0.13);
+  }
+  for (const y of [0.56, 2.38, 2.64]) rectangle(x - 2.12, y, 4.24, 0.09, masonry.plinth, 0.15);
+  for (const side of [-1, 1]) {
+    for (const y of [4.45, 7.28]) oval(x + side * 3.04, y, 0.97, 1.38, masonry.glass, polygon);
+  }
+}
+
+// Projecting corner bay with a green canopy, frames 084–085.
+function cornerBay(x, rectangle, polygon) {
+  polygon(arch(x, 4.29, 3.33, 7.57, 1.54), masonry.copper, 0.13);
+  rectangle(x - 1.68, 4.17, 3.36, 3.45, masonry.stone, 0.15);
+  for (const offset of [-1, 0, 1]) {
+    rectangle(x + offset - 0.41, 4.76, 0.82, 2.47, masonry.glass, 0.17);
+    rectangle(x + offset - 0.41, 6.43, 0.82, 0.11, masonry.wood, 0.19);
+  }
+  rectangle(x - 1.77, 4.31, 3.54, 0.18, masonry.trim, 0.21);
+}
+
+// Frames 076–077 show straight lower lintels and arched upper lights.
+function windowBank(x, width, count, rectangle, polygon) {
+  const span = width * (count === 3 ? 0.78 : 0.55);
+  const step = span / count;
+  rectangle(x - span / 2 - 0.14, 5.02, span + 0.28, 2.41, masonry.trim, 0.05);
+  rectangle(x - span / 2 - 0.24, 4.89, span + 0.48, 0.16, masonry.stone, 0.08);
+  for (let i = 0; i < count; i++) {
+    const pane = x - span / 2 + (i + 0.5) * step;
+    const glass = step * 0.85;
+    rectangle(pane - glass / 2, 5.14, glass, 2.14, masonry.glass, 0.07);
+    polygon(arch(pane, 9.03, step, 10.67, 0.64), masonry.trim, 0.05);
+    polygon(arch(pane, 9.16, glass, 10.67, 0.48), masonry.glass, 0.07);
+    for (const y of [5.14, 9.16]) {
+      rectangle(pane - 0.035, y, 0.07, 1.93, masonry.wood, 0.09);
+      rectangle(pane - glass / 2, y + 1.29, glass, 0.08, masonry.wood, 0.09);
+    }
+  }
+}
+
+function squareDoor(x, rectangle, polygon) {
+  polygon(arch(x, 0.04, 4.75, 2.34, 1.79), masonry.archStone, 0.05);
+  polygon(arch(x, 0.04, 4.05, 2.34, 1.47), masonry.shadow, 0.07);
+  rectangle(x - 1.87, 0.05, 3.74, 2.27, masonry.wood, 0.09);
+  polygon(arch(x, 0.05, 1.74, 1.48, 0.75), masonry.trim, 0.11);
+  polygon(arch(x, 0.05, 1.48, 1.48, 0.61), masonry.shadow, 0.13);
+  rectangle(x - 0.045, 0.05, 0.09, 1.98, masonry.wood, 0.15);
+}
+
+function elevation(bays, { gable, portal, door, corner, pale = false } = {}) {
+  return (length, rectangle, polygon) => {
+    rectangle(0, 0.03, length, 4.14, masonry.plinth, 0.015);
+    rectangle(0, 4.17, length, 0.16, masonry.stone, 0.025);
+    rectangle(0, 12.02, length, 1.18, masonry.civicRoof, 0.03);
+    rectangle(0, 11.88, length, 0.17, masonry.copper, 0.09);
+    const width = length / bays;
+    for (let i = 0; i < bays; i++) {
+      const x = (i + 0.5) * width;
+      if (pale) rectangle(x - width * 0.45, 4.34, width * 0.90, 7.54, masonry.trim, 0.022);
+      if (i === portal) {
+        parkPortal(x, rectangle, polygon);
+      } else if (i === door) {
+        squareDoor(x, rectangle, polygon);
+      } else {
+        addStorefront(x, width * 0.83, rectangle, polygon);
+      }
+      windowBank(x, width, i === gable ? 3 : 2, rectangle, polygon);
+      if (i === corner) cornerBay(x, rectangle, polygon);
+    }
+    if (gable !== undefined) pediment((gable + 0.5) * width, width, rectangle, polygon);
+  };
+}
+
+// The long street and square walls each have an intermediate mapped vertex.
+// Continue the arcade across it and place the central gable on the longer run.
+const elevations = [
+  // Strossmayerova, frames 018–021.
+  [[-59.32, 8.63], [-33.28, 43.81], elevation(8, { gable: 4, corner: 0 })],
+  [[-33.28, 43.81], [-26.41, 53.1], elevation(2)],
+  // Park, frames 032–038.
+  [[-26.41, 53.1], [-16.11, 45.57], elevation(3, { pale: true })],
+  [[-18.03, 42.93], [-5.69, 34.03], elevation(3)],
+  [[-4.3, 35.78], [35.94, 6.29], elevation(9, { gable: 4, portal: 4 })],
+  [[34.24, 3.87], [46.69, -4.71], elevation(3)],
+  [[48.07, -2.73], [57.98, -9.77], elevation(3, { pale: true })],
+  // Liberty Square, frames 076–085.
+  [[57.98, -9.77], [41.82, -31.29], elevation(5, { gable: 3, door: 3 })],
+  [[41.82, -31.29], [25.12, -53.66], elevation(5, { corner: 4 })],
+];
+
+export function createCityHallFacade(part) {
+  const north = frontage.map(([start, end, bays, entrance]) => [
+    start, end, (length, rectangle, polygon) => drawFrontage(length, rectangle, polygon, bays, entrance),
+  ]);
+  return createFacadeRelief(part, 3, 13.2, 'City Hall facades', [...north, ...elevations]);
+}
+
+// Frame 033 gives the order of the gallery, clock and spire. Heights below
+// the mapped 76 m tip are visual estimates. Keep the footprint at the base.
+export function createTowerGeometry(part) {
+  if (part.osm_type !== 'relation' || part.osm_id !== 21304031 || part.osm_version !== 1 ||
+      part.height_m.value !== 76 || part.geometry.type !== 'Polygon') return null;
+  const [ring] = part.geometry.coordinates;
+  const anchors = [[-5.85, -24.97], [-0.11, -17.2], [7, -22.42], [4.26, -26.13], [1.27, -30.18]];
+  if (ring.length !== anchors.length + 1 ||
+      anchors.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)) return null;
+  // The fourth point subdivides a straight side of the shaft.
+  const corners = [ring[0], ring[1], ring[2], ring[4]];
+
+  const faces = corners.map((start, index) => {
+    const end = corners[(index + 1) % corners.length];
+    return [start, end, (length, rectangle, polygon) => {
+      const center = length / 2;
+      rectangle(0, 0, length, 47, masonry.civicWall, 0);
+      if (index === 3) {
+        rectangle(0, 0, length, 4.1, masonry.plinth, 0.02);
+        addStorefront(center, 4.12, rectangle, polygon);
+        windowBank(center, 6.5, 3, rectangle, polygon);
+      }
+      for (const offset of [-1, 0, 1]) {
+        const x = center + offset * 2.05;
+        polygon(arch(x, 20, 1.55, 36, 0.84), masonry.trim, 0.04);
+        polygon(arch(x, 21, 1.03, 36, 0.52), masonry.glass, 0.08);
+        for (let y = 23; y < 36; y += 2.5) rectangle(x - 0.53, y, 1.06, 0.18, masonry.wood, 0.1);
+      }
+      rectangle(0, 38, length, 0.72, masonry.trim, 0.04);
+      rectangle(0, 39, length, 4, masonry.shadow, 0.04);
+      for (let i = 0; i <= 6; i++) rectangle(i * (length - 0.4) / 6, 39, 0.4, 4, masonry.stone, 0.09);
+      rectangle(0, 43, length, 4, masonry.towerRoof, 0.05);
+      oval(center, 45, 3.54, 3.54, masonry.archStone, polygon);
+      rectangle(center - 0.09, 45, 0.18, 1.09, masonry.shadow, 0.23);
+      rectangle(center, 44.91, 0.87, 0.18, masonry.shadow, 0.23);
+    }];
+  });
+  const geometry = reliefGeometry(faces);
+  const positions = [];
+  const roof = new Color(masonry.towerRoof);
+  const centerX = (corners[0][0] + corners[2][0]) / 2;
+  const centerZ = (corners[0][1] + corners[2][1]) / 2;
+  let lower = corners.map(([x, z]) => [x, 47, z]);
+  for (const [height, scale] of [[51, 0.49], [66, 0.12], [76, 0]]) {
+    const upper = corners.map(([x, z]) => [
+      centerX + (x - centerX) * scale, height, centerZ + (z - centerZ) * scale,
+    ]);
+    for (let i = 0; i < 4; i++) {
+      const next = (i + 1) % 4;
+      positions.push(...lower[i], ...lower[next], ...upper[next]);
+      if (scale) positions.push(...lower[i], ...upper[next], ...upper[i]);
+    }
+    lower = upper;
+  }
+  const colors = new Float32Array(positions.length);
+  for (let i = 0; i < positions.length; i += 3) roof.toArray(colors, i);
+  const spire = new BufferGeometry();
+  spire.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  spire.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  spire.computeVertexNormals();
+  return mergeGeometries([geometry, spire]);
 }

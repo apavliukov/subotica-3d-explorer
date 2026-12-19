@@ -1,10 +1,12 @@
+import { streetWindows } from './facade-relief.js';
 import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
   Fog, LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
   Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CITY_HALL_MAIN_BLOCK, createCityHallFacade } from './city-hall-facade.js';
+import { CITY_HALL_MAIN_BLOCK, createCityHallFacade, createTowerGeometry } from './city-hall-facade.js';
+import { createLandmarkFacade } from './landmark-facades.js';
 import { createSurfaceMaterials, masonry } from './materials.js';
 
 export const CITY_HALL = 1180039;
@@ -67,13 +69,23 @@ export function createWorld(data) {
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
   const contextGeometries = [];
+  const blocked = createCollisionCheck(data);
 
   for (const building of data.buildings) {
     if (replacedParents.has(`${building.osm_type}/${building.osm_id}`)) continue;
+    const landmark = createLandmarkFacade(building);
+    const buildingColors = landmark?.mesh ? landmark.palette.map(shade => new Color(shade)) : contextColors;
+    if (landmark?.mesh) scene.add(landmark.mesh);
+    if (!landmark) {
+      const windows = streetWindows(building, blocked);
+      if (windows) contextGeometries.push(windows);
+    }
     const geometry = buildingGeometry(building);
+    // Context walls and window relief share only positions, normals and vertex colors.
+    delete geometry.attributes.uv;
     const colors = new Float32Array(geometry.getAttribute('position').count * 3);
     for (const { start, count, materialIndex } of geometry.groups) {
-      const color = contextColors[materialIndex];
+      const color = buildingColors[materialIndex];
       for (let vertex = start; vertex < start + count; vertex++) {
         color.toArray(colors, vertex * 3);
       }
@@ -87,7 +99,10 @@ export function createWorld(data) {
   }
   for (const part of data.building_parts) {
     const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
-    const mesh = new Mesh(buildingGeometry(part), materials);
+    const tower = createTowerGeometry(part);
+    const mesh = tower
+      ? new Mesh(tower, new MeshLambertMaterial({ vertexColors: true }))
+      : new Mesh(buildingGeometry(part), materials);
     mesh.name = `${part.osm_type}/${part.osm_id}`;
     scene.add(mesh);
     if (part.osm_type === 'relation' && part.osm_id === CITY_HALL_MAIN_BLOCK) {
