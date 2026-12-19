@@ -10,10 +10,12 @@ Estimate in USD as of 2026-12-18. **Target incremental MVP cost is $0** with an 
 | OpenAI API | $0 | Calls disabled including CI and browser |
 | Data, Python, Three.js, Blender | $0 | Use open tools and data, retain license notices |
 | Containers | $0 | Local Docker Engine on Linux without a hosted registry |
-| CI and deployment | $0 | Standard Linux runner, GitHub Free, public repository, github.io URL |
+| CI and deployment | $0 | Standard GitHub-hosted Linux runner and Cloudflare Workers Free with a `workers.dev` URL |
 | Monitoring | $0 | Actions probes and local logs |
 
-**Verified at discovery.** [GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) provides standard hosted runners free for public repositories. Avoid larger runners, excess artifacts and long retention. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) supports public projects on Free, up to 1 GB per site and a soft 100 GB monthly bandwidth limit. At 5 MB per cold load that allows roughly 20,000 loads before other traffic. No deployment occurred. For private source, evaluate [Cloudflare Pages Free](https://developers.cloudflare.com/pages/platform/limits/) and its 25 MiB per-file limit. Local development needs no hosting.
+GitHub Actions provides free standard hosted runners for public repositories and includes a plan allowance for private repositories. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+Cloudflare Workers Static Assets serves asset requests for free. Workers Free allows up to 20,000 static files per version and 25 MiB per file. The estimate assumes the included `workers.dev` address. [Static Assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 
 ## Optional API experiment
 

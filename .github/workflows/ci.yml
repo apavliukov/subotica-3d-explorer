@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    name: Validate and build the walk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the retained OSM snapshot
+        run: make check-snapshot
+
+      - name: Validate survey geometry and build the site
+        run: |
+          make import
+          make build
+          sha256sum build/import/scene.json build/walk/scene.json
+          cmp build/import/scene.json build/walk/scene.json
+          cmp site/public/_headers build/walk/_headers
+          cmp docs/survey/subotica-2026-12-18.osm.gz build/walk/data/subotica-2026-12-18.osm.gz
+
+      - name: Check Cloudflare Workers Free asset limits
+        run: |
+          oversized=$(find build/walk -type f -size +26214400c -print)
+          if [[ -n "$oversized" ]]; then
+            printf 'Assets exceeding 25 MiB:\n%s\n' "$oversized" >&2
+            exit 1
+          fi
+          count=$(find build/walk -type f -printf '.' | wc -c)
+          echo "$count static assets"
+          test "$count" -le 20000
+
+      - name: Check the site over HTTP
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory build/walk &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused \
+            --output /dev/null http://127.0.0.1:8080/
+          python3 scripts/check_walk_http.py http://127.0.0.1:8080/

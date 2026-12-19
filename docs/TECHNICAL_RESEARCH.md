@@ -31,6 +31,8 @@
 
 **Test procedure.** Record GPU, browser and resolution. Run three cold starts at 10 Mbps, targeting control within six seconds. Walk for one minute from the square along the main block to a corner with a tower view and back. Check wall stops, surface flicker and gaps. Measure 95th percentile frame time (target ≤33.3 ms), transferred bytes, calls and triangles. Repeat in both browsers. For slow frames, disable props first, then reduce resolution and batch materials. Compare with baseline.
 
+[P0.6 benchmark and rendering changes](PERFORMANCE.md)
+
 ## AI and deterministic work
 
 | Task | Approach |
@@ -60,8 +62,9 @@ Active hours for one PHP/Laravel developer learning Python and 3D. Includes tool
 | P0.2 | Python import and overhead review | Metric coordinates, courtyards and parts verified, baseline differences explained | 8–14 |
 | P0.3 | First City Hall walk | Separate tower and main block, mouse look, walking and walls | 8–12 |
 | P0.4 | Full square and surfaces | Walk without surface conflicts or escaping the bounds | 10–16 |
-| P0.5 | CI, deployment, monitoring and instructions | Public URL after publication approval, build, attribution and loading checks | 5–9 |
+| P0.5 | CI and Cloudflare Workers Static Assets preparation | Reproducible build, attribution and local HTTP checks, and a deployment runbook | 5–9 |
 | P0.6 | Laptop testing | Two browsers, measurements and critical fixes | 4–8 |
+| P0 release | First public version of the untextured walk | Cloudflare custom domain, public HTTP and browser checks, and preserved portfolio reference frames | Included in P0.5 |
 | P1 | Recognizable square | Shared materials, benches, trees, fountains and facade checks | 8–16 |
 | P2 | Custom tower model | Silhouette checked against photos within asset budget | 12–30 |
 | P2 | Optional API pilot | Five samples, caching, spend log and manual effort comparison | 3–6 |

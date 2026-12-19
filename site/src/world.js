@@ -1,8 +1,9 @@
 import {
-  AmbientLight, BufferGeometry, DirectionalLight, ExtrudeGeometry, Fog, LineBasicMaterial,
-  LineLoop, Mesh, MeshLambertMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
+  AmbientLight, BufferGeometry, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
+  Fog, LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
   Vector2, Vector3,
 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const CITY_HALL = 1180039;
 const CITY_HALL_TOWER = 21304031;
@@ -37,15 +38,13 @@ function makeShapes(geometry) {
   });
 }
 
-export function buildingMesh(building, material) {
+function buildingGeometry(building) {
   const geometry = new ExtrudeGeometry(makeShapes(building.geometry), {
     depth: building.height_m.value,
     bevelEnabled: false,
   });
   geometry.rotateX(-Math.PI / 2);
-  const mesh = new Mesh(geometry, material);
-  mesh.name = `${building.osm_type}/${building.osm_id}`;
-  return mesh;
+  return geometry;
 }
 
 export function createWorld(data) {
@@ -72,8 +71,7 @@ export function createWorld(data) {
     scene.add(new Mesh(geometry, materials.get(color)));
   }
 
-  const contextWall = new MeshLambertMaterial({ color: 0x9a9e8e });
-  const contextRoof = new MeshLambertMaterial({ color: 0x777e71 });
+  const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
   const hallWall = new MeshLambertMaterial({ color: 0xbb8257 });
   const hallRoof = new MeshLambertMaterial({ color: 0x83472e });
   const hallMaterials = [hallRoof, hallWall];
@@ -81,16 +79,31 @@ export function createWorld(data) {
     new MeshLambertMaterial({ color: 0x536854 }),
     new MeshLambertMaterial({ color: 0xab6d49 }),
   ];
-  const contextMaterials = [contextRoof, contextWall];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
+  const contextGeometries = [];
 
   for (const building of data.buildings) {
-    if (!replacedParents.has(`${building.osm_type}/${building.osm_id}`)) {
-      scene.add(buildingMesh(building, contextMaterials));
+    if (replacedParents.has(`${building.osm_type}/${building.osm_id}`)) continue;
+    const geometry = buildingGeometry(building);
+    const colors = new Float32Array(geometry.getAttribute('position').count * 3);
+    for (const { start, count, materialIndex } of geometry.groups) {
+      const color = contextColors[materialIndex];
+      for (let vertex = start; vertex < start + count; vertex++) {
+        color.toArray(colors, vertex * 3);
+      }
     }
+    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    contextGeometries.push(geometry);
+  }
+  if (contextGeometries.length) {
+    const geometry = mergeGeometries(contextGeometries);
+    scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
   }
   for (const part of data.building_parts) {
-    scene.add(buildingMesh(part, part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials));
+    const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
+    const mesh = new Mesh(buildingGeometry(part), materials);
+    mesh.name = `${part.osm_type}/${part.osm_id}`;
+    scene.add(mesh);
   }
   return scene;
 }

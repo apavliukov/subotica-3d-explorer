@@ -2,6 +2,8 @@
 
 [Map](survey/plan.svg) · [Building register](survey/buildings.csv) · [OSM extract](survey/subotica-2026-12-18.osm.gz) · [Codex workflow](WORKFLOW.md)
 
+Use the [P1 photo brief](VISUAL_SURVEY.md) for facade and material references.
+
 ## Read the map
 
 North is up. The scale bar represents 50 m. Road widths are illustrative. Reference numbers follow increasing distance from the City Hall footprint. Match them to the CSV column `ref`. Street numbers are in `number`.

@@ -17,5 +17,7 @@
 !site/package.json
 !site/package-lock.json
 !site/vite.config.js
+!site/public/
+!site/public/_headers
 !site/src/
 !site/src/**

@@ -10,7 +10,7 @@ Pinned OSM XML + field observations + approved route + manual selection
        scene.json + quality report
                 ↓ site build
 HTML + CSS + JS with Three.js + data + licenses
-                ↓ GitHub Pages
+                ↓ Cloudflare Workers Static Assets
       Browser builds the scene once
 ```
 
@@ -43,7 +43,12 @@ Store each derived value with origin and rule. City Hall's main block has four f
 
 Run the [City Hall walk](WALK.md) to preview the imported scene locally.
 
-Use plain JavaScript, Three.js with its add-ons and Vite for development and builds. Pin versions and configure relative asset paths for a Pages subdirectory. Extrude rings with holes, group geometry by material and instance repeated benches and trees. Start with flat ground, ambient and directional lights and no dynamic shadows.
+Use plain JavaScript, Three.js with its add-ons and Vite for development and builds. Pin versions and use relative asset paths. Extrude rings with holes, group geometry by material and instance repeated benches and trees. Start with flat ground, ambient and directional lights and no dynamic shadows.
+
+The surrounding building geometry shares one mesh with vertex colors for
+walls and roofs. City Hall's main block and tower remain separate meshes.
+Render when the camera moves, the player switches or resets the view, or
+the canvas resizes. Standing still leaves the last frame on screen.
 
 Click to capture the mouse, use WASD to move and Esc to release. The camera
 uses a 1.65 m eye height. The import reserves 0.3 m for the player around the
@@ -54,8 +59,8 @@ explanatory fallback without WebGL 2.
 ### 4. Build and operations
 
 1. Use separate Python and Node Dockerfile stages, pinned base images, hashed dependencies and package-lock. Use the same commands locally and in Actions. Visitors need no Docker installation.
-2. On pull requests check hashes, geometry, courtyards, part coverage, duplicates, spawn clearance, licenses and sizes. Compare scene.json hashes across two builds. Review changed snapshot statistics.
-3. After main passes checks, publish dist via GitHub Actions to Pages. Restrict Pages write and OIDC permissions to deployment. Document Pages setup, clean-clone builds and rollback by redeploying a known good commit.
-4. After deployment and daily, check page and JSON responses, version and hash. Report build and probe failures in Actions. Show load failures, JavaScript errors and WebGL context loss locally with build version and a copyable report. No centralized error collection is planned. Walk the route before release because HTTP checks miss blank screens.
+2. On pull requests and pushes to `main`, check the snapshot hash, geometry, courtyards, part coverage, duplicates, spawn clearance, attribution and asset limits. Compare the scene from the standalone import with the packaged scene and probe the built site over HTTP. Review changed snapshot statistics.
+3. Publish the untextured baseline to Cloudflare Workers Static Assets with Wrangler, then add materials in P1. Follow the [deployment and rollback instructions](DEPLOYMENT.md).
+4. At launch, check the public page, asset responses and scene hash against the approved build, and walk the route in a browser. Reuse the HTTP probe for monitoring after launch. Actions reports build and local probe failures. The browser status area shows load and WebGL failures.
 
 **When to add complexity.** If scene construction slows startup, benchmark prebuilt GLB geometry. Use Blender for a custom City Hall silhouette if needed. Introduce spatial chunks only after area growth and measured pressure. Defer Terraform while there is no infrastructure to provision.

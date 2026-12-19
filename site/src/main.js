@@ -69,7 +69,13 @@ async function initialize() {
   const stride = new Vector3();
   const right = new Vector3();
   let currentView = 'walk';
-  let previous = 0;
+  let previous = null;
+  let frame = null;
+  let contextLost = false;
+
+  function requestFrame() {
+    if (!contextLost && frame === null) frame = requestAnimationFrame(render);
+  }
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = worldElement;
@@ -83,6 +89,7 @@ async function initialize() {
     overhead.top = halfHeight;
     overhead.bottom = -halfHeight;
     overhead.updateProjectionMatrix();
+    requestFrame();
   }
 
   function updateControls() {
@@ -102,6 +109,7 @@ async function initialize() {
     keys.clear();
     showStatus();
     updateControls();
+    requestFrame();
   }
 
   async function beginWalk() {
@@ -116,9 +124,13 @@ async function initialize() {
 
   start.addEventListener('click', beginWalk);
   canvas.addEventListener('click', beginWalk);
-  reset.addEventListener('click', resetWalk);
+  reset.addEventListener('click', () => {
+    resetWalk();
+    requestFrame();
+  });
   walkView.addEventListener('click', () => setView('walk'));
   overheadView.addEventListener('click', () => setView('overhead'));
+  lock.addEventListener('change', requestFrame);
 
   // PointerLockControls dispatches its events around the native state change.
   document.addEventListener('pointerlockchange', () => {
@@ -133,6 +145,7 @@ async function initialize() {
     if (currentView !== 'walk' || !lock.isLocked || !walkKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
+    requestFrame();
   });
   window.addEventListener('keyup', event => keys.delete(event.code));
   window.addEventListener('blur', () => keys.clear());
@@ -140,7 +153,8 @@ async function initialize() {
 
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
-    renderer.setAnimationLoop(null);
+    contextLost = true;
+    cancelAnimationFrame(frame);
     if (lock.isLocked) lock.unlock();
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
     for (const button of [start, reset, walkView, overheadView]) button.disabled = true;
@@ -151,11 +165,13 @@ async function initialize() {
   updateControls();
   for (const button of [start, reset, walkView, overheadView]) button.disabled = false;
 
-  renderer.setAnimationLoop(time => {
-    const delta = Math.min((time - previous) / 1000, 0.05);
-    previous = time;
+  function render(time) {
+    frame = null;
+    const moving = currentView === 'walk' && lock.isLocked && keys.size > 0;
+    const delta = previous === null ? 0 : Math.min((time - previous) / 1000, 0.05);
+    previous = moving ? time : null;
     walking.getWorldDirection(heading);
-    if (currentView === 'walk' && lock.isLocked && keys.size > 0) {
+    if (moving) {
       const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
       const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
       stride.set(heading.x, 0, heading.z).normalize();
@@ -168,7 +184,8 @@ async function initialize() {
     boundary.visible = isOverhead;
     scene.fog.near = isOverhead ? 280 : 120;
     renderer.render(scene, isOverhead ? overhead : walking);
-  });
+    if (moving) requestFrame();
+  }
 }
 
 initialize().catch(error => showStatus(error.message));

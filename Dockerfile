@@ -20,6 +20,8 @@ COPY site/package.json site/package-lock.json ./
 RUN npm ci
 COPY site/index.html site/vite.config.js ./
 COPY site/src/ ./src/
+COPY site/public/_headers ./public/_headers
+COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
 RUN npm run build
 
