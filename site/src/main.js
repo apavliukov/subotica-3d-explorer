@@ -15,6 +15,8 @@ const worldElement = document.querySelector('#world');
 const map = document.querySelector('#map');
 const start = document.querySelector('#start');
 const reset = document.querySelector('#reset');
+const speed = document.querySelector('#speed');
+const pace = document.querySelector('#pace');
 const walkView = document.querySelector('#walk-view');
 const overheadView = document.querySelector('#overhead-view');
 const walkHelp = document.querySelector('#walk-help');
@@ -80,6 +82,14 @@ async function initialize() {
   const keys = new Set();
   const stride = new Vector3();
   const right = new Vector3();
+  let multiplier = 1;
+
+  function cycleSpeed() {
+    multiplier = multiplier === 4 ? 1 : multiplier * 2;
+    pace.textContent = `${multiplier}×`;
+    speed.textContent = `Speed ${multiplier}×`;
+  }
+
   let currentView = 'walk';
   let previous = null;
   let frame = null;
@@ -107,6 +117,7 @@ async function initialize() {
   function updateControls() {
     const isWalk = currentView === 'walk';
     start.hidden = !isWalk || lock.isLocked;
+    speed.hidden = !isWalk || lock.isLocked;
     reset.hidden = !isWalk || lock.isLocked;
     walkHelp.hidden = !isWalk;
     overheadHelp.hidden = isWalk;
@@ -134,6 +145,7 @@ async function initialize() {
     }
   }
 
+  speed.addEventListener('click', cycleSpeed);
   start.addEventListener('click', beginWalk);
   canvas.addEventListener('click', beginWalk);
   reset.addEventListener('click', () => {
@@ -154,7 +166,12 @@ async function initialize() {
     showStatus('Mouse capture is unavailable. Click Start walking to try again.');
   });
   window.addEventListener('keydown', event => {
-    if (currentView !== 'walk' || !lock.isLocked || !walkKeys.has(event.code)) return;
+    if (currentView !== 'walk' || !lock.isLocked) return;
+    if (event.code === 'KeyF' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (!event.repeat) cycleSpeed();
+      return;
+    }
+    if (!walkKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
     requestFrame();
@@ -169,13 +186,13 @@ async function initialize() {
     cancelAnimationFrame(frame);
     if (lock.isLocked) lock.unlock();
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
-    for (const button of [start, reset, walkView, overheadView]) button.disabled = true;
+    for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = true;
   });
   new ResizeObserver(resize).observe(worldElement);
   resize();
   showStatus();
   updateControls();
-  for (const button of [start, reset, walkView, overheadView]) button.disabled = false;
+  for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = false;
 
   function render(time) {
     frame = null;
@@ -189,7 +206,8 @@ async function initialize() {
       stride.set(heading.x, 0, heading.z).normalize();
       right.set(-stride.z, 0, stride.x);
       stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
-      movePlayer(walking.position, stride.x * delta * 4, stride.z * delta * 4, blocked);
+      const distance = 4 * multiplier * delta;
+      movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
     }
     drawMap(walking.position, heading);
     const isOverhead = currentView === 'overhead';

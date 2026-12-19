@@ -23,6 +23,8 @@ all targets.
 - In **Street view**, select **Start walking** or click the scene. Look with the
   mouse and move with **WASD**. **Esc** releases the mouse. **Reset view** returns
   to the starting point on the north side of City Hall.
+- Select **Speed** before walking or tap **F** while walking to cycle through
+  1× (4 m/s), 2× (8 m/s) and 4× (16 m/s). Reloading restores 1×.
 - Switch to **Overhead** to see the 300 m study square, its street network and
   all four City Hall courtyards. North is up and east is right.
 - Follow the mapped streets, paths and plazas. Buildings, fountain basins and
