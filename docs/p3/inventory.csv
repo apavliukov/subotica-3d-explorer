@@ -1,0 +1,98 @@
+ref,osm_type,osm_id,version,street,number,batch,action,import_m,basis,roof,windows,span_deg,east_m,south_m,bearing_deg,distance_m,evidence_or_gap
+1,relation,1180039,32,Трг слободе,1,Core,retain,,parts,tower and pitched,custom,121,-56,34,323,12.4,CITY_HALL_MODEL.md | Keep part heights and four courtyards
+2,way,79584687,4,,,F,verify,3.3,observed,flat,none,80,-20,66,322,4.1,Observed public toilet | Check entrance before adding openings
+3,relation,1180037,10,Штросмајерова,3,F,context,6.6,osm,flat,generic,86,-8,42,50,25.4,No matched elevation | Check row spacing and eaves
+4,way,77765203,3,Трг републике,2,B,skyline,13.2,osm,flat,generic,47,18,-74,276,9.8,049 | Confirm crown against curved corner
+5,way,77765202,2,,,B,verify,9,fallback,flat,generic,77,4,-78,287,9.9,093 obscured | Verify two levels and record date and source
+6,way,77894252,3,Штросмајерова,6,E,openings,9,fallback,flat,none,42,-60,46,140,14,No matched elevation | Check street bays and roof profile
+7,way,77894282,3,Петра Драпшина,1,G,openings,9,fallback,flat,none,44,-72,30,142,13.7,No matched elevation | Check street bays and roof profile
+8,way,77894266,3,Штросмајерова,4,E,openings,9,fallback,flat,none,24,-64,42,151,13.5,No matched elevation | Check street bays and roof profile
+9,way,77894311,3,Штросмајерова,8,E,openings,9,fallback,flat,none,45,-34,78,139,16.2,No matched elevation | Check street bays and roof profile
+10,way,77765201,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass | Missing observation date and source
+11,way,77765205,3,Трг републике,6,B,verify,9,fallback,flat,generic,78,-8,-82,274,9.6,093 obscured | Verify two levels and record date and source
+12,way,77691084,3,Петра Драпшина,2,G,context,9,fallback,flat,generic,63,-100,36,211,11.3,No matched elevation | Check row spacing and eaves
+13,way,77810122,8,Трг слободе,2,A,skyline,13.2,osm,flat,generic,88,92,-60,256,13.8,070-072 081 | Corner caps and dormers
+14,way,77894278,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+15,way,77894291,4,Штросмајерова,10,E,openings,9,fallback,flat,none,36,-20,98,134,16,No matched elevation | Check street bays and roof profile
+16,way,77810121,15,Корзо,2,Core,retain,9,fallback,stepped and gabled,custom,73,118,-76,69,13.6,THEATRE.md | Verify historic eaves and theatre datum
+17,way,77765204,1,,,K,context,9,fallback,flat,generic,29,36,-126,127,9.7,No matched elevation | Check row spacing and eaves
+18,way,77765200,6,,,B,verify,9,fallback,flat,generic,92,-28,-88,286,9.3,093 obscured | Verify two levels and record date and source
+19,way,77691071,3,Матка Вуковића,1,G,verify,9,fallback,flat,none,46,-148,-10,73,12.7,No secure fountain match | Photograph west approach
+20,way,77894343,2,Штросмајерова,8v,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+21,way,77894247,1,Strossmajerova,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+22,way,77765212,5,Трг цара Јована Ненада,1,K,context,9,fallback,flat,generic,56,24,-136,135,9.6,No matched elevation | Check row spacing and eaves
+23,way,77894340,4,Штросмајерова,12,E,openings,9,fallback,flat,none,64,-14,112,140,12.2,No matched elevation | Check street bays and roof profile
+24,way,79401086,3,Трг слободе,6,D,frontage,9,fallback,flat,generic,79,104,22,74,13.9,045 047 073 | Trace hip and boundary with 27
+25,way,77765207,5,Трг цара Јована Ненада,3,K,context,9,fallback,flat,generic,47,16,-142,121,6.4,No matched elevation | Check row spacing and eaves
+26,way,77894338,2,Штросмајерова,8a,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+27,way,77810159,8,Трг слободе,3,D,verify,13.2,osm,flat,generic,123,56,52,50,14.7,045 073 | Check roof step behind trees
+28,way,77810174,4,Štrosmajerova,5,F,context,6.6,osm,flat,generic,70,6,126,326,16.7,No matched elevation | Check row spacing and eaves
+29,way,673392489,4,,,D,verify,9,fallback,flat,generic,91,120,-4,317,14.1,046-047 | Resolve theatre join without off-site turret
+30,way,77691073,2,Петра Драпшина,2a,G,context,9,fallback,flat,generic,112,-120,74,221,12.6,No matched elevation | Check row spacing and eaves
+31,way,77810148,5,,,D,verify,19.8,osm,flat,generic,109,52,-144,352,10.6,049 | Check setback over 13
+32,way,77894309,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+33,way,77894322,3,Петра Драпшина,3,G,context,9,fallback,flat,generic,94,-128,64,27,12.5,No matched elevation | Check row spacing and eaves
+34,way,77810171,5,Браће Радића,2,I,context,9,fallback,flat,generic,29,136,42,162,13.9,No matched elevation | Check row spacing and eaves
+35,way,77765210,3,Трг републике,10,B,frontage,6.6,osm,flat,generic,82,-42,-92,273,9.5,092-093 | Verify corner hip and join to 18
+36,way,77894366,4,Штросмајерова,14,E,openings,9,fallback,flat,none,43,0,126,147,15.2,No matched elevation | Check street bays and roof profile
+37,relation,1180038,4,Корзо,1,A,skyline,9.9,osm,flat,generic,90,116,-64,262,13.9,060 065-070 | Pointed bay and eaves
+38,way,77765208,6,Трг цара Јована Ненада,9,K,verify,9,fallback,flat,generic,53,-46,-136,35,14.2,No dated source for two levels | Confirm count
+39,way,77691104,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+40,way,77765211,4,,,K,context,9,fallback,flat,generic,43,8,-148,143,6.5,No matched elevation | Check row spacing and eaves
+41,way,77810112,1,,,F,context,9,fallback,flat,generic,52,56,96,141,8.7,No matched elevation | Check row spacing and eaves
+42,way,77894334,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+43,way,77810120,2,,,H,context,9,fallback,flat,generic,25,142,72,152,10.3,No matched elevation | Check row spacing and eaves
+44,way,79469503,8,Цара Душана,2,Core,retain,9,fallback,ridge and flat rear,custom,98,124,46,340,14,LIBRARY.md | Verify ridge and rear wings
+45,way,79401090,2,Браће Радића,4,I,context,9,fallback,flat,generic,43,138,50,160,13.3,No matched elevation | Check row spacing and eaves
+46,way,77691081,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+47,way,77894357,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+48,way,77765206,4,Трг цара Јована Ненада,7,K,context,9,fallback,flat,generic,67,-32,-148,25,12.4,No matched elevation | Check row spacing and eaves
+49,way,77894386,3,Штросмајерова,16,E,openings,9,fallback,flat,none,66,10,140,150,15.1,No matched elevation | Check street bays and roof profile
+50,way,673392490,6,,,Out,exclude,,,,,,,,,,Courtyard observation
+51,way,77810116,4,Вука Караџића,5,D,defer,9,fallback,flat,none,0,,,,,No grid hit | Check upper silhouette behind Korzo
+52,way,77691115,5,Матка Вуковића,3,G,defer,9,fallback,flat,none,18,-148,-28,114,55.2,Distant view | Check from boundary before detailing
+53,way,77894354,2,Штросмајерова,12b,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+54,way,77810070,3,Аге Мамужића,3,H,openings,9,fallback,flat,none,57,70,116,273,13.1,No matched elevation | Check street bays and roof profile
+55,way,77810072,3,Аге Мамужића,6,H,context,9,fallback,flat,generic,116,66,110,140,9,No matched elevation | Check row spacing and eaves
+56,way,77810095,4,Штросмајерова,7,F,context,9,fallback,flat,generic,73,20,146,325,16.9,No matched elevation | Check row spacing and eaves
+57,way,79130418,3,Браће Радића,6,I,context,9,fallback,flat,generic,62,142,62,158,13.3,No matched elevation | Check row spacing and eaves
+58,way,77894319,3,Петра Драпшина,5,G,context,9,fallback,flat,generic,52,-140,92,12,13.9,No matched elevation | Check row spacing and eaves
+59,way,77894352,1,,,L,defer,9,fallback,flat,none,25,-136,136,355,37.2,Distant view | Check from boundary before detailing
+60,way,77691075,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+61,way,77810099,5,Корзо,3,A,frontage,6.6,osm,flat,generic,84,144,-70,256,13.1,060-064 | Arcade and parapet depth
+62,way,77894347,3,Петра Драпшина,7,G,context,9,fallback,flat,generic,44,-136,136,310,17.5,No matched elevation | Check row spacing and eaves
+63,way,77685130,2,,,C,frontage,9,fallback,flat,generic,50,-76,-92,229,12.9,090-092 | Confirm green corner and join to 69
+64,way,77685048,2,Трг републике,16,C,verify,9,fallback,flat,none,30,-128,-50,238,12.7,088-089 | Confirm division with 65
+65,way,77685062,3,Димитрија Туцовића,1,C,frontage,9,fallback,flat,none,67,-106,-120,143,14.6,088-090 | Verify chamfer and arches
+66,way,77894350,2,Штросмајерова,8b,L,defer,9,fallback,flat,none,15,-138,146,6,48.5,Distant view | Check from boundary before detailing
+67,way,77691090,3,Петра Драпшина,4,G,context,9,fallback,flat,generic,70,-128,92,204,12.6,No matched elevation | Check row spacing and eaves
+68,way,77685068,3,Рудић,2,C,openings,9,fallback,flat,none,67,-140,-38,229,14.3,No matched elevation | Check street bays and roof profile
+69,way,77685163,1,,,C,context,9,fallback,flat,generic,54,-48,-116,223,14.4,No matched elevation | Check row spacing and eaves
+70,way,79469504,1,,,I,openings,9,fallback,flat,none,85,134,74,339,13.9,No matched elevation | Check street bays and roof profile
+71,way,77685235,4,Трг цара Јована Ненада,11,K,context,9,fallback,flat,generic,102,-28,-136,224,13.4,No matched elevation | Check row spacing and eaves
+72,way,77810092,4,Аге Мамужића,5,H,openings,9,fallback,flat,none,87,70,130,319,9.7,No matched elevation | Check street bays and roof profile
+73,way,77810190,5,Браће Радића,8,I,context,9,fallback,flat,generic,93,148,88,159,10.5,No matched elevation | Check row spacing and eaves
+74,way,77810081,4,Штросмајерова,9,F,openings,9,fallback,flat,none,27,22,148,9,23.1,No matched elevation | Check street bays and roof profile
+75,way,77685221,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+76,way,77685082,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+77,way,77691074,3,Петра Драпшина,6,G,context,9,fallback,flat,generic,63,-130,106,191,13.9,No matched elevation | Check row spacing and eaves
+78,way,77685155,3,Димитрија Туцовића,2,J,openings,9,fallback,flat,none,103,-120,-122,329,15,No matched elevation | Check street bays and roof profile
+79,way,1015962587,1,,,J,defer,9,fallback,flat,none,15,-98,-108,306,39.1,Distant view | Check from boundary before detailing
+80,way,77810192,1,,,F,context,9,fallback,flat,generic,25,80,136,145,13,No matched elevation | Check row spacing and eaves
+81,way,77810146,3,Аге Мамужића,7,H,openings,9,fallback,flat,none,51,76,144,320,13,No matched elevation | Check street bays and roof profile
+82,way,77685091,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+83,way,77691087,3,Петра Драпшина,8,G,context,9,fallback,flat,generic,59,-132,120,184,13.8,No matched elevation | Check row spacing and eaves
+84,way,79130419,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+85,way,1029437605,3,Браће Радића,10,I,context,9,fallback,flat,generic,87,148,102,135,5.9,No matched elevation | Check row spacing and eaves
+86,relation,1187621,7,Штросмајерова,11,F,context,9,fallback,flat,generic,83,92,148,145,9.5,No matched elevation | Check row spacing and eaves
+87,way,77685066,4,Димитрија Туцовића,3,J,openings,9,fallback,flat,none,86,-118,-134,148,11.1,No matched elevation | Check street bays and roof profile
+88,way,77810090,3,Аге Мамужића,9,H,openings,9,fallback,flat,none,68,82,148,351,11,No matched elevation | Check street bays and roof profile
+89,way,77691089,3,Петра Драпшина,10,G,context,9,fallback,flat,generic,64,-136,136,187,11.1,No matched elevation | Check row spacing and eaves
+90,way,77685200,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+91,way,77685170,1,,,Out,exclude,,,,,,,,,,Screened in the preliminary visibility pass
+92,way,77810150,5,Браће Радића,12,I,context,9,fallback,flat,generic,9,148,100,87,19.6,No matched elevation | Check row spacing and eaves
+93,way,77685227,5,Димитрија Туцовића,4,J,openings,9,fallback,flat,none,73,-134,-146,321,15.2,No matched elevation | Check street bays and roof profile
+94,way,77810078,3,Аге Мамужића,11,H,defer,9,fallback,flat,none,10,82,148,30,24.4,Distant view | Check from boundary before detailing
+95,way,77685192,2,Димитрија Туцовића,5,J,openings,9,fallback,flat,none,63,-126,-148,175,12.1,No matched elevation | Check street bays and roof profile
+96,way,77810140,3,Браће Радића,14,I,defer,9,fallback,flat,none,5,148,94,82,39.5,Distant view | Check from boundary before detailing
+97,way,79130420,2,Максима Горког,14,I,defer,9,fallback,flat,none,4,146,82,78,68.9,Distant view | Check from boundary before detailing

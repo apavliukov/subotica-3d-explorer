@@ -211,17 +211,27 @@ effect on the street skyline and the quality of available evidence.
 
 ### P3.3 — Remaining buildings and verification
 
-Review all 78 selected buildings against the 97-object inventory. Track
-fallback heights, missing windows, unfinished facades, roof shapes and
-evidence gaps per object. P1.3 added windows to 44 of 75 surrounding
-buildings using a walkability heuristic. Inspect the remaining cases for
-visible blank walls before adding detail. Preserve the 19 exclusions
-unless a separate selection review changes them.
+[P3.3a](p3/AUDIT.md) reconciled 78 selected parents and 19 exclusions.
+The [inventory](p3/inventory.csv) records each disposition and evidence gap.
+Preserve the exclusions unless a separate selection review changes them.
+
+For P3.3b, follow the [completion and usage priorities](WORKFLOW.md#new-session).
+Treat the street batches as a queue. The full estimate includes optional work.
+
+1. If capacity permits, test one skyline correction on Корзо. Compare the
+   roof and projecting bay of 37 with 13 in frames 066, 069, 070 and 081.
+   Stop at a recognisable silhouette and check the view from the square.
+2. Next consider the corner caps of 13 and a shared fix for the seven
+   blank fronts in batch E. Check party walls before extending the fix.
+   Review 4 only once the crown can be tied to the correct footprint.
+3. Defer individual shopfronts, ornament, fine material work and weakly
+   supported roof changes until the main checks pass. Carry unresolved
+   items into P3.3c with their IDs. They can remain open at release.
 
 Work in small street-by-street batches. Prioritize height and volume,
 then roofline, openings and materials. Keep paired views and a list of
 unresolved objects for each batch. Repeat the P0 route and compare both
-browsers with the accepted P2 build. Estimate P3 effort after the audit.
+browsers with the accepted P2 build. Update the estimate using actual batch results.
 
 Dynamic shadows, time of day, animated water, traffic, pedestrians,
 interiors and expansion beyond 300 × 300 m remain separate backlog items.

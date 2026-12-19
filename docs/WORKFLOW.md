@@ -28,13 +28,27 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 18. **Done · P3.1b.** The [roof study](p3/THEATRE.md#p31b--height-evidence) separates municipal height references from inferred roof boundaries and records the portico orientation issue.
 19. **Done · P3.1c.** The [theatre comparison](p3/THEATRE.md#p31c--walk-comparison) covers the stepped volumes, west portico, seven views and remaining estimates.
 20. **Done · P3.2a.** The [library comparison](p3/LIBRARY.md) records the estimated elevations, revised facades and four paired views.
+21. **Done · P3.2b.** The [frontage queue and map](p3/FRONTAGES.md) rank 16 targets and locate the likely turret in 047 outside the study area.
+22. **Done · P3.3a.** The [building audit](p3/AUDIT.md) reconciles 78 selected parents and 19 exclusions, checks blank walls and estimates the remaining work.
 
 ### New session
 
-Start [P3.2b](P2_P3_PLAN.md#p32--library-and-square-frontages).
-Rank the remaining Liberty Square and Blue Fountain frontages, including
-the turret beside the library in 047. Keep the library and historic theatre
-heights and theatre datum open for fieldwork.
+Start with a short completion check against the project brief. Verify
+the public walk, clean rebuild, data pipeline, CI and deployment,
+monitoring, AI usage notes, costs and reproduction instructions. Record
+any gaps and address blockers first. Preserve time for the P3.3c route,
+both browser runs, regression fixes and documentation.
+
+Use the [P3.3b priorities](P2_P3_PLAN.md#p33--remaining-buildings-and-verification)
+for the remaining capacity. Begin with the silhouette of ref 37 on Корзо,
+then reassess after its paired views and tests. Keep the library and
+historic theatre heights and theatre datum open for fieldwork.
+
+For this week, allow up to 90% of the total weekly quota for the project,
+including usage already spent. Keep 10% unspent. Check actual usage after
+the first change and before expanding scope. The [effort estimate](p3/AUDIT.md#effort-model)
+is in person-hours. It cannot predict quota consumption. If usage is
+unknown, keep optional detail queued and continue the main checks.
 
 ### Optional City Hall follow-up
 
