@@ -60,6 +60,8 @@ references. Aim for at most 20,000 additional triangles.
 
 ### P2.4 — Main roof and junction · 2–5 h
 
+See the [completed roof and junction checks](CITY_HALL_MODEL.md#p24-main-roof-and-junction).
+
 Build the slopes, ridges, gables and tower junction around the four courts
 of relation 21304032 v3. Check street, raised and north-up views for gaps,
 flicker, intersections and covered courtyards. Aim for at most 12,000

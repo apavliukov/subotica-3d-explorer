@@ -1,3 +1,4 @@
+import { createCityHallRoof } from './city-hall-roof.js';
 import { streetWindows } from './facade-relief.js';
 import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
@@ -116,6 +117,8 @@ export function createWorld(data) {
     if (part.osm_type === 'relation' && part.osm_id === CITY_HALL_MAIN_BLOCK) {
       const facade = createCityHallFacade(part);
       if (facade) scene.add(facade);
+      const roof = createCityHallRoof(part);
+      if (roof) scene.add(roof);
     }
   }
   return scene;

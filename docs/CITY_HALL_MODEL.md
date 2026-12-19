@@ -1,6 +1,6 @@
 # City Hall tower and roof
 
-[P2.1–P2.3](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
+[P2.1–P2.4](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
 
 ## Evidence
 
@@ -51,11 +51,11 @@ coordinate rounding. Keep it in the import and use the four corners for
 the shaft. The mesh reaches 76 m and the shaft corners agree within 1 mm.
 
 For main block 21304032 v3, retain the existing four-floor estimate
-(4 × 3.3 m) as the wall to eave height. Try a 6.8 m rise to a typical
+(4 × 3.3 m) as the wall to eave height. Use a 6.8 m rise to a typical
 20 m ridge, just below the pale strips. Give the entrance gable a separate
 higher ridge. Terminate the adjacent slopes at the shaft faces and keep
-all four courts open. Ridge levels, internal valleys and the exact gable
-height need checking in P2.4. The prototype still uses the flat P1 roof.
+all four courts open. The prototype still uses the flat P1 roof.
+See [P2.4](#p24-main-roof-and-junction) for the fitted geometry.
 
 ## Prototype comparison
 
@@ -94,10 +94,37 @@ in 033. The cropped fountain views cannot confirm the upper proportions.
 The front plinth and bands meet the current eave at 13.2 m. The arched
 windows sit 0.245 m behind the plaster faces. Six bays per side and a core
 62% of the shaft width leave a walk around the gallery. These dimensions,
-the stepped dial rims and the solid cross are visual estimates. Recheck
-the exposed red wall below the strips after fitting the main roof in P2.4.
+the stepped dial rims and the solid cross are visual estimates. The roof
+comparison below checks how much red wall remains below the strips.
 
 The tower uses one mesh and one material with 6,932 triangles, up 6,156
 from P1.5 against a 20,000 increase target. The four ground corners match
 the exported anchors within 1 mm. The cross reaches 76 m. The retained
 snapshot, scene boundaries and collision geometry are unchanged.
+
+## P2.4 Main roof and junction
+
+![Blue Fountain, park, oblique and north-up roof views in Chrome](city-hall-roof.png)
+
+The [roof mesh](../site/src/city-hall-roof.js) follows the exported outer
+ring and four court rings. The front and rear ridges connect across the
+wings between courts. The two corner gables reach 20 m. The broad entrance
+gable rises to 24 m and carries its ridge back to the front cross ridge.
+These heights and the hidden valleys are visual estimates. The original
+13.2 m extrusion closes the underside and remains available as a flat roof
+if the version or ring checks fail.
+
+The first three panels repeat the prototype cameras. The last looks down
+from (0, 170, 0) with north up and a 55° vertical field of view. All four
+courts remain open. From the fountain the red front of the shaft remains
+exposed. From the park the near slope hides its base and the gallery still
+clears the ridge. Two close views from (24, 36, −9) and (24.1, 36, −9)
+toward (0.57, 18, −23.7) showed no visible gap or flicker at the rear
+shaft edge. There the roof meets the wall at 20 m, a meter below the strips.
+
+The roof adds one mesh and 101 triangles against a 12,000 triangle target.
+After `make import` and installing site dependencies, run
+`node --test site/test/city-hall-roof.test.js`. The projected area matches
+the rounded scene footprint (4,465.145 m²) within 0.001 m². All internal
+edges pair in opposite directions. The 59 remaining edges follow the wall,
+shaft and court boundaries. The scene data and collision checks are unchanged.
