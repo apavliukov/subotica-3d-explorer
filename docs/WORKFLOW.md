@@ -11,10 +11,11 @@ Recommendations dated 2026-12-18. [Field guide](FIELDWORK.md) · [Milestones and
 3. **Done · P0.2.** The [building import](survey/README.md#import-and-review-the-buildings) joins the survey by OSM type and ID, verifies all 97 buildings and prepares the agreed 78-building draft. It verifies four City Hall courtyards and two parts and generates an overhead map and quality report.
 4. **Done · P0.3.** The [City Hall walk](WALK.md) uses the imported building scene. The orientation map and overhead view show north up, the four courtyards remain open, and the tower and main block are separate meshes. The walking view supports mouse look, WASD and building collisions.
 5. **Done · P0.4.** The [walk](WALK.md) includes streets, paths, plazas and fountains. Exported surfaces share boundaries without area overlaps. The connected walking area reaches all four sides of the study square and stops at its boundary.
-6. **Prepared · P0.5.** GitHub Actions checks the snapshot, geometry, reproducible scene and built site. The [Cloudflare runbook](DEPLOYMENT.md) covers the untextured baseline release and URL checks.
+6. **Done · P0.5.** GitHub Actions checks the snapshot, geometry, reproducible scene and built site. The [Cloudflare runbook](DEPLOYMENT.md) covers the untextured baseline release and URL checks.
 7. **Done · P0.6.** The [walk benchmark](PERFORMANCE.md) compares Chrome and Firefox on the laptop GPU. The walk batches the surrounding buildings and redraws as needed.
-8. **Next · P0 release.** Publish the untextured walk at `subotica.pavliukov.com`. Stage four is preserved for the [portfolio case study](PORTFOLIO.md).
-9. **P1.** Follow the [photo brief](VISUAL_SURVEY.md) and add materials and recognizable details. Use the stage-four views as the visual comparison.
+8. **Done · P0 release.** The untextured walk is live at `subotica.pavliukov.com`. Stage four is preserved for the [portfolio case study](PORTFOLIO.md).
+9. **Done · P1.1.** The December 19 review indexed 93 originals and selected 46 frames. The local report at `build/fieldwork/city-hall-review/review.md` records the selected views, remaining gaps and supplementary references for the tower, roof and both fountains. The originals are under `build/fieldwork/photos/city-hall/`.
+10. **Next · P1.2.** Use frames 002 and 005–007 to prototype City Hall's Blue Fountain facade with its red walls, pale trim, stone base, entrance arches and window rhythm. Compare it with the untextured scene from the same street viewpoint before extending the palette to the rest of the walk.
 
 The full sequence and acceptance checks are in [Milestones and estimates](TECHNICAL_RESEARCH.md).
 
@@ -22,7 +23,7 @@ The full sequence and acceptance checks are in [Milestones and estimates](TECHNI
 
 Select **GPT-6.2 Sol at Standard speed** for P1.
 
-> Publish and verify the untextured release first. Start P1 from the visual survey and portfolio notes. Use the walk benchmark as the performance baseline and preserve the retained snapshot and survey register.
+> Start P1.2 on Sol with the Blue Fountain facade and the selected photos in the local fieldwork report. Use the P0 walk benchmark as the performance baseline and preserve the retained snapshot and survey register.
 
 ## When to switch
 
@@ -35,7 +36,12 @@ Select **GPT-6.2 Sol at Standard speed** for P1.
 | P0.4. Roads and collisions | Sol, then Astra for systemic failures | If fixing one intersection breaks another, give Astra both examples and return the agreed algorithm to Sol |
 | P0.5. CI and deployment preparation | Sol | Reproducible build, local HTTP check and Cloudflare runbook |
 | P0.6. Performance | Sol for measurement, Astra before an expensive redesign | Compare the same route before and after. Justify GLB or spatial chunks with measurements |
-| P1–P2. Materials and City Hall | Sol for repeated props, Astra for silhouette analysis | Identify details from personal photos at two angles. Check scale and rendering cost |
+| P1.1. Photo review | Sol | The completed review indexes 93 originals, selects 46 frames and records coverage gaps |
+| P1.2. Blue Fountain facade and shared palette | Sol | Compare the pilot with the photos and P0 scene before applying the palette more broadly |
+| P1.3. Landmark facades | Sol, then Astra if photos from two angles support conflicting roofline, massing or facade geometry choices | Bring Astra the two views and the competing interpretations. Return the agreed geometry to Sol for implementation |
+| P1.4. Fountains and street furniture | Sol, then Astra if fitting the fountain reference to the mapped footprint requires changing shared surface or collision rules | Bring Astra the reference, map footprint and proposed rule changes. Use the documented circular nozzle layout for the first New Fountain model |
+| P1.5. Performance and comparison views | Sol, then Astra if two measured attempts leave a budget miss that calls for a rendering redesign | Compare the same P0 route and bring Astra the browser measurements and the rendering trade-offs |
+| P2. Detailed City Hall tower | Astra for silhouette and roof-junction decisions, then Sol for implementation | Compare street and aerial views before committing to the custom model |
 | Any small, well-defined edit | GPT-6 Luna | Labels, table formatting or known test cases with unchanged logic |
 
 **Astra trigger.** Switch when incompatible options affect both data and rendering, or when Sol has isolated a failure but made no progress in two meaningful attempts. Stay with Sol when inputs, rules and expected results are clear. Run bulk calculations in scripts.

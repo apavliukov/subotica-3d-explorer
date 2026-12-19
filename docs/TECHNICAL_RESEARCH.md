@@ -65,8 +65,12 @@ Active hours for one PHP/Laravel developer learning Python and 3D. Includes tool
 | P0.5 | CI and Cloudflare Workers Static Assets preparation | Reproducible build, attribution and local HTTP checks, and a deployment runbook | 5–9 |
 | P0.6 | Laptop testing | Two browsers, measurements and critical fixes | 4–8 |
 | P0 release | First public version of the untextured walk | Cloudflare custom domain, public HTTP and browser checks, and preserved portfolio reference frames | Included in P0.5 |
-| P1 | Recognizable square | Shared materials, benches, trees, fountains and facade checks | 8–16 |
+| P1.1 | Review the collected photo references (done) | The local fieldwork report indexes 93 originals, selects 46 frames and records supplementary references and gaps. | |
+| P1.2 | Prototype the Blue Fountain facade and establish the shared palette | Compare City Hall's entrance arches, window rhythm, stone base and wall colors with frames 002 and 005–007 and the P0 scene at the same viewpoint. Extend the palette to walls, bases, roofs and paving and check paving scale and transitions. | |
+| P1.3 | Make the landmark facades recognizable | Check City Hall's facade rhythm, main openings, roof color and tower silhouette from two street views. Give the theatre and library their characteristic facades and use repeated windows on surrounding buildings. | |
+| P1.4 | Add square details | Match the Blue Fountain and New Fountain to their references. Place reusable benches, lamps and trees at checked positions and scales. Verify that the existing walking route remains usable. | |
+| P1.5 | Verify the textured walk | Repeat the P0 Chrome and Firefox benchmark on Intel UHD 620. Check an initial compressed transfer of at most 5 MB and a walking 95th-percentile frame interval of at most 33.3 ms. Capture the matching street and north-up overhead portfolio views. | |
 | P2 | Custom tower model | Silhouette checked against photos within asset budget | 12–30 |
 | P2 | Optional API pilot | Five samples, caching, spend log and manual effort comparison | 3–6 |
 
-First walk in 20–32 cumulative hours. Public technical MVP in 39–65 hours. Basic art brings the total to 47–81 hours. Reassess after the first walk. Both P2 options are independent and excluded from these totals.
+First walk in 20–32 cumulative hours. Public technical MVP in 39–65 hours. P1 is estimated at 8–16 hours in total, bringing the cumulative estimate to 47–81 hours. Both P2 options are independent and excluded from these totals.
