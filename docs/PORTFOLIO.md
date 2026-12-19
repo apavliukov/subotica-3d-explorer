@@ -10,10 +10,10 @@ and story independently of the interactive walk.
 | 2. Building volumes | Simple extrusions, City Hall's main block and a separate tower | Reconstruction using the retained scene geometry |
 | 3. Streets and square | Road and path surfaces, paved squares and fountain footprints | Reconstruction with the street and plaza geometry enabled |
 | 4. First public walk | The complete untextured route, with the minimap, City Hall courtyards and the overhead view | Captured from the P0.6 build before publication |
+| 5. Textured walk | Landmark facades, paving, fountains and street furniture | Captured from the P1.5 production build |
 
 Stages one to three have no separate browser builds in Git. Caption new
-images of those stages as reconstructions. Capture the textured P1 scene
-from the same views as a later comparison with stage four.
+images of those stages as reconstructions. Stage five uses the same cameras as stage four.
 
 ## Capture controls
 
@@ -33,13 +33,15 @@ build or preset, view and reconstruction status next to each image. The
 portfolio page can pair each image with one sentence about what became possible
 at that stage.
 
-## Stage four reference frames
+## Stage four and five comparison
 
-Captured in Chrome 159 on the Intel UHD 620 during the P0.6 benchmark. The scene
-SHA-256 was
+Both stages are direct Chrome 159 captures on Intel UHD 620 at 1280×720
+and DPR 1. The P0.6 reference frames predate the release footer links.
+The [P1.5 benchmark](PERFORMANCE.md#p15-textured-walk) used build `8612a64`.
+Both builds served the same scene SHA-256
 `d192af4694ef2aedbc2c6f328247494f363eae9f3e06f7cec746802cc4eea59a`.
-The release adds data download links to the footer.
 
-![P0.6 default street view](portfolio/p0.6-street.png)
-
-![P0.6 north-up overhead view](portfolio/p0.6-overhead.png)
+| Stage four · P0.6 | Stage five · P1.5 |
+| --- | --- |
+| ![P0.6 street view from the City Hall start](portfolio/p0.6-street.png) | ![P1.5 street view from the City Hall start](portfolio/p1.5-street.png) |
+| ![P0.6 north-up overhead view](portfolio/p0.6-overhead.png) | ![P1.5 north-up overhead view](portfolio/p1.5-overhead.png) |

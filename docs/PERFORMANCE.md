@@ -110,3 +110,38 @@ P1.2 met the frame and transfer budgets in both browsers. The isolated Chrome
 timings are single-route observations. Pointer release, reset, overhead view,
 resize and return to street view passed. Local traces and comparison
 screenshots are under `build/p1.2/`.
+
+## P1.5 textured walk
+
+The production build at `8612a64` used the same scene JSON as P0.6.
+The [paired captures](PORTFOLIO.md#stage-four-and-five-comparison) show
+the default start and north-up overhead view. Both browsers ran the P0
+route on the Core i7-8550U laptop with Intel UHD 620.
+
+Each row compares against the optimized P0.6 control on the same backend.
+Chrome 159.0.8154.112 ran on Xvfb with ANGLE/Vulkan. Firefox 156.0 ran on
+Xwayland and reported a generic Intel renderer. Its render device was
+`renderD128` (Intel `8086:5917`).
+
+The four startup responses grew from 193,912 to 203,841 gzip bytes
+(+9,929 bytes, 5.1%). HTML accounted for 1,145 bytes, CSS for 1,556,
+JavaScript for 152,513 and scene JSON for 48,627. The 5 MB budget
+covers the initial load and excludes optional data downloads.
+
+| Browser | Median cold load P0.6 → P1.5 | Walking FPS P0.6 → P1.5 | Walking p95 P0.6 → P1.5 |
+| --- | ---: | ---: | ---: |
+| Firefox | 600 → 1,077 ms | 57.8 → 57.6 | 17.2 → 17.2 ms |
+| Chrome, first run | 590 → 818 ms | 51.1 → 55.0 | 33.4 → 33.3 ms |
+| Chrome, repeat | 590 → 824 ms | 51.1 → 53.0 | 33.4 → 33.3 ms |
+
+Both browsers met the walking and load budgets. Chrome reached the p95
+limit in both runs, leaving no measured margin at 0.1 ms precision.
+These individual routes do not establish a sustained speedup.
+
+The first Chrome run used the P0 counters, which missed instanced furniture.
+The repeat and Firefox counted instanced draws and multiplied triangle
+counts by instance count. Both peaked at 29 calls and 48,038 triangles
+while walking, up from 17 and 5,834. Overhead peaked at 32 calls and
+48,355 triangles. Neither browser rendered during the two idle seconds.
+Pointer release, reset, overhead view, resize and return to street view
+passed. Local logs and captures are in `build/p1.5/`.
