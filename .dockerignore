@@ -21,3 +21,6 @@
 !site/public/_headers
 !site/src/
 !site/src/**
+
+!site/test/
+!site/test/**

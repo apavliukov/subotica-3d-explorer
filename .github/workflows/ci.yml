@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: walk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   walk:
     name: Validate and build the walk
@@ -19,34 +23,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verify the retained OSM snapshot
-        run: make check-snapshot
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
 
-      - name: Validate survey geometry and build the site
-        run: |
-          make import
-          make build
-          sha256sum build/import/scene.json build/walk/scene.json
-          cmp build/import/scene.json build/walk/scene.json
-          cmp site/public/_headers build/walk/_headers
-          cmp docs/survey/subotica-2026-12-18.osm.gz build/walk/data/subotica-2026-12-18.osm.gz
+      - name: Install Cloudflare CLI
+        run: npm install --global cf@1.2.0
 
-      - name: Check Cloudflare Workers Free asset limits
-        run: |
-          oversized=$(find build/walk -type f -size +26214400c -print)
-          if [[ -n "$oversized" ]]; then
-            printf 'Assets exceeding 25 MiB:\n%s\n' "$oversized" >&2
-            exit 1
-          fi
-          count=$(find build/walk -type f -printf '.' | wc -c)
-          echo "$count static assets"
-          test "$count" -le 20000
+      - name: Validate snapshot, run client tests and check the release
+        run: make deploy-dry-run
 
-      - name: Check the site over HTTP
+      - name: Publish the verified build
+        if: github.event_name == 'push' && vars.DEPLOY_PRODUCTION == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 --directory build/walk &
-          server_pid=$!
-          trap 'kill "$server_pid"' EXIT
-          curl --fail --silent --show-error --retry 5 --retry-connrefused \
-            --output /dev/null http://127.0.0.1:8080/
-          python3 scripts/check_walk_http.py http://127.0.0.1:8080/
+          cf deploy ./build/walk
+          make check-live

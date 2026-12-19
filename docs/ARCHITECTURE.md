@@ -60,7 +60,7 @@ explanatory fallback without WebGL 2.
 
 1. Use separate Python and Node Dockerfile stages, pinned base images, hashed dependencies and package-lock. Use the same commands locally and in Actions. Visitors need no Docker installation.
 2. On pull requests and pushes to `main`, check the snapshot hash, geometry, courtyards, part coverage, duplicates, spawn clearance, attribution and asset limits. Compare the scene from the standalone import with the packaged scene and probe the built site over HTTP. Review changed snapshot statistics.
-3. Publish the untextured baseline to Cloudflare Workers Static Assets with Wrangler, then add materials in P1. Follow the [deployment and rollback instructions](DEPLOYMENT.md).
+3. Publish the untextured baseline to Cloudflare Workers Static Assets with the Cloudflare CLI (`cf`), then add materials in P1. Follow the [deployment and rollback instructions](DEPLOYMENT.md).
 4. At launch, check the public page, asset responses and scene hash against the approved build, and walk the route in a browser. Reuse the HTTP probe for monitoring after launch. Actions reports build and local probe failures. The browser status area shows load and WebGL failures.
 
 **When to add complexity.** If scene construction slows startup, benchmark prebuilt GLB geometry. Use Blender for a custom City Hall silhouette if needed. Introduce spatial chunks only after area growth and measured pressure. Defer Terraform while there is no infrastructure to provision.

@@ -3,12 +3,16 @@
 PORT ?= 8080
 PYTHON ?= python3
 
-.PHONY: help check-snapshot import build serve run
+.PHONY: help check-snapshot import build serve run verify deploy-dry-run deploy check-live
 
 help:
 	@printf '%s\n' \
 	  'make run             Build and start the walk at http://127.0.0.1:8080/' \
 	  'make build           Build the walk into build/walk/' \
+	  'make verify          Build, test and check the local release over HTTP' \
+	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
+	  'make deploy          Verify and publish to subotica.pavliukov.com' \
+	  'make check-live      Compare the public walk with build/walk/' \
 	  'make serve           Serve an existing build without rebuilding' \
 	  'make check-snapshot  Check the retained OSM snapshot' \
 	  'make import          Generate the scene and survey reports in build/import/' \
@@ -26,7 +30,28 @@ import:
 	  subotica-building-import --output /output
 
 build:
-	docker build --target walk-output --output type=local,dest=build/walk .
+	mkdir -p build
+	@set -eu; \
+	  output=$$(mktemp -d build/walk.XXXXXX); \
+	  trap 'rm -rf "$$output"' EXIT; \
+	  docker build --target walk-output --output "type=local,dest=$$output" .; \
+	  rm -rf build/walk; \
+	  mv "$$output" build/walk
+
+verify: check-snapshot import build
+	cmp build/import/scene.json build/walk/scene.json
+	cmp site/public/_headers build/walk/_headers
+	cmp docs/survey/subotica-2026-12-18.osm.gz build/walk/data/subotica-2026-12-18.osm.gz
+	$(PYTHON) scripts/check_walk_http.py --local
+
+deploy-dry-run: verify
+	cf deploy ./build/walk --dry-run
+
+deploy: verify
+	cf deploy ./build/walk
+
+check-live:
+	$(PYTHON) scripts/check_walk_http.py https://subotica.pavliukov.com/
 
 serve:
 	@test -f build/walk/index.html && test -f build/walk/scene.json || \

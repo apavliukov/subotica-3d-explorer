@@ -23,6 +23,8 @@ COPY site/src/ ./src/
 COPY site/public/_headers ./public/_headers
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
+COPY site/test/ ./test/
+RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && node --test test/*.test.js
 RUN npm run build
 
 FROM scratch AS walk-output

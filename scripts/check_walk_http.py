@@ -1,10 +1,14 @@
 """Check the walk's public files over HTTP without running a browser."""
 
 import argparse
+from contextlib import contextmanager, nullcontext
+from functools import partial
 import hashlib
+from http.server import HTTPServer, SimpleHTTPRequestHandler
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from threading import Thread
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
@@ -50,45 +54,85 @@ def fetch(url, *content_types):
         return body
 
 
+@contextmanager
+def local_walk(root):
+    files = [path for path in root.rglob("*") if path.is_file()]
+    print(f"{len(files)} static assets")
+    if len(files) > 20000:
+        raise ValueError("More than 20,000 static assets")
+    for path in files:
+        if path.stat().st_size > 25 * 1024 * 1024:
+            raise ValueError(f"Asset exceeds 25 MiB: {path}")
+
+    handler = partial(SimpleHTTPRequestHandler, directory=str(root))
+    with HTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+            thread.join()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url", help="Walk home page URL")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--local", action="store_true", help="Check asset limits and serve the build locally")
+    target.add_argument("url", nargs="?", help="Walk home page URL")
     parser.add_argument("--scene", type=Path, default=Path("build/walk/scene.json"),
                         help="Scene from the expected release build")
     args = parser.parse_args()
     try:
-        page = WalkPage()
-        html = fetch(args.url, "text/html").decode("utf-8")
-        page.feed(html)
-        for text, link in (
-            ("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
-            ("ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"),
-        ):
-            if text not in html or link not in page.links:
-                raise ValueError(f"Missing attribution: {text}")
-        if not page.modules or not page.styles:
-            raise ValueError("Missing JavaScript module or stylesheet")
-        for paths, content_types in (
-            (page.modules, ("text/javascript", "application/javascript")),
-            (page.styles, ("text/css",)),
-        ):
-            for path in sorted(paths):
-                url = urljoin(args.url, path)
-                if urlsplit(url).netloc != urlsplit(args.url).netloc:
-                    raise ValueError(f"Expected a local asset: {url}")
-                fetch(url, *content_types)
-
-        body = fetch(urljoin(args.url, "scene.json"), "application/json")
-        scene = json.loads(body)
-        if not all(scene.get(key) for key in ("buildings", "surfaces", "walkable")):
-            raise ValueError("The scene is missing geometry")
-        actual_hash = hashlib.sha256(body).hexdigest()
-        expected_hash = hashlib.sha256(args.scene.read_bytes()).hexdigest()
-        if actual_hash != expected_hash:
-            raise ValueError(f"Scene SHA-256 mismatch: expected {expected_hash}, got {actual_hash}")
-        print(f"Scene SHA-256 verified: {actual_hash}")
+        target_url = local_walk(args.scene.parent) if args.local else nullcontext(args.url)
+        with target_url as base_url:
+            check_walk(base_url, args.scene)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Walk check failed: {error}\n")
+
+
+def check_walk(base_url, scene_path):
+    page = WalkPage()
+    html = fetch(base_url, "text/html").decode("utf-8")
+    page.feed(html)
+    for text, link in (
+        ("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
+        ("ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"),
+    ):
+        if text not in html or link not in page.links:
+            raise ValueError(f"Missing attribution: {text}")
+    if not page.modules or not page.styles:
+        raise ValueError("Missing JavaScript module or stylesheet")
+    expected = WalkPage()
+    expected.feed((scene_path.parent / "index.html").read_text(encoding="utf-8"))
+    for kind in ("modules", "styles"):
+        actual = getattr(page, kind)
+        wanted = getattr(expected, kind)
+        if actual != wanted:
+            raise ValueError(f"Client {kind} mismatch: expected {sorted(wanted)}, got {sorted(actual)}")
+    for paths, content_types in (
+        (page.modules, ("text/javascript", "application/javascript")),
+        (page.styles, ("text/css",)),
+    ):
+        for path in sorted(paths):
+            url = urljoin(base_url, path)
+            if urlsplit(url).netloc != urlsplit(base_url).netloc:
+                raise ValueError(f"Expected a local asset: {url}")
+            local = (scene_path.parent / urlsplit(path).path.lstrip("/")).resolve()
+            if scene_path.parent.resolve() not in local.parents:
+                raise ValueError(f"Asset outside release directory: {path}")
+            if fetch(url, *content_types) != local.read_bytes():
+                raise ValueError(f"Client asset content mismatch: {path}")
+
+    body = fetch(urljoin(base_url, "scene.json"), "application/json")
+    scene = json.loads(body)
+    if not all(scene.get(key) for key in ("buildings", "surfaces", "walkable")):
+        raise ValueError("The scene is missing geometry")
+    actual_hash = hashlib.sha256(body).hexdigest()
+    expected_hash = hashlib.sha256(scene_path.read_bytes()).hexdigest()
+    if actual_hash != expected_hash:
+        raise ValueError(f"Scene SHA-256 mismatch: expected {expected_hash}, got {actual_hash}")
+    print(f"Scene SHA-256 verified: {actual_hash}")
 
 
 if __name__ == "__main__":

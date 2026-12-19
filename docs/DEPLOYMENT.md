@@ -1,8 +1,7 @@
 # Build and deploy the walk
 
-The first public deployment closes P0 with the untextured walk. P1 adds
-materials after that release. GitHub Actions runs the build and checks on pull
-requests targeting `main` and on pushes to `main`.
+GitHub Actions checks pull requests targeting `main` and pushes to `main`.
+Production deployment is opt-in.
 
 ## Prepare Cloudflare
 
@@ -17,18 +16,13 @@ It disables the `workers.dev` route and version preview URLs.
 
 ## Verify without publishing
 
-Run these commands from a clean checkout with Docker, Python 3, and `cf`.
-The Docker build includes Node.js 24.
+Run from the repository root. Each command includes the previous checks.
 
-```sh
-make check-snapshot
-make import
-make build
-cmp build/import/scene.json build/walk/scene.json
-cmp site/public/_headers build/walk/_headers
-cmp docs/survey/subotica-2026-12-18.osm.gz build/walk/data/subotica-2026-12-18.osm.gz
-cf deploy ./build/walk --dry-run
-```
+| Command | Requirements and checks |
+| --- | --- |
+| `make build` | Docker runs the Node.js 24 tests against the generated scene and builds the Vite client in a fresh directory. A successful build replaces `build/walk/`. |
+| `make verify` | Docker and Python 3 check the snapshot, independent scene import, headers, OSM extract, asset limits and local HTTP responses. |
+| `make deploy-dry-run` | Adds Cloudflare CLI validation. CI runs this command. |
 
 The dry run prepares `build/walk/` for an assets-only Worker and writes local
 build output under `.cloudflare/`. It requires no login. The upload directory
@@ -50,11 +44,11 @@ python3 scripts/check_walk_http.py http://127.0.0.1:8080/
 
 ## Publish the walk
 
-Build the approved source and run the checks above. Record the source revision
-and the SHA-256 of `build/walk/scene.json`. From the repository root, run:
+From the repository root, run the following command to rebuild, verify and
+publish. Record the source revision and the scene SHA-256 from the output.
 
 ```sh
-cf deploy ./build/walk
+make deploy
 ```
 
 Confirm that the output shows `Deploy complete`, the `subotica-3d-explorer`
@@ -62,18 +56,30 @@ Worker, and the `subotica.pavliukov.com` custom domain. Record the `Current
 Version ID`. You can also confirm the domain in **Workers & Pages → Settings →
 Domains & Routes**.
 
+## Enable automatic deployment
+
+Set GitHub Actions repository secrets `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` for the target account. Use a token scoped to the
+Worker and its custom domain. Set the Actions repository variable
+`DEPLOY_PRODUCTION` to `true` to publish on pushes to `main`. Remove it
+to disable automatic publishing. Only the publish step receives credentials.
+It uploads the same directory that passed validation and runs `make check-live`.
+A failed public check fails the job without rolling back the deployment.
+
 ## Verify the published release
 
 Keep the release build on disk and run:
 
 ```sh
-python3 scripts/check_walk_http.py https://subotica.pavliukov.com/
+make check-live
 ```
 
 Expect HTTP `200` for the page, its local JavaScript and CSS, and `scene.json`.
 The final `Scene SHA-256 verified` line confirms that the public scene matches
-`build/walk/scene.json`. Pass `--scene /path/to/release/scene.json` when checking
-from a different checkout. The same command can monitor the published release.
+`build/walk/scene.json`. The probe also checks JS and CSS references against
+the release index and compares each asset byte for byte. To use another build,
+run `python3 scripts/check_walk_http.py https://subotica.pavliukov.com/ --scene /path/to/release/scene.json`
+with the complete release directory alongside the scene.
 
 Open the public site in a browser and confirm that the scene loads. Walk the
 route, switch to overhead view, and confirm that the OSM attribution and both
