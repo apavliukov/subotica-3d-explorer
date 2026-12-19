@@ -1,3 +1,4 @@
+import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
 import { streetWindows } from './facade-relief.js';
 import {
@@ -82,6 +83,11 @@ export function createWorld(data) {
 
   for (const building of data.buildings) {
     if (replacedParents.has(`${building.osm_type}/${building.osm_id}`)) continue;
+    const theatre = createTheatre(building);
+    if (theatre) {
+      scene.add(theatre);
+      continue;
+    }
     const landmark = createLandmarkFacade(building);
     const buildingColors = landmark?.mesh ? landmark.palette.map(shade => new Color(shade)) : contextColors;
     if (landmark?.mesh) scene.add(landmark.mesh);

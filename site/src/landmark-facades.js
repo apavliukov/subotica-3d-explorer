@@ -8,66 +8,6 @@ function framedWindow(x, bottom, width, height, rectangle) {
   rectangle(x - width / 2, bottom + height * 0.67, width, 0.07, masonry.wood, 0.10);
 }
 
-// Frames 048–049 show the historic side wall and the edge of the columned portico.
-function theatreSide(length, rectangle) {
-  rectangle(0, 0.05, length, 0.43, masonry.stone, 0.03);
-  rectangle(0, 3.80, length, 0.22, masonry.archStone, 0.04);
-  rectangle(0, 8.15, length, 0.32, masonry.archStone, 0.05);
-  for (let bay = 0; bay < 4; bay++) {
-    const x = (bay + 0.5) * length / 4;
-    framedWindow(x, 1.08, 1.18, 1.93, rectangle);
-    framedWindow(x, 4.72, 1.37, 2.47, rectangle);
-  }
-}
-
-function theatrePortico(length, rectangle, polygon) {
-  const center = length / 2;
-  const left = 0.35;
-  const span = length - 2 * left;
-  rectangle(left, 0.19, span, 6.42, masonry.wood, 0.035);
-  for (const offset of [-span * 0.28, 0, span * 0.28]) {
-    const x = center + offset;
-    rectangle(x - 0.64, 0.26, 1.28, 2.68, masonry.stone, 0.055);
-    rectangle(x - 0.54, 0.27, 1.08, 2.54, masonry.shadow, 0.075);
-    rectangle(x - 0.035, 0.27, 0.07, 2.54, masonry.wood, 0.10);
-  }
-  rectangle(left, 0.12, span, 0.15, masonry.plinth, 0.13);
-  rectangle(left, 6.59, span, 0.62, masonry.stone, 0.14);
-  polygon([[left, 7.21], [length - left, 7.21], [center, 8.91]], masonry.archStone, 0.14);
-  polygon([[left + 1.06, 7.35], [length - left - 1.06, 7.35], [center, 8.54]], masonry.trim, 0.17);
-  for (let column = 0; column < 6; column++) {
-    const x = left + 0.59 + column * (span - 1.18) / 5;
-    rectangle(x - 0.25, 0.26, 0.50, 6.22, masonry.stone, 0.16);
-    rectangle(x - 0.17, 0.40, 0.23, 5.91, masonry.archStone, 0.20);
-    rectangle(x - 0.34, 0.25, 0.68, 0.20, masonry.archStone, 0.22);
-    rectangle(x - 0.34, 6.29, 0.68, 0.30, masonry.archStone, 0.22);
-  }
-}
-
-// Frame 046 shows broad pale cladding with staggered seams and a dark lower panel.
-function theatreCladding(length, rectangle) {
-  rectangle(0, 0.05, length, 8.86, masonry.archStone, 0.025);
-  const panel = length * 0.47;
-  rectangle(length * 0.45, 0.25, panel, 3.02, masonry.glass, 0.05);
-  rectangle(0, 3.45, length, 0.18, masonry.stone, 0.06);
-  for (let row = 0; row < 6; row++) {
-    const y = 3.76 + row * 0.84;
-    rectangle(0, y, length, 0.04, masonry.stone, 0.055);
-    for (let x = row % 2 ? 1.18 : 2.36; x < length - 0.04; x += 2.36) {
-      rectangle(x, y + 0.04, 0.04, 0.80, masonry.stone, 0.055);
-    }
-  }
-}
-
-function theatreGlazedReturn(length, rectangle) {
-  rectangle(0, 0.05, length, 0.43, masonry.stone, 0.035);
-  rectangle(0.05, 4.14, length - 0.10, 4.72, masonry.glass, 0.035);
-  for (let column = 1; column < 8; column++) {
-    rectangle(column * length / 8, 4.14, 0.06, 4.72, masonry.plinth, 0.055);
-  }
-  rectangle(0.05, 6.48, length - 0.10, 0.07, masonry.plinth, 0.055);
-}
-
 function archedWindow(x, bottom, width, spring, rise, rectangle, polygon) {
   polygon(arch(x, bottom - 0.08, width + 0.27, spring, rise + 0.16), masonry.archStone, 0.065);
   polygon(arch(x, bottom, width, spring, rise), masonry.glass, 0.09);
@@ -145,17 +85,6 @@ function librarySide(length, rectangle, polygon) {
 }
 
 const landmarks = {
-  77810121: {
-    version: 15,
-    name: 'National Theatre facade',
-    palette: [masonry.stone, masonry.trim],
-    frontages: [
-      [[101.17, -60.26], [97.17, -42.2], theatreSide],
-      [[113.13, -57.62], [101.17, -60.26], theatrePortico],
-      [[97.17, -42.2], [106.86, -40.07], theatreGlazedReturn],
-      [[106.21, -37.16], [120.51, -23.59], theatreCladding],
-    ],
-  },
   79469503: {
     version: 8,
     name: 'City Library facade',

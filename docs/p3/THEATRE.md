@@ -105,3 +105,44 @@ Before treating the model as measured, obtain a section tying project
 zero to paving, an overhead plan locating J and a scaled entrance view
 showing the column bases, cornice and ridge. Exclude rooftop equipment
 from the reference heights until its dimensions are known.
+
+## P3.1c — Walk comparison
+
+The [theatre renderer](../../site/src/theatre.js) replaces the generic
+extrusion and old relief with one mesh for the pinned fallback only.
+The upper and lower roofs use 22.43 and 18.30 m above walk ground.
+The historic block keeps 9 m eaves. Its 10.85 m ridge, 12.2 m portico span
+and 2.65 m recess are visual estimates. The six columns sit inside A–B.
+The original parent still blocks entry, including the recessed porch.
+
+| P2.8 | P3.1c |
+|---|---|
+| ![New Fountain before](theatre-square.png) | ![New Fountain after](theatre/theatre-square.png) |
+| ![Korzo before](theatre-portico.png) | ![Korzo after](theatre/theatre-portico.png) |
+
+The same P3.1a camera settings apply throughout. The second camera now
+sees the portico in profile. The junction view faces the entrance directly.
+
+![Theatre from the junction](theatre/oblique.png)
+
+### Photo review
+
+| View | Camera → target | Finding |
+|---|---|---|
+| [Fountain edge](theatre/fountain.png) | (94, 1.65, −16) → (112, 10, −37) | Frame 046 shows the pale upper wall rising above the historic windows and a dark lower opening to the right. Both read in the walk. The lower wall still lacks the photograph's panel detail and the joint between wings is simplified. |
+| [Oblique](theatre/oblique.png) | (66, 1.65, −30) → (107, 9, −47) | Frames 048–049 show the portico at the end of the two-tier frontage. The recess now separates the columns from the doors. The upper windows and cornice remain simplified. |
+| [Junction](theatre/junction.png) | (70, 1.65, −55) → (106, 7, −51) | All six columns and the pediment are visible. The aerial reference shows a deeper side setback and more ornament around the capitals. The entrance inscription is omitted. |
+| [Raised](theatre/raised.png) | (58, 40, −35) → (116, 8, −45) | As in the B92 view, the pitched roof ends at the upper glazing and the lower Korzo roof meets the same wall. The side roof is flat and the glazing opaque. |
+| [Overhead](theatre/overhead.png) | (118, 65, −45) → (118, 0, −45.01) | The high roof follows the shared edge with ref 29. The diagonal step and the wing junction remain inferred. Perspective shifts the apparent edges of the higher roofs. |
+
+### Verification
+
+Chrome with SwiftShader rendered all seven views without page errors.
+The New Fountain view changed from 27,082 to 28,290 submitted triangles
+at 18 calls. Korzo changed from 36,625 to 37,833 at 23 calls. These counts
+do not measure hardware frame times. Repeat the hardware route in P3.3c.
+
+From `site/`, run `node --test --test-isolation=none` with the imported
+scene present, then `npm run build`. The [tests](../../site/test/theatre.test.js)
+check the split, roof areas and heights, column contacts, camera access
+and fallback on changed input. The built scene JSON matches the import.
