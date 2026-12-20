@@ -8,6 +8,7 @@ import { createFurnitureCollisionCheck } from './street-furniture.js';
 import { readSettings, resolvePresets, settingsSearch } from './presets.js';
 import { createSettingsPanel } from './settings-panel.js';
 import { createAnimationClock } from './animation-clock.js';
+import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -35,6 +36,7 @@ const minimap = document.querySelector('#minimap');
 const mapToggle = document.querySelector('#map-toggle');
 const settingsToggle = document.querySelector('#settings-toggle');
 const settingsPanel = document.querySelector('#settings');
+const flightOverlay = document.querySelector('#flight');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 // Caps Lock walks fast, as a toggle rather than a held key.
 const FAST = 4;
@@ -67,9 +69,11 @@ async function initialize() {
   overhead.lookAt(centerX, 0, centerZ);
   const heading = new Vector3();
 
+  const spawnTarget = [0, 30, -23];
+
   function resetWalk() {
     walking.position.set(spawnX, EYE_HEIGHT, spawnZ);
-    walking.lookAt(0, 30, -23);
+    walking.lookAt(...spawnTarget);
     walking.getWorldDirection(heading);
   }
 
@@ -152,6 +156,7 @@ async function initialize() {
   // which the settings panel can change at any time.
   const clock = createAnimationClock();
   let currentView = 'walk';
+  let flight = null;
   let previous = null;
   let frame = null;
   let contextLost = false;
@@ -186,7 +191,7 @@ async function initialize() {
     const isWalk = currentView === 'walk';
     const active = isWalk && lock.isLocked;
     if (active) walked = true;
-    welcome.hidden = !isWalk || active;
+    welcome.hidden = !isWalk || active || Boolean(flight);
     start.textContent = walked ? 'Continue walking' : 'Start walking';
     walkHelp.hidden = !isWalk;
     touchButtons.hidden = !isWalk;
@@ -197,6 +202,7 @@ async function initialize() {
   }
 
   function setView(view) {
+    flight?.skip();
     currentView = view;
     if (view === 'overhead' && lock.isLocked) lock.unlock();
     keys.clear();
@@ -225,6 +231,10 @@ async function initialize() {
   }
 
   async function beginWalk() {
+    if (flight) {
+      flight.skip();
+      return;
+    }
     if (currentView !== 'walk' || lock.isLocked) return;
     panel.close();
     showStatus();
@@ -285,6 +295,10 @@ async function initialize() {
     showStatus('Mouse capture is unavailable. Click Start walking to try again.');
   });
   window.addEventListener('keydown', event => {
+    if (flight) {
+      if (!event.repeat) flight.skip();
+      return;
+    }
     const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
     const toggle = toggleKeys[event.code];
     if (toggle && plain && !event.repeat && !event.target.closest?.('input, textarea, select')) {
@@ -324,6 +338,38 @@ async function initialize() {
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
     for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = true;
   });
+
+  // The opening flight plays once per load. ?flight=0 or reduced motion
+  // opens on the spawn directly. The welcome card waits until it lands.
+  function startFlight() {
+    const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
+    let removeFeature = null;
+    const horizon = createHorizon(scene.fog);
+    scene.add(horizon);
+    flight = createCameraFlight(walking, path, {
+      onEnd() {
+        removeFeature?.();
+        scene.remove(horizon);
+        horizon.traverse(part => {
+          part.geometry?.dispose();
+          part.material?.dispose();
+        });
+        flight = null;
+        document.documentElement.classList.remove('flying');
+        flightOverlay.classList.add('landing');
+        setTimeout(() => { flightOverlay.hidden = true; }, 1000);
+        updateControls();
+        if (!presets.cinema) start.focus();
+        requestFrame();
+      },
+    });
+    document.documentElement.classList.add('flying');
+    flightOverlay.hidden = false;
+    removeFeature = clock.add(flight);
+  }
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (new URLSearchParams(location.search).get('flight') !== '0' && !reducedMotion) startFlight();
   new ResizeObserver(resize).observe(worldElement);
   resize();
   showStatus();
@@ -352,7 +398,9 @@ async function initialize() {
     drawMap(walking.position, heading);
     const isOverhead = currentView === 'overhead';
     boundary.visible = isOverhead;
-    scene.fog.near = isOverhead ? 280 : 120;
+    const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
+    scene.fog.near = fog.near;
+    scene.fog.far = fog.far;
     if (composer && !isOverhead) composer.render();
     else renderer.render(scene, isOverhead ? overhead : walking);
     if (moving || animating) requestFrame();

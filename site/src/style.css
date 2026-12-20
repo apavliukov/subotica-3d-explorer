@@ -245,3 +245,35 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
 .cinema .tools:hover, .cinema .tools:focus-within { opacity: 1; }
 .cinema main { margin: 0; }
 .cinema .viewport { height: 100svh; min-height: 0; border: 0; border-radius: 0; }
+
+/* P6.2 opening flight: letterbox bars and a title card over the canvas. The
+   interface returns when the flight lands or is skipped. */
+.flying .tools, .flying .map, .flying .controls, .flying .welcome, .flying #reticle { display: none; }
+.flight { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.letterbox { position: absolute; left: 0; right: 0; height: 10%; background: #0c0d0b; transition: transform .9s cubic-bezier(.6, 0, .4, 1); }
+.letterbox.top { top: 0; }
+.letterbox.bottom { bottom: 0; display: flex; align-items: center; justify-content: flex-end; padding-inline: var(--inset); }
+.flight.landing .letterbox.top { transform: translateY(-100%); }
+.flight.landing .letterbox.bottom { transform: translateY(100%); }
+.flight .skip { color: #fff8ea99; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.title-card {
+  position: absolute;
+  left: calc(var(--inset) * 2);
+  bottom: calc(10% + var(--inset) * 2);
+  color: #fff8ea;
+  text-shadow: 0 1px 12px #0008;
+  opacity: 0;
+  animation: title-card 6s .8s ease-in-out forwards;
+}
+.title-card p { margin: 0; }
+.title-card .eyebrow { font-size: .72rem; font-weight: 650; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
+.title-card .title { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.title-card .date { font-size: .85rem; letter-spacing: .06em; opacity: .85; }
+@keyframes title-card {
+  0% { opacity: 0; transform: translateY(8px); }
+  18%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letterbox { transition: none; }
+}
