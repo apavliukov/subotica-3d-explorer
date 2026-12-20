@@ -82,7 +82,9 @@ terrace([
 terrace([
   [77810174, 4, 0, [0, 7], '#e5ba74', '#cc9d62', {
     levels: 2, arches: true, portal: 1, portalBay: 3,
-    side: [[38.62,84.24],[14.11,102.48],[13.07,105.32]],
+    side: [[38.27,108.07],[31.21,113.03],[26.84,106.63],[44.36,93.99],
+      [38.62,84.24],[14.11,102.48],[13.07,105.32]],
+    sideBays: [3, 2, 6, 3, 9, 0],
   }],
   [77810095, 4, 0, [7], '#dac9af', '#b99d86', { shutters: true, door: [0, 2] }],
   [77810081, 4, 0, [5], '#d3a78c', '#ad826d', { rusticated: true, door: [0, 1] }],
@@ -199,13 +201,11 @@ export function strosmajerova(building) {
   spec.bays.forEach((_, i) => faces.push([spec.street[i], spec.street[i + 1],
     (length, rect, poly) => elevation(spec, i, length, rect, poly)]));
   if (spec.side) {
-    const [a, b, c] = spec.side;
-    if (ring[9]?.[0] !== a[0] || ring[9]?.[1] !== a[1] ||
-        ring[10]?.[0] !== b[0] || ring[10]?.[1] !== b[1] ||
-        ring[11]?.[0] !== c[0] || ring[11]?.[1] !== c[1]) return null;
-    const side = { ...spec, bays: [9, 0] };
-    faces.push([a, b, (length, rect, poly) => elevation(side, 0, length, rect, poly)],
-      [b, c, (length, rect, poly) => elevation(side, 1, length, rect, poly)]);
+    // Start after the party wall with ref 41. Only the street has a portal.
+    if (spec.side.some(([x,z], i) => ring[5+i]?.[0] !== x || ring[5+i][1] !== z)) return null;
+    const side = { ...spec, bays: spec.sideBays, portal: undefined };
+    side.bays.forEach((_, i) => faces.push([spec.side[i], spec.side[i+1],
+      (length, rect, poly) => elevation(side, i, length, rect, poly)]));
   }
   return { geometry: reliefGeometry(faces), wallHeight: spec.eaves, palette: [spec.tile, spec.plaster] };
 }

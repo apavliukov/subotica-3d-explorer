@@ -74,3 +74,40 @@ test('the high row and the two-storey gate meet the adjoining eaves', () => {
   assert.equal(streetRow(byRef(34)).wallHeight, createLandmarkFacade(byRef(24)).wallHeight);
   assert.equal(streetRow(byRef(70)).wallHeight, createLandmarkFacade(byRef(44)).wallHeight);
 });
+
+for (const [ref, exposed, shared] of [
+  [27, [0,1], []],
+  [28, [5,6,7,8,9], [2,4]],
+  [41, [0,2,5], [1,3]],
+  [54, [1,2,4], [3]],
+  [55, [0,1,3,4,5], [2,7]],
+  [72, [7], [1,6]],
+  [80, [1], [0]],
+  [81, [2,3,5,6], [1,7]],
+]) {
+  test(`Age Mamužića and school approach ${ref} keeps windows off party walls`, () => {
+    const building = byRef(ref);
+    const [ring] = building.geometry.coordinates;
+    const { position, normal } = createLandmarkFacade(building).geometry.attributes;
+    // Check the glazing plane along each directed wall, excluding corner trim.
+    function hasGlass(edge) {
+      const [x,z] = ring[edge], [a,b] = ring[edge+1];
+      const length = Math.hypot(a-x,b-z);
+      const dx = (a-x)/length, dz = (b-z)/length;
+      const depth = ref === 27 ? 0.055 : 0.08;
+      for (let i = 0; i < position.count; i++) {
+        const u = position.getX(i)-x, v = position.getZ(i)-z;
+        const along = u*dx + v*dz;
+        if (along > 0.25 && along < length-0.25 &&
+            Math.abs(v*dx-u*dz-depth) < 0.001 &&
+            normal.getZ(i)*dx-normal.getX(i)*dz > 0.999) return true;
+      }
+      return false;
+    }
+    for (const edge of exposed) assert.ok(hasGlass(edge), `missing windows on edge ${edge}`);
+    for (const edge of shared) assert.ok(!hasGlass(edge), `shared edge ${edge}`);
+    const changed = structuredClone(building);
+    changed.geometry.coordinates[0][exposed[0]][0] += 0.1;
+    assert.equal(createLandmarkFacade(changed), null);
+  });
+}

@@ -324,13 +324,12 @@ Take these steps alongside P4.5, starting with walking access. Keep the
 2. **Done.** Textured lawns follow paving edges and leave crossings clear.
    Cycleways use muted burgundy in the scene, minimap and survey preview.
    Checked Штросмајерова at walking height.
-3. Follow Аге Мамужића toward the centre from the three-section building
-   (likely ref 86). Check the white single-storey house after the yellow
-   one (likely 81 after 80). Add windows to exposed blank sides. At the
-   music school junction, inspect the yellow house on the left between
-   the school and the green house. Continue the street trim and window
-   rhythm around the visible sides and courtyard. Verify the footprints
-   before editing and keep shared walls blank.
+3. **Done.** On Аге Мамужића, white ref 55 follows yellow ref 80
+   toward the centre. Ref 81 opposite shares walls with 72 and 88.
+   Extended windows and trim on exposed sides of 41, 54, 55, 72, 80
+   and 81, around the courtyard of 28 and along the green office wing
+   of 27 near the music school. Side and courtyard spacing is inferred
+   from street elevations. Checked at walking height in Chrome.
 
 Review the monument by the New Fountain, street furniture and shopfronts.
 

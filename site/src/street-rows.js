@@ -28,16 +28,34 @@ const rows = new Map([
   [79130420, { version: 2, floors: 1, color: '#79577f', counts: [4, 5], roofEnd: 1, roofDepth: 4,
     start: 5, street: [[149.53,163.68],[162.93,155.32],[156.15,139.9]] }],
   [77810112, { version: 1, floors: 1, color: '#e2bd88', bays: 2,
+    sides: [
+      [0, [1], [[36.9,106.01],[38.27,108.07]]],
+      [2, [1], [[43.13,113.22],[46.17,109.66]]],
+      [5, [3], [[46.98,98.02],[36.9,106.01]]],
+    ],
     start: 4, street: [[51.65,105.13],[46.98,98.02]] }],
   [77810070, { version: 3, floors: 1, color: '#fff1d5', bays: 3, trim: '#d78192',
+    sides: [
+      [1, [5,1], [[65.1,105.81],[81.25,97.56],[78.55,92.97]]],
+      [4, [5], [[76.49,89.39],[60.13,98.84]]],
+    ],
     start: 0, street: [[60.13,98.84],[65.1,105.81]] }],
   [77810072, { version: 3, floors: 1, color: '#f5f4eb', bays: 8,
+    sides: [
+      [0, [5,3], [[46.17,109.66],[58.1,127.08],[50.18,133.6]]],
+      [3, [1,1,3], [[53.05,136.88],[56.05,134.17],[58.53,137.31],[68.71,129.51]]],
+    ],
     start: 6, street: [[68.71,129.51],[51.65,105.13]] }],
   [77810092, { version: 4, floors: 1, color: '#fffaf0', bays: 5,
+    sides: [[7, [5], [[87.05,105.5],[71.51,115.37]]]],
     start: 0, street: [[71.51,115.37],[82.12,130.49]] }],
   [77810192, { version: 1, floors: 1, color: '#efc04d', counts: [1, 3], roofEnd: 1, roofDepth: 4,
+    sides: [[1, [3], [[62.24,151.43],[70.87,145.82]]]],
     start: 2, street: [[70.87,145.82],[67.77,141.09],[59.14,146.7]] }],
   [77810146, { version: 3, floors: 1, color: '#f8f8f1', bays: 4,
+    sides: [
+      [2, [1,1,0,2,2], [[97.45,135.9],[95.42,133.08],[99.38,131.04],[98.96,130.26],[104.72,127.16],[101.32,120.98]]],
+    ],
     start: 0, street: [[82.12,130.49],[89.47,140.43]] }],
   [1187621, { version: 7, floors: 2, color: '#ebce9b', counts: [5, 5, 5, 1, 5, 1], top: 11.8, type: 'relation', rings: 3, draw: sandWings,
     start: 11, street: [[108.91,189.97],[98.25,174.53],[89.06,160.38],[79.55,146.66],[75.67,149.57],[58.65,161.57],[54.17,164.89]] }],
@@ -101,6 +119,11 @@ function match(building) {
   const [ring] = building.geometry.coordinates;
   if (spec === arcade && (ring[2]?.[0] !== -3.87 || ring[2][1] !== -134.25 ||
       ring[3]?.[0] !== -0.76 || ring[3][1] !== -131.89)) return null;
+  // Each side run follows consecutive OSM edges, skipping shared walls.
+  for (const [start, counts, points] of spec.sides ?? []) {
+    if (points.length !== counts.length + 1 || points.some(([x,z], i) =>
+      ring[start+i]?.[0] !== x || ring[start+i][1] !== z)) return null;
+  }
   return spec.street.every(([x,z], i) => ring[spec.start + i]?.[0] === x &&
     ring[spec.start + i][1] === z) ? spec : null;
 }
@@ -281,5 +304,10 @@ export function streetRow(building) {
       (w,rect,poly) => spec.draw ? spec.draw(i,top,count,w,rect,poly) : elevation(spec,top,count,first,w,rect,poly)]);
     offset += count;
   });
+  for (const [, counts, points] of spec.sides ?? []) {
+    counts.forEach((count, i) => {
+      faces.push([points[i], points[i+1], (w,rect,poly) => elevation(spec,top,count,offset,w,rect,poly)]);
+    });
+  }
   return { geometry: reliefGeometry(faces), wallHeight: top, lift, palette: ['#786258',spec.color] };
 }

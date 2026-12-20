@@ -95,8 +95,12 @@ export function gardenFrontage(building) {
     };
   }
   if (id === 77810159 && version === 8 && height.value === 13.2 && ring.length === 11 &&
-      matches(ring, [[45.93, 78.17]]) && matches(ring.slice(9), [[89.1, 45.19]])) {
-    return { palette: ['#655f55', '#aba693'], geometry: reliefGeometry([[ring[9], ring[0], office]]) };
+      matches(ring, [[45.93, 78.17], [58.62, 96.32], [68.67, 88.47]]) && matches(ring.slice(9), [[89.1, 45.19]])) {
+    return { palette: ['#655f55', '#aba693'], geometry: reliefGeometry([
+      [ring[9], ring[0], office],
+      [ring[0], ring[1], (length, rect) => officeGrid(0, length, 5, rect)],
+      [ring[1], ring[2], (length, rect) => officeGrid(0, length, 3, rect)],
+    ]) };
   }
   return null;
 }
@@ -163,9 +167,16 @@ function office(length, rect, poly) {
     framedWindow(x, 5.7, 1.68, 3.14, rect);
   }
   balcony(0, wing, rect, poly);
+  officeGrid(wing, length, 10, rect);
+  rect(length - 3.96, 0, 3.74, 3.2, '#31383b', 0.17);
+  poly([[length-4, 3.2, 0], [length, 3.2, 0], [length, 3, 1.6], [length-4, 3, 1.6]], glass);
+  rect(length - 4, 3, 4, 0.18, '#587568', 1.6);
+}
+
+function officeGrid(wing, length, count, rect) {
   rect(wing, 0, length - wing, 13.2, '#849070', 0.03);
-  const bay = (length - wing) / 10;
-  for (let i = 0; i < 10; i++) {
+  const bay = (length - wing) / count;
+  for (let i = 0; i < count; i++) {
     const x = wing + i * bay;
     rect(x, 0, 0.38, 13.2, '#e1ded4', 0.15);
     for (let row = 0; row < 4; row++) {
@@ -176,9 +187,6 @@ function office(length, rect, poly) {
     }
   }
   rect(wing, 12.99, length - wing, 0.21, stone, 0.25);
-  rect(length - 3.96, 0, 3.74, 3.2, '#31383b', 0.17);
-  poly([[length-4, 3.2, 0], [length, 3.2, 0], [length, 3, 1.6], [length-4, 3, 1.6]], glass);
-  rect(length - 4, 3, 4, 0.18, '#587568', 1.6);
 }
 
 // Frame 027 shows the above-ground portion of the sunken public toilet.
