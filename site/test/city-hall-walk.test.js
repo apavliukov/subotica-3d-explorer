@@ -92,7 +92,7 @@ test('low vegetation and lamp bases stay inside their walking obstacles', () => 
   const inside = createFurnitureCollisionCheck({ ...scene, player_radius_m: 0.001 });
   const matrix = new Matrix4();
   const point = new Vector3();
-  for (const name of ['City Hall gardens', 'Square trees', 'Square lamps']) {
+  for (const name of ['City Hall gardens', 'Jovan Nenad monument', 'Square trees', 'Square lamps']) {
     const meshes = group.children.filter(mesh => mesh.name === name);
     assert.ok(meshes.length, name);
     for (const mesh of meshes) {
@@ -107,5 +107,16 @@ test('low vegetation and lamp bases stay inside their walking obstacles', () => 
         }
       }
     }
+  }
+});
+
+test('the Jovan Nenad planter is solid and leaves a walkable circuit', () => {
+  const x = 70.77, z = -36.41;
+  assert.ok(hitsFurniture(x, z));
+  for (let i = 0; i < 120; i++) {
+    const angle = i * Math.PI / 60;
+    const dx = Math.cos(angle), dz = Math.sin(angle);
+    assert.ok(hitsFurniture(x + 6.2 * dx, z + 6.2 * dz));
+    assert.equal(blocked(x + 7 * dx, z + 7 * dz), false);
   }
 });

@@ -1,3 +1,4 @@
+import { addMonument, monumentObstacle } from './jovan-nenad.js';
 import { addGardens, gardenObstacles } from './city-hall-gardens.js';
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
@@ -164,6 +165,7 @@ function addInstances(scene, name, placements, geometry) {
 export function addStreetFurniture(scene, data) {
   if (data.source_sha256 !== snapshot) return;
   addGardens(scene);
+  addMonument(scene);
   const terrace = cafeTerrace(data);
   for (const covered of [false, true]) {
     const sets = terrace.filter(p => p.parasol === covered).map(p => [p.x, p.z, p.angle]);
@@ -188,7 +190,7 @@ export function createFurnitureCollisionCheck(data) {
     ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
     ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
   ]);
-  supports.push(...gardenObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
+  supports.push(monumentObstacle(radius), ...gardenObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
   const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
     [x, z, Math.cos(angle), Math.sin(angle)]));
   return (x, z) => supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||
