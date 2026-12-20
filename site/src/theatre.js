@@ -11,7 +11,7 @@ const eaves = 9;
 const ridge = 10.85;
 const roof = '#8d9fa8';
 const limestone = '#eee5d2';
-const plaster = '#e5c589';
+const plaster = '#d9c5a1';
 const frames = '#39494e';
 const porticoWidth = 12.2;
 const recess = 2.65;
@@ -49,6 +49,9 @@ function historicWall(length, rect, polygon) {
   rect(0, 3.85, length, 0.19, limestone, 0.06);
   rect(0, 8.22, length, 0.12, masonry.stone, 0.05);
   rect(0, 8.42, length, 0.58, limestone, 0.09);
+  // Frames 100–102 show a banded base and smooth pale upper plaster.
+  rect(0, 4.04, length, 4.18, '#efe9d9', 0.01);
+  for (let y = 0.6; y < 3.85; y += 0.28) rect(0, y, length, 0.022, '#aa9475', 0.02);
   const bays = Math.round(length / 2.65);
   for (let k = 0; k < bays; k++) {
     const x = (k + 0.5) * length / bays;
@@ -143,8 +146,14 @@ export function createTheatre(building) {
   for (let k = 0; k < 6; k++) {
     const [x, z] = inset(0.75 + k * (porticoWidth - 1.5) / 5, 0.61);
     const column = (bottom, top, r1, r2) => taperedRod([x, bottom, z], [x, top, z], r1, r2, 12);
-    parts.push([column(0, 0.35, 0.57, 0.5), masonry.stone],
-      [column(0.35, 7.42, 0.4, 0.32), limestone],
+    // Two rounded mouldings above the pedestal, visible in frame 100.
+    parts.push([column(0, 0.22, 0.57, 0.57), masonry.stone],
+      [column(0.22, 0.31, 0.51, 0.55), limestone],
+      [column(0.31, 0.4, 0.55, 0.46), limestone],
+      [column(0.4, 0.51, 0.46, 0.43), masonry.stone],
+      [column(0.51, 0.58, 0.43, 0.5), limestone],
+      [column(0.58, 0.66, 0.5, 0.4), limestone],
+      [column(0.66, 7.42, 0.4, 0.32), limestone],
       [column(7.42, 7.85, 0.34, 0.55), limestone]);
   }
 

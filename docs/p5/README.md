@@ -47,3 +47,31 @@ Chrome views from 1.65 m above the paving, looking toward a height of 0.7 m.
 | From (101, 33) toward (103.4, 33) | From (−80, −83) toward (−80.28, −86.34) |
 | --- | --- |
 | ![Bollard clearance](street-posts.jpg) | ![Northwest benches](street-seats.jpg) |
+
+## P5.3 — Northwest garden
+
+**Planned for the next session.** Stay inside the current 300 × 300 m scene.
+Use the [December 20 camera directions](../p3/PHOTO_ROUTE.md) and local
+`build/fieldwork/city-hall-review/2026-12-20/garden-reference.png`.
+The camera coordinates repeat for 140–142. Locate features from the paths
+and sightlines rather than placing them all at the camera.
+
+1. Trace the original path junctions and lawn edges between City Hall and
+   Трг републике. Check footways 1036995808, 1036995809, 1423397582 and
+   1563753743 against the December 18 snapshot and the supplied map.
+   Keep the diagonal paths, circular paved area and access to the Blue Fountain.
+2. Use grey paving tiles with a narrow yellow border following the curves.
+   Keep walking on the paths and paved areas. Exclude lawns and beds from
+   movement and keep the minimap consistent. Test every turn in both directions.
+3. Place the small sculptural basin on the circular area near Ћупови
+   using 140. Keep it separate from the Blue Fountain under the winter
+   cover in 142. Check the view from Жетелац toward City Hall in 139
+   and toward ref 64 across the curved flower bed in 141.
+4. Add low iron edging, shrub groups, flowers, lamps and benches. Check
+   existing furniture before adding more. Include simplified monuments
+   along the paths, starting with Жетелац. Verify the map positions of
+   Биста Дежеа Јакаба, Споменик Светог Тројства and Споменик Шри Чинмоју.
+   Leave the path clear around each base.
+5. Compare the four pedestrian views with 139–142 and check the overhead
+   plan, collisions, route tests and rendering cost. Frames 103–104 show
+   a different area near the theatre and the south garden.

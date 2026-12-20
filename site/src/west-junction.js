@@ -4,7 +4,7 @@ import { arch, archedWindow, framedWindow, reliefGeometry } from './facade-relie
 const stone = '#fff1d5', iron = '#413a38', wood = '#573d33';
 
 function greenFront(length, rect, poly, bays, edge) {
-  rect(0, 0, length, 4.45, '#9cafa0', 0.02);
+  rect(0, 0, length, 4.45, '#a5b69c', 0.02);
   rect(0, 0, length, 0.48, '#746e67', 0.04);
   for (const y of [4.37, 8.32, 9.31]) {
     rect(0, y, length, 0.17, stone, 0.16);
@@ -73,8 +73,12 @@ function arcade(length, rect, poly, bays, edge) {
   }
 }
 
-function continuation(length, rect, poly, bays) {
-  rect(0, 0, length, 4.52, '#bea581', 0.025);
+function continuation(length, rect, poly, bays, edge, { ochreBase }) {
+  rect(0, 0, length, 4.52, ochreBase ?? '#bea581', 0.025);
+  // Frame 141 across the garden shows horizontal courses around the arches.
+  if (ochreBase) {
+    for (let y = 0.5; y < 4.52; y += 0.38) rect(0, y, length, 0.03, '#9d7747', 0.04);
+  }
   for (const y of [4.52, 5.41, 9.58, 10.02]) rect(0, y, length, 0.26, stone, 0.18);
   const span = length / bays;
   for (let i = 0; i < bays; i++) {
@@ -130,10 +134,10 @@ const buildings = new Map([
     roof: [0,1,2,3,6], ridge: [[-111,-145],[-97,-120],[-97,-120],[-100,-125],[-111,-145]],
   }],
   [77685066, {
-    version: 4, eaves: 9.8, peak: 12.4, plaster: '#d09b8b', tile: '#754d3d',
+    version: 4, eaves: 9.8, peak: 12.4, plaster: '#e0a99e', tile: '#754d3d',
     outline: [[-144.96,-135.51],[-137.97,-123.26],[-140.8,-121.8],[-135.2,-111.35],
       [-122.05,-118.9],[-132.42,-136.82],[-132.28,-137.33],[-134.67,-141.57],[-134.99,-141.45]],
-    first: 4, bays: [6,0,1], draw: shops, base: '#a76454',
+    first: 4, bays: [6,0,1], draw: shops, base: '#c77e72',
     roof: [0,1,3,4,5,7], ridge: [[-137,-133],[-132,-124],[-130,-121],[-130,-121],[-137,-133],[-137,-133]],
   }],
   [77685068, {
@@ -147,7 +151,7 @@ const buildings = new Map([
       [-151,-56],[-163,-46.56],[-165,-45]],
   }],
   [77685048, {
-    version: 2, eaves: 10.4, peak: 13.7, plaster: '#dfc28c', tile: '#754d3d',
+    version: 2, eaves: 10.4, peak: 13.7, plaster: '#e1be78', ochreBase: '#c89b59', tile: '#754d3d',
     outline: [[-158.54,-74.01],[-152.18,-66.69],[-142.06,-54.65],[-137.26,-58.82],
       [-131.89,-62.96],[-129.5,-65.04],[-124.41,-69.19],[-119.34,-72.93],
       [-127.1,-84.09],[-135.48,-77.44],[-138.94,-81.74],[-146.72,-75.5],
@@ -170,7 +174,7 @@ const buildings = new Map([
       [-115.044,-86.102],[-113,-88],[-113,-88],[-114.8,-91],[-119,-98],[-125,-108],[-125,-108],[-125,-108]],
   }],
   [77685130, {
-    version: 2, eaves: 9.6, peak: 12.6, plaster: '#d5dfbb', tile: '#79584a',
+    version: 2, eaves: 9.6, peak: 12.6, plaster: '#c4d1b6', tile: '#79584a',
     outline: [[-95.8,-109.44],[-94.99,-108.1],[-88.92,-97.88],[-79.93,-105.78],
       [-71.85,-112.85],[-63.76,-120.78],[-73.03,-130.68],[-85.9,-119.03]],
     first: 0, bays: [0, 4, 3, 3, 3], draw: greenFront,

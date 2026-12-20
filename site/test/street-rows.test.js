@@ -16,7 +16,7 @@ test('the demo keeps the survey intact and hides only the two yard buildings', (
     [4.55,[89,77,58,33,71,41,43,45,54,55,57,72,73,80,81,85,97]],
     [7.85,[83,30,62,93,95,38,48,92,96]],
     [9.7,[88]], [10.5,[34]], [11.8,[86]], [12.3,[94]], [19.8,[51]],
-    [11.15,[67,79]], [13,[52,70]], [17.75,[40,25,22,17]],
+    [11.15,[67,79]], [13,[52,70]], [17.75,[17]], [24.35,[40,25,22]],
   ]) {
     for (const ref of refs) {
       const building = byRef(ref);
@@ -111,3 +111,52 @@ for (const [ref, exposed, shared] of [
     assert.equal(createLandmarkFacade(changed), null);
   });
 }
+
+test('the scalloped gable rises above the roof without raising the wall', () => {
+  const { geometry, wallHeight } = streetRow(byRef(54));
+  const { position } = geometry.attributes;
+  const peaks = new Set();
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) > wallHeight + 2.4) peaks.add(position.getX(i));
+  }
+  assert.ok(peaks.size > 0);
+  assert.equal(wallHeight, 4.55);
+});
+
+test('the closed garden gate leaves the pavement free and requires both snapshot anchors', () => {
+  const blocked = createCollisionCheck(scene);
+  const [x,z] = [68.305,110.59];
+  assert.ok(blocked(x,z));
+  assert.ok(!blocked(x-1,z+0.67));
+  const player = { x: x-1, z: z+0.67 };
+  movePlayer(player,2,-1.34,blocked);
+  assert.ok(player.x < x);
+  for (const ref of [54,72]) {
+    const changed = structuredClone(scene);
+    changed.buildings.find(b => b.ref === ref).osm_version++;
+    assert.ok(!createCollisionCheck(changed)(x,z));
+  }
+});
+
+test('the second yard closes at the lane without blocking the turn', () => {
+  const blocked = createCollisionCheck(scene);
+  const obstacles = [[68,133],[71.75,133.85],[71.285,139.645]];
+  for (const [x,z] of obstacles) assert.ok(blocked(x,z));
+  const player = { x: 79, z: 132 };
+  for (const [x,z] of [[78,138],[76,140],[74,142],[72,142]]) {
+    movePlayer(player,x-player.x,z-player.z,blocked);
+    assert.ok(Math.hypot(player.x-x,player.z-z) < 0.01);
+  }
+  for (const ref of [55,80]) {
+    const changed = structuredClone(scene);
+    changed.buildings.find(b => b.ref === ref).osm_version++;
+    const stale = createCollisionCheck(changed);
+    for (const [x,z] of obstacles) assert.ok(!stale(x,z));
+  }
+});
+
+test('the long ochre facade also checks anchors across the ring closure', () => {
+  const building = structuredClone(byRef(86));
+  building.geometry.coordinates[0][4][1] += 0.1;
+  assert.equal(streetRow(building), null);
+});

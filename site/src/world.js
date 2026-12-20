@@ -1,5 +1,5 @@
 import { addDaylight } from './daylight.js';
-import { arcadeAccess, hiddenYard } from './street-rows.js';
+import { arcadeAccess, courtyardGates, hiddenYard } from './street-rows.js';
 import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
 import { streetWindows } from './facade-relief.js';
@@ -81,6 +81,8 @@ export function createWorld(data) {
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
   const contextGeometries = [];
+  const gate = courtyardGates(data);
+  if (gate) contextGeometries.push(gate.geometry());
   const blocked = createCollisionCheck(data, { frontage: true });
 
   for (const building of data.buildings) {
@@ -170,12 +172,14 @@ export function createCollisionCheck(data, { frontage = false } = {}) {
   const radius = data.player_radius_m;
   const walkable = polygons(frontage ? data.street_frontage : data.walkable);
   const underArcade = !frontage && arcadeAccess(data);
+  const gate = courtyardGates(data);
 
   return (x, z) => {
     if (x < west + radius || x > east - radius ||
         z < north + radius || z > south - radius) {
       return true;
     }
+    if (gate?.blocks(x,z)) return true;
     if (underArcade && underArcade(x,z)) return false;
     return !walkable.some(([outline, ...holes]) =>
       containsPoint(outline, x, z) && !holes.some(ring => containsPoint(ring, x, z))

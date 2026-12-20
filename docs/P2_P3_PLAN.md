@@ -334,14 +334,14 @@ Take these steps alongside P4.5, starting with walking access. Keep the
 2. **Done.** Textured lawns follow paving edges and leave crossings clear.
    Cycleways use muted burgundy in the scene, minimap and survey preview.
    Checked Штросмајерова at walking height.
-3. **Done.** On Аге Мамужића, white ref 55 follows yellow ref 80
+3. **Done.** On Аге Мамужића, grey ref 55 follows the yard by yellow ref 80
    toward the centre. Ref 81 opposite shares walls with 72 and 88.
    Extended windows and trim on exposed sides of 41, 54, 55, 72, 80
    and 81, around the courtyard of 28 and along the green office wing
    of 27 near the music school. Side and courtyard spacing is inferred
    from street elevations. Checked at walking height in Chrome.
 
-[P5.1](p5/README.md) adds the monument by the New Fountain. [P5.2](p5/README.md#p52--street-furniture) adds bollards and benches. Review shopfronts next.
+[P5.1](p5/README.md) adds the monument by the New Fountain. [P5.2](p5/README.md#p52--street-furniture) adds bollards and benches. Next session, start with the [northwest garden](p5/README.md#p53--northwest-garden) before returning to shopfronts.
 
 Compare the [City Hall](p3/style-0.jpg), [Korzo approach](p3/style-1.jpg)
 and [music school](p3/style-2.jpg) at matching street cameras. Left uses

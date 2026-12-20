@@ -1,5 +1,5 @@
 import { balcony } from './balcony.js';
-import { sandWings, sandBlock, glassStorey } from './age-mamuzica.js';
+import { annex, sandWings, sandBlock, glassStorey, gardenGate, greyHouse, yardFront, mint, mintHouse, yellowHouse } from './age-mamuzica.js';
 import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
 
 // Schematic street elevations from the December walkthrough notes. Street
@@ -34,31 +34,32 @@ const rows = new Map([
       [5, [3], [[46.98,98.02],[36.9,106.01]]],
     ],
     start: 4, street: [[51.65,105.13],[46.98,98.02]] }],
-  [77810070, { version: 3, floors: 1, color: '#fff1d5', bays: 3, trim: '#d78192',
+  [77810070, { version: 3, floors: 1, color: mint, bays: 3, draw: mintHouse,
     sides: [
       [1, [5,1], [[65.1,105.81],[81.25,97.56],[78.55,92.97]]],
       [4, [5], [[76.49,89.39],[60.13,98.84]]],
     ],
     start: 0, street: [[60.13,98.84],[65.1,105.81]] }],
-  [77810072, { version: 3, floors: 1, color: '#f5f4eb', bays: 8,
+  [77810072, { version: 3, floors: 1, color: '#aaa9a5', bays: 8, draw: greyHouse,
     sides: [
       [0, [5,3], [[46.17,109.66],[58.1,127.08],[50.18,133.6]]],
       [3, [1,1,3], [[53.05,136.88],[56.05,134.17],[58.53,137.31],[68.71,129.51]]],
     ],
     start: 6, street: [[68.71,129.51],[51.65,105.13]] }],
-  [77810092, { version: 4, floors: 1, color: '#fffaf0', bays: 5,
+  [77810092, { version: 4, floors: 1, color: '#e9d6a6', bays: 5, draw: yellowHouse,
     sides: [[7, [5], [[87.05,105.5],[71.51,115.37]]]],
     start: 0, street: [[71.51,115.37],[82.12,130.49]] }],
   [77810192, { version: 1, floors: 1, color: '#efc04d', counts: [1, 3], roofEnd: 1, roofDepth: 4,
     sides: [[1, [3], [[62.24,151.43],[70.87,145.82]]]],
     start: 2, street: [[70.87,145.82],[67.77,141.09],[59.14,146.7]] }],
-  [77810146, { version: 3, floors: 1, color: '#f8f8f1', bays: 4,
+  [77810146, { version: 3, floors: 1, color: '#f3dfa8', bays: 3, draw: yellowHouse,
     sides: [
       [2, [1,1,0,2,2], [[97.45,135.9],[95.42,133.08],[99.38,131.04],[98.96,130.26],[104.72,127.16],[101.32,120.98]]],
     ],
     start: 0, street: [[82.12,130.49],[89.47,140.43]] }],
-  [1187621, { version: 7, floors: 2, color: '#ebce9b', counts: [5, 5, 5, 1, 5, 1], top: 11.8, type: 'relation', rings: 3, draw: sandWings,
-    start: 11, street: [[108.91,189.97],[98.25,174.53],[89.06,160.38],[79.55,146.66],[75.67,149.57],[58.65,161.57],[54.17,164.89]] }],
+  [1187621, { version: 7, floors: 2, color: '#debb79', counts: [5, 5, 5, 1, 5, 1, 1, 4, 0, 5, 0, 5], top: 11.8, type: 'relation', rings: 3, draw: sandWings,
+    start: 11, street: [[108.91,189.97],[98.25,174.53],[89.06,160.38],[79.55,146.66],[75.67,149.57],[58.65,161.57],[54.17,164.89],
+      [57.64,169.18],[64.55,179.48],[63.65,180.31],[72.3,192.32],[73.48,191.92],[83.56,206.5]] }],
   [77810090, { version: 3, floors: 2, color: '#dfdfda', bays: 6, top: 9.7, draw: glassStorey,
     start: 0, street: [[89.25,141.33],[100.37,156.59]] }],
   [77810078, { version: 3, floors: 3, color: '#deb780', bays: 4, top: 12.3, draw: sandBlock,
@@ -79,7 +80,7 @@ const rows = new Map([
     start: 4, street: [[-125.18,88.49],[-127.76,101.59],[-128.11,104.98]] }],
   [77894322, { counts: [7,2], version: 3, floors: 1, color: '#dec193', split: 5, second: '#ebd7b7',
     start: 11, street: [[-111.7,58.2],[-122.73,82.6],[-125.18,88.49]] }],
-  [77685192, { version: 2, floors: 2, color: '#bcd7b1', bays: 5,
+  [77685192, { version: 2, floors: 2, color: '#e9e8e2', bays: 5,
     start: 4, street: [[-134.99,-141.45],[-143.7,-157.01]] }],
   [77685227, { version: 5, floors: 2, color: '#e4c493', bays: 7,
     start: 0, street: [[-128.44,-167.59],[-117.59,-146.62]] }],
@@ -91,13 +92,13 @@ const rows = new Map([
     start: 10, street: [[-9.04,-155.11],[-13.24,-150.95],[-25.56,-137.58],[-27.85,-135.12],[-29.43,-133.41]] }],
   [1015962587, { counts: [7,3], roofEnd: 1, version: 1, floors: 3, color: '#ddbe91',
     start: 2, street: [[-89.11,-156.32],[-71.59,-135.53],[-63.18,-142.42]] }],
-  [77765207, { version: 5, floors: 5, color: '#bcbcb5', bays: 2, modern: true,
+  [77765207, { version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, bays: 2, modern: true,
     start: 11, street: [[15.02,-134.49],[10.69,-138.16]] }],
-  [77765212, { counts: [1,3], version: 5, floors: 5, color: '#c9c3b7', modern: true,
+  [77765212, { counts: [1,3], version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, modern: true,
     start: 8, street: [[24.38,-122.65],[20.81,-125.73],[13.5,-132.81]] }],
   [77765204, { counts: [1,2], version: 1, floors: 5, color: '#e4c36b', modern: true,
     start: 7, street: [[32.19,-116.69],[28.11,-119.72],[24.38,-122.65]] }],
-  [77765211, { counts: [1,1,0,2], version: 4, floors: 5, color: '#b2b5b3', modern: true, lift: 7.2,
+  [77765211, { counts: [1,1,0,2], version: 4, floors: 7, color: '#bebbb5', draw: squareBlock, modern: true, lift: 7.2,
     start: 7, street: [[11.48,-139.05],[7.89,-142.08],[5.86,-143.78],[4.62,-142.5],[0.7,-145.92]] }],
   [77691115, { version: 5, floors: 3, color: '#eeeae1', bays: 6, lift: 4.4, blank: true,
     start: 13, street: [[-160.22,14.98],[-190.23,36.78]] }],
@@ -124,8 +125,12 @@ function match(building) {
     if (points.length !== counts.length + 1 || points.some(([x,z], i) =>
       ring[start+i]?.[0] !== x || ring[start+i][1] !== z)) return null;
   }
-  return spec.street.every(([x,z], i) => ring[spec.start + i]?.[0] === x &&
-    ring[spec.start + i][1] === z) ? spec : null;
+  // The school frontage continues across the closing vertex of the outer ring.
+  if (spec.draw === sandWings && ring.length !== 18) return null;
+  return spec.street.every(([x,z], i) => {
+    const point = ring[(spec.start+i) % (ring.length-1)];
+    return point?.[0] === x && point[1] === z;
+  }) ? spec : null;
 }
 
 function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
@@ -136,6 +141,35 @@ function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
   poly([b,c,r], '#884b39');
   poly([c,d,l,r], '#92513d');
   poly([d,a,l], '#884b39');
+}
+
+// Frames 094–096. Five residential levels above the double-height shops.
+// The existing arcade has an open ground plane, the other bays are glazed.
+function squareBlock(edge, top, count, length, rect, poly) {
+  const base = 7.2;
+  const pitch = length / count;
+  const floor = (top-base-0.45)/5;
+  rect(0,base,length,0.22,'#efebe4',0.08);
+  rect(0,top-0.45,length,0.45,'#76534b',0.1);
+  for (let i = 0; i < count; i++) {
+    const x = (i+0.5)*pitch;
+    const projecting = pitch > 3.2 && (i === 1 || count === 1);
+    for (let j = 0; j < 5; j++) {
+      const y = base+0.27+j*floor;
+      if (projecting) {
+        rect(x-1.12,y,2.24,2.65,'#554c49',0.02);
+        framedWindow(x,y+0.12,1.67,2.3,rect);
+        balcony(x,y+0.14,2.44,0.85,'#997566','#584447',rect,poly);
+      } else framedWindow(x,y+0.71,Math.min(1.75,pitch-0.47),1.61,rect);
+    }
+  }
+}
+
+function glazedBase(length,rect) {
+  rect(0,0,length,7.2,'#334047',0.02);
+  for (let x = 0; x < length; x += 1.38) rect(x,0,0.08,7.2,'#242427',0.06);
+  for (const y of [0.14,2.78,3.63,5.28]) rect(0,y,length,0.12,'#191f24',0.07);
+  for (const x of [0,length-0.38]) rect(x,0,0.38,7.2,'#ebeae4',0.21);
 }
 
 function elevation(spec, top, count, offset, length, rect, poly) {
@@ -178,7 +212,6 @@ function elevation(spec, top, count, offset, length, rect, poly) {
         rect(x - 0.06, 0.18, 0.12, 3.1, stone, 0.12);
         rect(x - width / 2, 2.68, width, 0.1, stone, 0.12);
       } else {
-        if (spec.trim) rect(x-1.01,0.7,2.02,2.76,spec.trim,0.04);
         const width = spec.gate ? 1.14 : 1.55;
         framedWindow(x, 0.91, width, spec.top ? belt-1.65 : 2.32, rect);
         rect(x - width/2 - 0.18, 0.7, width + 0.36, 0.15, stone, 0.15);
@@ -244,9 +277,10 @@ function colonnade(spec, ring, faces) {
   function shop(a,b) {
     faces.push([point(a,depth),point(b,depth),(w,rect) => {
       rect(0,0,w,spec.lift,'#595753',0);
-      rect(0,0.12,w,3.5,glass,0.04);
-      for (let x = 0; x < w; x += 1.5) rect(x,0,0.08,3.62,stone,0.08);
+      rect(0,0.12,w,spec.lift-0.3,glass,0.04);
+      for (let x = 0; x < w; x += 1.5) rect(x,0,0.08,spec.lift,stone,0.08);
       rect(0,2.9,w,0.09,stone,0.08);
+      if (!mall) rect(0,3.65,w,0.2,frame,0.08);
     }]);
   }
   if (mall) shop(0,length);
@@ -258,15 +292,8 @@ function colonnade(spec, ring, faces) {
     faces.push([point(5,depth),point(8.3,depth),(_,rect,poly) => {
       poly([[0,0.01,0],[3.3,0.01,0],[4.95,0.01,-8.4],[1.48,0.01,-8.73]], '#a59985');
     }]);
-    function opening(_,rect,poly) {
-      const curve = arch(1.65,0,3.3,2.7,1.65).slice(2).reverse();
-      for (let i = 1; i < curve.length; i++) {
-        const a = curve[i-1], b = curve[i];
-        poly([a,b,[b[0],7.2],[a[0],7.2]],stone,0);
-      }
-    }
-    faces.push([point(5,depth),point(8.3,depth),opening],
-      [point(8.3,depth),point(5,depth),opening]);
+    // The photographed passage has a straight lintel between the piers.
+    faces.push([point(5,depth),point(8.3,depth),(w,rect) => rect(0,6.88,w,0.32,stone,0)]);
   }
   for (let i = 0; i < ring.length-1; i++) {
     if (!mall && i === 2) continue;
@@ -282,7 +309,7 @@ export function streetRow(building) {
   const { street, bays, floors, lift } = spec;
   const top = spec.top ?? (spec === shops ? 13 : 4.55 + (floors-1)*3.3);
   const faces = [];
-  if (!spec.modern && !lift && !spec.draw) {
+  if (!spec.modern && !lift && (!spec.draw || floors === 1)) {
     faces.push([street[0],street.at(spec.roofEnd ?? -1),(w,rect,poly) => roof(w,top,poly,spec.roofDepth)]);
   }
   if (spec.backdrop) {
@@ -300,6 +327,7 @@ export function streetRow(building) {
   let offset = 0;
   counts.forEach((count,i) => {
     const first = offset;
+    if (spec.draw === squareBlock && !lift) faces.push([street[i],street[i+1],glazedBase]);
     faces.push([street[i],counts.length === 1 ? street.at(-1) : street[i+1],
       (w,rect,poly) => spec.draw ? spec.draw(i,top,count,w,rect,poly) : elevation(spec,top,count,first,w,rect,poly)]);
     offset += count;
@@ -310,4 +338,46 @@ export function streetRow(building) {
     });
   }
   return { geometry: reliefGeometry(faces), wallHeight: top, lift, palette: ['#786258',spec.color] };
+}
+
+// Frame 111 and frames 116–117. Both endpoints must match the snapshot.
+export function courtyardGates(data) {
+  const present = new Set(data.buildings.map(match));
+  const faces = [], obstacles = [];
+  function barrier(a,b,draw,height,color) {
+    faces.push([a,b,draw],[b,a,(w,rect,poly) => {
+      rect(0,0,w,height,color,0.02);
+      if (draw === gardenGate) poly(arch(w-1.38,2.87,2.26,3,0.72),mint,0.04);
+    }]);
+    const dx = b[0]-a[0], dz = b[1]-a[1];
+    const radius = data.player_radius_m + 0.1;
+    obstacles.push((x,z) => {
+      const t = Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+      return (x-a[0]-dx*t)**2 + (z-a[1]-dz*t)**2 <= radius**2;
+    });
+  }
+  const house = rows.get(77810070), neighbour = rows.get(77810092);
+  if (present.has(house) && present.has(neighbour)) {
+    barrier(house.street.at(-1),neighbour.street[0],gardenGate,3.05,mint);
+  }
+  const grey = rows.get(77810072), corner = rows.get(77810192);
+  if (present.has(grey) && present.has(corner)) {
+    const turn = [74.8,138.2];
+    const end = grey.street[0];
+    barrier(turn,end,yardFront,2.63,'#8c826e');
+    const { local, length } = basis({ street: [turn,end] });
+    obstacles.push((x,z) => {
+      const [u,d] = local(x,z);
+      const r = data.player_radius_m;
+      return u >= length*(1-annex.fraction)-r && u <= length+r && d >= -r && d <= annex.depth+r;
+    });
+    barrier(corner.street[1],turn,(w,rect) => {
+      rect(0,0,w,2.61,'#958775',0);
+      rect(0,2.61,w,0.16,'#6a5b48',0.08);
+    },2.77,'#877969');
+  }
+  return faces.length ? {
+    geometry: () => reliefGeometry(faces),
+    blocks: (x,z) => obstacles.some(hit => hit(x,z)),
+  } : null;
 }

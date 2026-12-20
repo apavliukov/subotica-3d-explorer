@@ -15,8 +15,8 @@ const fronts = new Map([
     ridge: [[-122,5],[-130,-3.6],[-151,11]], hips: [0,0,1,1,1,1,2,2,2,1,0],
   }],
   [77691084, {
-    version: 3, first: 6, bays: [0, 1, 0, 4, 1, 0, 0, 1, 3, 1, 0],
-    eaves: 14.4, rise: 3.8, plaster: '#c6b6ce', base: '#e2bf70', tile: '#584c48', rows: 2,
+    version: 3, first: 6, balusters: true, bays: [0, 1, 0, 4, 1, 0, 0, 1, 3, 1, 0],
+    eaves: 14.4, rise: 3.8, plaster: '#bc9fae', base: '#e2bf70', tile: '#584c48', rows: 2,
     street: [[-115.82,40.31],[-114.92,39.48],[-114,37.38],[-113.39,36.12],
       [-106.11,24.37],[-103.68,19.74],[-103.36,18.48],[-104.52,17.18],
       [-106.85,15.03],[-113.51,8.13],[-115.53,5.55],[-116.7,4.69]],
@@ -80,7 +80,7 @@ terrace([
 
 // Opposite the pharmacy, beginning just beyond the music school.
 terrace([
-  [77810174, 4, 0, [0, 7], '#e5ba74', '#cc9d62', {
+  [77810174, 4, 0, [0, 7], '#b59e7b', '#a38e6e', {
     levels: 2, arches: true, portal: 1, portalBay: 3,
     side: [[38.27,108.07],[31.21,113.03],[26.84,106.63],[44.36,93.99],
       [38.62,84.24],[14.11,102.48],[13.07,105.32]],
@@ -168,6 +168,10 @@ function elevation(spec, edge, length, rect, poly) {
       const sill = rail || portal ? y : y + 0.66;
       framedWindow(x, sill, Math.min(1.5, step - 0.65), top - sill, rect);
       rect(x - 0.96, top + 0.15, 1.92, 0.15, trim, 0.18);
+      if (spec.balusters && !row && step > 2.1) {
+        rect(x-0.85,y+0.08,1.7,0.45,wood,0.05);
+        for (let j = -3; j <= 3; j++) rect(x+j*0.22-0.05,y+0.08,0.1,0.45,trim,0.1);
+      }
       if (spec.shutters) {
         for (const offset of [-1.29, 0.9]) rect(x + offset, sill, 0.39, top - sill, '#686859', 0.09);
       }

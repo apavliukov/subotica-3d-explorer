@@ -22,3 +22,47 @@ third. Include entrances, number plates and changes in eaves. Skip hidden
 targets rather than entering private property. Preserve capture order and
 record the date. Treat 51, 59, 66 and 79 as optional visibility checks.
 No street view for those four is guaranteed.
+
+## Follow-up walk · 2026-12-20
+
+Local gallery and camera map are in
+`build/fieldwork/city-hall-review/2026-12-20/`. Frames 094–148 continue
+the December 19 numbering. The gallery groups 55 originals by subject.
+Frames 129–137 were taken south of the scene, including
+views back toward the existing block. Repeated GPS fixes make individual
+door numbers especially useful.
+
+| Frames | Evidence and next check |
+|---|---|
+| 094–096 | The photographer identified the grey row beside yellow 17 on Трг цара Јована Ненада. Model seven levels across 22, 25 and 40. The boundaries between the apparent buildings are uncertain. |
+| 097–102 | National Theatre, ref 16. Use 097 and 099 for the portico and glazed roof step, 100–102 for column bases and the corner return. |
+| 94 | Grey seven-storey row beside yellow 17, with two-storey piers, balconies and an open passage. Individual ownership and divisions are uncertain. Ref 22 / 25 / 40. |
+| 105 | Аге Мамужића entrance at the garden behind City Hall. Weathered corner opposite the green office. Frame 107 looks down the street toward the mint house. Ref 28 / 27. |
+| 105–108 | Entrance to Аге Мамужића behind City Hall, between the green office (27) and weathered corner (28). Frame 107 faces the low row. |
+| 109–111 | Аге Мамужића 3, ref 54. Number 3 in 109, mint plaster, salmon trim, three windows, scalloped gable and curved gate. |
+| 112–113 | Sealed grey openings across from 54. The long single-storey street wall matches 55. |
+| 114–115 | Аге Мамужића 5, ref 72. Number plate, pale yellow bands, basement openings and timber gate. Number 7 (81) continues toward the glazed block. |
+| 116–117 | Yard between 55 and 80. The low dark annex and gate return to the lane. Dimensions are inferred. |
+| 118, 121–124, 131–132 | The photographer confirmed one building at Штросмајерова 11 (86), with glazed rear section and ochre front. Its use remains unverified. |
+| 119–120 | Separate glazed row beyond number 7. The join between 88 and 94 remains approximate. |
+| 125–130, 133–137 | Southern expansion references only. |
+| 138 | Light lilac upper floors above the ochre base near the start of Штросмајерова. The existing corner model matches 12. |
+| 112 | Single-storey grey house opposite the mint facade. Sealed openings, long tiled roof and timber doors. Ref 55. |
+| 116 | Dark outbuilding, brick wall and timber gate extending to the lane. Approximate placement outside both footprints. Ref 55–80 gap. |
+| 118 | Ochre corner and glass centre belong to one building at Штросмајерова 11. Ref 86. |
+| 119 | Opposite glazed street row beside number 7. Exact ownership of the glazed join remains uncertain. Ref 88 / 94. |
+| 121 | Lane return, arched lower windows, ochre courses and upper pediments. Ref 86. |
+| 131 | Main elevation of the same building as 118. Rear glazing belongs to the same complex. Institutional use unconfirmed. Ref 86. |
+| 138 | Light mauve upper floors above ochre ground floor at the start of Штросмајерова. Matched by existing model and trim. Ref 12. |
+| 143 | Green bank corner near the Blue Fountain on the approach to Димитрија Туцовића. Ref 63. |
+| 144 | Pink frontage on the left leaving the centre, followed by light shopfronts. Individual premises and reverse view remain approximate. Ref 65 / 87 / 95 / 78. |
+| 103 | Green office opposite the south facade of City Hall, beside the entrance to Аге Мамужића. Ref 27. |
+| 104 | Side of the National Theatre seen from the fountain square, with flagpoles in front. Ref 16. |
+| 139 | From Жетелац toward the northwest corner of City Hall. The red and white arches are City Hall. Ref 1. |
+| 140 | Small basin on the circular paved area beside Жетелац, looking toward the Blue Fountain. |
+| 141 | Looking across the flower bed toward the yellow building at Трг републике 16, way/77685048 v2. Ref 64. |
+| 142 | Looking toward the Blue Fountain under its white winter cover. |
+| 143 | Green bank corner near the Blue Fountain (63), identified by the photographer as Banca Intesa. |
+| 144–148 | Димитрија Туцовића. Pink frontage on the left leaving the centre (87), then pale shops toward 95. Individual shop boundaries remain uncertain. |
+
+The photographer confirmed the street side for 144–148 and identified the likely locations of 094–096 and 116–117 on the walk screenshots. Dimensions remain estimates. See the [northwest garden plan](../p5/README.md#p53--northwest-garden).

@@ -531,3 +531,38 @@ with a single white storey. Follow it with two pink storeys on 92 and
 two yellow storeys on 96. The dark lilac single-storey corner on 97
 faces both streets. Colors and heights are schematic. The import,
 survey register and walk boundary remain unchanged.
+
+### December 20 field corrections
+
+The [follow-up walk](PHOTO_ROUTE.md#follow-up-walk--2026-12-20) supersedes
+the schematic street elevations for Аге Мамужића 3, 5 and 7 (54, 72 and
+81). Frames 109–111 show three mint and coral bays, two gable vents and a
+closed gate. The barrier spans the gap between 54 and 72 only while both
+snapshot edges match. Frames 114–115 and 119 distinguish the plain lintels
+of number 5 from the three pediments of number 7. The 4.55 m wall heights
+remain estimates. Frames 119–120 also guide the two banks of upper glazing
+and narrow lower openings on 88. The split with 94 remains provisional.
+
+The theatre retains its roof zones and portico dimensions. Frames 100–102
+guide the stepped column bases, horizontal courses and pale upper plaster.
+No survey geometry, floor counts or walk bounds changed. Six local comparisons
+in `build/dec20/index.html` showed unchanged draw calls and 606–2,124 more
+submitted triangles per view.
+
+### Photographer follow-up · December 20
+
+The [frame notes](PHOTO_ROUTE.md#follow-up-walk--2026-12-20) supersede
+the initial five-level assumption for 22, 25 and 40. Use two glazed or open
+levels and five residential levels with projecting balconies. Keep the
+existing walk-through on 40 with a straight lintel. The seven-level treatment
+across three imported outlines is a visual estimate. The photographer could
+not identify the precise building divisions. Keep yellow 17 at five levels.
+
+The yard return between 55 and 80 uses an estimated turn at (74.8, 138.2).
+The wall, gate and annex block movement only when both adjacent models match.
+The walk along the lane remains open. Ref 86 keeps its two courtyards and
+glass wing. Its ochre treatment follows the existing outer ring around to
+the principal elevation. The walk boundary and imported survey are unchanged.
+
+Ten before and after views in `build/dec20b/comparison.html` retained their
+draw counts and added 2,820 submitted triangles per view.
