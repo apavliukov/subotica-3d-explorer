@@ -92,9 +92,9 @@ boundary are unchanged.
 
 Frames 066 and 069 guide the two projecting faces, paired and single
 window rhythm and long roof slopes. The street wing roof is 9 m deep
-with a 17 m ridge. The bay projects 1.85 m starting at 4.6 m and peaks
+with a 17 m ridge. The bay projects 1.85 m starting at 4.83 m and peaks
 at 18.5 m. These are visual estimates. The rear roof remains flat.
-The arches are simplified. Balcony, finial, ornament and shopfronts
+The arches are simplified. The finial and individual shop signs
 remain open for a later pass.
 
 ## Korzo corner roof
@@ -213,3 +213,12 @@ The square wing repeats the rhythm by approximation. Trees obscure its
 shop divisions and the exact spacing of the dormers. Fascia colors stand
 in for signs. The survey and walking boundary are unchanged. Both views
 add 1,500 triangles with no extra draw calls in Chrome with SwiftShader.
+
+### Ref 37 · Vojnich palace balcony
+
+[Street comparison](ref-37.jpg) from (116, −64) and (100, −63).
+Frame 068 shows the stone balustrade wrapping the pointed bay, alternating
+paired and single windows, curved pediments and a corbelled cornice.
+The slab projects an estimated 2.36 m at 4.83 m above pavement. Its
+brackets clear the walking route. Both Chrome views add 791 triangles
+and retain 12 draw calls with SwiftShader.

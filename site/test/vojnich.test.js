@@ -30,8 +30,23 @@ test('Vojnich street roof and pointed bay clear the eaves without changing surve
     }
     const outward = ((position.getX(i) - 101.1) * 5.04 +
       (position.getZ(i) + 75.43) * 27.74) / Math.hypot(5.04, 27.74);
-    if (outward > 0.15) assert.ok(y > 4.59);
+    if (outward > scene.player_radius_m) assert.ok(y > 4.59);
   }
   assert.deepEqual([...new Set(peaks)], [17, 18.5]);
   assert.equal(peaks.filter(y => y === 18.5).length, 4);
+});
+
+test('the stone balcony wraps the pointed bay above the arcade', () => {
+  const { position } = createLandmarkFacade(palace).mesh.geometry.attributes;
+  const length = Math.hypot(27.74, 5.04);
+  const ends = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) - 101.1, z = position.getZ(i) + 75.43;
+    const depth = (5.04 * x + 27.74 * z) / length;
+    if (depth < 2.3) continue;
+    assert.ok(position.getY(i) > 4.6 && position.getY(i) < 6);
+    const offset = (27.74 * x - 5.04 * z) / length - length / 2;
+    if (Math.abs(offset) > 2.3) ends.add(Math.sign(offset));
+  }
+  assert.equal(ends.size, 2);
 });
