@@ -269,3 +269,12 @@ trees along the school end follow OSM nodes 9480986189–9480986194 with
 a visual offset of about 1.1 m toward the road to keep the path clear.
 The imported paths and walking boundary are unchanged. The walking tests
 cover the school perimeter, cross-garden path and diagonal in both directions.
+
+### Ref 4 · Hungarian General Credit Bank palace
+
+Frames 079–080 place the crown in 049 above the entrance facing the
+monument, opposite ref 13. The entrance straddles (34.04, −85.70) on
+way 77765203 v3. The wings follow the mapped bends. The balcony spacing,
+15 m eaves, 23.9 m finial and roof depth are visual estimates. The four
+OSM levels remain intact. The rear roof is simplified. The procedural
+relief shares the existing building batch and adds no model download.

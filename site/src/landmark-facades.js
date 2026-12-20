@@ -1,3 +1,4 @@
+import { creditBank } from './credit-bank.js';
 import { gardenFrontage } from './garden-frontages.js';
 import { squareApartments } from './square-apartments.js';
 import { korzoCorner } from './korzo-roof.js';
@@ -109,6 +110,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 77765203) return creditBank(building);
   if ([1180037, 79401086, 77810159].includes(building.osm_id)) return gardenFrontage(building);
   if (building.osm_id === 77810148) return squareApartments(building);
   if (building.osm_id === 77810122) return korzoCorner(building);
