@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import scene from '../../build/import/scene.json' with { type: 'json' };
+import { createLandmarkFacade } from '../src/landmark-facades.js';
+
+for (const [ref, peak] of [[19, 15.8], [12, 18.2], [7, 12.95]]) {
+  test(`Štrosmajerova approach ${ref} keeps its anchors and upward roof slopes`, () => {
+    const building = scene.buildings.find(b => b.ref === ref);
+    const copy = structuredClone(building);
+    const { geometry, wallHeight } = createLandmarkFacade(building);
+    geometry.computeBoundingBox();
+    assert.ok(Math.abs(geometry.boundingBox.max.y - peak) < 0.001);
+    const { position, normal } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      assert.ok(normal.getX(i) ** 2 + normal.getY(i) ** 2 + normal.getZ(i) ** 2 > 0.99);
+      if (position.getY(i) > wallHeight) assert.ok(normal.getY(i) > 0);
+    }
+    assert.deepEqual(building, copy);
+    assert.equal(createLandmarkFacade({ ...building, osm_version: 0 }), null);
+    assert.equal(createLandmarkFacade({ ...building, osm_type: 'relation' }), null);
+    assert.equal(createLandmarkFacade({ ...building, height_m: { value: 10 } }), null);
+    for (const point of copy.geometry.coordinates[0]) point[0] += 0.1;
+    assert.equal(createLandmarkFacade(copy), null);
+  });
+}

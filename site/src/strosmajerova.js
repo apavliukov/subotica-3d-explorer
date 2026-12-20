@@ -1,0 +1,124 @@
+import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
+import { balcony } from './balcony.js';
+
+const trim = '#f3e2c6', iron = '#433b38', glass = '#39434a', wood = '#674634';
+
+// Directed street vertices, followed by the inner edge of the roof apron.
+// Ridge indices pair each low corner with its high point, including hips.
+const fronts = new Map([
+  [77691071, {
+    version: 3, first: 10, bays: [1, 3, 1, 1, 2, 3, 2], eaves: 13, rise: 2.8,
+    plaster: '#dcc9ac', base: '#cbb191', tile: '#806052', rows: 2,
+    street: [[-116.7,4.69],[-119.3,1.68],[-126.26,-5.22],[-129.74,-8.67],
+      [-133.92,-5.77],[-140.5,-0.8],[-149.75,6.25],[-157.22,11.64]],
+    back: [[-152,17],[-130,1],[-122,10]],
+    ridge: [[-122,5],[-130,-3.6],[-151,11]], hips: [0,0,1,1,1,1,2,2,2,1,0],
+  }],
+  [77691084, {
+    version: 3, first: 6, bays: [0, 1, 0, 4, 1, 0, 0, 1, 3, 1, 0],
+    eaves: 14.4, rise: 3.8, plaster: '#ac7966', base: '#b38b60', tile: '#584c48', rows: 2,
+    street: [[-115.82,40.31],[-114.92,39.48],[-114,37.38],[-113.39,36.12],
+      [-106.11,24.37],[-103.68,19.74],[-103.36,18.48],[-104.52,17.18],
+      [-106.85,15.03],[-113.51,8.13],[-115.53,5.55],[-116.7,4.69]],
+    back: [[-123,12.2],[-115,20],[-124,35]],
+    ridge: [[-117,34],[-109.7,19],[-117,11.4]], hips: [0,0,0,0,1,1,1,1,1,2,2,2,2,1,0],
+    brick: true, balconies: [4, 7],
+  }],
+  [77894282, {
+    version: 3, first: 7, bays: [1, 3, 1, 0, 1, 0, 1, 3, 1, 1, 2],
+    eaves: 10.5, rise: 2.45, plaster: '#edd5be', base: '#c09790', tile: '#756156',
+    street: [[-77.58,46.04],[-79.58,42.62],[-86.22,34.03],[-88.81,30.6],
+      [-89.99,30.15],[-94.71,30.5],[-95.61,31.33],[-97.74,34.68],
+      [-103.2,43.92],[-105.32,47.28],[-106.84,50.22],[-111.7,58.2]],
+    back: [[-103,61],[-90,43],[-84,52]],
+    ridge: [[-84,46],[-92,36],[-105,56]], hips: [0,0,1,1,1,1,1,1,2,2,2,2,2,1,0],
+    arches: true, portal: 4,
+  }],
+]);
+
+function roof(spec, poly) {
+  const { street, back, ridge, hips, eaves, rise, tile } = spec;
+  const low = street.concat(back).map(([x,z]) => [x,eaves,z]);
+  const high = ridge.map(([x,z]) => [x,eaves + rise,z]);
+  low.forEach((a, i) => {
+    const j = (i + 1) % low.length;
+    const b = high[hips[i]], c = high[hips[j]];
+    poly([a, low[j], c], tile);
+    if (b !== c) poly([a, c, b], tile);
+  });
+}
+
+function entrance(x, rect, poly) {
+  poly(arch(x, 0, 3.22, 2.82, 1.35), trim, 0.12);
+  poly(arch(x, 0, 2.96, 2.81, 1.18), '#332821', 0.14);
+  rect(x - 0.9, 0, 1.8, 3.12, wood, 0.16);
+  for (const u of [-0.78, 0.1]) {
+    rect(x + u, 0.24, 0.68, 1.09, '#493427', 0.18);
+    rect(x + u, 1.5, 0.68, 1.41, glass, 0.18);
+  }
+  for (const u of [-1.88, 1.5]) {
+    rect(x + u, 0, 0.38, 4.6, trim, 0.35);
+    rect(x + u - 0.1, 4.12, 0.58, 0.27, trim, 0.42);
+  }
+  balcony(x, 4.73, 4.18, 0.95, trim, iron, rect, poly);
+}
+
+function elevation(spec, edge, length, rect, poly) {
+  const { eaves, base, rows = 1, brick, arches } = spec;
+  rect(0, 0, length, 4.5, base, 0.02);
+  rect(0, 0, length, 0.48, '#82756a', 0.04);
+  if (brick || arches) {
+    for (let y = 0.7; y < 4.5; y += 0.42) rect(0, y, length, 0.035, iron, 0.045);
+  }
+  for (const y of [4.5, eaves - 0.36]) {
+    rect(0, y, length, 0.18, trim, 0.17);
+    rect(0, y + 0.18, length, 0.15, brick ? wood : '#af937f', 0.29);
+  }
+  const count = spec.bays[edge];
+  for (let i = 0; i < count; i++) {
+    const step = length / count, x = (i + 0.5) * step;
+    const width = Math.min(step - 0.45, 2.7);
+    const portal = edge === spec.portal;
+    if (portal) entrance(x, rect, poly);
+    else if (arches) {
+      poly(arch(x, 0.17, 2, 2.91, 1.04), trim, 0.07);
+      poly(arch(x, 0.22, 1.72, 2.91, 0.89), glass, 0.09);
+      rect(x - 0.86, 2.83, 1.72, 0.12, wood, 0.12);
+      rect(x - 0.05, 0.22, 0.1, 2.64, wood, 0.12);
+    } else {
+      rect(x - width / 2, 0.07, width, 3.92, wood, 0.06);
+      rect(x - width / 2 + 0.12, 0.21, width - 0.24, 3, glass, 0.09);
+      rect(x - 0.05, 0.21, 0.1, 3, iron, 0.12);
+      rect(x - width / 2, 3.34, width, 0.52, brick ? iron : '#766253', 0.1);
+    }
+    for (let row = 0; row < rows; row++) {
+      const y = 4.76 + row * (eaves - 4.76) / rows;
+      const rail = spec.balconies?.includes(edge);
+      const top = y + (eaves - 4.76) / rows - 1.52;
+      const sill = rail || portal ? y : y + 0.66;
+      framedWindow(x, sill, Math.min(1.5, step - 0.65), top - sill, rect);
+      rect(x - 0.96, top + 0.15, 1.92, 0.15, trim, 0.18);
+      if (!row) poly([[x-1,top+0.3],[x+1,top+0.3],[x,top+0.79]], trim, 0.19);
+      if (rail) balcony(x, y, 2.27, 0.76, trim, iron, rect, poly);
+      if (brick) rect(x - step / 2, y, 0.15, (eaves - 4.76) / rows - 0.4, '#c8a68c', 0.05);
+    }
+  }
+}
+
+export function strosmajerova(building) {
+  const spec = fronts.get(building.osm_id);
+  if (!spec || building.osm_type !== 'way' || building.osm_version !== spec.version ||
+      building.height_m.origin !== 'estimated' || building.height_m.rule !== '9 m fallback' ||
+      building.height_m.value !== 9 || building.geometry.type !== 'Polygon' ||
+      building.geometry.coordinates.length !== 1) return null;
+  const [ring] = building.geometry.coordinates;
+  if (spec.street.some(([x,z], i) => {
+    const point = ring[spec.first + i];
+    return !point || point[0] !== x || point[1] !== z;
+  })) return null;
+
+  const faces = [[[0,0], [1,0], (_, rect, poly) => roof(spec, poly)]];
+  spec.bays.forEach((_, i) => faces.push([spec.street[i], spec.street[i + 1],
+    (length, rect, poly) => elevation(spec, i, length, rect, poly)]));
+  return { geometry: reliefGeometry(faces), wallHeight: spec.eaves, palette: [spec.tile, spec.plaster] };
+}

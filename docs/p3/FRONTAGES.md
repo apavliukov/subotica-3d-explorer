@@ -347,3 +347,21 @@ All six passed collision checks. The fifth pair shows the join with 65
 and the continuous bands over the narrow pier. Against cba3d8d the three
 frontages add 2,251 triangles in each view, no draw calls and about
 1.68 kB of gzipped JavaScript in the comparison builds.
+
+### Štrosmajerova approach
+
+[Six eye-height pairs](drapsina.jpg) from (−148, −10), (−116, −12),
+(−99, 1), (−93, 18), (−78, 20) and (−72, 30) in east/south metres.
+All positions clear in Chrome, 640 × 360. The three models add 2,397
+triangles and no calls over 5610669.
+
+Frames 013–017 look across the junction of Петра Драпшина. The turn
+from the long arched pink frontage to the projecting entrance fits
+way/77894282 v3 (7). Across the gap, the brick corner with stacked
+balconies and dark display windows fits way/77691084 v3 (12).
+The pale continuation toward Матка Вуковића is a provisional match
+to way/77691071 v3 (19). The bank point near the bend supports glazing,
+but the western return, exact colour break and doors need another view.
+The eaves at 10.5, 14.4 and 13 m respectively are visual estimates.
+Roof slopes cover only the street wings. The fallback heights, survey
+records and collision rings remain unchanged.
