@@ -5,6 +5,8 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
 import { createFurnitureCollisionCheck } from './street-furniture.js';
+import { readPresets } from './presets.js';
+import { createAnimationClock } from './animation-clock.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -24,6 +26,8 @@ const overheadHelp = document.querySelector('#overhead-help');
 const reticle = document.querySelector('#reticle');
 const status = document.querySelector('#status');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+const presets = readPresets(location.search);
+document.documentElement.classList.toggle('cinema', presets.cinema);
 
 function showStatus(message = '') {
   status.textContent = message;
@@ -74,13 +78,11 @@ async function initialize() {
   renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
   worldElement.append(canvas);
   const scene = createWorld(data);
   let composer;
-  const params = new URLSearchParams(location.search);
-  const gtao = params.get('gtao') === '1';
-  const lens = params.get('lens') === '1';
+  const { gtao, lens } = presets;
   if ((gtao || lens)
       && renderer.extensions.has('EXT_color_buffer_float')) {
     try {
@@ -108,6 +110,8 @@ async function initialize() {
     speed.textContent = `Speed ${multiplier}×`;
   }
 
+  // Animated features register here; P6.1+ read presets.time and presets.mute.
+  const clock = createAnimationClock();
   let currentView = 'walk';
   let previous = null;
   let frame = null;
@@ -197,7 +201,11 @@ async function initialize() {
   });
   window.addEventListener('keyup', event => keys.delete(event.code));
   window.addEventListener('blur', () => keys.clear());
-  document.addEventListener('visibilitychange', () => keys.clear());
+  document.addEventListener('visibilitychange', () => {
+    keys.clear();
+    previous = null;
+    if (!document.hidden) requestFrame();
+  });
 
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
@@ -216,8 +224,12 @@ async function initialize() {
   function render(time) {
     frame = null;
     const moving = currentView === 'walk' && lock.isLocked && keys.size > 0;
-    const delta = previous === null ? 0 : Math.min((time - previous) / 1000, 0.05);
-    previous = moving ? time : null;
+    // Continuous frames only while something animates on a visible tab.
+    const animating = clock.active && !document.hidden;
+    const seconds = previous === null ? 0 : (time - previous) / 1000;
+    const delta = Math.min(seconds, 0.05);
+    previous = moving || animating ? time : null;
+    if (animating) clock.advance(seconds);
     walking.getWorldDirection(heading);
     if (moving) {
       const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
@@ -234,7 +246,7 @@ async function initialize() {
     scene.fog.near = isOverhead ? 280 : 120;
     if (composer && !isOverhead) composer.render();
     else renderer.render(scene, isOverhead ? overhead : walking);
-    if (moving) requestFrame();
+    if (moving || animating) requestFrame();
   }
 }
 

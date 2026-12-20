@@ -116,3 +116,9 @@ kbd { font: 600 .67rem "Segoe UI", sans-serif; background: #ebe8dc; border: 1px 
   .controls { max-width: calc(100% - 24px); }
   .credits { flex-wrap: wrap; }
 }
+
+/* ?cinema=1: the canvas fills the window without interface chrome. */
+.cinema body { max-width: none; }
+.cinema .masthead, .cinema .credits, .cinema .location, .cinema .map, .cinema .controls { display: none; }
+.cinema main { margin: 0; }
+.cinema .viewport { height: 100svh; min-height: 0; border: 0; border-radius: 0; }
