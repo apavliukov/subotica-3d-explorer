@@ -1,3 +1,4 @@
+import { gardenFrontage } from './garden-frontages.js';
 import { squareApartments } from './square-apartments.js';
 import { korzoCorner } from './korzo-roof.js';
 import { goldenLambFacade } from './golden-lamb.js';
@@ -108,6 +109,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 1180037) return gardenFrontage(building);
   if (building.osm_id === 77810148) return squareApartments(building);
   if (building.osm_id === 77810122) return korzoCorner(building);
   if (building.osm_id === 77810099) return goldenLambFacade(building);

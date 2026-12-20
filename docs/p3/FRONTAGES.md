@@ -234,3 +234,12 @@ Trees obscure the northern continuation. The model retains the six mapped
 levels and 19.8 m estimated height. The roof behind the edge and the other
 elevations remain generic. Both Chrome views add 154 triangles with no
 additional draw calls using SwiftShader.
+
+### Ref 3 · music school
+
+Relation 1180037 v10 retains both rings and two surveyed OSM levels.
+Frames 023–024, 028–029 and 035 show a central gable along the garden,
+paired end gables, tall divided windows, light trim and dark shop openings.
+The opposite elevations repeat those patterns by inference. The 11 m eaves,
+14.2 m ridge and 14.5 m gables are visual estimates. The roof slopes back
+to the courtyard without closing it.
