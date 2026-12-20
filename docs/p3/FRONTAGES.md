@@ -381,3 +381,19 @@ across all six party walls. Beyond 9 the sequence on 15, 23, 36 and 49
 is provisional. Check the shop widths, door locations, shutters and any
 steps in the roof during the next walk. See the [inventory](inventory.csv)
 for snapshot identities and original height rules.
+
+#### Odd numbers 3–9
+
+[Six pairs looking east](strosmajerova-east.jpg) from (−34, 78),
+(−20, 98), (−11, 102), (6, 126), (20, 146) and (22, 148). All clear
+in Chrome, 1,214 more triangles and unchanged calls over 9587592.
+
+Frame 024 places the wide iron balcony and central double door between
+the paired school gables (3). Frames 023–024 show the start of an ochre
+hipped corner with arched openings across the lane (28). The return,
+balcony span and central entrance position on 28 are inferred. Continue
+the 10.6 m eaves and 13.7 m ridge across 56 and 74 as a provisional
+profile. Verify their doors and occupancy from the west pavement.
+The street edge of number 11 (86) begins at south 164.89 m, beyond the
+150 m walk limit. Leave it as background. No changes to the park toilet,
+courtyard buildings or observed levels.

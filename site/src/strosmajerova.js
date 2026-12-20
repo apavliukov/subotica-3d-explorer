@@ -78,6 +78,20 @@ terrace([
   [-42.6555,106.712],[-61.573,80.1475],[-79.58,56.321],[-82.446,51.302],
 ], 10.2, 3.2, '#795348');
 
+// Opposite the pharmacy, beginning just beyond the music school.
+terrace([
+  [77810174, 4, 0, [0, 7], '#e5ba74', '#cc9d62', {
+    levels: 2, arches: true, portal: 1, portalBay: 3,
+    side: [[38.62,84.24],[14.11,102.48],[13.07,105.32]],
+  }],
+  [77810095, 4, 0, [7], '#dac9af', '#b99d86', { shutters: true, door: [0, 2] }],
+  [77810081, 4, 0, [5], '#d3a78c', '#ad826d', { rusticated: true, door: [0, 1] }],
+], [
+  [13.07,105.32],[13.33,107.3],[26.65,126.54],[41.38,146.61],[50.57,160.09],
+], [
+  [19.9924,98.1024],[32.418,121.8],[47.11,141.756],[56.405,155.76],
+], 10.6, 3.1, '#705347');
+
 function roof(spec, poly) {
   const { street, back, ridge, hips, eaves, rise, tile } = spec;
   const low = street.concat(back).map(([x,z]) => [x,eaves,z]);
@@ -158,6 +172,9 @@ function elevation(spec, edge, length, rect, poly) {
       if (portal) {
         poly([[x-1.38,top+0.3],[x+1.38,top+0.3],[x,top+1.08]], wood, 0.2);
         poly([[x-1,top+0.36],[x+1,top+0.36],[x,top+0.9]], trim, 0.22);
+      } else if (spec.side) {
+        poly(arch(x, top + 0.3, 1.94, top + 0.34, 0.58), trim, 0.2);
+        poly(arch(x, top + 0.31, 1.56, top + 0.33, 0.39), base, 0.21);
       } else if (!row && !spec.shutters) poly([[x-1,top+0.3],[x+1,top+0.3],[x,top+0.79]], trim, 0.19);
       if (rail) balcony(x, y, 2.27, 0.76, trim, iron, rect, poly);
       if (brick) rect(x - step / 2, y, 0.15, (eaves - 4.76) / rows - 0.4, '#c8a68c', 0.05);
@@ -168,8 +185,9 @@ function elevation(spec, edge, length, rect, poly) {
 export function strosmajerova(building) {
   const spec = fronts.get(building.osm_id);
   if (!spec || building.osm_type !== 'way' || building.osm_version !== spec.version ||
-      building.height_m.origin !== 'estimated' || building.height_m.rule !== '9 m fallback' ||
-      building.height_m.value !== 9 || building.geometry.type !== 'Polygon' ||
+      building.height_m.origin !== 'estimated' ||
+      building.height_m.rule !== (spec.levels ? 'levels × 3.3 m' : '9 m fallback') ||
+      building.height_m.value !== (spec.levels ? spec.levels * 3.3 : 9) || building.geometry.type !== 'Polygon' ||
       building.geometry.coordinates.length !== 1) return null;
   const [ring] = building.geometry.coordinates;
   if (spec.street.some(([x,z], i) => {
@@ -180,5 +198,14 @@ export function strosmajerova(building) {
   const faces = [[[0,0], [1,0], (_, rect, poly) => roof(spec, poly)]];
   spec.bays.forEach((_, i) => faces.push([spec.street[i], spec.street[i + 1],
     (length, rect, poly) => elevation(spec, i, length, rect, poly)]));
+  if (spec.side) {
+    const [a, b, c] = spec.side;
+    if (ring[9]?.[0] !== a[0] || ring[9]?.[1] !== a[1] ||
+        ring[10]?.[0] !== b[0] || ring[10]?.[1] !== b[1] ||
+        ring[11]?.[0] !== c[0] || ring[11]?.[1] !== c[1]) return null;
+    const side = { ...spec, bays: [9, 0] };
+    faces.push([a, b, (length, rect, poly) => elevation(side, 0, length, rect, poly)],
+      [b, c, (length, rect, poly) => elevation(side, 1, length, rect, poly)]);
+  }
   return { geometry: reliefGeometry(faces), wallHeight: spec.eaves, palette: [spec.tile, spec.plaster] };
 }

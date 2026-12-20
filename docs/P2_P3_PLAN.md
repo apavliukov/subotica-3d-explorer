@@ -262,9 +262,11 @@ entrance depth and ground-floor use as well as the window rhythm.
    for 4, 18, 11 and 5 beside the café on 35. Follow up outside the fair
    to confirm facade divisions, floor counts and individual shop entrances.
 4. **Remaining approaches.** [First pass complete](p3/FRONTAGES.md#west-junction)
-   for 63, 65 and 64. Confirm the break between 65 and 64 on site. Follow the
-   street from 19 at Матка Вуковића 1 along Штросмајерова, checking both
-   sides for continuous rooflines, distinctive doors and shopfronts.
+   for 63, 65 and 64. Confirm the break between 65 and 64 on site. The
+   [Штросмајерова pass](p3/FRONTAGES.md#štrosmajerova-approach) runs from
+   19 at Матка Вуковића 1 through 12 and 7 to even numbers 4–16 and odd
+   numbers 3–9. Recheck the division at 19, the pharmacy passage and
+   both southern rows from the opposite pavement.
 
 #### Ref 13 Blender pilot
 

@@ -1,3 +1,4 @@
+import { balcony as schoolBalcony } from './balcony.js';
 import { archedWindow, framedWindow, reliefGeometry } from './facade-relief.js';
 
 const stone = '#faf0da';
@@ -6,7 +7,7 @@ const tile = '#765047';
 const glass = '#414953';
 
 // Frames 023–024, 028–029 and 035. The two short faces have paired end gables.
-function schoolFace(start, end, innerStart, innerEnd, long) {
+function schoolFace(start, end, innerStart, innerEnd, long, entrance) {
   return (length, rect, poly) => {
     const count = long ? 15 : 9;
     const bay = length / count;
@@ -34,6 +35,19 @@ function schoolFace(start, end, innerStart, innerEnd, long) {
       rect(x - width / 2, 0.12, width, 3.62, '#393637', 0.09);
       rect(x - width / 2, 2.72, width, 0.1, shade, 0.12);
       rect(x - 0.04, 0.12, 0.08, 2.6, shade, 0.12);
+      // Frame 024 shows the balcony only on the short street elevation.
+      if (entrance && i === 4) {
+        rect(x - 1.41, 0, 2.82, 4.96, stone, 0.16);
+        rect(x - 1.15, 0, 2.3, 4.3, '#47312a', 0.19);
+        for (const offset of [-1, 0.08]) {
+          rect(x + offset, 0.69, 0.92, 2.42, glass, 0.21);
+          rect(x + offset, 3.26, 0.92, 0.8, glass, 0.21);
+        }
+        for (const u of [-2.52, 2.2]) rect(x + u, 0, 0.32, 5.16, stone, 0.22);
+        schoolBalcony(x, 5.35, 6.12, 1.04, stone, '#51463d', rect, poly);
+        framedWindow(x, 5.38, 1.64, 3.83, rect);
+        continue;
+      }
       framedWindow(x, 6.32, 1.21, 2.89, rect);
       rect(x - 0.86, 6.12, 1.72, 0.14, stone, 0.14);
       for (let j = -2; j <= 2; j++) rect(x + j * 0.25, 5.65, 0.11, 0.46, stone, 0.09);
@@ -68,7 +82,7 @@ export function gardenFrontage(building) {
     return {
       wallHeight: 11, palette: [tile, '#d8c9ad'],
       geometry: reliefGeometry(ring.slice(1).map((end, i) => [
-        ring[i], end, schoolFace(ring[i], end, court[(4 - i) % 4], court[3 - i], i % 2),
+        ring[i], end, schoolFace(ring[i], end, court[(4 - i) % 4], court[3 - i], i % 2, i === 0),
       ])),
     };
   }
