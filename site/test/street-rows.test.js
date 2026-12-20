@@ -178,3 +178,16 @@ test('the black gate closes the hotel driveway between refs 69 and 71', () => {
     assert.ok(!createCollisionCheck(changed)(x, z));
   }
 });
+
+test('both entrance gates close the yards but leave Age Mamužića open', () => {
+  const blocked = createCollisionCheck(scene);
+  for (const [a,b,x,z] of [[27,54,59.375,97.58],[28,41,45.67,96.005]]) {
+    assert.ok(blocked(x,z));
+    for (const ref of [a,b]) {
+      const changed = structuredClone(scene);
+      changed.buildings.find(b => b.ref === ref).osm_version++;
+      assert.equal(createCollisionCheck(changed)(x,z), false);
+    }
+  }
+  for (const point of [[51,94],[54,98],[57,102]]) assert.equal(blocked(...point), false);
+});

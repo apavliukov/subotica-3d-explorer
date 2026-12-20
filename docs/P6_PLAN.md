@@ -244,3 +244,17 @@ off when the player approaches. Keep the count small and instanced.
 A swipe comparison between field photos and renders invites a
 photorealism comparison the stylized scene cannot win. Use side-by-side
 reference pairs on the portfolio page instead.
+
+## December 20 walk follow-up
+
+- [x] Close both private entrances on Аге Мамужића beside the City Hall gardens.
+  Keep the pavement open. These two barriers are a local exception to the
+  collision freeze. See [field notes](p3/FRONTAGES.md#entrance-gates-and-lane-return).
+- [x] Add windows and extend the roof slopes on the returns visible at the
+  right turn toward Штросмајерова by the three-section ochre building.
+- [x] Align the City Hall north entrance mosaic with the central ridge.
+  The repeat follows the ridge and the pattern descends on each side.
+- [ ] Inspect every roof from street level, oblique views and above.
+  Move past corners and check eaves, valleys, dormers and party walls for
+  protruding faces, flicker, gaps and stretched tiles. Record the survey
+  reference and camera position for each defect and repeat after repair.

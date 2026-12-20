@@ -226,3 +226,22 @@ export function yardFront(w,rect,poly) {
   for (let i = 0; i < 18; i++) rect(mid-1.78+i*0.2,0.09,0.17,3.4,'#755136',0.09);
   for (const side of [-1,1]) rect(mid+side*1.97-0.22,0,0.44,3.77,'#a08c73',0.12);
 }
+
+// Frames 106–107. The wider opening includes a short masonry infill.
+export function entranceGate(w, rect) {
+  const wide = w > 4;
+  const span = wide ? 3.25 : w;
+  const wood = wide ? '#683b30' : '#373431';
+  rect(0,0,w,3.32,'#a88c71',0);
+  if (wide) {
+    for (let y = 0.25; y < 3.3; y += 0.18) rect(span,y,w-span,0.025,'#c4ad90',0.02);
+  }
+  rect(0,0,span,3.19,'#241f1d',0.03);
+  for (let i = 0; i < 12; i++) {
+    rect(i*span/12+0.012,0.06,span/12-0.024,3.07,wood,0.05);
+  }
+  for (const y of [0.31,1.24,2.84]) rect(0,y,span,0.09,'#493630',0.07);
+  rect(span/2-0.04,0,0.08,3.18,'#2b2320',0.09);
+  rect(span/2+0.09,1.03,0.06,0.26,'#ae9264',0.11);
+  rect(0,3.19,w,0.16,'#78675a',0.16);
+}

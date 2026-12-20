@@ -566,3 +566,17 @@ the principal elevation. The walk boundary and imported survey are unchanged.
 
 Ten before and after views in `build/dec20b/comparison.html` retained their
 draw counts and added 2,820 submitted triangles per view.
+
+### Entrance gates and lane return
+
+December 20 walk feedback confirms closed access between 28 and 41
+(ways 77810174 and 77810112) and between 27 and 54 (ways 77810159 and
+77810070). Frames 106–107 guide the masonry infill, brown doors and dark
+gate. Heights and leaf widths are estimates. Neither opening contains a
+separate imported building. Retain the adjoining wings and close the
+street edges for rendering and movement.
+
+The lane beside 86 exposes the returns of 74 and 56 (ways 77810081 and
+77810095). Window spacing and roof depth are schematic. The lighter
+return is a provisional identification. The December 18 snapshot, survey
+observations and walking perimeter remain unchanged.

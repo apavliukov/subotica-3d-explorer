@@ -86,12 +86,20 @@ terrace([
       [38.62,84.24],[14.11,102.48],[13.07,105.32]],
     sideBays: [3, 2, 6, 3, 9, 0],
   }],
-  [77810095, 4, 0, [7], '#dac9af', '#b99d86', { shutters: true, door: [0, 2] }],
-  [77810081, 4, 0, [5], '#d3a78c', '#ad826d', { rusticated: true, door: [0, 1] }],
+  [77810095, 4, 0, [7], '#dac9af', '#b99d86', {
+    shutters: true, door: [0, 2], sideStart: 2,
+    side: [[50.93,138.52],[53.05,136.88],[50.18,133.6],[45.8,127.75]],
+    sideBays: [1, 1, 2],
+  }],
+  [77810081, 4, 0, [5], '#d3a78c', '#ad826d', {
+    rusticated: true, door: [0, 1], sideStart: 1,
+    side: [[50.57,160.09],[62.24,151.43],[59.14,146.7],[55.28,140.68]],
+    sideBays: [4, 2, 2],
+  }],
 ], [
   [13.07,105.32],[13.33,107.3],[26.65,126.54],[41.38,146.61],[50.57,160.09],
 ], [
-  [19.9924,98.1024],[32.418,121.8],[47.11,141.756],[56.405,155.76],
+  [19.9924,98.1024],[32.418,121.8],[50.93,138.52],[62.24,151.43],
 ], 10.6, 3.1, '#705347');
 
 function roof(spec, poly) {
@@ -178,7 +186,7 @@ function elevation(spec, edge, length, rect, poly) {
       if (portal) {
         poly([[x-1.38,top+0.3],[x+1.38,top+0.3],[x,top+1.08]], wood, 0.2);
         poly([[x-1,top+0.36],[x+1,top+0.36],[x,top+0.9]], trim, 0.22);
-      } else if (spec.side) {
+      } else if (spec.side && spec.arches) {
         poly(arch(x, top + 0.3, 1.94, top + 0.34, 0.58), trim, 0.2);
         poly(arch(x, top + 0.31, 1.56, top + 0.33, 0.39), base, 0.21);
       } else if (!row && !spec.shutters) poly([[x-1,top+0.3],[x+1,top+0.3],[x,top+0.79]], trim, 0.19);
@@ -205,9 +213,9 @@ export function strosmajerova(building) {
   spec.bays.forEach((_, i) => faces.push([spec.street[i], spec.street[i + 1],
     (length, rect, poly) => elevation(spec, i, length, rect, poly)]));
   if (spec.side) {
-    // Start after the party wall with ref 41. Only the street has a portal.
-    if (spec.side.some(([x,z], i) => ring[5+i]?.[0] !== x || ring[5+i][1] !== z)) return null;
-    const side = { ...spec, bays: spec.sideBays, portal: undefined };
+    const start = spec.sideStart ?? 5;
+    if (spec.side.some(([x,z], i) => ring[start+i]?.[0] !== x || ring[start+i][1] !== z)) return null;
+    const side = { ...spec, bays: spec.sideBays, portal: undefined, door: undefined };
     side.bays.forEach((_, i) => faces.push([spec.side[i], spec.side[i+1],
       (length, rect, poly) => elevation(side, i, length, rect, poly)]));
   }

@@ -1,5 +1,5 @@
 import { balcony } from './balcony.js';
-import { annex, sandWings, sandBlock, glassStorey, gardenGate, greyHouse, yardFront, mint, mintHouse, yellowHouse } from './age-mamuzica.js';
+import { annex, entranceGate, sandWings, sandBlock, glassStorey, gardenGate, greyHouse, yardFront, mint, mintHouse, yellowHouse } from './age-mamuzica.js';
 import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
 
 // Schematic street elevations from the December walkthrough notes. Street
@@ -375,6 +375,17 @@ export function courtyardGates(data) {
     barrier(anchor, shop.street[0], hotelGate);
   }
   const house = rows.get(77810070), neighbour = rows.get(77810092);
+  const yellow = rows.get(77810112);
+  function gateAnchor(id,version,index,x,z) {
+    const building = data.buildings.find(b => b.osm_type === 'way' && b.osm_id === id &&
+      b.osm_version === version && b.geometry.type === 'Polygon');
+    const point = building?.geometry.coordinates[0][index];
+    return point?.[0] === x && point[1] === z ? point : null;
+  }
+  const office = gateAnchor(77810159,8,1,58.62,96.32);
+  const cornerHouse = gateAnchor(77810174,4,8,44.36,93.99);
+  if (office && present.has(house)) barrier(office,house.street[0],entranceGate,3.35,'#373431');
+  if (cornerHouse && present.has(yellow)) barrier(yellow.street[1],cornerHouse,entranceGate,3.35,'#a88c71');
   if (present.has(house) && present.has(neighbour)) {
     barrier(house.street.at(-1),neighbour.street[0],gardenGate,3.05,mint);
   }

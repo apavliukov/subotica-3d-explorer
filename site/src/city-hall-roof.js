@@ -33,8 +33,8 @@ export function createCityHallRoof(part, material = detailMaterial) {
   const positions = [];
   const colors = [];
   const uv = [];
-  function fan(origin, chain, shade, pale = false, cap = false) {
-    const color = new Color(shade ?? (pale ? '#fff4d6' : 0xffffff));
+  function fan(origin, chain, shade, gableUV = null, cap = false) {
+    const color = new Color(shade ?? (gableUV ? '#fff4d6' : 0xffffff));
     for (let k = 1; k < chain.length; k++) {
       const triangle = [origin, chain[k - 1], chain[k]];
       const local = triangle.map(([x, y, z]) => [0.808 * x - 0.589 * z, y, 0.589 * x + 0.808 * z]);
@@ -48,7 +48,7 @@ export function createCityHallRoof(part, material = detailMaterial) {
         positions.push(...point);
         colors.push(color.r, color.g, color.b);
         if (shade) uv.push(0.5, 0.5);
-        else if (pale) uv.push(local[index][0] / 3, 0.98 + (local[index][2] + 12.8) / 48);
+        else if (gableUV) uv.push(...gableUV(point));
         else if (cap) uv.push(local[index][axis] / 2.2, 0.98 - (26.5 - point[1]) / 7.6);
         else uv.push(local[index][axis] / 4, 0.98 - (peak - point[1]) / (peak - 13.2) * 0.94);
       }
@@ -81,7 +81,15 @@ export function createCityHallRoof(part, material = detailMaterial) {
     if (k > 1) fan(inner[k - 1], [edge[k], edge[k - 1]], masonry.trim);
   }
   fan(facade(0.5, 14), [...inner.toReversed(), finish], masonry.civicWall);
-  fan(c, edge, undefined, true);
+  // Keep the diamond band parallel to the entrance ridge on both slopes.
+  const crest = facade(0.5, 24);
+  const dx = crest[0] - c[0], dz = crest[2] - c[2];
+  const run = Math.hypot(dx, dz);
+  fan(c, edge, undefined, ([x,y,z]) => {
+    const along = ((x-c[0])*dx + (z-c[2])*dz) / run;
+    const across = ((x-c[0])*dz - (z-c[2])*dx) / run;
+    return [along / 4, 0.98 - Math.hypot(across, 24-y) / 15];
+  });
   fan(a, [wall[29], ...wall.slice(30, 35)]);
   fan(b, [...wall.slice(26, 30), a]);
   fan(c, [wall[25], wall[26], b]);
@@ -127,7 +135,7 @@ export function createCityHallRoof(part, material = detailMaterial) {
       if (previous) {
         for (let k = 0; k < sides; k++) {
           const next = (k + 1) % sides;
-          fan(previous[k], [previous[next], ring[next], ring[k]], shade, false, true);
+          fan(previous[k], [previous[next], ring[next], ring[k]], shade, null, true);
           if (!shade) {
             // Narrow ceramic ribs follow the break in pitch.
             const rib = (points, neighbor) => {

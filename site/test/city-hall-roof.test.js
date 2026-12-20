@@ -99,3 +99,26 @@ test('ceramic mapping stays on the roof and leaves the copper clock housing plai
   assert.equal(tower.boundingBox.max.y, 76);
   assert.ok(tower.attributes.position.count / 3 <= 776 + 20000);
 });
+
+test('entrance tiles follow the ridge and descend on both sides', () => {
+  const part = scene.building_parts.find(p => p.osm_id === 21304032);
+  const { position, uv } = createCityHallRoof(part).geometry.attributes;
+  const ring = part.geometry.coordinates[0];
+  const [a,b] = ring.slice(24,26);
+  const crest = a.map((v,i) => (v+b[i])/2);
+  const sides = new Set();
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) !== 24 || Math.hypot(position.getX(i)-crest[0], position.getZ(i)-crest[1]) > 0.001) continue;
+    if (uv.getY(i) === 0.5) continue; // Painted gable face.
+    const start = i - i%3;
+    const ridge = start === i ? start+1 : start;
+    assert.ok(Math.abs(uv.getY(i)-0.98) < 0.001);
+    assert.ok(Math.abs(uv.getY(ridge)-uv.getY(i)) < 0.001);
+    const length = Math.hypot(position.getX(i)-position.getX(ridge),position.getZ(i)-position.getZ(ridge));
+    assert.ok(Math.abs(Math.abs(uv.getX(i)-uv.getX(ridge))*4-length) < 0.001);
+    const slope = i === start+1 ? start+2 : start+1;
+    assert.ok(uv.getY(slope) < uv.getY(i));
+    sides.add(Math.sign(position.getX(slope)-crest[0]));
+  }
+  assert.equal(sides.size, 2);
+});
