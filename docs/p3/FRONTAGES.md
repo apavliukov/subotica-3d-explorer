@@ -278,3 +278,12 @@ way 77765203 v3. The wings follow the mapped bends. The balcony spacing,
 15 m eaves, 23.9 m finial and roof depth are visual estimates. The four
 OSM levels remain intact. The rear roof is simplified. The procedural
 relief shares the existing building batch and adds no model download.
+
+### Ref 18 · east of Hausbrandt
+
+Way 77765200 v6 lies between numbers 10 and 6. This makes it a likely
+match for [number 8](https://www.heritage-su.org.rs/en/building-trg-republike-8/).
+The conservation institute describes six upper windows with six panes
+each, paired central pilasters, shops and a tiled pitched roof. Frame
+093 shows the join through trees. The 8.9 m eaves, 12.1 m ridge, colours
+and shop divisions are estimates. The address remains absent from OSM.

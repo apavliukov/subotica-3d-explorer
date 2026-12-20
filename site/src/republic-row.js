@@ -1,0 +1,72 @@
+import { framedWindow, reliefGeometry } from './facade-relief.js';
+
+const cream = '#fff0d2', glass = '#404753', wood = '#554139';
+
+// West to east from Hausbrandt. The fair hides the individual shop entrances.
+const fronts = new Map([
+  [77765200, { version: 6, start: [-34.45, -99.58], end: [-16.26, -94.18],
+    bays: 6, plaster: '#e4c997', eaves: 8.9, ridge: 12.1, tile: '#984d39' }],
+]);
+
+function shop(x, width, rect) {
+  rect(x - width / 2, 0.18, width, 3.36, wood, 0.06);
+  rect(x - width / 2 + 0.11, 0.34, width - 0.22, 3.09, glass, 0.08);
+  rect(x - 0.05, 0.34, 0.1, 3.09, wood, 0.11);
+  rect(x - width / 2, 2.68, width, 0.11, wood, 0.11);
+}
+
+function upperWindow(x, rect) {
+  framedWindow(x, 5.15, 1.34, 2.51, rect);
+  rect(x - 0.67, 5.99, 1.34, 0.07, wood, 0.11);
+  rect(x - 0.94, 7.85, 1.88, 0.17, cream, 0.18);
+  rect(x - 0.86, 4.94, 1.72, 0.16, cream, 0.17);
+}
+
+// Follow the party walls for the first ten metres of each roof.
+function roof({ start, end, eaves, ridge, tile }, poly) {
+  const section = ([x, z]) => [[x, eaves, z], [x + 3, ridge, z - 5], [x + 6, eaves, z - 10]];
+  const a = section(start), b = section(end);
+  poly([a[0], b[0], b[1], a[1]], tile);
+  poly([a[1], b[1], b[2], a[2]], tile);
+  poly(a, tile);
+  poly(b.reverse(), tile);
+}
+
+function elevation({ bays, eaves }) {
+  return (length, rect) => {
+    const span = length / bays;
+    rect(0, 0, length, 0.66, '#b09a81', 0.03);
+    for (const y of [3.94, 4.88, eaves - 0.34]) {
+      rect(0, y, length, 0.22, cream, 0.13);
+      rect(0, y + 0.22, length, 0.09, '#a58565', 0.2);
+    }
+    for (let i = 0; i < bays; i++) {
+      const x = span * (i + 0.5);
+      shop(x, span * 0.78, rect);
+      upperWindow(x, rect);
+    }
+    for (let i = 0; i <= bays; i++) {
+      const center = i * span;
+      const axes = i === 0 ? [0.25] : i === bays ? [length - 0.25]
+        : i === bays / 2 ? [center - 0.23, center + 0.23] : [center];
+      for (const x of axes) {
+        rect(x - 0.14, 4.17, 0.28, eaves - 4.57, cream, 0.16);
+        rect(x - 0.22, eaves - 0.62, 0.44, 0.24, cream, 0.21);
+      }
+    }
+  };
+}
+
+export function republicRow(building) {
+  const front = fronts.get(building.osm_id);
+  if (!front || building.osm_type !== 'way' || building.osm_version !== front.version ||
+      building.height_m.rule !== '9 m fallback' || building.height_m.value !== 9 ||
+      building.geometry.type !== 'Polygon' || building.geometry.coordinates.length !== 1) return null;
+  const [ring] = building.geometry.coordinates;
+  if (![front.start, front.end].every(([x, z], i) => ring[i]?.[0] === x && ring[i]?.[1] === z)) return null;
+  const geometry = reliefGeometry([
+    [[0, 0], [1, 0], (length, rect, poly) => roof(front, poly)],
+    [front.start, front.end, elevation(front)],
+  ]);
+  return { geometry, wallHeight: front.eaves, palette: [front.tile, front.plaster] };
+}
