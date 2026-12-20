@@ -3,7 +3,7 @@ import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../src/landmark-facades.js';
 
-for (const [ref, peak] of [[3, 14.5]]) {
+for (const [ref, peak] of [[3, 14.5], [24, 13.65], [27, 13.2]]) {
   test(`garden frontage ${ref} follows the reviewed snapshot`, () => {
     const building = scene.buildings.find(b => b.ref === ref);
     const before = structuredClone(building);

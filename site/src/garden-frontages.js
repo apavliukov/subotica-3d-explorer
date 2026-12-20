@@ -72,5 +72,97 @@ export function gardenFrontage(building) {
       ])),
     };
   }
+  if (type !== 'way' || geometry.coordinates.length !== 1) return null;
+  if (id === 79401086 && version === 3 && height.value === 9 && ring.length === 6 &&
+      matches(ring, [[89.1, 45.19], [91.25, 53.39], [121.77, 42.86], [117.99, 31.67], [96.31, 39.51]])) {
+    return {
+      wallHeight: 10.5, palette: [tile, '#eeeae2'],
+      geometry: reliefGeometry([[ring[3], ring[4], villa], [ring[4], ring[0], corner]]),
+    };
+  }
+  if (id === 77810159 && version === 8 && height.value === 13.2 && ring.length === 11 &&
+      matches(ring, [[45.93, 78.17]]) && matches(ring.slice(9), [[89.1, 45.19]])) {
+    return { palette: ['#655f55', '#aba693'], geometry: reliefGeometry([[ring[9], ring[0], office]]) };
+  }
   return null;
+}
+
+// The white villa turns at the short chamfer. Keep the hip on the library side.
+function villa(length, rect, poly) {
+  rect(0, 0, length, 0.68, shade, 0.06);
+  for (let y = 0.8; y < 5; y += 0.34) rect(0, y, length, 0.036, '#c1bcb3', 0.04);
+  for (const y of [4.95, 9.7, 10.24]) {
+    rect(0, y, length, 0.21, shade, 0.12);
+    rect(0, y + 0.17, length, 0.26, stone, 0.23);
+  }
+  const split = length * 0.58;
+  poly([[0, 10.5, 0], [split, 10.5, 0], [split, 13.65, -5.5], [6, 13.65, -5.5]], tile);
+  poly([[0, 10.5, 0], [6, 13.65, -5.5], [0, 10.5, -11.83]], '#68443d');
+  poly([[0, 10.5, -11.83], [6, 13.65, -5.5], [split, 13.65, -5.5], [split, 10.5, -11.83]], tile);
+  poly([[split, 10.5, 0], [length, 10.5, 0], [length, 12.5, -5], [split, 12.5, -5]], tile);
+  const center = split / 2;
+  poly([[center-2, 10.5], [center+2, 10.5], [center+2, 11.1], [center, 11.79],
+    [center-2, 11.1]], stone, 0.16);
+  rect(split, 5.36, length - split, 4.32, '#777777', 0.055);
+  for (let i = 0; i < 5; i++) {
+    const x = i < 3 ? (i + 0.5) * split / 3 : split + (i - 2.5) * (length - split) / 2;
+    archedWindow(x, 0.95, 1.94, 3.82, 0.55, rect, poly);
+    framedWindow(x, 5.94, 1.68, 2.84, rect);
+    rect(x - 1.1, 8.94, 2.2, 0.18, stone, 0.17);
+  }
+  for (const x of [0.3, split - 0.75, length - 0.66]) rect(x, 5.36, 0.48, 4.37, stone, 0.19);
+  balcony(center - 2.45, 4.9, rect, poly);
+  balcony(split, length - split, rect, poly);
+}
+
+function balcony(x, width, rect, poly) {
+  poly([[x, 5, 0], [x + width, 5, 0], [x + width, 5, 1], [x, 5, 1]], shade);
+  rect(x, 5, width, 0.24, stone, 1);
+  rect(x, 6.12, width, 0.08, glass, 1);
+  for (let u = 0; u < width; u += 0.22) rect(x + u, 5.24, 0.045, 0.88, glass, 1);
+}
+
+function corner(length, rect, poly) {
+  const x = length / 2;
+  archedWindow(x, 0.15, 2, 3.75, 0.86, rect, poly);
+  for (const u of [x - 2.9, x + 2.9]) archedWindow(u, 1, 1.1, 3.45, 0.58, rect, poly);
+  const profile = [[0, 0], [1.55, 0.89], [length - 1.55, 0.89], [length, 0]];
+  for (let i = 1; i < profile.length; i++) {
+    const [a, da] = profile[i - 1], [b, db] = profile[i];
+    for (const [y, top, color] of [[4.8, 5.2, shade], [5.2, 10.2, '#ddd8cd'], [10.2, 10.63, stone]]) {
+      poly([[a, y, da], [b, y, db], [b, top, db], [a, top, da]], color);
+    }
+    poly([[a, 10.63, da], [b, 10.63, db], [x, 12.8, -2]], tile);
+  }
+  for (const u of [x - 1, x + 1]) {
+    rect(u - 0.62, 5.85, 1.24, 3.4, stone, 0.92);
+    rect(u - 0.48, 6, 0.96, 3.1, glass, 0.96);
+  }
+}
+
+// Frame 036 shows four continuous rows with a lower wing at the villa.
+function office(length, rect, poly) {
+  const wing = 10;
+  rect(0, 0, wing, 10.5, '#bdbab3', 0.025);
+  for (const x of [2, 5, 8]) {
+    framedWindow(x, 1.24, 1.62, 2.68, rect);
+    framedWindow(x, 5.7, 1.68, 3.14, rect);
+  }
+  balcony(0, wing, rect, poly);
+  rect(wing, 0, length - wing, 13.2, '#849070', 0.03);
+  const bay = (length - wing) / 10;
+  for (let i = 0; i < 10; i++) {
+    const x = wing + i * bay;
+    rect(x, 0, 0.38, 13.2, '#e1ded4', 0.15);
+    for (let row = 0; row < 4; row++) {
+      const y = 0.86 + row * 3.22;
+      rect(x + 0.38, y, bay - 0.38, 2.12, row === 1 ? '#706760' : glass, 0.055);
+      rect(x + 0.38, y + 1.56, bay - 0.38, 0.07, stone, 0.09);
+      for (let j = 1; j < 4; j++) rect(x + 0.38 + (bay - 0.38) * j / 4, y, 0.068, 2.12, stone, 0.09);
+    }
+  }
+  rect(wing, 12.99, length - wing, 0.21, stone, 0.25);
+  rect(length - 3.96, 0, 3.74, 3.2, '#31383b', 0.17);
+  poly([[length-4, 3.2, 0], [length, 3.2, 0], [length, 3, 1.6], [length-4, 3, 1.6]], glass);
+  rect(length - 4, 3, 4, 0.18, '#587568', 1.6);
 }

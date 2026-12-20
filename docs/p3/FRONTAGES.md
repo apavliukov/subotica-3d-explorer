@@ -243,3 +243,13 @@ paired end gables, tall divided windows, light trim and dark shop openings.
 The opposite elevations repeat those patterns by inference. The 11 m eaves,
 14.2 m ridge and 14.5 m gables are visual estimates. The roof slopes back
 to the courtyard without closing it.
+
+### Refs 24 and 27 · east garden
+
+Frames 034, 036–037, 045, 047 and 073 place the white hip nearest the
+library. Way 79401086 v3 turns toward way 77810159 v8 at (89.10, 45.19).
+The projecting corner and balcony spans are estimates. Ref 24 uses 10.5 m
+eaves and a 13.65 m hip in place of the 9 m fallback for rendering only.
+The first 10 m of ref 27 repeats the lighter balcony wing before the green
+four-storey office grid. The roof step behind the trees is uncertain, so
+the underlying 13.2 m block remains continuous. Rear elevations are generic.

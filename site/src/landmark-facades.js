@@ -109,7 +109,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
-  if (building.osm_id === 1180037) return gardenFrontage(building);
+  if ([1180037, 79401086, 77810159].includes(building.osm_id)) return gardenFrontage(building);
   if (building.osm_id === 77810148) return squareApartments(building);
   if (building.osm_id === 77810122) return korzoCorner(building);
   if (building.osm_id === 77810099) return goldenLambFacade(building);
