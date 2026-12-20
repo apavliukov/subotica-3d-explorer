@@ -131,7 +131,11 @@ shaft and court boundaries. The scene data and collision checks are unchanged.
 
 ## P2.5 Materials and detail
 
-![P2.4 on the left and P2.5 on the right in Chrome](city-hall-materials.png)
+![P2.5 adds pale roof diamonds, clock marks and a green tile pattern](city-hall-detail.png)
+
+The right column shows absolute RGB differences amplified fourfold.
+[All seven Chrome views](city-hall-materials.png) show P2.4 on the left
+and P2.5 on the right.
 
 Each row uses the same 450 × 560 camera for both builds. The first four
 repeat the Blue Fountain, park, oblique and north-up views from P2.4.

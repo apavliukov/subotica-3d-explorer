@@ -4,16 +4,33 @@ Chrome 159, production Vite build, 1280 × 720 at DPR 1. The viewport fills
 the frame with the interface hidden. The default 72° camera looks from
 (-30, 1.65, -61) toward (0, 30, -23). Each frame includes the preceding changes.
 
-| P3 at b1f905d | P4.1 · Sun and sky fill |
-| --- | --- |
-| ![Original City Hall](baseline.jpg) | ![Tower shadow on the facade](shadows.jpg) |
-| P4.2 · HDR sky and fog | P4.3 · First surface pass |
-| ![Clear sky above the square](sky.jpg) | ![Glazing, copper, stone and tile](finishes.jpg) |
+The first two columns of each detail show matching crops at the same scale.
+The third shows the absolute difference in each RGB channel multiplied by
+four. Black means no change. Faint speckles can come from JPEG compression.
+
+## P4.1 sun and sky fill
+
+![Tower shadow appearing beside the ground-floor window](light-detail.png)
+
+Full frames · [P3 at b1f905d](baseline.jpg) · [P4.1](shadows.jpg)
 
 The sun casts a shadow to the right of the tower. A fixed 4096² PCF
 shadow map covers the study square. Rebuild it if the sun or casters move.
+
+## P4.2 HDR sky and fog
+
+| P4.1 · Uniform sky | P4.2 · Blue gradient and bright horizon |
+| --- | --- |
+| ![Pale sky](shadows.jpg) | ![Blue sky fading toward the horizon](sky.jpg) |
+
 The procedural sky supplies the background and reflections. The fog shares
 its horizon color. Reflections include the sky and a ground tint only.
+
+## P4.3 surface finishes
+
+![Darker copper cap and cooler glazing above the arcade](finishes-detail.png)
+
+Full frames · [Before finishes](sky.jpg) · [With finishes](finishes.jpg)
 
 The shared finish texture uses the existing masonry palette and roof vertex
 range. Custom facade colors default to plaster. Check those colors against field photos.
@@ -25,14 +42,19 @@ UHD 620 remains open, including cold starts, frame times and rendering counts.
 
 ## P4.3 relief and P4.4 GTAO trial
 
-| Direct rendering | Street view with `?gtao=1` |
-| --- | --- |
-| ![Square with masonry grain](grain.jpg) | ![Square with GTAO](gtao.jpg) |
-| ![Arcade pier](near-grain.jpg) | ![Contact shading at the pier](near-gtao.jpg) |
+Look where the pier meets the paving. The narrow shadow fades toward the left.
+
+![GTAO darkens the ground along the base of the pier](ao-detail.png)
+
+| Full frames | Direct rendering | With `?gtao=1` |
+| --- | --- | --- |
+| Arcade | [Pier](near-grain.jpg) | [Pier with GTAO](near-gtao.jpg) |
+| Square | [Masonry grain](grain.jpg) | [Masonry grain with GTAO](gtao.jpg) |
 
 Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
-The first pair uses the square camera above. The second looks from
-(4.14, 1.65, -139.82) toward (6.5, 1.3, -139.9) under the arcade.
+The arcade camera looks from (4.14, 1.65, -139.82) toward (6.5, 1.3, -139.9).
+The square uses the camera above.
+
 Both pairs use a shared, mipmapped normal texture repeating every 64 cm
 on plaster and 128 cm on stone. Glazing, metal and roof tiles stay smooth.
 
@@ -44,10 +66,12 @@ The optional pass adds 9.98 kB gzip and requires floating-point render targets.
 
 ## P4.5 stone paving
 
-| Before | With grain, relief and variable roughness |
-| --- | --- |
-| ![Original plaza slabs](slabs-before.jpg) | ![Plaza slabs in daylight](slabs.jpg) |
-| ![Original road pavers](road-before.jpg) | ![Road pavers crossing a shadow](road.jpg) |
+![Slab grain and the recessed edges of interlocking pavers](paving-detail.png)
+
+| Full frames | Original | Grain, relief and variable roughness |
+| --- | --- | --- |
+| Plaza | [Slabs](slabs-before.jpg) | [Textured slabs](slabs.jpg) |
+| Road | [Pavers](road-before.jpg) | [Textured pavers](road.jpg) |
 
 Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
 The cameras at (-78, 1.65, -61) and (-59, 1.65, -140) look at ground
@@ -60,3 +84,29 @@ Height and roughness share a linear texture. The two patterns together
 use about 5.3 MiB of RGBA8 textures including mipmaps. The main bundle
 grew from 187.96 to 188.07 kB gzip with no additional downloads.
 Check distant repetition and frame times on the Intel UHD 620 walk.
+
+## P4.6 ACES daylight
+
+Look at the pale tiles along the ridge, the dark window recesses and
+the contrast between the courtyard roofs and the paving.
+
+![ACES softens the brightest tiles and deepens the window shadows](aces-detail.png)
+
+| Full frames | Original daylight | ACES Filmic at 0.85 exposure |
+| --- | --- | --- |
+| Square | [City Hall](aces-before.jpg) | [City Hall with ACES](aces.jpg) |
+| Overhead | [Roofs](aces-before-map.jpg) | [Roofs with ACES](aces-map.jpg) |
+
+Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
+The street pair uses the square camera above. The overhead pair shows
+the contrast between terracotta, patterned tiles and pale stone.
+
+The grade uses a deeper blue zenith, less yellow sunlight and stronger
+hemisphere fill to keep the shaded arcade readable. At 0.85 exposure,
+the pale roof tiles retain their pattern. In the lossless street captures,
+3,492 pixels reached 255 in at least one RGB channel before tuning and
+none did afterward. The JPEGs above are for visual comparison.
+
+Direct rendering and GTAO's existing OutputPass share the renderer settings.
+The main bundle grew from 188.07 to 188.09 kB gzip. No extra pass or
+download is needed. Frame times on Intel UHD 620 remain unverified.

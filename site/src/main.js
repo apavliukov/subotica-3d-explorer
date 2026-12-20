@@ -1,6 +1,6 @@
 import { installMonitor } from './monitor.js';
 import './style.css';
-import { OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
@@ -69,6 +69,9 @@ async function initialize() {
 
   canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  // GTAO’s OutputPass reads the same settings as direct rendering.
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));

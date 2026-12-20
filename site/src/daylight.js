@@ -6,7 +6,7 @@ import {
 function skyTexture(horizon, sunlight) {
   const width = 512, height = 256;
   const pixels = new Uint16Array(width * height * 4);
-  const zenith = new Color(0x468bd0);
+  const zenith = new Color(0x427fe0);
   const ground = new Color(0x82796c);
   const color = new Color();
   const direction = new Vector3();
@@ -38,8 +38,9 @@ function skyTexture(horizon, sunlight) {
 
 export function addDaylight(scene) {
   scene.fog = new Fog(0xdbe6ed, 120, 390);
-  scene.add(new HemisphereLight(0xd3e6ff, 0xffe3cd, 1.65));
-  const sun = new DirectionalLight(0xfff0d9, 2.95);
+  // A softer warm bounce keeps shaded plaster legible under ACES.
+  scene.add(new HemisphereLight(0xd3e6ff, 0xffebda, 1.8));
+  const sun = new DirectionalLight(0xfff3e3, 2.95);
   sun.position.set(-210, 260, -175);
   sun.castShadow = true;
   // Cover the 300 m square at a fixed texel grid, including the tower.

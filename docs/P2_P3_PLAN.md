@@ -302,7 +302,7 @@ Save the P3 baseline and compare each change at the same camera and resolution.
 | P4.3 | Introduce shared PBR materials for plaster, stone, roof tiles, metal and glass. Use normal and roughness maps where visible. | Windows reflect the sky and surface highlights vary by material. |
 | P4.4 | Trial ground-truth ambient occlusion (GTAO). | Recesses and contact points gain depth without halos or doubled shadows. |
 | P4.5 | [Stone paving pass complete](p4/README.md#p45-stone-paving). | Checked joint scale and seams at walking height. Repeat the walk on hardware. |
-| P4.6 | Tune ACES filmic tone mapping, exposure and color grading. | Preserve pale plaster, roof colors and detail in bright areas. |
+| P4.6 | [ACES daylight tuning complete](p4/README.md#p46-aces-daylight). | Checked pale plaster, roof colors and highlights from the square and above. |
 | P4.7 | Refine vegetation and small street details using field references. | Keep sightlines and the walking route clear. |
 | P4.8 | Test subtle bloom, lens scatter and vignetting in street view. | Compare with effects disabled and keep the overhead view clear. |
 

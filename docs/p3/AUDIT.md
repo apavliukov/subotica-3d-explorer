@@ -146,6 +146,9 @@ inventory views sit between two views along the street from (53, 101) at
 48° and (82, 148) at 231°. All nine cameras cleared the walk and furniture
 checks in Chrome with SwiftShader at 640 × 360.
 
+Start with pairs 5–7, counting from the top. Pairs 3 and 4 show
+little visible change at this scale.
+
 | Street number | Ref | OSM way | Bays reaching pavement at 2 m |
 | --- | --- | --- | ---: |
 | 3 | 54 | 77810070 v3 | 2 of 2 |
@@ -171,6 +174,9 @@ The [paired views](batch-i.jpg) cover all nine inventory cameras on Браће
 Радића plus views from (136, 42) at 68° and (148, 88) at 248°. All eleven
 positions cleared the walk and furniture checks in Chrome with SwiftShader.
 
+Start with pairs 5–7, counting from the top. Pairs 4 and 8 show
+little visible change at this scale.
+
 | Front | Ref | OSM way | Probe | Bays before → after |
 | --- | --- | --- | ---: | ---: |
 | Браће Радића 2 | 34 | 77810171 v5 | 1.5 m | 1 → 2 |
@@ -195,6 +201,9 @@ The [paired views](batch-j.jpg) cover the five inventory cameras and two
 views along Димитрија Туцовића from (−126, −148) at 61° and (−98, −108)
 at 235°. All seven positions cleared walk and furniture checks in Chrome
 with SwiftShader.
+
+Start with pairs 4 and 5, counting from the top. Pair 6 shows
+little visible change at this scale.
 
 | Street number | Ref | OSM way | Bays reaching pavement at 2.75 m |
 | --- | --- | --- | ---: |
@@ -222,6 +231,9 @@ The [paired views](batch-k.jpg) cover seven inventory cameras on Трг цара
 Јована Ненада and two views along the square from (−46, −136) at 318°
 and (8, −148) at 177°. All nine positions cleared the walk and furniture
 checks in Chrome with SwiftShader.
+
+Start with pairs 5 and 7, counting from the top. Pairs 1–4 and 6 show
+little visible change at this scale.
 
 | Ref | OSM way | Bays before → after | Change |
 | --- | --- | --- | --- |

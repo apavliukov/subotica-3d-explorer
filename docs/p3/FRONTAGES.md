@@ -99,7 +99,14 @@ remain open for a later pass.
 
 ## Korzo corner roof
 
-![Square above and Korzo below, procedural caps left and Blender caps right](korzo-roof.jpg)
+The Blender caps add a thin horizontal seam near each tip. The right
+column amplifies absolute RGB differences fourfold. The almost black
+centre shows how little the roof changed in this trial.
+
+![Procedural and Blender cap seams seen from the square](korzo-detail.png)
+
+[Full comparison from the square and Korzo](korzo-roof.jpg) · Procedural
+caps on the left, Blender caps on the right.
 
 Way/77810122 v8, Трг слободе 2. Frame 081 places similar copper-coloured
 caps on either side of the rounded turn. Frame 072 shows three dormers
@@ -153,7 +160,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ### Ref 13 dormers
 
-![Korzo above and square below, original gables left and Blender dormers right](korzo-dormers.jpg)
+![Straight gable replaced by a curved cornice and divided window](dormer-detail.png)
+
+[Full comparison from Korzo and the square](korzo-dormers.jpg) · Original
+gables on the left, Blender dormers on the right. The detail above uses
+the same fourfold difference scale as the cap trial.
 
 Frame 072 shows three curved cornices, divided glazing and splayed bases.
 081 shows the returns at an angle. The square wing repeats the same unit
@@ -299,10 +310,9 @@ cover the school perimeter, cross-garden path and diagonal in both directions.
 
 ### Ref 4 · Hungarian General Credit Bank palace
 
-[Plaster comparison](bank-color.jpg) with the brighter ochre on the right.
-
-Frame 079 guides the brighter yellow plaster. The [color comparison](bank-color.jpg)
-shows the original and revised facade in the same shade under preview A.
+Frame 079 guides the brighter yellow plaster. In the [paired view](bank-color.jpg),
+compare the ochre between the upper windows. The right side shows the
+revision under the same preview A lighting.
 
 Frames 079–080 place the crown in 049 above the entrance facing the
 monument, opposite ref 13. The entrance straddles (34.04, −85.70) on
