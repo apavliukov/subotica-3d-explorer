@@ -28,6 +28,9 @@ files under active edit.
 | P6.7 Color grade samples | S | `postprocessing.js`, capture script | Timebox to one session |
 | P6.8 Showreel capture | M | new capture script | Needs P6.1–P6.4 |
 | P6.9 AI usage accounting | S | `COST_ESTIMATE.md` | None |
+| P6.U Interface and settings panel | M | `index.html`, `style.css`, `main.js`, `minimap.js`, new `settings-panel.js` | None |
+| P6.M Mobile layout and touch controls | M–L | `style.css`, new `touch-controls.js`, `main.js` | None. After P6.U |
+| P6.G Gamepad (optional) | S | new `gamepad-controls.js`, `main.js` | None. After P6.M |
 | P6.W Winter and weather (optional) | M–L | shader chunk, new `weather.js` | After P6.6 |
 | P6.P People and birds (optional) | M | new module | After P6.6 |
 
@@ -159,6 +162,55 @@ and output tokens from the local Codex session logs for this repository.
 Report them per phase where dates allow, then price them at the API rates
 in [COST_ESTIMATE.md](COST_ESTIMATE.md) as an equivalent cost. Label the
 result as an estimate and keep the $0 incremental cost.
+
+## P6.U — Interface and settings panel · M
+
+Every option that a URL parameter turns on must also be visible and
+switchable in the interface. URL parameters stay as shareable links and
+set the initial state of the panel.
+
+- Remove the location card (Subotica, Serbia / City Hall) for now. Its
+  replacement is decided later.
+- Reduce the inset of the overlay elements in the viewport to 16 px, about
+  half of the current value.
+- Settings panel behind a gear button, hidden by default. It lists the
+  presets from P6.0 with toggles: time of day, cinema, GTAO, bloom,
+  sound. New presets from later steps (night, summer, weather) join the
+  same panel. Changing a toggle updates the URL without reloading.
+- Sprint: hold Shift for 4× speed, as in games. Keep the speed button and
+  `F` for now and decide on them after trying Shift.
+- Minimap: drop the "Study area" header line. Put a single **N** at the
+  top center of the map. Move the City Hall legend and the 50 m scale
+  onto the map as a semi-transparent overlay, so the block shrinks to the
+  map itself.
+
+Check: the default walk still idles without new frames with the panel
+closed and open. Every URL preset has a matching control.
+
+## P6.M — Mobile layout and touch controls · M–L
+
+The walk must open and be usable on a phone.
+
+- Study how comparable browser walks handle touch before building.
+  The common pattern is a virtual joystick under the left thumb (the
+  touch point sets the center, the drag vector sets direction and speed)
+  and drag-to-look on the rest of the screen. Compare it with tap-to-walk
+  toward a point.
+- Mobile layout: fullscreen canvas, compact minimap, settings panel as a
+  bottom sheet, no hover-only hints.
+- Lower default DPR and effects on small screens. Keep cinema available.
+- Show touch hints instead of keyboard hints when no keyboard is
+  detected.
+
+Check: walking and looking on a mid-range Android phone and an iPhone in
+portrait and landscape. The page never scrolls or zooms during a drag.
+
+## P6.G — Gamepad (optional) · S
+
+Gamepad API support, mainly for testing on a Steam Deck. Left stick
+walks, right stick looks, a held trigger or stick click sprints, a face
+button opens the settings panel. Poll only while a gamepad is connected,
+so the idle walk still renders on demand.
 
 ## P6.W — Winter and weather (optional) · M–L
 
