@@ -295,3 +295,19 @@ upper storey behind trees. Five bays, corner blocks, 8.6 m eaves and
 an 11.65 m ridge interpolate the obscured run. As on ref 18 the two
 levels are a rendering assumption. The undated register entry and the
 9 m import fallback stay unchanged.
+
+### Ref 5 · west of the bank
+
+The two gables, dark balcony and coloured sill panels just west of the
+bank in 079 are assigned provisionally to way 77765202 v2. The extent
+of this elevation behind the trees is uncertain. The five bays, balcony
+depth, 9.15 m eaves and 12.45 m ridge are estimates. The register lacks
+a date and source here too. The three low roofs cover the street wings
+only. The shops share a neutral glazing pattern pending clearer views.
+
+[Six street comparisons](republic.jpg) show the previous scene on the left
+and refs 4, 18, 11 and 5 on the right. Cameras in east/south metres were
+(53, −56), (22, −57), (−30, −64), (−9, −82), (7, −57) and (−9, −45).
+All six positions cleared collisions in Chrome with SwiftShader. Each
+view gained 1,306 triangles with no extra draw calls. The instrumented
+JavaScript bundle grew by 1.81 kB compressed with gzip.

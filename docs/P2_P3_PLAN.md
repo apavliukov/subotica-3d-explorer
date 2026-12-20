@@ -258,10 +258,9 @@ entrance depth and ground-floor use as well as the window rhythm.
    047 and 073 to separate 24 from 27 near the library. Trace paths,
    planted beds and tree groups, then check benches, sightlines and
    collisions from both directions.
-3. **Трг републике.** Confirm the crown on 4 against 049. Keep the completed
-   café on 35 as a reference for 18, 11 and 5. The fair obscured their
-   ground floors. Look for earlier views of the café entrances and the
-   residential floors above before assigning individual shopfronts.
+3. **Трг републике.** [First pass complete](p3/FRONTAGES.md#ref-4--hungarian-general-credit-bank-palace)
+   for 4, 18, 11 and 5 beside the café on 35. Follow up outside the fair
+   to confirm facade divisions, floor counts and individual shop entrances.
 4. **Remaining approaches.** Review 63, 65 and 64 together. Follow the
    street from 19 at Матка Вуковића 1 along Штросмајерова, checking both
    sides for continuous rooflines, distinctive doors and shopfronts.
