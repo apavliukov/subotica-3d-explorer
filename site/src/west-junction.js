@@ -1,5 +1,5 @@
 import { balcony } from './balcony.js';
-import { framedWindow, reliefGeometry } from './facade-relief.js';
+import { arch, archedWindow, framedWindow, reliefGeometry } from './facade-relief.js';
 
 const stone = '#fff1d5', iron = '#413a38', wood = '#573d33';
 
@@ -33,23 +33,73 @@ function greenFront(length, rect, poly, bays, edge) {
   }
 }
 
+function arcade(length, rect, poly, bays, edge) {
+  const corner = edge === 9;
+  const step = length / bays;
+  rect(0, 0, length, 4.72, '#b68c56', 0.02);
+  for (let i = 1; i < 12; i++) rect(0, i * 0.39, length, 0.034, '#856243', 0.04);
+  for (const y of [4.52, 5.41, 9.58, 10.02]) {
+    rect(0, y, length, 0.23, stone, 0.18);
+    rect(0, y + 0.23, length, 0.11, '#97734c', 0.24);
+  }
+  for (let i = 0; i < bays; i++) {
+    const x = step * (i + 0.5);
+    const width = Math.min(2.26, step * 0.72);
+    archedWindow(x, 0.14, width, 3.02, 1.03, rect, poly);
+    if (corner) {
+      rect(x - 1.13, 0, 2.26, 2.84, wood, 0.14);
+      for (const u of [x - 0.99, x + 0.07]) {
+        rect(u, 0.78, 0.92, 1.92, '#384049', 0.16);
+        rect(u, 0.13, 0.92, 0.49, iron, 0.16);
+      }
+      balcony(x, 5.12, 3.25, 0.8, stone, iron, rect, poly);
+    }
+    poly([[x-0.12, 4], [x+0.12, 4], [x+0.23, 4.5], [x-0.23, 4.5]], stone, 0.15);
+    framedWindow(x, 5.79, 1.58, 2.75, rect);
+    rect(x - 0.97, 8.71, 1.94, 0.14, stone, 0.17);
+    if (corner || i % 2) {
+      poly(arch(x, 8.85, 2.37, 8.9, 0.54), stone, 0.19);
+      poly(arch(x, 8.86, 1.86, 8.9, 0.36), '#c39a58', 0.21);
+    } else {
+      poly([[x-1.23, 8.85], [x+1.23, 8.85], [x, 9.49]], stone, 0.19);
+      poly([[x-0.88, 8.91], [x+0.88, 8.91], [x, 9.31]], '#c39a58', 0.21);
+    }
+    if (!corner) {
+      rect(x - 0.85, 4.94, 1.7, 0.47, '#765944', 0.07);
+      for (let j = -3; j <= 3; j++) rect(x + j * 0.23 - 0.05, 4.94, 0.1, 0.47, stone, 0.11);
+    }
+  }
+}
+
 const buildings = new Map([
+  [77685062, {
+    version: 3, eaves: 10.4, peak: 13.7, plaster: '#e5bd70', tile: '#754d3d',
+    outline: [[-146.51,-105.19],[-143.95,-100.05],[-131.01,-107.66],[-120.62,-89.33],
+      [-127.1,-84.09],[-119.34,-72.93],[-115.91,-75.61],[-114.55,-76.66],
+      [-109.76,-80.83],[-105.29,-84.14],[-104.55,-88.42],[-107.77,-93.83],
+      [-112.42,-101.9],[-122.05,-118.9],[-135.2,-111.35],[-140.26,-108.47]],
+    bays: [0, 0, 0, 0, 0, 1, 0, 2, 2, 1, 2, 3, 6], draw: arcade,
+    partyWall: 4, roof: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 2],
+    ridge: [[-113,-88],[-123.22,-78.51],[-123.22,-78.51],[-120.154,-81.357],[-119.132,-82.306],
+      [-115.044,-86.102],[-113,-88],[-113,-88],[-114.8,-91],[-119,-98],[-125,-108],[-125,-108],[-125,-108]],
+  }],
   [77685130, {
     version: 2, eaves: 9.6, peak: 12.6, plaster: '#d5dfbb', tile: '#79584a',
     outline: [[-95.8,-109.44],[-94.99,-108.1],[-88.92,-97.88],[-79.93,-105.78],
       [-71.85,-112.85],[-63.76,-120.78],[-73.03,-130.68],[-85.9,-119.03]],
     bays: [0, 4, 3, 3, 3], draw: greenFront,
     roof: [0, 1, 2, 3, 4, 5, 6, 7],
-    ridge: [[-87,-108],[-87,-108],[-87,-108],[-84,-111],[-76,-118],[-75,-119],[-75,-119],[-84,-111]],
+    ridge: [[-87,-108],[-87,-108],[-87,-108],[-84,-111],[-75,-119],[-75,-119],[-75,-119],[-84,-111]],
   }],
 ]);
 
 // Each eave edge slopes up to a ridge segment or a single hip apex.
-function pitchedRoof({ outline, roof, ridge, eaves, peak, tile }, poly) {
+function pitchedRoof({ outline, roof, ridge, partyWall, eaves, peak, tile }, poly) {
   const low = roof.map(i => [outline[i][0], eaves, outline[i][1]]);
   const high = ridge.map(([x, z]) => [x, peak, z]);
   for (let i = 0; i < low.length; i++) {
     const j = (i + 1) % low.length;
+    if (roof[i] === partyWall) continue;
     poly([low[i], low[j], high[j]], tile);
     if (high[i][0] !== high[j][0] || high[i][2] !== high[j][2]) {
       poly([low[i], high[j], high[i]], tile);

@@ -323,3 +323,11 @@ last bay on the street side. The 9.6 m parapet, 12.6 m hip and window
 spacing behind the trees are estimates. The glazed terrace is omitted.
 All three frontages use the December 18 outlines and leave survey counts,
 source heights and collision geometry unchanged.
+
+### Ref 65
+
+The 4.34 m chamfer at Димитрија Туцовића 1 anchors the dark double door
+and short balcony in 089–090. Arched glazing turns onto both streets.
+Alternating triangular and curved window heads simplify the upper pairs
+in 088–089. The 1.72 m strip between arches stays solid. The 10.4 m
+cornice and 13.7 m ridge are visual estimates. The rear wing stays flat.
