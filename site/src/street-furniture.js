@@ -9,6 +9,12 @@ import { masonry } from './materials.js';
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
 const benchWidth = 1.85;
 const benchDepth = 0.66;
+const bollardRadius = 0.105;
+// OSM nodes 9481061660–61, 9481061710–11 and 9482337147.
+const bollards = [
+  [103.21, 32, 0], [103.61, 34.33, 0],
+  [-93.24, -86.33, 0], [-92.50, -89.33, 0], [-99.98, -93.13, 0],
+];
 const lampRadius = 0.19;
 const treeRadius = 0.57;
 const iron = '#353935';
@@ -23,9 +29,13 @@ function facing(x, z, towardX, towardZ) {
 const squares = [
   {
     benches: [
-      [-45.68, -45.54], [-54.94, -58.38], [-55.60, -66.16], [-41.92, -75.66],
-      [-29.32, -68.37], [-24.53, -54.23], [-26.32, -47.27],
-    ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
+      // The northwest row faces southeast, perpendicular to the line of seats.
+      [-84.42, -83.17, 0.60], [-80.28, -86.34, 0.60], [-76.26, -88.80, 0.60],
+      ...[
+        [-45.68, -45.54], [-51.80, -51.35], [-54.94, -58.38], [-55.60, -66.16], [-50.57, -77.48], [-41.92, -75.66],
+        [-29.32, -68.37], [-24.53, -54.23], [-26.32, -47.27],
+      ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
+    ],
     lamps: [[-53, -67, 0.55], [-32, -54, 0.55], [-43, -74, 0.55]],
     trees: [[-61, -58, 2], [-53, -82, 4], [-26, -76, 5]],
     park: true,
@@ -58,6 +68,26 @@ const squares = [
   },
 ];
 
+function bollardParts() {
+  // Frame 055 shows a bolted footplate and two pale reflective bands.
+  const paint = '#292e34';
+  const parts = [
+    [new CylinderGeometry(bollardRadius, bollardRadius, 0.02, 16).translate(0, 0.01, 0), iron],
+    [new CylinderGeometry(0.045, 0.045, 0.87, 12).translate(0, 0.455, 0), paint],
+    [new CylinderGeometry(0.039, 0.046, 0.015, 12).translate(0, 0.8975, 0), paint],
+  ];
+  for (const y of [0.72, 0.80]) {
+    parts.push([new CylinderGeometry(0.046, 0.046, 0.035, 12, 1, true)
+      .translate(0, y, 0), '#e5e6df']);
+  }
+  for (const x of [-0.055, 0.055]) {
+    for (const z of [-0.055, 0.055]) {
+      parts.push([new CylinderGeometry(0.011, 0.011, 0.012, 6).translate(x, 0.026, z), '#777973']);
+    }
+  }
+  return parts;
+}
+
 function benchParts() {
   const parts = [];
   for (const x of [-0.72, 0.72]) {
@@ -65,15 +95,18 @@ function benchParts() {
       [new BoxGeometry(0.09, 0.08, benchDepth).translate(x, 0.04, 0), iron],
       [taperedRod([x, 0.05, 0.20], [x, 0.46, 0.22], 0.048, 0.033), iron],
       [taperedRod([x, 0.05, -0.23], [x, 0.91, -0.27], 0.05, 0.029), iron],
+      [new BoxGeometry(0.065, 0.055, 0.55).translate(x, 0.41, 0), iron],
+      [taperedRod([x, 0.47, 0.22], [x, 0.67, 0.25], 0.024, 0.022), iron],
       [taperedRod([x, 0.67, -0.24], [x, 0.67, 0.25], 0.032, 0.024), iron],
     );
   }
-  for (const z of [-0.16, -0.035, 0.09, 0.215]) {
-    parts.push([new BoxGeometry(benchWidth, 0.047, 0.105).translate(0, 0.46, z), masonry.wood]);
+  const boards = ['#885d3e', '#966d49', '#805939', '#906544'];
+  for (const [i, z] of [-0.16, -0.035, 0.09, 0.215].entries()) {
+    parts.push([new BoxGeometry(benchWidth, 0.047, 0.105).translate(0, 0.46, z), boards[i]]);
   }
-  for (const y of [0.65, 0.77, 0.89]) {
+  for (const [i, y] of [0.65, 0.77, 0.89].entries()) {
     parts.push([new BoxGeometry(benchWidth, 0.087, 0.038)
-      .rotateX(-0.11).translate(0, y, -0.245 - (y - 0.65) * 0.11), masonry.wood]);
+      .rotateX(-0.11).translate(0, y, -0.245 - (y - 0.65) * 0.11), boards[i]]);
   }
   return parts;
 }
@@ -85,6 +118,9 @@ function lampParts(park) {
     [new CylinderGeometry(0.032, 0.059, 2.45, 10).translate(0, 2.05, 0), iron],
     [new CylinderGeometry(0.086, 0.047, 0.12, 10).translate(0, 3.15, 0), iron],
   ];
+  for (const [y, radius] of [[0.28, 0.135], [0.82, 0.09], [0.91, 0.077], [2.67, 0.06], [3.09, 0.072]]) {
+    parts.push([new CylinderGeometry(radius, radius, 0.045, 10).translate(0, y, 0), iron]);
+  }
   for (const x of park ? [-0.50, 0, 0.50] : [0]) {
     const y = 3.22 - Math.abs(x) * 0.44;
     const width = park ? 0.18 : 0.23;
@@ -172,6 +208,7 @@ export function addStreetFurniture(scene, data) {
     if (sets.length) addInstances(scene, covered ? 'Hausbrandt parasols' : 'Hausbrandt tables',
       sets, terraceSet(covered));
   }
+  addInstances(scene, 'Street bollards', bollards, detailGeometry(bollardParts()));
   const bench = detailGeometry(benchParts());
   const parkTree = detailGeometry(treeParts(true));
   const plazaTree = detailGeometry(treeParts(false));
@@ -190,6 +227,7 @@ export function createFurnitureCollisionCheck(data) {
     ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
     ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
   ]);
+  for (const [x, z] of bollards) supports.push([x, z, (radius + bollardRadius) ** 2]);
   supports.push(monumentObstacle(radius), ...gardenObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
   const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
     [x, z, Math.cos(angle), Math.sin(angle)]));

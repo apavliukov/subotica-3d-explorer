@@ -47,6 +47,9 @@ test('a long southward step stops short of the mapped tower storefront', () => {
 
 test('open ground and garden paths are traversable in both directions', () => {
   const paths = [
+    // Cross between the mapped pairs of bollards.
+    [[102, 33.16], [105, 33.16]],
+    [[-94, -87.83], [-91, -87.83]],
     // Blue Fountain, Штросмајерова crossing, school and eastern lawns, west yard.
     [[-26, -73], [-54, -73], [-54, -44], [-28, -44]],
     [[-75, 49], [-60, 49]],
@@ -85,14 +88,24 @@ test('the garden tree clears the planted toilet roof and the street viewpoint', 
   assert.equal(blocked(-20, 66), false);
 });
 
-test('low vegetation and lamp bases stay inside their walking obstacles', () => {
+test('mapped bollards stop movement at the footplate plus player clearance', () => {
+  for (const [x, z] of [[103.21, 32], [103.61, 34.33], [-93.24, -86.33],
+    [-92.5, -89.33], [-99.98, -93.13]]) {
+    assert.ok(!outsideWalkable(x, z));
+    assert.ok(hitsFurniture(x + scene.player_radius_m + 0.10, z));
+    assert.ok(!hitsFurniture(x + scene.player_radius_m + 0.11, z));
+  }
+});
+
+test('low vegetation and furniture stay inside their walking obstacles', () => {
   const group = new Group();
   addStreetFurniture(group, scene);
   // Allow 1 mm for floating-point transforms at the edges of the bases.
   const inside = createFurnitureCollisionCheck({ ...scene, player_radius_m: 0.001 });
   const matrix = new Matrix4();
   const point = new Vector3();
-  for (const name of ['City Hall gardens', 'Jovan Nenad monument', 'Square trees', 'Square lamps']) {
+  for (const name of ['City Hall gardens', 'Jovan Nenad monument', 'Square trees',
+    'Square lamps', 'Square benches', 'Street bollards']) {
     const meshes = group.children.filter(mesh => mesh.name === name);
     assert.ok(meshes.length, name);
     for (const mesh of meshes) {

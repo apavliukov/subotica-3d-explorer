@@ -28,3 +28,22 @@ point at a height of 3.9 m.
 | --- | --- | --- |
 | (66, −42.59) | (79, −39) | (83, −19) |
 | ![Front](nenad-front.jpg) | ![Profile](nenad-side.jpg) | ![Square](nenad-square.jpg) |
+
+## P5.2 — Street furniture
+
+The [retained OSM snapshot](../survey/README.md) places five bollards inside
+the walk (nodes 9481061660, 9481061661, 9481061710, 9481061711 and 9482337147).
+Frame 055 informed the dark posts, twin white bands and bolted plates.
+The 0.905 m height and 0.105 m plate radius are estimates. The walking tests
+cross both pairs in each direction and check clearance at each base.
+
+Three benches form a northwest row (nodes 11799600573–575). Two more face
+the Blue Fountain (9480986196 and 9480986209). Orientations are estimates.
+All 21 freestanding benches share the same timber slats, seat rails and
+supported armrests. Both lamp styles have raised collars.
+
+Chrome views from 1.65 m above the paving, looking toward a height of 0.7 m.
+
+| From (101, 33) toward (103.4, 33) | From (−80, −83) toward (−80.28, −86.34) |
+| --- | --- |
+| ![Bollard clearance](street-posts.jpg) | ![Northwest benches](street-seats.jpg) |
