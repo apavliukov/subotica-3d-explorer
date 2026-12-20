@@ -71,7 +71,7 @@ quality report to review the result.
   permission to enter that mask.
 - The virtual walk covers connected open ground within the square, with
   0.3 m clearance from visible buildings, fountains and the study boundary.
-  Hidden yard buildings 59 and 66 remain in the inventory. Walking in the
+  Hidden yard buildings 59, 66 and 79 remain in the inventory. Walking in the
   model implies no real-world right of access.
 - Estimated lawns fill garden plots between paths and the western yard.
-  They have lowest surface priority. The school crossing remains open.
+  The school crossing remains open. See the [west street corrections](../p5/README.md#p54--west-streets) for survey overrides.

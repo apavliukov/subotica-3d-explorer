@@ -8,15 +8,15 @@ import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
 
 const byRef = ref => scene.buildings.find(b => b.ref === ref);
 
-test('the demo keeps the survey intact and hides only the two yard buildings', () => {
-  assert.deepEqual(scene.buildings.filter(hiddenYard).map(b => b.ref).sort(), [59,66]);
+test('the demo keeps the survey intact and hides three yard buildings', () => {
+  assert.deepEqual(scene.buildings.filter(hiddenYard).map(b => b.ref).sort(), [59,66,79]);
   assert.equal(scene.buildings.length, 78);
-  assert.equal(scene.buildings.filter(streetRow).length, 39);
+  assert.equal(scene.buildings.filter(streetRow).length, 38);
   for (const [height, refs] of [
     [4.55,[89,77,58,33,71,41,43,45,54,55,57,72,73,80,81,85,97]],
     [7.85,[83,30,62,93,95,38,48,92,96]],
     [9.7,[88]], [10.5,[34]], [11.8,[86]], [12.3,[94]], [19.8,[51]],
-    [11.15,[67,79]], [13,[52,70]], [17.75,[17]], [24.35,[40,25,22]],
+    [11.15,[67]], [13,[52,70]], [17.75,[17]], [24.35,[40,25,22]],
   ]) {
     for (const ref of refs) {
       const building = byRef(ref);
@@ -159,4 +159,22 @@ test('the long ochre facade also checks anchors across the ring closure', () => 
   const building = structuredClone(byRef(86));
   building.geometry.coordinates[0][4][1] += 0.1;
   assert.equal(streetRow(building), null);
+});
+
+test('the black gate closes the hotel driveway between refs 69 and 71', () => {
+  const blocked = createCollisionCheck(scene);
+  const [x, z] = [-51.995, -132.105];
+  for (const along of [-1.4, 0, 1.4]) {
+    const u = x + along * 0.69, v = z - along * 0.72;
+    assert.ok(blocked(u, v));
+    const player = { x: u + 1.44, z: v + 1.38 };
+    assert.ok(!blocked(player.x, player.z));
+    movePlayer(player, -2.88, -2.76, blocked);
+    assert.ok(player.x > u && player.z > v);
+  }
+  for (const ref of [69, 71]) {
+    const changed = structuredClone(scene);
+    changed.buildings.find(b => b.ref === ref).osm_version++;
+    assert.ok(!createCollisionCheck(changed)(x, z));
+  }
 });

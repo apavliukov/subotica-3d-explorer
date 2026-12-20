@@ -3,9 +3,9 @@
 ## Current coverage · 2026-12-20
 
 After the [corner update](FRONTAGES.md#braće-radića-at-maksima-gorkog),
-the renderer selects custom geometry for all 76 visible parents. This
+the renderer selects custom geometry for all 75 visible parents. This
 includes schematic treatments with unverified heights and colors. The
-import retains 78 selected parents, including hidden yard refs 59 and 66.
+import retains 78 selected parents, including hidden yard refs 59, 66 and [79](../p5/README.md#p54--west-streets).
 
 ## Before the corner update
 

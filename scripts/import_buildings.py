@@ -324,10 +324,10 @@ def run(output):
          "geometry": local_geometry(key, part["footprint"], geometry.center)}
         for key, part in sorted(parts.items())
     ]
-    # Retain the two surveyed yard buildings in the inventory and scene records.
+    # Retain the surveyed yard buildings in the inventory and scene records.
     for entry in entries:
         if entry["osm_type"] == "way" and (entry["osm_id"], entry["osm_version"]) in (
-            (77894352, 1), (77894350, 2)
+            (77894352, 1), (77894350, 2), (1015962587, 1)
         ):
             entry["hidden_yard"] = True
     surfaces, walkable, frontage, surface_report = build_surfaces(root, geometry, entries)

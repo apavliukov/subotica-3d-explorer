@@ -17,8 +17,8 @@ test('P0 walk reaches the north facade twice and can back away', () => {
   // Replay four 15-second legs at 4 m/s and 60 Hz.
   // Expected endpoints in metres, rounded from the retained scene.
   for (const [direction, east, south] of [
-    [1, -22.9, -21.3], [-1, -33.4, -80.3],
-    [1, -23, -21.2], [-1, -33.4, -80.3],
+    [1, -22.9, -21.3], [-1, -33.4, -74.3],
+    [1, -23.9, -20.6], [-1, -34.3, -74.7],
   ]) {
     const step = direction * 4 / 60;
     for (let frame = 0; frame < 900; frame++) {
@@ -47,11 +47,25 @@ test('a long southward step stops short of the mapped tower storefront', () => {
 
 test('open ground and garden paths are traversable in both directions', () => {
   const paths = [
-    // Cross between the mapped pairs of bollards.
+    // Cross between the east bollards and through the clear west turn.
     [[102, 33.16], [105, 33.16]],
     [[-94, -87.83], [-91, -87.83]],
     // Blue Fountain, Штросмајерова crossing, school and eastern lawns, west yard.
-    [[-26, -73], [-54, -73], [-54, -44], [-28, -44]],
+    [[-63, -90.5], [-50.1, -72.1], [-53.5, -68], [-54, -63], [-54, -56], [-49, -49],
+      [-41, -45], [-32.2, -46.5], [-25, -36.2]],
+    [[-63, -90.5], [-50.1, -72.1], [-47, -73], [-42, -72], [-34, -70], [-28, -63],
+      [-27, -55], [-29, -49], [-32.2, -46.5], [-25, -36.2]],
+    // Tree pits sit three metres outside the lawn along Трг републике.
+    [[-54, -92.4], [-6, -78.3]],
+    [[-86, -76], [-78, -74], [-76, -64], [-75, -54]],
+    // Both arcs around Ћупови and the three branches of the northern fork.
+    [[-120.89, -55.59], [-100.98, -36.06], [-99.08, -37.3], [-96.4, -36],
+      [-95.8, -33.39], [-97.18, -31.05], [-78.74, -15.16], [-76.57, -24.83],
+      [-74.96, -42.97], [-81.86, -61.24], [-92.83, -83.38]],
+    [[-100.98, -36.06], [-102.4, -33.82], [-100.14, -30.8], [-97.18, -31.05]],
+    [[-113.02, -14.32], [-100.14, -30.8]],
+    [[-74.96, -42.97], [-72.97, -60.05], [-69.69, -97.74]],
+    [[-78.74, -15.16], [-80.12, -8.96], [-86.61, 1.12]],
     [[-75, 49], [-60, 49]],
     [[0, 41], [0, 62]],
     [[51, 32], [51, 54]],
@@ -89,8 +103,7 @@ test('the garden tree clears the planted toilet roof and the street viewpoint', 
 });
 
 test('mapped bollards stop movement at the footplate plus player clearance', () => {
-  for (const [x, z] of [[103.21, 32], [103.61, 34.33], [-93.24, -86.33],
-    [-92.5, -89.33], [-99.98, -93.13]]) {
+  for (const [x, z] of [[103.21, 32], [103.61, 34.33]]) {
     assert.ok(!outsideWalkable(x, z));
     assert.ok(hitsFurniture(x + scene.player_radius_m + 0.10, z));
     assert.ok(!hitsFurniture(x + scene.player_radius_m + 0.11, z));
@@ -132,4 +145,97 @@ test('the Jovan Nenad planter is solid and leaves a walkable circuit', () => {
     assert.ok(hitsFurniture(x + 6.2 * dx, z + 6.2 * dz));
     assert.equal(blocked(x + 7 * dx, z + 7 * dz), false);
   }
+});
+
+test('northwest lawns and basin block shortcuts while the paved circle stays open', () => {
+  for (const [x, z] of [[-54, -44], [-117, -35], [-95, -20], [-89, -50], [-20, -68], [-11, -74], [-40, -80]]) {
+    assert.ok(outsideWalkable(x, z), `lawn at ${x}, ${z}`);
+  }
+  assert.ok(hitsFurniture(-99.06, -33.94));
+  for (let i = 0; i < 64; i++) {
+    const angle = i * Math.PI / 32;
+    assert.ok(!blocked(-99.06 + 5 * Math.cos(angle), -33.94 + 5 * Math.sin(angle)));
+  }
+});
+
+test('garden details leave the paths and all four fieldwork viewpoints clear', () => {
+  const group = new Group();
+  addStreetFurniture(group, scene);
+  const positions = group.getObjectByName('Northwest garden').geometry.attributes.position;
+  for (let i = 0; i < positions.count; i += 3) {
+    const x = positions.getX(i), z = positions.getZ(i);
+    assert.ok(blocked(x, z), `detail on paving at ${x}, ${z}`);
+  }
+  for (const [x, z] of [[-109, -20], [-104, -31], [-104, -34], [-96, -36]]) {
+    assert.ok(!blocked(x, z), `blocked viewpoint at ${x}, ${z}`);
+  }
+});
+
+test('black railings follow five lawn edges and leave the basin approaches open', () => {
+  const group = new Group();
+  addStreetFurniture(group, scene);
+  const posts = group.getObjectByName('Garden rail posts');
+  const matrix = new Matrix4();
+  const positions = [];
+  for (let i = 0; i < posts.count; i++) {
+    posts.getMatrixAt(i, matrix);
+    const { x, z } = new Vector3().setFromMatrixPosition(matrix);
+    assert.ok(outsideWalkable(x, z), `post on paving at ${x}, ${z}`);
+    assert.ok(Math.hypot(x + 99.06, z + 33.94) > 7, 'open flower border');
+    positions.push([x, z]);
+  }
+  for (const [x, z] of [[-103, -14.3], [-127, -35.5], [-94, -80], [-70, -41], [-5, -76], [-23.3, -58.8], [-58.3, -58.8]]) {
+    assert.ok(positions.some(([u, v]) => Math.hypot(x - u, z - v) < 1.5),
+      `missing railing near ${x}, ${z}`);
+  }
+});
+
+test('Holy Trinity and Bíró Károly have walkable paving around solid bases', () => {
+  for (const [x, z] of [[-78.24, -63.98], [13.59, -68.21]]) {
+    assert.ok(!outsideWalkable(x, z));
+    assert.ok(hitsFurniture(x, z));
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI / 16;
+      assert.ok(!blocked(x + 2 * Math.cos(angle), z + 2 * Math.sin(angle)));
+    }
+  }
+});
+
+test('Blue Fountain seats face inward and leave both straight entrances clear', () => {
+  const group = new Group();
+  addStreetFurniture(group, scene);
+  const seats = group.getObjectByName('Square benches');
+  const matrix = new Matrix4();
+  const angle = 55 * Math.PI / 180;
+  const axis = new Vector3(Math.cos(angle), 0, Math.sin(angle));
+  const across = new Vector3(-axis.z, 0, axis.x);
+  const center = new Vector3(-40.82, 0, -58.8);
+  const pairs = new Set();
+  for (let i = 0; i < seats.count; i++) {
+    seats.getMatrixAt(i, matrix);
+    const pos = new Vector3().setFromMatrixPosition(matrix);
+    const offset = pos.clone().sub(center);
+    if (offset.length() > 20) continue;
+    assert.ok(!outsideWalkable(pos.x, pos.z));
+    const front = new Vector3(0, 0, 1).transformDirection(matrix);
+    const side = offset.dot(across);
+    if (Math.abs(offset.dot(axis)) > 17.5) {
+      assert.ok(Math.abs(side) > 4 && front.dot(across) * Math.sign(side) < -0.99);
+      pairs.add([Math.sign(offset.dot(axis)), Math.sign(side)].join(','));
+    } else {
+      assert.ok(front.dot(offset.normalize()) < -0.99);
+    }
+  }
+  assert.equal(pairs.size, 4);
+});
+
+test('the west turn has no bollards and the park-side sidewalk stays clear', () => {
+  for (const [x, z] of [[-93.24, -86.33], [-92.5, -89.33], [-99.98, -93.13]]) {
+    assert.ok(!blocked(x, z));
+  }
+  const player = { x: -115.8, z: -24.5 };
+  movePlayer(player, 27.9, 25.1, blocked);
+  assert.ok(Math.hypot(player.x + 87.9, player.z - 0.6) < 0.01);
+  assert.ok(hitsFurniture(-102.71, -21.43));
+  assert.ok(hitsFurniture(-98, -14));
 });

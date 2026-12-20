@@ -341,7 +341,7 @@ Take these steps alongside P4.5, starting with walking access. Keep the
    of 27 near the music school. Side and courtyard spacing is inferred
    from street elevations. Checked at walking height in Chrome.
 
-[P5.1](p5/README.md) adds the monument by the New Fountain. [P5.2](p5/README.md#p52--street-furniture) adds bollards and benches. Next session, start with the [northwest garden](p5/README.md#p53--northwest-garden) before returning to shopfronts.
+[P5.1](p5/README.md) adds the monument by the New Fountain. [P5.2](p5/README.md#p52--street-furniture) adds bollards and benches. [P5.3](p5/README.md#p53--northwest-garden) restores the northwest garden paths and lawns. [P5.4](p5/README.md#p54--west-streets) corrects the west streets. Continue with the [field corrections](p5/README.md#next-session).
 
 Compare the [City Hall](p3/style-0.jpg), [Korzo approach](p3/style-1.jpg)
 and [music school](p3/style-2.jpg) at matching street cameras. Left uses

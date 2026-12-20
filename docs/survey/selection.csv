@@ -1,1 +1,2 @@
 osm_type,osm_id,osm_version,snapshot_sha256,route_revision,decision,decided_on,source,reason,view_lon,view_lat
+way,1015962587,1,971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501,P5.4-west-streets,exclude,2026-12-20,personal_observation,Hotel parking behind the closed gate between refs 69 and 71,,

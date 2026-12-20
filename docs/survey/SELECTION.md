@@ -2,7 +2,7 @@
 
 The [building register](buildings.csv) retains all 97 buildings from the original inventory, including courtyard structures. Preserve all reference numbers and observations. Scene selection applies equally to surveyed and unsurveyed buildings. Join the register and [manual decisions](selection.csv) by `osm_type` and `osm_id`. Use `ref` when referring to a building on the survey map or in a review report.
 
-These rules define the planned build and review workflow. The current selection file has a header and is ready for manual decisions.
+These rules define the planned build and review workflow. The selection file records the hotel courtyard decision in P5.4.
 
 ## Initial street scene
 

@@ -1,3 +1,4 @@
+import { addNorthwestGarden, northwestObstacles, railPostGeometry } from './northwest-garden.js';
 import { addMonument, monumentObstacle } from './jovan-nenad.js';
 import { addGardens, gardenObstacles } from './city-hall-gardens.js';
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
@@ -10,10 +11,9 @@ const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb715
 const benchWidth = 1.85;
 const benchDepth = 0.66;
 const bollardRadius = 0.105;
-// OSM nodes 9481061660–61, 9481061710–11 and 9482337147.
+// Keep only the eastern pair. The west turn is clear in the field survey.
 const bollards = [
   [103.21, 32, 0], [103.61, 34.33, 0],
-  [-93.24, -86.33, 0], [-92.50, -89.33, 0], [-99.98, -93.13, 0],
 ];
 const lampRadius = 0.19;
 const treeRadius = 0.57;
@@ -24,20 +24,40 @@ function facing(x, z, towardX, towardZ) {
   return [x, z, Math.atan2(towardX - x, towardZ - z)];
 }
 
-// Fountain benches and Liberty Square trees use OSM nodes projected into the retained scene.
-// Park trees, lamp positions and orientations are estimates from the fieldwork views.
+// Align the benches to the 55° fountain axis. Each pair at an entrance
+// faces across the path. The remaining seats face the water.
+function fountainBenches() {
+  const benches = [];
+  const axis = 55 * Math.PI / 180;
+  for (const end of [-1, 1]) {
+    for (const side of [-1, 1]) {
+      const x = -40.82 + end * 18.4 * Math.cos(axis);
+      const z = -58.8 + end * 18.4 * Math.sin(axis);
+      benches.push(facing(x - side * 4.85 * Math.sin(axis), z + side * 4.85 * Math.cos(axis), x, z));
+    }
+    for (const degrees of [46, 72, 98, 124]) {
+      const angle = axis + degrees * Math.PI / 180;
+      benches.push(facing(-40.82 + end * 16.65 * Math.cos(angle),
+        -58.8 + end * 16.65 * Math.sin(angle), -40.82, -58.8));
+    }
+  }
+  return benches;
+}
+
 const squares = [
   {
     benches: [
+      facing(-93.25, -32.1, -99.06, -33.94), facing(-101.6, -39.5, -99.06, -33.94),
       // The northwest row faces southeast, perpendicular to the line of seats.
       [-84.42, -83.17, 0.60], [-80.28, -86.34, 0.60], [-76.26, -88.80, 0.60],
-      ...[
-        [-45.68, -45.54], [-51.80, -51.35], [-54.94, -58.38], [-55.60, -66.16], [-50.57, -77.48], [-41.92, -75.66],
-        [-29.32, -68.37], [-24.53, -54.23], [-26.32, -47.27],
-      ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
+      ...fountainBenches(),
     ],
-    lamps: [[-53, -67, 0.55], [-32, -54, 0.55], [-43, -74, 0.55]],
-    trees: [[-61, -58, 2], [-53, -82, 4], [-26, -76, 5]],
+    lamps: [[-105, -19, 0], [-106, -40, 0], [-56.1, -64.8, 0.55], [-25.5, -52.8, 0.55], [-43, -75, 0.55]],
+    trees: [[-118, -37, 3], [-92, -18, 2], [-88, -60, 1],
+      [-93, -42, 2], [-85, -38, 4], [-96, -55, 5], [-64, -62, 3],
+      [-112, -42, 2], [-98, -14, 5],
+      // Трг републике tree pits sit on paving, 3 m outside the lawn.
+      ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i])],
     park: true,
   },
   {
@@ -201,6 +221,8 @@ function addInstances(scene, name, placements, geometry) {
 export function addStreetFurniture(scene, data) {
   if (data.source_sha256 !== snapshot) return;
   addGardens(scene);
+  const posts = addNorthwestGarden(scene, data);
+  if (posts.length) addInstances(scene, 'Garden rail posts', posts, railPostGeometry());
   addMonument(scene);
   const terrace = cafeTerrace(data);
   for (const covered of [false, true]) {
@@ -228,7 +250,7 @@ export function createFurnitureCollisionCheck(data) {
     ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
   ]);
   for (const [x, z] of bollards) supports.push([x, z, (radius + bollardRadius) ** 2]);
-  supports.push(monumentObstacle(radius), ...gardenObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
+  supports.push(monumentObstacle(radius), ...gardenObstacles(radius), ...northwestObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
   const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
     [x, z, Math.cos(angle), Math.sin(angle)]));
   return (x, z) => supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||

@@ -43,7 +43,8 @@ the build.
   and rule for each height. City Hall's parent has no height of its own.
 - The [surface import](../scripts/osm_surfaces.py) buffers road centerlines,
   clips surfaces to the square and resolves overlaps with mapped plazas and
-  buildings. It subtracts visible buildings and fountains from the square, reserves clearance
+  buildings. It subtracts visible buildings, fountains and the [northwest garden](p5/README.md#p53--northwest-garden)
+  lawns from the square, reserves clearance
   for the 0.3 m player radius and keeps the component reachable from spawn.
 
 `make import` writes `scene.json`, `quality-report.json` and `overhead.svg`

@@ -100,7 +100,7 @@ export function applyFinishes(geometry) {
 
 const surfaceColors = {
   plaza: { default: '#b6aa94', stone: '#b6b0a4', asphalt: '#9b9384', unpaved: '#bca477' },
-  path: { default: '#b8aa93', stone: '#b6b0a4', asphalt: '#999386', unpaved: '#b6a27d' },
+  path: { crossing: '#f5f4e9', yellow: '#e2bd58', default: '#b8aa93', stone: '#b6b0a4', asphalt: '#999386', unpaved: '#b6a27d' },
   cycleway: { default: '#84474e' },
   grass: { default: '#95ac60' },
   road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },

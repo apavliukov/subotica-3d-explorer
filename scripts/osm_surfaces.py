@@ -106,6 +106,112 @@ def garden_lawns(square, layers):
     return set_precision(garden.union(yard).buffer(-0.55).buffer(0.55, quad_segs=4), GRID)
 
 
+def west_streets(square, ways):
+    """Field corrections in local east/south metres, independent of the survey mask."""
+    mapped = {key: area for key, _, area, _ in ways}
+
+    # Follow Димитрија Туцовића around the corner toward the yellow
+    # frontage. The pedestrian square has no third motor arm.
+    bend = LineString([(-134.64, -160), (-99.4, -94.7), (-97.95, -91.5),
+                       (-97.55, -89.3), (-97.86, -87.1), (-98.9, -85.05),
+                       (-100.5, -83.3), (-131.2, -52.4), (-137.94, -41.38),
+                       (-141.87, -37.83), (-146.25, -35.22), (-150.97, -33.22)])
+    # A separate street ends level with the end of ref 35 opposite ref 63.
+    hotel = LineString([(-59.2, -113.9), (-46.6, -127.1), (-11.47, -163.97)])
+    # Four estimated 3 m lanes past Жетелац. Taper to the mapped
+    # carriageway beyond the music school.
+    avenue = LineString([(-131.69, -21.66), (-126.7, -19.8), (-122.6, -16.95),
+                         (-87.57, 14.54), (-78.71, 22.68), (-70.09, 30.59),
+                         (-42.44, 63.55), (-37.31, 69.67)])
+    taper = Polygon([(-41.91, 73.52), (-32.71, 65.82), (-23.5, 83.68), (-28.39, 87.16)])
+    roads = union_all([bend.buffer(3.3), hotel.buffer(3.1, cap_style="flat"),
+                       avenue.buffer(6, cap_style="flat"), taper,
+                       *[mapped[f"way/{i}"] for i in (652826622, 75682156, 652826620, 1430702616)]])
+
+    # Join the crossing to way 1028186308 on the park side of the road.
+    # The far end shares its centre with the next cycleway by the school.
+    cycle = LineString([(-144.03, -47.03), (-137.94, -41.38), (-123.4, -28.1),
+                        (-117.25, -22.95), (-89.2, 2.3), (-85.6, 4.9),
+                        (-81.98, 6.54), (-76.32, 7.42), (-65.63, 12.48),
+                        (-64.46, 13.05), (-31.69, 55.27), (-29.78, 57.74),
+                        (-26.66, 61.9), (-18.37, 73.5)])
+    # Carry both school-side tracks across intersecting footways. Only
+    # the park-side route continues past the reaper toward the yellow house.
+    opposite = mapped["way/1028186304"].intersection(box(-150, 26, 150, 150))
+    track = union_all([cycle.buffer(1.25), mapped["way/1028186306"], opposite])
+    sidewalk = union_all([bend.buffer(11), hotel.buffer(11), avenue.buffer(12),
+                          cycle.buffer(4), Polygon([(-110, -87), (-66, -125),
+                                                    (-46, -103), (-67, -86), (-79, -76)]),
+                          Polygon([(-131, -23), (-133, -31), (-146, -41), (-150, -28)]),
+                          Polygon([(-79, -50), (-65, -60), (-66, 9), (-84, 5)]),
+                          Polygon([(-80, 9), (-57, 5), (-25, 51), (-42, 60)]),
+                          mapped["way/738622852"]])
+    # The crosswalk spans the approach between the bank and the corner shops.
+    stripes = []
+    for i in range(-4, 5):
+        x, z = -100.55 + i * 0.72, -96.82 - i * 0.39
+        stripes.append(LineString([(x - 0.88, z - 1.63), (x + 0.88, z + 1.63)])
+                       .buffer(0.21, cap_style="flat"))
+
+    def layer(kind, material, ids, area):
+        sources = [f"way/{i}" for i in ids]
+        if not mapped.keys() >= set(sources):
+            raise ValueError(f"Review west street references: {sources}")
+        return kind, material, sources, set_precision(area, GRID).intersection(square)
+
+    return [
+        layer("path", "crossing", [], union_all(stripes)),
+        layer("cycleway", "asphalt", [875457899, 1028186308, 1028186306, 1028186304], track),
+        layer("road", "asphalt", [75683518, 953832743, 75682138, 1087959169,
+                                 652826622, 75682156, 652826620, 1430702616], roads),
+    ], layer("path", "stone", [], sidewalk), cycle.buffer(2.6)
+
+
+def northwest_garden(ways, cycle_clearance):
+    # December 20 frames 139–142. The plaza polygon spans the fork, so
+    # recover the paths from their centreline strips before drawing the plaza.
+    boundary = Polygon([(-135, -41), (-83, -92), (-69.69, -97.74),
+                        (-72.97, -60.05), (-74.96, -42.97), (-76.57, -24.83),
+                        (-78.74, -15.16), (-80.12, -8.96), (-86.61, 1.12),
+                        (-96, -3), (-113.02, -14.32), (-132, -33)])
+    ids = ("1036995808", "1036995809", "1423397582", "1563753741",
+           "1563753742", "1563753743", "1563821192", "1028371885")
+    keys = {f"way/{i}" for i in ids}
+    paths = {key: area for key, _, area, _ in ways if key in keys}
+    if len(paths) != len(ids):
+        raise ValueError("Review northwest garden paths against the snapshot")
+    circle = Point(-99.06, -33.94).buffer(6.8, quad_segs=16)
+    paving = union_all(list(paths.values())).buffer(0.65).union(circle)
+    # The field survey places Holy Trinity in a paved triangle. Keep the
+    # plots west of the fork, including the two marble busts.
+    anchors = [Point(-102.71, -21.43), Point(-83.46, -48.06), Point(-117, -35)]
+    plots = [plot for plot in get_parts(boundary.difference(paving))
+             if any(plot.contains(anchor) for anchor in anchors)]
+    if len(plots) != len(anchors):
+        raise ValueError("Review the three lawns around Ћупови")
+    west = union_all(plots).difference(cycle_clearance).buffer(-1).buffer(1, quad_segs=5)
+
+    # Blue Fountain. The northeast edge parallels the houses on Трг републике.
+    # Stop at the perpendicular from the joint between refs 11 and 5.
+    park = Polygon([(-71.37, -17.6), (-70.6, -12.9), (-67, -4.7),
+                    (-13.65, -43.7), (-4.7, -76.38), (-57.23, -91.83),
+                    (-64, -90.2), (-69.1, -78.9), (-71.3, -65),
+                    (-69.5, -41.1)])
+    court = Point(-40.82, -58.8).buffer(17.5, quad_segs=24)
+    entrances = LineString([(-67, -96.2), (-21, -30.49)]).buffer(5.5, cap_style="flat")
+    fountain_lawns = park.difference(court.union(entrances))
+    lawns = set_precision(west.union(fountain_lawns), GRID)
+    border = lawns.buffer(0.19).difference(lawns)
+    # Pave the tree row and the strip between the trunks and the fence.
+    promenade = Polygon([(-57.23, -91.83), (-4.7, -76.38), (0, -89.68), (-53, -104)])
+    # Leave open paving at the east end around Bíró Károly.
+    square = Polygon([(-13.65, -43.7), (-4.7, -76.38), (0, -89.68),
+                      (14.56, -85.18), (16.22, -65.07)])
+    stone = union_all([boundary, circle, park, promenade, square, court, entrances])
+    return [("grass", "grass", [], lawns), ("path", "yellow", [], border),
+            ("path", "stone", sorted(paths), set_precision(stone, GRID))]
+
+
 def connected_area(ground):
     clearance = set_precision(ground.buffer(-PLAYER_RADIUS - 2 * GRID, quad_segs=6), GRID)
     connected = next((piece for piece in get_parts(clearance) if piece.contains(Point(SPAWN))), None)
@@ -212,6 +318,9 @@ def build_surfaces(root, geometry, buildings):
                 area = union_all([area for _, area in sources], grid_size=GRID)
                 layers.append((role, material, sorted(key for key, _ in sources), area))
     layers.append(("grass", "grass", [], garden_lawns(square, layers)))
+    traffic, pavement, cycle_clearance = west_streets(square, ways)
+    garden = northwest_garden(ways, cycle_clearance)
+    layers[2:2] = [*traffic, *garden, pavement]
     surfaces = partition_surfaces(layers)
 
     # Keep the street mask for window placement independent of free movement.
@@ -219,7 +328,8 @@ def build_surfaces(root, geometry, buildings):
     frontage = connected_area(streets.difference(obstacles).intersection(square))
     visible = union_all([shape(entry["geometry"]) for entry in buildings
                          if entry["selected"] and not entry.get("hidden_yard")], grid_size=GRID)
-    connected = connected_area(square.difference(visible.union(water)))
+    lawns = garden[0][3]
+    connected = connected_area(square.difference(visible.union(water).union(lawns)))
 
     # Re-read the final coordinates without the overlay precision model to detect
     # sub-centimetre overlaps in the actual browser meshes.

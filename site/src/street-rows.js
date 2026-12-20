@@ -90,8 +90,6 @@ const rows = new Map([
     start: 5, street: [[-50.72,-133.44],[-26.2,-155.71]] }],
   [77765206, { counts: [2,5,1,1], version: 4, floors: 2, color: '#eadbc3', base: '#f4f1e9', portal: 6,
     start: 10, street: [[-9.04,-155.11],[-13.24,-150.95],[-25.56,-137.58],[-27.85,-135.12],[-29.43,-133.41]] }],
-  [1015962587, { counts: [7,3], roofEnd: 1, version: 1, floors: 3, color: '#ddbe91',
-    start: 2, street: [[-89.11,-156.32],[-71.59,-135.53],[-63.18,-142.42]] }],
   [77765207, { version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, bays: 2, modern: true,
     start: 11, street: [[15.02,-134.49],[10.69,-138.16]] }],
   [77765212, { counts: [1,3], version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, modern: true,
@@ -340,12 +338,25 @@ export function streetRow(building) {
   return { geometry: reliefGeometry(faces), wallHeight: top, lift, palette: ['#786258',spec.color] };
 }
 
-// Frame 111 and frames 116–117. Both endpoints must match the snapshot.
+// The hotel parking entrance has two closed iron leaves with open bars.
+function hotelGate(w, rect) {
+  const iron = '#222326';
+  for (const x of [0, w / 2 - 0.065, w - 0.13]) rect(x, 0, 0.13, 2.48, iron, 0.06);
+  for (const y of [0.12, 0.55, 1.97, 2.25]) rect(0, y, w, 0.075, iron, 0.04);
+  for (let i = 1; i < 24; i++) {
+    if (i === 12) continue;
+    const x = w * i / 24;
+    rect(x - 0.018, 0.14, 0.036, 2.24, iron, 0.02);
+    rect(x - 0.032, 2.36, 0.064, 0.065, iron, 0.03);
+  }
+}
+
+// Both endpoints of each barrier must match the snapshot.
 export function courtyardGates(data) {
   const present = new Set(data.buildings.map(match));
   const faces = [], obstacles = [];
   function barrier(a,b,draw,height,color) {
-    faces.push([a,b,draw],[b,a,(w,rect,poly) => {
+    faces.push([a,b,draw],[b,a,draw === hotelGate ? hotelGate : (w,rect,poly) => {
       rect(0,0,w,height,color,0.02);
       if (draw === gardenGate) poly(arch(w-1.38,2.87,2.26,3,0.72),mint,0.04);
     }]);
@@ -355,6 +366,13 @@ export function courtyardGates(data) {
       const t = Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
       return (x-a[0]-dx*t)**2 + (z-a[1]-dz*t)**2 <= radius**2;
     });
+  }
+  const hotel = data.buildings.find(b => b.osm_type === 'way' && b.osm_id === 77685163 &&
+    b.osm_version === 1 && b.geometry.type === 'Polygon');
+  const anchor = hotel?.geometry.coordinates[0][2];
+  const shop = rows.get(77685235);
+  if (anchor?.[0] === -53.27 && anchor[1] === -130.77 && present.has(shop)) {
+    barrier(anchor, shop.street[0], hotelGate);
   }
   const house = rows.get(77810070), neighbour = rows.get(77810092);
   if (present.has(house) && present.has(neighbour)) {

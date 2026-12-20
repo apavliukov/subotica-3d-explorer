@@ -34,8 +34,8 @@ point at a height of 3.9 m.
 The [retained OSM snapshot](../survey/README.md) places five bollards inside
 the walk (nodes 9481061660, 9481061661, 9481061710, 9481061711 and 9482337147).
 Frame 055 informed the dark posts, twin white bands and bolted plates.
-The 0.905 m height and 0.105 m plate radius are estimates. The walking tests
-cross both pairs in each direction and check clearance at each base.
+The 0.905 m height and 0.105 m plate radius are estimates. The original P5.2 tests
+crossed both pairs. The west turn was revised in P5.4.
 
 Three benches form a northwest row (nodes 11799600573–575). Two more face
 the Blue Fountain (9480986196 and 9480986209). Orientations are estimates.
@@ -50,28 +50,110 @@ Chrome views from 1.65 m above the paving, looking toward a height of 0.7 m.
 
 ## P5.3 — Northwest garden
 
-**Planned for the next session.** Stay inside the current 300 × 300 m scene.
-Use the [December 20 camera directions](../p3/PHOTO_ROUTE.md) and local
-`build/fieldwork/city-hall-review/2026-12-20/garden-reference.png`.
-The camera coordinates repeat for 140–142. Locate features from the paths
-and sightlines rather than placing them all at the camera.
+The December 18 snapshot places Ћупови at (−99.06, −33.94) m.
+Ways 1036995808 and 1036995809 curve around the basin. Way 1423397582
+approaches from the southwest. Way 1563753743 branches off the northbound
+path inside a mapped plaza. The import gives those paths priority over the
+plaza and leaves the existing row of three benches on paving.
 
-1. Trace the original path junctions and lawn edges between City Hall and
-   Трг републике. Check footways 1036995808, 1036995809, 1423397582 and
-   1563753743 against the December 18 snapshot and the supplied map.
-   Keep the diagonal paths, circular paved area and access to the Blue Fountain.
-2. Use grey paving tiles with a narrow yellow border following the curves.
-   Keep walking on the paths and paved areas. Exclude lawns and beds from
-   movement and keep the minimap consistent. Test every turn in both directions.
-3. Place the small sculptural basin on the circular area near Ћупови
-   using 140. Keep it separate from the Blue Fountain under the winter
-   cover in 142. Check the view from Жетелац toward City Hall in 139
-   and toward ref 64 across the curved flower bed in 141.
-4. Add low iron edging, shrub groups, flowers, lamps and benches. Check
-   existing furniture before adding more. Include simplified monuments
-   along the paths, starting with Жетелац. Verify the map positions of
-   Биста Дежеа Јакаба, Споменик Светог Тројства and Споменик Шри Чинмоју.
-   Leave the path clear around each base.
-5. Compare the four pedestrian views with 139–142 and check the overhead
-   plan, collisions, route tests and rendering cost. Frames 103–104 show
-   a different area near the theatre and the south garden.
+The 6.8 m paved radius, 1.96 m basin radius, 0.19 m yellow band and
+0.65 m widening on either side of the path strips are visual estimates.
+The east side follows the field correction below. The same lawn
+polygons appear on the minimap and constrain the walking area. The street
+frontage mask used for window placement stays independent.
+
+### December 20 camera review
+
+The [field notes](../p3/PHOTO_ROUTE.md) give directions for 139–142.
+The repeated GPS fix for 140–142 cannot distinguish these views. The
+camera positions below are estimates in local east and south metres.
+
+| Frame | Camera | Comparison |
+| --- | --- | --- |
+| [139](garden-139.jpg) | −109, −20 | Жетелац stands inside the rail with City Hall behind it. The trees are sparser than in the photograph. |
+| [140](garden-140.jpg) | −104, −31 | The small basin has a segmented rim and simplified vessels. The paving uses the existing grey slab material. |
+| [141](garden-141.jpg) | −104, −34 | The flower border curves across the foreground toward ref 64. The planting is approximate. |
+| [142](garden-142.jpg) | −96, −36 | A hedge separates the circle from the distant Blue Fountain. The walk keeps the fountain uncovered throughout the year. |
+
+The snapshot also locates Биста Дежеа Јакаба, Биста Марцела Комора,
+Споменик Светог Тројства and Споменик Шри Чинмоју. Their silhouettes,
+heights and orientations are estimates. The two benches beside the basin,
+trees and lamps are placed by eye.
+
+### Lawn railings
+
+Frame 139 shows dark iron posts on square stone feet with two horizontal
+rails. Frames 141 and 142 show railings beyond the planting and open
+edges around the circle. The [close view](garden-rail.jpg) shows the
+estimated 0.52 m posts and 1.45 m spacing. Three partial runs follow the western lawns. Both lawns flanking the Blue Fountain have continuous railings. Endpoints and continuation behind vegetation are estimates.
+
+The garden detail mesh contains 13,408 triangles including the rails.
+The 414 posts share one instanced mesh of 90 triangles per post. Chrome used software WebGL
+for these images. Hardware frame times remain unmeasured for this revision.
+The walk tests cover both directions at the junctions, the paved circuit,
+lawn shortcuts, camera clearance and the P0 controls with the revised return stops.
+
+
+### Blue Fountain field correction
+
+[![Garden plan looking down with north up](park-plan.jpg)](park-plan.jpg)
+
+The December 20 field correction takes precedence over the background
+map in the walk. The retained OSM snapshot and building survey are unchanged.
+
+- The [Holy Trinity triangle](park-trinity.jpg) is paved up to the base.
+  The [two marble busts](park-busts.jpg) on the adjacent lawn are at the
+  mapped positions of Биста Дежеа Јакаба and Биста Марцела Комора.
+- [The trees](park-row.jpg) follow the frontage on paving about 3 m
+  outside the fence. The lawn ends approximately opposite the joint
+  between refs 11 and 5. The OSM node named Bíró Károly at (13.59, −68.21)
+  is represented by a provisional standing figure on the open paving.
+- Straight approaches from [Трг републике](park-north.jpg) and
+  [City Hall](park-south.jpg) meet the circular paving without flared
+  corners. Each entrance has a facing pair of benches. Eight seats
+  around the perimeter face the water. The 17.5 m radius, 11 m approach
+  width, tree spacing and seat positions are estimates.
+
+## P5.4 — West streets
+
+The December 20 walk review places ref 79 behind the [hotel gate](westwalk-gate.jpg)
+between 69 and 71. The walk and minimap hide that building. Its original
+survey record remains in the 78 selected parents. The black gate closes
+the driveway. The [hotel street](westwalk-hotel.jpg) ends on the line
+between 35 and 63, with paving beyond it.
+
+[North plan](westwalk-north.jpg) · [Crosswalk](westwalk-turn.jpg) ·
+[Yellow frontage](westwalk-yellow.jpg) · [Avenue plan](westwalk-avenue.jpg)
+
+The motor road turns from Димитрија Туцовића along the yellow frontage.
+The three bollards in the turn have been removed. The crossing is an
+illustrative addition. The [park track](westwalk-track.jpg) follows the
+reduced lawn past Жетелац to the [music school](westwalk-school.jpg).
+The import reserves 1.35 m between the 2.5 m track and the lawn before
+rounding the corners. The 12 m carriageway allows for two estimated 3 m
+lanes in each direction. Planting and statue positions are unchanged.
+The local corrections take priority over overlapping OSM strips during
+partitioning. The original street frontage mask still drives window selection.
+
+## Next session
+
+The user paused before the following changes. Coordinate with the ongoing
+P6 interface work. Reference images are local under
+`build/fieldwork/dec20-followup/`.
+
+1. Compare `theatre.png` with the six-column portico in `site/src/theatre.js`.
+   Project it forward. Join the lower two-storey right wing directly to it,
+   with a short front parallel to the columns before turning the corner.
+   Remove the empty connecting strip. Check oblique views and collisions.
+2. Use `fountain.png` to identify the grey block visible above the shops.
+   Add rear windows. Verify height before changing it.
+3. Check City Hall frames 002, 005–007 and 010. Add missing windows on the
+   north facade returns, curved corners, tower sides and central projections
+   at both ends. Show one trial of continuous pale vertical surrounds across
+   the two upper storeys and **wait for user approval before repeating it**.
+   Replace the dark central gable detail with the city arms. Check the
+   existing `site/src/assets/subotica-coat-of-arms.webp` against frame 002.
+4. Remove the pale strip parallel to the north facade. Extend the lawn as a
+   triangle along the facade line to the northward projection of the current
+   lawn tip by the tree row. Recheck the fence, paving and collision mask.
+   Discuss major redesigns with the user before implementing them.

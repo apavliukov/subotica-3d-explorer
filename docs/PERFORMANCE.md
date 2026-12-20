@@ -461,3 +461,11 @@ scene or changing material quality. The tests identify a presentation
 bottleneck on this machine. They do not identify which system component
 caused the five-second pattern. Raw CDP traces and controls remain local
 under `build/p4-trace/`.
+
+### P5.3 Blue Fountain route change
+
+The north lawn now stops the return leg of the 170° walk. The same
+controls still reach City Hall twice. At 60 Hz the two reverse legs end
+near (−33.4, −74.3) and (−34.3, −74.7) m. Earlier measurements include
+a longer walk through what is now fenced grass. Record this difference
+when comparing hardware runs across P5.3.
