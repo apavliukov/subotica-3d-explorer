@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { korzoRoof } from '../src/korzo-roof.js';
+import { korzoCorner } from '../src/korzo-roof.js';
 
 const corner = scene.buildings.find(b => b.osm_type === 'way' && b.osm_id === 77810122);
 
@@ -11,18 +11,18 @@ test('Korzo roof requires the reviewed footprint and estimated eaves', () => {
   for (const change of [{ geometry }, { osm_version: 9 }, { osm_type: 'relation' },
     { osm_id: 77810123 }, { height_m: { value: 13.2, origin: 'observed' } },
     { height_m: { value: 14, origin: 'estimated' } }]) {
-    assert.equal(korzoRoof({ ...corner, ...change }), null);
+    assert.equal(korzoCorner({ ...corner, ...change }), null);
   }
 });
 
 test('two upward-facing caps flank the turn without changing the survey', () => {
   const before = structuredClone(corner);
-  const { position, normal } = korzoRoof(corner).attributes;
+  const { position, normal } = korzoCorner(corner).geometry.attributes;
   assert.deepEqual(corner, before);
   const peaks = new Set();
   for (let i = 0; i < position.count; i++) {
     const y = position.getY(i);
-    assert.ok(y >= 13.199 && y <= 17);
+    assert.ok(y >= 0 && y <= 17);
     if (y !== 17) continue;
     assert.ok(normal.getY(i) > 0);
     const x = position.getX(i), z = position.getZ(i);
@@ -32,4 +32,19 @@ test('two upward-facing caps flank the turn without changing the survey', () => 
     peaks.add(peak);
   }
   assert.equal(peaks.size, 2);
+});
+
+test('shop glazing stays behind the collision margin and three balconies project over Korzo', () => {
+  const { position } = korzoCorner(corner).geometry.attributes;
+  const length = Math.hypot(26.6, 4.42);
+  const bays = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) - 74.5, z = position.getZ(i) + 71.01;
+    const u = (26.6 * x - 4.42 * z) / length;
+    const depth = (4.42 * x + 26.6 * z) / length;
+    if (u < 0 || u >= length) continue;
+    if (position.getY(i) < 3) assert.ok(depth < scene.player_radius_m);
+    if (depth > 0.8 && position.getY(i) < 11) bays.add(Math.floor(6 * u / length));
+  }
+  assert.deepEqual([...bays], [0, 2, 4]);
 });

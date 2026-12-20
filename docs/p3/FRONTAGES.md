@@ -109,9 +109,8 @@ footprint and collision checks are unchanged.
 
 The cap centres (east, south) are (70, −77.9) and (74.7, −72.5), about
 7.2 m apart. The 16 m ridge, 17 m tips and simplified crest are visual
-estimates. The rear slopes are inferred. The square-side dormers, corner
-windows and balcony remain open. The generic wall still has four window
-rows while 072 shows shops, two upper rows and the attic.
+estimates. The rear slopes are inferred. The original roof comparison
+used generic windows. See the later street review below.
 
 Chrome at 800 × 500, eye height 1.65 m. Both positions passed the collision
 check. Aim from (55, −54) at (74, 9, −74) and from (94, −60) at (78, 9, −74).
@@ -204,3 +203,13 @@ rear roof profile is unresolved.
 [Street comparisons](golden-lamb.jpg) from (144, −70) and (131, −67)
 in Chrome with SwiftShader show 1,127 additional triangles and 11 draw
 calls in both versions. Both camera positions cleared collisions.
+
+### Ref 13 · shopfronts and corner
+
+[Street comparison](ref-13.jpg) from (87, −59) and (55, −54). Frames
+071–072 and 081 show shop glazing, a glazed mezzanine, two upper rows,
+three projecting balconies on Корзо and a balustrade around the corner.
+The square wing repeats the rhythm by approximation. Trees obscure its
+shop divisions and the exact spacing of the dormers. Fascia colors stand
+in for signs. The survey and walking boundary are unchanged. Both views
+add 1,500 triangles with no extra draw calls in Chrome with SwiftShader.

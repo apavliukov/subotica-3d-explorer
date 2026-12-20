@@ -1,3 +1,4 @@
+import { shoppingWing, turn } from './korzo-shops.js';
 import { arch, reliefGeometry } from './facade-relief.js';
 
 // Way 77810122 v8. Frames 070, 072 and 081 constrain the street silhouette.
@@ -51,7 +52,7 @@ function gable(center, width, shoulder, peak, depth, polygon) {
 }
 
 function dormers(length, rectangle, polygon) {
-  for (const center of [7, 15, 23]) {
+  for (const center of [length - 20, length - 12, length - 4]) {
     gable(center, 2.6, 15.1, 15.45, 3, polygon);
     rectangle(center - 0.8, eaves, 1.6, 1.55, '#444145', 0.03);
     rectangle(center - 0.05, eaves, 0.1, 1.55, stone, 0.05);
@@ -78,7 +79,7 @@ function roof(_, rectangle, polygon) {
   tower(74.7, -72.5, polygon);
 }
 
-export function korzoRoof(building) {
+export function korzoCorner(building) {
   if (building.osm_type !== 'way' || building.osm_id !== 77810122 ||
       building.osm_version !== 8 || building.height_m.origin !== 'estimated' ||
       building.height_m.value !== eaves || building.geometry.type !== 'Polygon' ||
@@ -87,9 +88,14 @@ export function korzoRoof(building) {
   if (ring.length !== outline.length ||
       outline.some(([x, z], i) => x !== ring[i][0] || z !== ring[i][1])) return null;
   // Identity frame for the two wings and the rounded turn.
-  return reliefGeometry([
+  const geometry = reliefGeometry([
     [[0, 0], [1, 0], roof],
     [outline[2], outline[4], crest],
     [outline[5], outline[6], dormers],
+    [outline[0], outline[1], dormers],
+    [outline[0], outline[1], shoppingWing(false)],
+    ...[1, 2, 3, 4].map(i => [outline[i], outline[i + 1], turn]),
+    [outline[5], outline[6], shoppingWing(true)],
   ]);
+  return { geometry, palette: [tile, stone] };
 }

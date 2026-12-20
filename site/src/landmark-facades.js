@@ -1,3 +1,4 @@
+import { korzoCorner } from './korzo-roof.js';
 import { goldenLambFacade } from './golden-lamb.js';
 import { hausbrandtFacade } from './hausbrandt.js';
 import { vojnichFacade } from './vojnich.js';
@@ -106,6 +107,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 77810122) return korzoCorner(building);
   if (building.osm_id === 77810099) return goldenLambFacade(building);
   if (building.osm_id === 77765210) return hausbrandtFacade(building);
   if (building.osm_type === 'relation') return vojnichFacade(building);
