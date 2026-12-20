@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferGeometry, Color, DataUtils, Float32BufferAttribute, Scene, Vector3 } from 'three';
 import { addDaylight } from '../src/daylight.js';
-import { applyFinishes, facadeMaterial, masonry } from '../src/materials.js';
+import { applyFinishes, createSurfaceMaterials, facadeMaterial, masonry } from '../src/materials.js';
 
 test('the sun covers the study square and tower with one cached shadow pass', () => {
   const scene = new Scene();
@@ -43,4 +43,26 @@ test('batched finishes distinguish glass, metal and tile without changing roof U
   assert.ok(glass.roughness < tile.roughness && tile.roughness < stone.roughness);
   assert.ok(stone.roughness < plaster.roughness);
   assert.ok(copper.metalness > glass.metalness);
+});
+
+test('stone paving shares aligned finishes and wraps its staggered joints', () => {
+  const surface = createSurfaceMaterials();
+  const stone = kind => surface({ kind, material: 'stone' });
+  assert.equal(stone('path'), stone('plaza'));
+  for (const [kind, width, length] of [['plaza', 0.4, 0.3], ['road', 0.2, 0.16]]) {
+    const { map, bumpMap, roughnessMap } = stone(kind);
+    assert.equal(bumpMap, roughnessMap);
+    assert.deepEqual(map.repeat.toArray(), [1 / (8 * width), 1 / (8 * length)]);
+    assert.deepEqual(map.repeat, bumpMap.repeat);
+    assert.equal(map.rotation, bumpMap.rotation);
+    const { data, width: size } = bumpMap.image;
+    const height = (x, y) => data[4 * (y * size + x)];
+    const half = size / 16;
+    for (const x of [0, size - 1]) {
+      assert.ok(height(x, half) < 100 && height(x, 3 * half) > 200);
+    }
+    for (const y of [0, size - 1]) assert.ok(height(half, y) < 100);
+    assert.ok(data[1] > data[4 * (half * size + half) + 1]);
+    assert.ok(map.image.data.every(channel => channel >= 110));
+  }
 });

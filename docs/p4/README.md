@@ -41,3 +41,22 @@ anchors the base without an obvious second outline. Check for halos in
 motion on hardware before enabling GTAO by default. The overhead view
 always renders directly. The main JavaScript bundle is 187.73 kB gzip.
 The optional pass adds 9.98 kB gzip and requires floating-point render targets.
+
+## P4.5 stone paving
+
+| Before | With grain, relief and variable roughness |
+| --- | --- |
+| ![Original plaza slabs](slabs-before.jpg) | ![Plaza slabs in daylight](slabs.jpg) |
+| ![Original road pavers](road-before.jpg) | ![Road pavers crossing a shadow](road.jpg) |
+
+Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
+The cameras at (-78, 1.65, -61) and (-59, 1.65, -140) look at ground
+level one metre east and two metres south of each position.
+
+Slabs remain 40 × 30 cm and interlocking pavers 20 × 16 cm, estimated
+from frames 054 and 075. Color variation now repeats every eight courses.
+The joints stay aligned across texture boundaries in both views.
+Height and roughness share a linear texture. The two patterns together
+use about 5.3 MiB of RGBA8 textures including mipmaps. The main bundle
+grew from 187.96 to 188.07 kB gzip with no additional downloads.
+Check distant repetition and frame times on the Intel UHD 620 walk.

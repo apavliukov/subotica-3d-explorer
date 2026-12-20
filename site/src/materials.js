@@ -125,9 +125,13 @@ function grassTexture() {
       pixels.set([shade + 12 * random(), shade, shade - 24 * random(), 255], 4 * (y * size + x));
     }
   }
+  return repeatingTexture(pixels, size, 4, 4);
+}
+
+function repeatingTexture(pixels, size, width, length) {
   const map = new DataTexture(pixels, size, size);
   map.wrapS = map.wrapT = RepeatWrapping;
-  map.repeat.set(0.25, 0.25);
+  map.repeat.set(1 / width, 1 / length);
   map.generateMipmaps = true;
   map.minFilter = LinearMipmapLinearFilter;
   map.magFilter = LinearFilter;
@@ -136,45 +140,40 @@ function grassTexture() {
   return map;
 }
 
-function pavingTexture(interlocking) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#f5f3f0';
-  context.fillRect(0, 0, 128, 128);
-  context.strokeStyle = '#b7b4af';
-  context.lineWidth = interlocking ? 2 : 1.8;
-  context.beginPath();
-
-  for (const y of [0, 64, 128]) {
-    context.moveTo(-16, y);
-    if (interlocking) {
-      for (let x = -16; x <= 128; x += 32) {
-        context.lineTo(x + 8, y);
-        context.lineTo(x + 12, y - 6);
-        context.lineTo(x + 24, y - 6);
-        context.lineTo(x + 28, y);
-      }
+function pavingMaterial(color, interlocking) {
+  // Eight staggered courses. Stone dimensions estimated from frames 054 and 075.
+  const [width, length] = interlocking ? [0.20, 0.16] : [0.40, 0.30];
+  const count = 8, size = 512;
+  const albedo = new Uint8Array(size * size * 4);
+  const relief = new Uint8Array(albedo.length);
+  let seed = 37;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const tones = Array.from({ length: count ** 2 }, random);
+  for (let x = 0; x < size; x++) {
+    const u = (x + 0.5) * count / size;
+    // Two trapezoidal teeth per paver, continuous across the tile boundary.
+    const phase = Math.abs((u * 2) % 1 - 0.5);
+    const offset = interlocking ? 0.094 * Math.min(1, Math.max(0, (0.3125 - phase) * 8)) : 0;
+    for (let y = 0; y < size; y++) {
+      const v = (y + 0.5) * count / size + offset;
+      const row = Math.floor(v) % count;
+      const col = u + (row % 2) / 2;
+      const tone = tones[row * count + Math.floor(col) % count];
+      const dx = Math.abs(col - Math.round(col)) * width;
+      const dy = Math.abs(v - Math.round(v)) * length;
+      const face = Math.min(1, Math.min(dx, dy) / 0.009);
+      const grain = random() - 0.5;
+      const shade = 120 + face * (85 + 34 * tone + 22 * grain);
+      const i = 4 * (y * size + x);
+      albedo.set([shade + 4, shade, shade - 6, 255], i);
+      // Red stores height and green stores roughness. Mortar is matte.
+      relief.set([face * (236 + 32 * grain), 250 - face * (37 + 46 * tone), 0, 255], i);
     }
-    context.lineTo(144, y);
   }
-  for (const x of [0, 64, 128]) {
-    const joint = x + (interlocking ? 16 : 0);
-    context.moveTo(joint, 0);
-    context.lineTo(joint, 64);
-    context.moveTo(joint + 32, 64);
-    context.lineTo(joint + 32, 128);
-  }
-  context.stroke();
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  // Tile spans in meters. Dimensions are visual estimates from frames 054 and 075.
-  const [width, length] = interlocking ? [0.40, 0.32] : [0.80, 0.60];
-  texture.repeat.set(1 / width, 1 / length);
-  texture.rotation = 0.63;
-  texture.anisotropy = 4;
-  return texture;
+  const map = repeatingTexture(albedo, size, width * count, length * count);
+  const bumpMap = repeatingTexture(relief, size, width * count, length * count);
+  map.rotation = bumpMap.rotation = 0.63;
+  return new MeshStandardMaterial({ color, map, bumpMap, bumpScale: 0.003, roughnessMap: bumpMap });
 }
 
 export function createSurfaceMaterials() {
@@ -185,9 +184,9 @@ export function createSurfaceMaterials() {
     const kind = stone && surface.kind === 'road' ? 'pavers' : stone ? 'slabs' : 'plain';
     const key = `${color}/${kind}`;
     if (!materials.has(key)) {
-      const map = surface.kind === 'grass' ? grassTexture()
-        : stone ? pavingTexture(kind === 'pavers') : null;
-      materials.set(key, new MeshLambertMaterial({ color, map }));
+      const material = stone ? pavingMaterial(color, kind === 'pavers')
+        : new MeshLambertMaterial({ color, map: surface.kind === 'grass' ? grassTexture() : null });
+      materials.set(key, material);
     }
     return materials.get(key);
   };
