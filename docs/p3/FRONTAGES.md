@@ -299,6 +299,11 @@ cover the school perimeter, cross-garden path and diagonal in both directions.
 
 ### Ref 4 · Hungarian General Credit Bank palace
 
+[Plaster comparison](bank-color.jpg) with the brighter ochre on the right.
+
+Frame 079 guides the brighter yellow plaster. The [color comparison](bank-color.jpg)
+shows the original and revised facade in the same shade under preview A.
+
 Frames 079–080 place the crown in 049 above the entrance facing the
 monument, opposite ref 13. The entrance straddles (34.04, −85.70) on
 way 77765203 v3. The wings follow the mapped bends. The balcony spacing,
@@ -424,3 +429,33 @@ profile. Verify their doors and occupancy from the west pavement.
 The street edge of number 11 (86) begins at south 164.89 m, beyond the
 150 m walk limit. Leave it as background. No changes to the park toilet,
 courtyard buildings or observed levels.
+
+### Ref 2 · Štrosmajerova garden
+
+Frame 027 shows the public toilet (way 79584687 v4) beside the south
+facade of City Hall. The field observation places the room below
+pavement level. Retain the observed one level and its 3.3 m import estimate.
+Render only the low window strip, stone cap (estimated 0.70 m), brick
+planter and low planting (up to 1.15 m). The entrance steps are obscured.
+The footprint and walking boundary stay unchanged. Move the estimated tree from (−14, 62) to (−13, 57) to clear the planter.
+
+[Street comparison](garden-toilet.png) from (−20, 66) facing (−15, 1, 61).
+
+### Theatre return and western approaches
+
+[Six street views before and after](approaches.jpg), left to right.
+Chrome with software rendering, eye height 1.65 m. All six positions
+cleared the walk check. Draw calls stayed constant and submitted triangles
+rose by 762–778 per view. This comparison does not measure laptop GPU time.
+
+| Ref | Camera east, south → target east, height, south (m) | Photo interpretation |
+|---|---|---|
+| 29 | (83.19, −2.22) → (124, 10, −20) and (149, 3) → (144, 9, −7) | 046, 056–057 place the shutter near the glazed return. Continue the pale panel courses across the seam with 16. Borrow the 22.43 and 18.30 m roof datums from 16. Verify the depth of the high strip and the pairs of recessed windows farther down the lane. The turret across the lane stays outside the scene. |
+| 69 | (−48, −116) → (−59, 4, −126) | 091–092 show a low shop row beyond 63 with ochre piers and red tile. Verify the five openings and roof depth. |
+| 78, 87 | (−99, −91) → (−115, 5, −121) | 090 shows a peach shop row beyond 63 on the right and a pink cornice beyond 65 on the left. Trees obscure the rear limits. |
+| 68 | (−140, −38) → (−151, 5, −48) | 088–089 suggest continuing the two bands of 64. The boundary and arches are provisional. |
+| 87 | (−118, −134) → (−129, 5, −130) | Check the pink shopfront divisions and the short step toward 95. |
+
+All five retain the 9 m fallback in the import. Roof profiles, dimensions,
+colors and bay counts are visual estimates. See the [coverage list](AUDIT.md#current-coverage--2026-12-20)
+for the remaining standard models.

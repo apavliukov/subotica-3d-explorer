@@ -7,7 +7,7 @@ const street = [
   [34.04, -85.7], [37.02, -88.2], [40.66, -93.65], [41.58, -96.18],
   [42.85, -101.25], [42.03, -105.5], [39.44, -108.93], [35.1, -114.09],
 ];
-const ochre = '#e3bc65', trim = '#ffedc1', tile = '#654b40', iron = '#493a35';
+const ochre = '#ffd05a', trim = '#ffedc1', tile = '#654b40', iron = '#493a35';
 const eaves = 15;
 
 function roof(length, rect, poly) {

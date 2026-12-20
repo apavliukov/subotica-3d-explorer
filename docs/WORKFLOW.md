@@ -72,6 +72,14 @@ without errors.
 
 ### New session
 
+For the client demo, start with ref 89 (Петра Драпшина 10) and review the
+approach toward refs 30 and 33. The [audit](p3/AUDIT.md) counts 37 custom
+models and 41 remaining. Use the [photo route](p3/PHOTO_ROUTE.md) for
+optional checks. Prioritize visible rooflines, wall colors and openings.
+Use simplified procedural variations where evidence is missing. Keep
+estimates out of the observation register. Record capture date and review
+date separately for new references. See [field sources](FIELDWORK.md).
+
 1. Reserve 4–8 person-hours for P3.3c per the [audit](p3/AUDIT.md#effort-model).
    Run the [route](PERFORMANCE.md) in Chrome and Firefox on the target GPU,
    compare against P2, fix regressions and record remaining approximations.

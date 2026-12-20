@@ -66,3 +66,9 @@ test('garden beds, benches, lamps and trunks stop the player', () => {
     assert.ok(hitsFurniture(x, z));
   }
 });
+
+test('the garden tree clears the planted toilet roof and the street viewpoint', () => {
+  assert.equal(hitsFurniture(-14, 62), false);
+  assert.ok(hitsFurniture(-13, 57));
+  assert.equal(blocked(-20, 66), false);
+});

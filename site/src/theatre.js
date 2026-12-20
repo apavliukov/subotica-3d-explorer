@@ -64,10 +64,14 @@ function historicWall(length, rect, polygon) {
 }
 
 // Frame 046 shows a dark opening below the projecting pale panel courses.
-function cladding(length, rect) {
+function cladding(length, rect, shutter = false) {
   const sill = 9.6;
-  rect(0, 0, length, square, '#d1c6af', 0);
-  rect(length * 0.60, 0.1, length * 0.30, sill - 0.55, masonry.glass, 0.03);
+  rect(0, 0, length, square, '#d1c6af', shutter ? 0.01 : 0);
+  for (let y = 1; y < sill - 0.5; y++) rect(0, y, length, 0.035, '#b9ae99', 0.02);
+  if (shutter) {
+    rect(length - 12, 0.06, 10.6, 9.04, frames, 0.06);
+    for (let y = 0.14; y < 8.9; y += 0.32) rect(length - 11.8, y, 10.2, 0.29, '#687277', 0.08);
+  }
   rect(0, sill - 0.48, length, 0.48, frames, 0.05);
   const pitch = (square - sill) / 12;
   for (let row = 0; row < 12; row++) {
@@ -79,15 +83,15 @@ function cladding(length, rect) {
   }
 }
 
-function glazing(bottom, top, shade) {
+function glazing(bottom, top, shade, depth = 0) {
   return (length, rect) => {
-    rect(0, bottom, length, top - bottom, shade, 0);
+    rect(0, bottom, length, top - bottom, shade, depth);
     const bays = Math.ceil(length / 1.38);
     for (let k = 0; k < bays; k++) {
-      rect(k * length / bays, bottom, 0.075, top - bottom, frames, 0.04);
+      rect(k * length / bays, bottom, 0.075, top - bottom, frames, depth + 0.04);
     }
     for (let y = top - 0.17; y > bottom; y -= 3.6) {
-      rect(0, y, length, 0.12, frames, 0.05);
+      rect(0, y, length, 0.12, frames, depth + 0.05);
     }
   };
 }
@@ -159,7 +163,7 @@ export function createTheatre(building) {
     [a, b, pitchedRoof],
     [a, b, entrance], [inset(porticoWidth, 0), b, historicWall],
     [b, c, historicWall], [c, d, wall(eaves, plaster)],
-    [d, e, cladding], [e, f, wall(square, limestone)], [f, g, wall(square, limestone)],
+    [d, e, (length, rect) => cladding(length, rect)], [e, f, wall(square, limestone)], [f, g, wall(square, limestone)],
     [g, h, glazing(0, korzo, '#8faeb5')], [h, i, wall(korzo, masonry.stone)],
     [i, inset(0, recess), historicWall], [inset(0, recess), a, wall(eaves, limestone, 7.85)],
     [i, j, glazing(eaves, korzo, '#97b8bf')],
@@ -168,4 +172,43 @@ export function createTheatre(building) {
   const mesh = new Mesh(mergeGeometries([detailGeometry(parts), walls]), detailMaterial);
   mesh.name = 'National Theatre';
   return mesh;
+}
+
+// Frames 046, 056 and 057. The stage frontage continues across the OSM seam.
+// Only the street strip rises to the high roof. Its depth is inferred.
+export function theatreAnnex(building) {
+  if (building.osm_type !== 'way' || building.osm_id !== 673392489 ||
+      building.osm_version !== 4 || building.height_m.rule !== '9 m fallback' ||
+      building.height_m.value !== 9 || building.geometry.type !== 'Polygon' ||
+      building.geometry.coordinates.length !== 1) return null;
+  const [ring] = building.geometry.coordinates;
+  const outline = [snapshot[3], [140.8,-3.05], [151.39,-12.77], [153.97,-11.69],
+    [189.23,-32.37], [171.94,-69.22], [159.77,-63.95], snapshot[4], snapshot[3]];
+  if (ring.length !== outline.length ||
+      outline.some(([x,z], i) => ring[i][0] !== x || ring[i][1] !== z)) return null;
+  const [a,b,c,d,e] = ring;
+  const back = a.map((v,i) => v + (snapshot[4][i] - v) * 0.54);
+  const geometry = reliefGeometry([
+    [a,b,(length, rect) => cladding(length, rect, true)],
+    [b,c,(length, rect) => {
+      for (let y = 1; y < 9; y++) rect(0, y, length, 0.04, '#b9ae99', 0.03);
+      glazing(9.6, square, '#496170', 0.09)(length, rect);
+      rect(0, 9.1, length, 0.5, frames, 0.13);
+      rect(length - 1.8, 0.05, 1.6, 3.2, frames, 0.06);
+    }],
+    [c,back,wall(square, limestone, korzo)],
+    [[0,0],[1,0],(_, rect, poly) => poly([a,b,c,back].map(([x,z]) => [x,square,z]), limestone)],
+    [d,e,(length, rect) => {
+      rect(11, 0.05, 8, 4.5, frames, 0.06);
+      for (const start of [3, 9, 20, 26]) {
+        for (const y of [6, 10, 14]) {
+          for (const x of [start, start + 2]) {
+            rect(x, y, 1.48, 2, '#bdb29d', 0.04);
+            rect(x + 0.21, y, 1.27, 1.87, frames, 0.07);
+          }
+        }
+      }
+    }],
+  ]);
+  return { geometry, wallHeight: korzo, palette: [roof, limestone] };
 }

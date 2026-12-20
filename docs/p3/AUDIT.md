@@ -1,5 +1,26 @@
 # P3.3a — Building audit and remaining effort
 
+## Current coverage · 2026-12-20
+
+The [latest photo pass](FRONTAGES.md#theatre-return-and-western-approaches)
+moves five of the 46 standard models to custom geometry. The screen now
+uses the renderer's facade selectors and part replacements. Across 5,659
+clear grid positions the 78 selected parents break down as follows.
+
+| Treatment | Count | Survey refs |
+|---|---:|---|
+| Custom | 37 | Includes City Hall once and the two theatre footprints separately |
+| Generic windows | 33 | 17, 22, 25, 30, 33, 34, 38, 40, 41, 43, 45, 48, 54, 55, 57, 58, 62, 67, 70, 71, 72, 73, 77, 80, 81, 83, 85, 86, 88, 89, 92, 93, 95 |
+| No windows | 8 | 51, 52, 59, 66, 79, 94, 96, 97 |
+
+The 19 excluded parents remain outside the scene. The eight blank models
+are distant or hidden in the grid review. Check 30 and 33 first on the
+next walk down Петра Драпшина, looking back toward 12 and 7 for orientation.
+The December 19 sheets give no secure elevation for either continuation.
+The inventory columns and estimates below describe the earlier baseline.
+
+## Original audit
+
 **First building candidate after the [completion check](../WORKFLOW.md#new-session) is ref 37 on Корзо.** The red turret and the corner
 caps break the skyline above two adjoining facades. The green arcade
 anchors their eastern end. The [frontage review](FRONTAGES.md) locates

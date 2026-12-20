@@ -180,3 +180,47 @@ function office(length, rect, poly) {
   poly([[length-4, 3.2, 0], [length, 3.2, 0], [length, 3, 1.6], [length-4, 3, 1.6]], glass);
   rect(length - 4, 3, 4, 0.18, '#587568', 1.6);
 }
+
+// Frame 027 shows the above-ground portion of the sunken public toilet.
+// The one observed level includes the space below the pavement.
+export function gardenToilet(building) {
+  if (building.osm_type !== 'way' || building.osm_version !== 4 ||
+      building.geometry.type !== 'Polygon' || building.height_m.value !== 3.3) return null;
+  const [ring] = building.geometry.coordinates;
+  const outline = [[-18.84, 60.67], [-14.83, 66.22], [-11.13, 63.57], [-12.15, 62.16],
+    [-10.67, 61.08], [-12.73, 58.23], [-14.24, 59.31], [-15.17, 58.03]];
+  if (ring.length !== outline.length + 1 ||
+      outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)) return null;
+
+  const edges = outline.map((a, i) => [a, ring[i + 1], (length, rect) => {
+    rect(0, 0.52, length, 0.08, '#393632', 0.01);
+    rect(0, 0.6, length, 0.1, '#928877', 0.025);
+    const count = [5, 2][i] ?? 0;
+    for (let j = 0; j < count; j++) {
+      const x = 0.32 + j * 1.26;
+      rect(x, 0.12, 1.08, 0.38, '#302e2a', 0.012);
+      for (const offset of [0.08, 0.56]) rect(x + offset, 0.18, 0.43, 0.27, '#505451', 0.02);
+    }
+  }]);
+
+  // Inset brick planter aligned with the long street edge.
+  edges.push([ring[0], ring[1], (length, rect, poly) => {
+    const corners = [[0.32, -0.3], [length - 0.32, -0.3], [length - 0.32, -4.2], [0.32, -4.2]];
+    poly(corners.map(([x, z]) => [x, 0.86, z]), '#586340');
+    for (const [i, [x, z]] of corners.entries()) {
+      const [u, v] = corners[(i + 1) % 4];
+      poly([[x, 0.7, z], [u, 0.7, v], [u, 0.86, v], [x, 0.86, z]], '#804d3c');
+    }
+    for (let row = 0; row < 4; row++) {
+      for (let j = 0; j < 7; j++) {
+        const x = 0.84 + j * 0.86, z = -0.83 - row * 0.94;
+        const peak = [x, 1.02 + 0.13 * Math.sin(j * 4 + row), z];
+        const leaves = [[x - 0.48, 0.85, z], [x, 0.85, z + 0.51],
+          [x + 0.48, 0.85, z], [x, 0.85, z - 0.51]];
+        leaves.forEach((a, i) => poly([a, leaves[(i + 1) % 4], peak],
+          ['#798555', '#586b47', '#919361'][(j + row) % 3]));
+      }
+    }
+  }]);
+  return { wallHeight: 0.7, palette: ['#928877', '#68645c'], geometry: reliefGeometry(edges) };
+}

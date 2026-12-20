@@ -286,6 +286,9 @@ entrance depth and ground-floor use as well as the window rhythm.
 
 ## P4 — Lighting and materials
 
+Use realistic daylight and textured surfaces (preview A) as the visual direction.
+Match individual facade colors to field photos under comparable light.
+
 **Deferred until after the P3.3c building review.** Use the playable
 [Métro Paris](https://developers.openai.com/showcase/metro-paris) as a
 reference for lighting and surface detail. Keep Three.js and WebGL 2.
@@ -308,3 +311,18 @@ UHD 620. Record paired views, transfer size, frame intervals, draw calls and
 triangles. Keep the default within 5 MB compressed on initial load and
 33.3 ms at the 95th percentile while walking. Make costly effects optional
 or defer them if they exceed those budgets.
+
+## Street review before P4
+
+Keep the 300 × 300 m study area. Recheck blank street fronts at eye level,
+then review walking routes around the Blue Fountain and the gardens between
+City Hall and the music school. Keep roads walkable. Where a planted area
+blocks movement, show its edge with a curb, planting or low railing.
+Preserve paths through the gardens. Check the visual edge against collisions
+in both directions. Review the monument by the New Fountain, street furniture
+and shopfronts before committing to a material style.
+
+Compare the [City Hall](p3/style-0.jpg), [Korzo approach](p3/style-1.jpg)
+and [music school](p3/style-2.jpg) at matching street cameras. Left uses
+cooler shadows and fine surface variation. Right uses warm, simplified
+surfaces and stepped shading. These are preview renders only.

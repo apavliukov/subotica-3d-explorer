@@ -1,6 +1,6 @@
 ref,osm_type,osm_id,version,street,number,batch,action,import_m,basis,roof,windows,span_deg,east_m,south_m,bearing_deg,distance_m,evidence_or_gap
 1,relation,1180039,32,Трг слободе,1,Core,retain,,parts,tower and pitched,custom,121,-56,34,323,12.4,CITY_HALL_MODEL.md | Keep part heights and four courtyards
-2,way,79584687,4,,,F,verify,3.3,observed,flat,none,80,-20,66,322,4.1,Observed public toilet | Check entrance before adding openings
+2,way,79584687,4,,,F,verify,3.3,observed,flat,none,80,-20,66,322,4.1,Frame 027 | Low planted roof and street windows | Verify stair access
 3,relation,1180037,10,Штросмајерова,3,F,context,6.6,osm,flat,generic,86,-8,42,50,25.4,No matched elevation | Check row spacing and eaves
 4,way,77765203,3,Трг републике,2,B,skyline,13.2,osm,flat,generic,47,18,-74,276,9.8,049 | Confirm crown against curved corner
 5,way,77765202,2,,,B,verify,9,fallback,flat,generic,77,4,-78,287,9.9,093 obscured | Verify two levels and record date and source

@@ -17,3 +17,16 @@ for (const [ref, peak] of [[3, 14.5], [24, 13.65], [27, 13.2]]) {
     assert.equal(createLandmarkFacade(before), null);
   });
 }
+
+test('the public toilet keeps its surveyed level below a low planted roof', () => {
+  const building = scene.buildings.find(b => b.ref === 2);
+  const before = structuredClone(building);
+  const { wallHeight, geometry } = createLandmarkFacade(building);
+  geometry.computeBoundingBox();
+  assert.equal(wallHeight, 0.7);
+  assert.ok(geometry.boundingBox.max.y > 1 && geometry.boundingBox.max.y < 1.16);
+  assert.deepEqual(building, before);
+  assert.equal(createLandmarkFacade({ ...building, osm_version: 5 }), null);
+  before.geometry.coordinates[0][1][0] += 0.1;
+  assert.equal(createLandmarkFacade(before), null);
+});

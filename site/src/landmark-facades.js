@@ -1,8 +1,9 @@
+import { theatreAnnex } from './theatre.js';
 import { strosmajerova } from './strosmajerova.js';
 import { westJunction } from './west-junction.js';
 import { republicRow } from './republic-row.js';
 import { creditBank } from './credit-bank.js';
-import { gardenFrontage } from './garden-frontages.js';
+import { gardenFrontage, gardenToilet } from './garden-frontages.js';
 import { squareApartments } from './square-apartments.js';
 import { korzoCorner } from './korzo-roof.js';
 import { goldenLambFacade } from './golden-lamb.js';
@@ -113,6 +114,8 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
+  if (building.osm_id === 79584687) return gardenToilet(building);
+  if (building.osm_id === 673392489) return theatreAnnex(building);
   const row = republicRow(building) ?? westJunction(building) ?? strosmajerova(building);
   if (row) return row;
   if (building.osm_id === 77765203) return creditBank(building);
