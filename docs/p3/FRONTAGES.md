@@ -151,6 +151,33 @@ The full Chrome and Firefox run on Intel UHD 620 remains pending.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
+### Ref 13 dormers
+
+![Korzo above and square below, original gables left and Blender dormers right](korzo-dormers.jpg)
+
+Frame 072 shows three curved cornices, divided glazing and splayed bases.
+081 shows the returns at an angle. The square wing repeats the same unit
+as an estimate where trees obscure the details. The 2.43 m rise above
+the sill, 0.18 m projection and 3 m depth are estimates. The two caps
+and central crest retain their previous profiles.
+
+Regenerate the committed face list in `site/src/korzo-dormer.json` from
+the repository root with Blender 4.5 LTS.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python assets/korzo/dormer.py
+```
+
+The origin is the sill centre. Blender X follows the facade and negative Y
+faces the street. GLTFLoader confirmed 86 triangles across five materials
+in the 7,892-byte trial GLB. Baking the same faces into the existing
+facade batch adds 0.59 kB gzip to the comparison build and requires
+no asset request. Both 800 × 500 Chrome views went from 38,275 to 38,683
+triangles at 13 calls. The crops above use eye height 1.65 m at (87, −59)
+looking at (87, 10, −73) and (55, −54) looking at (74, 10, −74).
+Both camera positions passed the collision check.
+
 ## Hausbrandt entrance
 
 The supplied entrance photo shows three upper windows around a corner,
