@@ -4,7 +4,7 @@
 //   ?cinema=1                     GTAO, bloom, hidden interface, DPR up to 2
 //   ?mute=1                       start with sound off
 //   ?gtao=1, ?lens=1              single effects, as before
-//   ?flight=0                     open on the spawn without the opening flight
+//   ?intro=1                      play the opening flight on load
 //
 // The settings panel edits the same settings and writes them back to the
 // URL, so a link always reproduces the current view.

@@ -18,6 +18,7 @@ let startupStage = 'scene';
 const worldElement = document.querySelector('#world');
 const map = document.querySelector('#map');
 const start = document.querySelector('#start');
+const intro = document.querySelector('#intro');
 const reset = document.querySelector('#reset');
 const speed = document.querySelector('#speed');
 const pace = document.querySelector('#pace');
@@ -336,12 +337,15 @@ async function initialize() {
     welcome.hidden = true;
     controls.hidden = true;
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
-    for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = true;
+    for (const button of [start, intro, reset, speed, walkView, overheadView]) button.disabled = true;
   });
 
-  // The opening flight plays once per load. ?flight=0 or reduced motion
-  // opens on the spawn directly. The welcome card waits until it lands.
+  // The opening flight plays from Play intro on the welcome card, or on load
+  // with ?intro=1 for presentations. The welcome card returns on landing.
   function startFlight() {
+    if (flight || contextLost) return;
+    if (currentView !== 'walk') setView('walk');
+    panel.close();
     const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
     let removeFeature = null;
     const horizon = createHorizon(scene.fog);
@@ -357,24 +361,30 @@ async function initialize() {
         flight = null;
         document.documentElement.classList.remove('flying');
         flightOverlay.classList.add('landing');
-        setTimeout(() => { flightOverlay.hidden = true; }, 1000);
+        setTimeout(() => { if (!flight) flightOverlay.hidden = true; }, 1000);
         updateControls();
         if (!presets.cinema) start.focus();
         requestFrame();
       },
     });
     document.documentElement.classList.add('flying');
+    flightOverlay.classList.remove('landing');
+    // Re-showing the overlay after a style flush restarts the title card.
+    flightOverlay.hidden = true;
+    void flightOverlay.offsetWidth;
     flightOverlay.hidden = false;
     removeFeature = clock.add(flight);
+    updateControls();
+    requestFrame();
   }
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (new URLSearchParams(location.search).get('flight') !== '0' && !reducedMotion) startFlight();
+  intro.addEventListener('click', startFlight);
+  if (new URLSearchParams(location.search).get('intro') === '1') startFlight();
   new ResizeObserver(resize).observe(worldElement);
   resize();
   showStatus();
   updateControls();
-  for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = false;
+  for (const button of [start, intro, reset, speed, walkView, overheadView]) button.disabled = false;
 
   function render(time) {
     frame = null;
