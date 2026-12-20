@@ -36,11 +36,55 @@ const fronts = new Map([
   }],
 ]);
 
+// Shared party-wall endpoints keep the eaves and ridges continuous at
+// changes of bearing. The first and last exposed ends slope down to hips.
+function terrace(ids, street, inner, eaves, rise, tile) {
+  let first = 0;
+  ids.forEach(([id, version, index, bays, plaster, base, details], i) => {
+    const last = first + bays.length;
+    const back = [inner[i + 1], inner[i]];
+    const ridge = [first, last].map((j, k) =>
+      street[j].map((v, axis) => (v + inner[i + k][axis]) / 2));
+    if (!i || i === ids.length - 1) {
+      const end = i ? 1 : 0;
+      ridge[end] = ridge[end].map((v, axis) => v + (ridge[1 - end][axis] - v) * 0.28);
+    }
+    fronts.set(id, {
+      version, first: index, bays, plaster, base, eaves, rise, tile, ...details,
+      street: street.slice(first, last + 1), back, ridge,
+      hips: [...bays.map((_, j) => j < bays.length / 2 ? 0 : 1), 1, 1, 0],
+      // The shared end has no slope along the party wall.
+      openStart: i > 0, openEnd: i < ids.length - 1,
+    });
+    first = last;
+  });
+}
+
+// South to north, frames 013, 017 and 025–026.
+terrace([
+  [77894386, 3, 9, [5], '#dabda1', '#ae8871', { door: [0, 1], shutters: true }],
+  [77894366, 4, 2, [3, 1], '#d5c4aa', '#a99985', { door: [1, 0] }],
+  [77894340, 4, 5, [4], '#ead1a8', '#c39e79', { door: [0, 2], rusticated: true }],
+  [77894291, 4, 9, [3, 1], '#cda999', '#a57e73', { door: [0, 0], shutters: true }],
+  [77894311, 3, 4, [2, 3, 2], '#ecc488', '#d6ae84', { portal: 1, portalBay: 1, door: [0, 1], rusticated: true }],
+  [77894252, 3, 13, [3, 3, 3], '#d6baab', '#b59b89', { balconies: [1], door: [2, 0] }],
+  [77894266, 3, 2, [3], '#e2bc86', '#a5503d', { arches: true }],
+], [
+  [2.29,155.08],[-9.23,138.77],[-16.64,129.35],[-18.75,125.9],[-27.98,113.86],
+  [-34.04,105.29],[-36.63,101.85],[-42.11,94.13],[-50.19,83.39],[-55.66,75.67],
+  [-62,67.08],[-67.47,58.94],[-74.12,50.77],[-77.58,46.04],
+], [
+  [-3.974,159.85],[-15.495,143.161],[-25.0275,130.88],[-33.96,118.43],
+  [-42.6555,106.712],[-61.573,80.1475],[-79.58,56.321],[-82.446,51.302],
+], 10.2, 3.2, '#795348');
+
 function roof(spec, poly) {
   const { street, back, ridge, hips, eaves, rise, tile } = spec;
   const low = street.concat(back).map(([x,z]) => [x,eaves,z]);
   const high = ridge.map(([x,z]) => [x,eaves + rise,z]);
   low.forEach((a, i) => {
+    if ((spec.openStart && i === low.length - 1) ||
+        (spec.openEnd && i === street.length - 1)) return;
     const j = (i + 1) % low.length;
     const b = high[hips[i]], c = high[hips[j]];
     poly([a, low[j], c], tile);
@@ -67,7 +111,7 @@ function elevation(spec, edge, length, rect, poly) {
   const { eaves, base, rows = 1, brick, arches } = spec;
   rect(0, 0, length, 4.5, base, 0.02);
   rect(0, 0, length, 0.48, '#82756a', 0.04);
-  if (brick || arches) {
+  if (brick || arches || spec.rusticated) {
     for (let y = 0.7; y < 4.5; y += 0.42) rect(0, y, length, 0.035, iron, 0.045);
   }
   for (const y of [4.5, eaves - 0.36]) {
@@ -78,13 +122,23 @@ function elevation(spec, edge, length, rect, poly) {
   for (let i = 0; i < count; i++) {
     const step = length / count, x = (i + 0.5) * step;
     const width = Math.min(step - 0.45, 2.7);
-    const portal = edge === spec.portal;
+    const portal = edge === spec.portal && i === (spec.portalBay ?? 0);
     if (portal) entrance(x, rect, poly);
     else if (arches) {
-      poly(arch(x, 0.17, 2, 2.91, 1.04), trim, 0.07);
-      poly(arch(x, 0.22, 1.72, 2.91, 0.89), glass, 0.09);
-      rect(x - 0.86, 2.83, 1.72, 0.12, wood, 0.12);
+      const span = Math.min(2, step - 0.12);
+      poly(arch(x, 0.17, span, 2.91, 1.04), trim, 0.07);
+      poly(arch(x, 0.22, span - 0.28, 2.91, 0.89), glass, 0.09);
+      rect(x - span / 2 + 0.14, 2.83, span - 0.28, 0.12, wood, 0.12);
       rect(x - 0.05, 0.22, 0.1, 2.64, wood, 0.12);
+    } else if (spec.door?.[0] === edge && spec.door[1] === i) {
+      rect(x - 1.08, 0, 2.16, 3.94, trim, 0.07);
+      rect(x - 0.96, 0, 1.92, 3.81, wood, 0.09);
+      rect(x - 0.82, 3, 1.64, 0.67, glass, 0.12);
+      for (const u of [-0.83, 0.07]) {
+        rect(x + u, 0.18, 0.76, 0.67, iron, 0.12);
+        rect(x + u, 1, 0.76, 1.85, glass, 0.12);
+      }
+      rect(x - 0.15, 1.18, 0.06, 0.49, trim, 0.15);
     } else {
       rect(x - width / 2, 0.07, width, 3.92, wood, 0.06);
       rect(x - width / 2 + 0.12, 0.21, width - 0.24, 3, glass, 0.09);
@@ -93,12 +147,18 @@ function elevation(spec, edge, length, rect, poly) {
     }
     for (let row = 0; row < rows; row++) {
       const y = 4.76 + row * (eaves - 4.76) / rows;
-      const rail = spec.balconies?.includes(edge);
+      const rail = spec.balconies?.includes(edge) && i === Math.floor(count / 2);
       const top = y + (eaves - 4.76) / rows - 1.52;
       const sill = rail || portal ? y : y + 0.66;
       framedWindow(x, sill, Math.min(1.5, step - 0.65), top - sill, rect);
       rect(x - 0.96, top + 0.15, 1.92, 0.15, trim, 0.18);
-      if (!row) poly([[x-1,top+0.3],[x+1,top+0.3],[x,top+0.79]], trim, 0.19);
+      if (spec.shutters) {
+        for (const offset of [-1.29, 0.9]) rect(x + offset, sill, 0.39, top - sill, '#686859', 0.09);
+      }
+      if (portal) {
+        poly([[x-1.38,top+0.3],[x+1.38,top+0.3],[x,top+1.08]], wood, 0.2);
+        poly([[x-1,top+0.36],[x+1,top+0.36],[x,top+0.9]], trim, 0.22);
+      } else if (!row && !spec.shutters) poly([[x-1,top+0.3],[x+1,top+0.3],[x,top+0.79]], trim, 0.19);
       if (rail) balcony(x, y, 2.27, 0.76, trim, iron, rect, poly);
       if (brick) rect(x - step / 2, y, 0.15, (eaves - 4.76) / rows - 0.4, '#c8a68c', 0.05);
     }

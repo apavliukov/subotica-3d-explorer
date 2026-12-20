@@ -3,7 +3,8 @@ import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../src/landmark-facades.js';
 
-for (const [ref, peak] of [[19, 15.8], [12, 18.2], [7, 12.95]]) {
+for (const [ref, peak] of [[19, 15.8], [12, 18.2], [7, 12.95],
+  ...[8, 6, 9, 15, 23, 36, 49].map(ref => [ref, 13.4])]) {
   test(`Štrosmajerova approach ${ref} keeps its anchors and upward roof slopes`, () => {
     const building = scene.buildings.find(b => b.ref === ref);
     const copy = structuredClone(building);
@@ -23,3 +24,20 @@ for (const [ref, peak] of [[19, 15.8], [12, 18.2], [7, 12.95]]) {
     assert.equal(createLandmarkFacade(copy), null);
   });
 }
+
+function checkRidges(refs) {
+  let previous;
+  for (const ref of refs) {
+    const { geometry, wallHeight } = createLandmarkFacade(scene.buildings.find(b => b.ref === ref));
+    const { position } = geometry.attributes;
+    const peaks = new Set();
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) > wallHeight) peaks.add([position.getX(i), position.getZ(i)].join());
+    }
+    assert.equal(peaks.size, 2);
+    if (previous) assert.equal(previous.intersection(peaks).size, 1);
+    previous = peaks;
+  }
+}
+
+test('the west ridge runs from number 4 to 16', () => checkRidges([8, 6, 9, 15, 23, 36, 49]));

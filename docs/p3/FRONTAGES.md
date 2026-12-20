@@ -365,3 +365,19 @@ but the western return, exact colour break and doors need another view.
 The eaves at 10.5, 14.4 and 13 m respectively are visual estimates.
 Roof slopes cover only the street wings. The fallback heights, survey
 records and collision rings remain unchanged.
+
+#### Even numbers 4–16
+
+[Six pairs looking west](strosmajerova-west.jpg) from (−64, 42),
+(−51, 57), (−34, 78), (−20, 98), (−14, 112) and (10, 140).
+All six clear, 385 additional triangles and unchanged calls over aa42925.
+
+Frames 013 and 017 show three arches on the narrow infill (8), then
+glazing and an iron balcony (6). The pharmacy point near way/77894311
+v3 and the sequence in 025–026 place the seven-axis ochre front with
+a passage and balcony on 9. Confirm the division at the pharmacy.
+The passage is closed relief. The 10.2 m eaves and 13.4 m ridge join
+across all six party walls. Beyond 9 the sequence on 15, 23, 36 and 49
+is provisional. Check the shop widths, door locations, shutters and any
+steps in the roof during the next walk. See the [inventory](inventory.csv)
+for snapshot identities and original height rules.
