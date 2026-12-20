@@ -258,3 +258,10 @@ reference pairs on the portfolio page instead.
   Move past corners and check eaves, valleys, dormers and party walls for
   protruding faces, flicker, gaps and stretched tiles. Record the survey
   reference and camera position for each defect and repeat after repair.
+
+## December 21 priorities
+
+Start with the road alignment and sidewalk, then review New Fountain
+paving, seating, barriers and blank rear elevations. See the [field plan](p5/README.md#december-21-walk-priorities)
+for measurements and the separate City Hall window and roof work. Keep
+the continuous window surrounds deferred.

@@ -135,7 +135,30 @@ lanes in each direction. Planting and statue positions are unchanged.
 The local corrections take priority over overlapping OSM strips during
 partitioning. The original street frontage mask still drives window selection.
 
-## Next session
+## December 21 walk priorities
+
+1. **Roads first.** Recheck the Димитрија Туцовића turn by the shops
+   against the yellow frontage at Трг републике 16 (ref 64, way/77685048 v2).
+   The hand-drawn bend in `scripts/osm_surfaces.py` controls both road and
+   pavement. On the straight segment from (−100.5, −83.3) to (−131.2, −52.4)
+   the 3.3 m half-width leaves about 5.5 m at ring vertex 3 and 2.8 m at
+   vertex 7 (zero-based). These are model clearances, not field measurements.
+   Align the straight curb with the facade, keep a continuous sidewalk,
+   and limit rounding to the junction. Preserve the accepted cycle route
+   from the yellow building toward City Hall. Compare overhead and walking
+   views in both directions. Test curb clearance and crossing continuity,
+   then inspect the other roads for similar drift.
+2. **New Fountain square.** Trace gaps in paving near the Jovan Nenad
+   monument and the fountain separately from the fountain pad. Check the
+   surface polygons, materials and collision mask together. Locate blue
+   no-entry patches reported as long seats. Model their raised edges and
+   leave the surrounding paving walkable. Check bench positions against
+   adjacent low barriers and add missing details using field photos.
+3. **Rear elevations.** Walk the public approaches for blank rear and
+   side walls, starting with the grey block in item 2 below. Record a
+   view and building ID for each visible gap before adding openings.
+
+## Remaining field corrections
 
 The user paused before the following changes. Coordinate with the ongoing
 P6 interface work. Reference images are local under
@@ -149,8 +172,10 @@ P6 interface work. Reference images are local under
    Add rear windows. Verify height before changing it.
 3. Check City Hall frames 002, 005–007 and 010. Add missing windows on the
    north facade returns, curved corners, tower sides and central projections
-   at both ends. Show one trial of continuous pale vertical surrounds across
-   the two upper storeys and **wait for user approval before repeating it**.
+   at both ends. Fit the openings to the roofline and check
+   the roof junctions from both sides. Defer continuous pale vertical
+   window surrounds across the two upper storeys, including the trial,
+   until the user reopens that work.
    Replace the dark central gable detail with the city arms. Check the
    existing `site/src/assets/subotica-coat-of-arms.webp` against frame 002.
 4. Remove the pale strip parallel to the north facade. Extend the lawn as a
