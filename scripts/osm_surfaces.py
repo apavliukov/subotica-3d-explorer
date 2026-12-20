@@ -91,6 +91,29 @@ def partition_surfaces(layers):
     ]
 
 
+def garden_lawns(square, layers):
+    # Visual estimates from frames 035, 037 and 045. Fill the spaces bounded
+    # by paving, keeping the transverse crossing by the music school open.
+    gaps = square.difference(union_all([area for *_, area in layers], grid_size=GRID))
+    seeds = [Point(x, z) for x, z in [(-8, 57), (45, 46), (55, 30), (66, 44), (78, 26)]]
+    plots = [gap for gap in get_parts(gaps) if any(gap.contains(p) for p in seeds)]
+    if len(plots) != len(seeds):
+        raise ValueError("Review garden boundaries against the retained paths")
+    crossing = LineString([(-3, 42), (7, 56)]).buffer(1.4)
+    garden = union_all(plots).difference(crossing)
+    yard = Polygon([(-130, 125), (-103, 127), (-100, 149), (-133, 149)])
+    # Round sharp tips and remove narrow slivers without growing over paving.
+    return set_precision(garden.union(yard).buffer(-0.55).buffer(0.55, quad_segs=4), GRID)
+
+
+def connected_area(ground):
+    clearance = set_precision(ground.buffer(-PLAYER_RADIUS - 2 * GRID, quad_segs=6), GRID)
+    connected = next((piece for piece in get_parts(clearance) if piece.contains(Point(SPAWN))), None)
+    if connected is None:
+        raise ValueError("Spawn is outside the connected walking area")
+    return connected
+
+
 def build_surfaces(root, geometry, buildings):
     east, north = geometry.center
     transform = [1, 0, 0, -1, -east, north]
@@ -188,15 +211,15 @@ def build_surfaces(root, geometry, buildings):
             if sources:
                 area = union_all([area for _, area in sources], grid_size=GRID)
                 layers.append((role, material, sorted(key for key, _ in sources), area))
+    layers.append(("grass", "grass", [], garden_lawns(square, layers)))
     surfaces = partition_surfaces(layers)
 
-    walkable = union_all([area for _, _, area, allowed in plazas + ways if allowed], grid_size=GRID)
-    walkable = walkable.difference(obstacles).intersection(square)
-    # Erode the combined network so the player radius applies only at its outer edges.
-    clearance = set_precision(walkable.buffer(-PLAYER_RADIUS - 2 * GRID, quad_segs=6), GRID)
-    connected = next((piece for piece in get_parts(clearance) if piece.contains(Point(SPAWN))), None)
-    if connected is None:
-        raise ValueError("Spawn is outside the connected walking area")
+    # Keep the street mask for window placement independent of free movement.
+    streets = union_all([area for _, _, area, allowed in plazas + ways if allowed], grid_size=GRID)
+    frontage = connected_area(streets.difference(obstacles).intersection(square))
+    visible = union_all([shape(entry["geometry"]) for entry in buildings
+                         if entry["selected"] and not entry.get("hidden_yard")], grid_size=GRID)
+    connected = connected_area(square.difference(visible.union(water)))
 
     # Re-read the final coordinates without the overlay precision model to detect
     # sub-centimetre overlaps in the actual browser meshes.
@@ -211,7 +234,7 @@ def build_surfaces(root, geometry, buildings):
                          f"buildings={building_overlap:.8f}, outside={outside:.8f}")
     exported_route = shape(mapping(validate(connected)))
     exported_water = next(area for (role, *_), area in zip(surfaces, exported) if role == "fountain")
-    wall_clearance = exported_route.distance(exported_walls)
+    wall_clearance = exported_route.distance(shape(mapping(visible)))
     water_clearance = exported_route.distance(exported_water)
     inside_bounds = exported_square.buffer(-PLAYER_RADIUS).covers(exported_route)
     if not inside_bounds or min(wall_clearance, water_clearance) < PLAYER_RADIUS:
@@ -224,6 +247,7 @@ def build_surfaces(root, geometry, buildings):
         [{"kind": role, "material": material, "sources": sources,
           "geometry": mapping(area.normalize())} for role, material, sources, area in surfaces],
         mapping(exported_route.normalize()),
+        mapping(frontage.normalize()),
         {
             "line_counts": dict(counts),
             "clipped_line_length_m": round(total_length, 2),

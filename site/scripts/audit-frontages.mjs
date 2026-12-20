@@ -8,7 +8,7 @@ import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
 import { createCollisionCheck, polygons } from '../src/world.js';
 
 const blocked = createCollisionCheck(scene);
-const pavementBlocked = createCollisionCheck(scene, { passages: false });
+const pavementBlocked = createCollisionCheck(scene, { frontage: true });
 const furniture = createFurnitureCollisionCheck(scene);
 const results = new Map();
 const replaced = new Set(scene.building_parts.map(part => part.parent));

@@ -43,7 +43,7 @@ the build.
   and rule for each height. City Hall's parent has no height of its own.
 - The [surface import](../scripts/osm_surfaces.py) buffers road centerlines,
   clips surfaces to the square and resolves overlaps with mapped plazas and
-  buildings. It removes obstacles from accessible routes, reserves clearance
+  buildings. It subtracts visible buildings and fountains from the square, reserves clearance
   for the 0.3 m player radius and keeps the component reachable from spawn.
 
 `make import` writes `scene.json`, `quality-report.json` and `overhead.svg`
@@ -54,7 +54,7 @@ to the scene, the sanitized OSM extract and the source license.
 ## Python to browser contract
 
 The client checks the schema version, units and axes before building the
-scene. Schema 2 uses meters relative to `center_utm` in EPSG:32634. A point
+scene. Schema 3 uses meters relative to `center_utm` in EPSG:32634. A point
 `[east, south]` maps to Three.js X and Z, with Y pointing up.
 
 | Fields in `scene.json` | Purpose |
@@ -63,6 +63,7 @@ scene. Schema 2 uses meters relative to `center_utm` in EPSG:32634. A point
 | `bounds`, `spawn`, `player_radius_m` | Define the study area, starting position and player clearance. |
 | `buildings`, `building_parts` | Carry OSM identities, tags, levels, heights and polygon rings with holes. Each part identifies its parent. |
 | `surfaces` | Group polygons by kind and material with their source OSM keys. |
+| `street_frontage` | Identify street-facing walls for window placement independently of movement. |
 | `walkable` | Constrain the player's center to the connected polygon computed during import. |
 
 ## Browser runtime

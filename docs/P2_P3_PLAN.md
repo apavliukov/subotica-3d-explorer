@@ -317,15 +317,13 @@ or defer them if they exceed those budgets.
 Take these steps alongside P4.5, starting with walking access. Keep the
 300 × 300 m study area.
 
-1. Reproduce invisible barriers in both directions. Compare the walkable
-   polygons and furniture collisions with the visible street edges. Keep
-   roads, paths and ordinary lawns walkable, including crossings between
-   them. Test routes around the Blue Fountain and through the gardens
-   between City Hall and the music school. Retain collisions for solid
-   objects and the study boundary. Mark any blocked beds with visible edges.
-2. Give lawns continuous grass coverage, fine texture and natural edges.
-   Check for thin green strips and gaps at path crossings. Change cycleways
-   from grey-green to red and verify Штросмајерова at walking height.
+1. **Done.** Walking now covers connected open ground across roads, paths
+   and lawns. Bidirectional tests cover the Blue Fountain, the gardens by
+   the music school and a cycleway crossing. Solid obstacles and the study
+   boundary still stop the player.
+2. **Done.** Textured lawns follow paving edges and leave crossings clear.
+   Cycleways use muted burgundy in the scene, minimap and survey preview.
+   Checked Штросмајерова at walking height.
 3. Follow Аге Мамужића toward the centre from the three-section building
    (likely ref 86). Check the white single-storey house after the yellow
    one (likely 81 after 80). Add windows to exposed blank sides. At the

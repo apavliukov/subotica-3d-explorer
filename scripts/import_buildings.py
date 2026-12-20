@@ -239,7 +239,7 @@ def overhead_svg(buildings, parts, surfaces):
     paths = []
     xs = [-150, 150]
     zs = [-150, 150]
-    surface_colors = {"plaza": "#ded2af", "path": "#cfb88d", "cycleway": "#90aaa0",
+    surface_colors = {"plaza": "#ded2af", "path": "#cfb88d", "cycleway": "#84474e", "grass": "#879e55",
                       "road": "#a6a79f", "fountain": "#608e99"}
     for entry in surfaces + buildings + parts:
         geometry = entry["geometry"]
@@ -324,12 +324,19 @@ def run(output):
          "geometry": local_geometry(key, part["footprint"], geometry.center)}
         for key, part in sorted(parts.items())
     ]
-    surfaces, walkable, surface_report = build_surfaces(root, geometry, entries)
+    # Retain the two surveyed yard buildings in the inventory and scene records.
+    for entry in entries:
+        if entry["osm_type"] == "way" and (entry["osm_id"], entry["osm_version"]) in (
+            (77894352, 1), (77894350, 2)
+        ):
+            entry["hidden_yard"] = True
+    surfaces, walkable, frontage, surface_report = build_surfaces(root, geometry, entries)
     scene = {
-        "schema_version": 2, "source_sha256": source_hash, "attribution": ATTRIBUTION,
+        "schema_version": 3, "source_sha256": source_hash, "attribution": ATTRIBUTION,
         "crs": "EPSG:32634", "units": "m", "axes": ["east", "south"],
         "center_utm": [east, north], "bounds": BOUNDS, "spawn": SPAWN,
         "player_radius_m": PLAYER_RADIUS, "surfaces": surfaces, "walkable": walkable,
+        "street_frontage": frontage,
         "buildings": [
             {name: value for name, value in entry.items() if name not in ("observation", "review")}
             for entry in entries if entry["selected"]

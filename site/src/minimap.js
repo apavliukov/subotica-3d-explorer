@@ -1,4 +1,4 @@
-import { hiddenYard, lawn, passagePlan } from './street-rows.js';
+import { hiddenYard, passagePlan } from './street-rows.js';
 import { CITY_HALL, polygons } from './world.js';
 import { surfaceColor } from './materials.js';
 
@@ -45,7 +45,6 @@ export function createMinimap(canvas, data) {
   for (const surface of data.surfaces) {
     fillPolygons(surface.geometry, surfaceColor(surface));
   }
-  fillPolygons({ type: 'Polygon', coordinates: [lawn] }, '#91ab65');
   for (const building of data.buildings) {
     if (hiddenYard(building)) continue;
     fillPolygons(building.geometry, building.osm_id === CITY_HALL ? '#ac603d' : '#899587');

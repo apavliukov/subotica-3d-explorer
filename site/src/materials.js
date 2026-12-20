@@ -101,7 +101,8 @@ export function applyFinishes(geometry) {
 const surfaceColors = {
   plaza: { default: '#b6aa94', stone: '#b6b0a4', asphalt: '#9b9384', unpaved: '#bca477' },
   path: { default: '#b8aa93', stone: '#b6b0a4', asphalt: '#999386', unpaved: '#b6a27d' },
-  cycleway: { default: '#76877b' },
+  cycleway: { default: '#84474e' },
+  grass: { default: '#95ac60' },
   road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },
   fountain: { default: '#446f77', stone: '#8f8e86' },
 };
@@ -109,6 +110,30 @@ const surfaceColors = {
 export function surfaceColor(surface) {
   const palette = surfaceColors[surface.kind];
   return palette[surface.material] ?? palette.default;
+}
+
+function grassTexture() {
+  const size = 256;
+  const pixels = new Uint8Array(size * size * 4);
+  let seed = 71;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x * 2 * Math.PI / size, v = y * 2 * Math.PI / size;
+      const patch = 12 * Math.sin(3 * u + 2 * v) * Math.cos(5 * v - u);
+      const shade = 155 + patch + 75 * random();
+      pixels.set([shade + 12 * random(), shade, shade - 24 * random(), 255], 4 * (y * size + x));
+    }
+  }
+  const map = new DataTexture(pixels, size, size);
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.repeat.set(0.25, 0.25);
+  map.generateMipmaps = true;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  return map;
 }
 
 function pavingTexture(interlocking) {
@@ -160,7 +185,8 @@ export function createSurfaceMaterials() {
     const kind = stone && surface.kind === 'road' ? 'pavers' : stone ? 'slabs' : 'plain';
     const key = `${color}/${kind}`;
     if (!materials.has(key)) {
-      const map = stone ? pavingTexture(kind === 'pavers') : null;
+      const map = surface.kind === 'grass' ? grassTexture()
+        : stone ? pavingTexture(kind === 'pavers') : null;
       materials.set(key, new MeshLambertMaterial({ color, map }));
     }
     return materials.get(key);

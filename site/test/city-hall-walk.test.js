@@ -16,8 +16,8 @@ test('P0 walk reaches the north facade twice and can back away', () => {
   // Replay four 15-second legs at 4 m/s and 60 Hz.
   // Expected endpoints in metres, rounded from the retained scene.
   for (const [direction, east, south] of [
-    [1, -22.9, -21.3], [-1, -33.3, -73.1],
-    [1, -24, -20.5], [-1, -34.4, -73.9],
+    [1, -22.9, -21.3], [-1, -33.4, -80.3],
+    [1, -23, -21.2], [-1, -33.4, -80.3],
   ]) {
     const step = direction * 4 / 60;
     for (let frame = 0; frame < 900; frame++) {
@@ -44,8 +44,14 @@ test('a long southward step stops short of the mapped tower storefront', () => {
   assert.ok(outsideWalkable(player.x, player.z + 0.15));
 });
 
-test('garden paths remain open in both directions past the school and offices', () => {
+test('open ground and garden paths are traversable in both directions', () => {
   const paths = [
+    // Blue Fountain, Штросмајерова crossing, school and eastern lawns, west yard.
+    [[-26, -73], [-54, -73], [-54, -44], [-28, -44]],
+    [[-75, 49], [-60, 49]],
+    [[0, 41], [0, 62]],
+    [[51, 32], [51, 54]],
+    [[-110, 135], [-90, 135]],
     [[-12, 76], [28.5, 44.6], [31.7, 42], [37, 39], [61, 37.5], [90, 34.5]],
     [[51, 68], [52, 61], [61, 37.5], [68, 19], [76, 3]],
     [[28.5, 44.6], [46.8, 69]],
@@ -59,6 +65,11 @@ test('garden paths remain open in both directions past the school and offices', 
       }
     }
   }
+});
+
+test('the Blue Fountain and the study boundary remain solid', () => {
+  assert.ok(blocked(-41, -59));
+  assert.ok(blocked(-149.9, 0));
 });
 
 test('garden beds, benches, lamps and trunks stop the player', () => {

@@ -130,7 +130,7 @@ function pavementDistance(building, start, end) {
   return matchesFront(building, start, end, front) ? front[1] : 1;
 }
 
-// Use the imported walkable area to skip party walls and inaccessible back yards.
+// Use the imported street frontage mask to skip party walls and inaccessible back yards.
 export function streetWindows(building, blocked) {
   const [outline] = building.geometry.coordinates;
   const height = building.height_m.value;

@@ -1,8 +1,8 @@
 import { addDaylight } from './daylight.js';
-import { arcadeAccess, hiddenYard, lawn } from './street-rows.js';
+import { arcadeAccess, hiddenYard } from './street-rows.js';
 import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
-import { reliefGeometry, streetWindows } from './facade-relief.js';
+import { streetWindows } from './facade-relief.js';
 import {
   BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute,
   LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, MeshStandardMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
@@ -49,7 +49,8 @@ export function createWorld(data) {
   const scene = new Scene();
   addDaylight(scene);
 
-  const ground = new Mesh(new PlaneGeometry(1100, 1100), new MeshLambertMaterial({ color: 0xa7a58e }));
+  // Smaller triangles keep the base plane below paving and grass at grazing angles.
+  const ground = new Mesh(new PlaneGeometry(1100, 1100, 44, 44), new MeshLambertMaterial({ color: 0xa7a58e }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.02;
   const flatSurfaces = new Set([ground]);
@@ -79,10 +80,8 @@ export function createWorld(data) {
     hallWall,
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
-  const contextGeometries = [reliefGeometry([[[0,0],[1,0],(_,rect,poly) => {
-    poly(lawn.slice(0,-1).reverse().map(([x,z]) => [x,0.012,z]), '#91ab65');
-  }]])];
-  const blocked = createCollisionCheck(data, { passages: false });
+  const contextGeometries = [];
+  const blocked = createCollisionCheck(data, { frontage: true });
 
   for (const building of data.buildings) {
     if (hiddenYard(building)) continue;
@@ -166,11 +165,11 @@ function containsPoint(ring, x, z) {
   return inside;
 }
 
-export function createCollisionCheck(data, { passages = true } = {}) {
+export function createCollisionCheck(data, { frontage = false } = {}) {
   const [west, north, east, south] = data.bounds;
   const radius = data.player_radius_m;
-  const walkable = polygons(data.walkable);
-  const underArcade = passages && arcadeAccess(data);
+  const walkable = polygons(frontage ? data.street_frontage : data.walkable);
+  const underArcade = !frontage && arcadeAccess(data);
 
   return (x, z) => {
     if (x < west + radius || x > east - radius ||

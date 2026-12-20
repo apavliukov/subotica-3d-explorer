@@ -66,8 +66,12 @@ quality report to review the result.
   fountains, and checks the exported layers against one another and the study
   boundary. The Liberty Square multipolygon has a shared ring boundary.
   Its derived geometry is repaired with an area check and the OSM ID is reported.
-- The provisional route combines mapped plazas, pedestrian paths and motor
-  streets with pedestrian access. Service drives and cycleways require an
-  explicit pedestrian permission to enter the route. Two building passages
-  await access review. Only the component reachable from the City Hall start
-  is walkable. This keeps a 0.3 m clearance at obstacles and the study boundary.
+- The street frontage mask retains the original pedestrian network for
+  window placement. Service drives and cycleways require explicit pedestrian
+  permission to enter that mask.
+- The virtual walk covers connected open ground within the square, with
+  0.3 m clearance from visible buildings, fountains and the study boundary.
+  Hidden yard buildings 59 and 66 remain in the inventory. Walking in the
+  model implies no real-world right of access.
+- Estimated lawns fill garden plots between paths and the western yard.
+  They have lowest surface priority. The school crossing remains open.

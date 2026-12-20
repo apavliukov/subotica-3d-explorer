@@ -88,12 +88,9 @@ const rows = new Map([
 const stone = '#f7eedb', frame = '#604c40', glass = '#41545c';
 const arcade = rows.get(77765211);
 const shops = rows.get(77691115);
-export const lawn = [[-130,125],[-103,127],[-100,149],[-133,149],[-130,125]];
 
 export function hiddenYard(building) {
-  return building.osm_type === 'way' && (
-    (building.osm_id === 77894352 && building.osm_version === 1) ||
-    (building.osm_id === 77894350 && building.osm_version === 2));
+  return building.hidden_yard === true;
 }
 
 function match(building) {

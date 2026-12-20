@@ -34,7 +34,7 @@ async function initialize() {
   const response = await fetch(new URL(`${import.meta.env.BASE_URL}scene.json`, document.baseURI));
   if (!response.ok) throw new Error(`Scene data could not be loaded (HTTP ${response.status}).`);
   const data = await response.json();
-  if (data.schema_version !== 2 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
+  if (data.schema_version !== 3 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
     throw new Error('The scene data version or coordinate system is unsupported. Rebuild the walk.');
   }
 

@@ -27,9 +27,8 @@ all targets.
   1× (4 m/s), 2× (8 m/s) and 4× (16 m/s). Reloading restores 1×.
 - Switch to **Overhead** to see the 300 m study square, its street network and
   all four City Hall courtyards. North is up and east is right.
-- Follow the mapped streets, paths and plazas. Buildings, fountain basins and
-  the edges of the connected walking area stop movement. The area reaches all
-  four sides of the study square.
+- Walk across streets, burgundy cycleways, paths, plazas and lawns. Buildings,
+  fountains, raised beds, solid furniture and the study boundary stop movement.
 
 The preview uses flat ground and extruded OSM footprints. Street and path widths
 use OSM values where present and [documented estimates](survey/README.md#review-street-surfaces)
@@ -118,5 +117,5 @@ Benches and the Liberty Square trees use selected mapped nodes. Frames 045,
 060, 067 and 086–087 inform the slatted benches, single and triple lanterns
 and tree surrounds. Furniture dimensions, orientations and the placement
 of the lamps and park trees are visual estimates. Solid furniture stops
-movement at its footprint. The route uses the same imported geometry as P0.
+movement at its footprint.
 Street and raised views are under `build/p1.4/`.
