@@ -48,3 +48,21 @@ test('shop glazing stays behind the collision margin and three balconies project
   }
   assert.deepEqual([...bays], [0, 2, 4]);
 });
+
+test('each street wing has three projecting dormer crowns above the eaves', () => {
+  const { position } = korzoCorner(corner).geometry.attributes;
+  const [ring] = corner.geometry.coordinates;
+  for (const edge of [0, 5]) {
+    const [x, z] = ring[edge], [endX, endZ] = ring[edge + 1];
+    const length = Math.hypot(endX - x, endZ - z);
+    const dx = (endX - x) / length, dz = (endZ - z) / length;
+    const crowns = new Set();
+    for (let i = 0; i < position.count; i++) {
+      if (Math.abs(position.getY(i) - 15.63) > 0.001) continue;
+      const u = position.getX(i) - x, v = position.getZ(i) - z;
+      if (Math.abs(dx * v - dz * u - 0.18) > 0.001) continue;
+      crowns.add(Math.round(length - dx * u - dz * v));
+    }
+    assert.deepEqual(crowns, new Set([4, 12, 20]));
+  }
+});

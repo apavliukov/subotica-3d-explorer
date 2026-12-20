@@ -1,3 +1,4 @@
+import dormer from './korzo-dormer.json' with { type: 'json' };
 import { shoppingWing, turn } from './korzo-shops.js';
 import { arch, reliefGeometry } from './facade-relief.js';
 
@@ -51,11 +52,11 @@ function gable(center, width, shoulder, peak, depth, polygon) {
   polygon(back.reverse(), tile);
 }
 
-function dormers(length, rectangle, polygon) {
+function dormers(length, _, polygon) {
   for (const center of [length - 20, length - 12, length - 4]) {
-    gable(center, 2.6, 15.1, 15.45, 3, polygon);
-    rectangle(center - 0.8, eaves, 1.6, 1.55, '#444145', 0.03);
-    rectangle(center - 0.05, eaves, 0.1, 1.55, stone, 0.05);
+    for (const [shade, points] of dormer) {
+      polygon(points.map(([u, y, depth]) => [center + u, eaves + y, depth]), shade);
+    }
   }
 }
 
