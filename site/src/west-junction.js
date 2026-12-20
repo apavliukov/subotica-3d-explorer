@@ -10,6 +10,7 @@ function greenFront(length, rect, poly, bays, edge) {
     rect(0, y, length, 0.17, stone, 0.16);
     rect(0, y + 0.17, length, 0.09, '#88917c', 0.21);
   }
+  if (!bays) return;
   const step = length / bays;
   for (let i = 0; i < bays; i++) {
     const x = (i + 0.5) * step;
@@ -35,13 +36,14 @@ function greenFront(length, rect, poly, bays, edge) {
 
 function arcade(length, rect, poly, bays, edge) {
   const corner = edge === 9;
-  const step = length / bays;
   rect(0, 0, length, 4.72, '#b68c56', 0.02);
   for (let i = 1; i < 12; i++) rect(0, i * 0.39, length, 0.034, '#856243', 0.04);
   for (const y of [4.52, 5.41, 9.58, 10.02]) {
     rect(0, y, length, 0.23, stone, 0.18);
     rect(0, y + 0.23, length, 0.11, '#97734c', 0.24);
   }
+  if (!bays) return;
+  const step = length / bays;
   for (let i = 0; i < bays; i++) {
     const x = step * (i + 0.5);
     const width = Math.min(2.26, step * 0.72);
@@ -71,14 +73,40 @@ function arcade(length, rect, poly, bays, edge) {
   }
 }
 
+function continuation(length, rect, poly, bays) {
+  rect(0, 0, length, 4.52, '#bea581', 0.025);
+  for (const y of [4.52, 5.41, 9.58, 10.02]) rect(0, y, length, 0.26, stone, 0.18);
+  const span = length / bays;
+  for (let i = 0; i < bays; i++) {
+    const x = span * (i + 0.5);
+    archedWindow(x, 0.14, span * 0.68, 3.02, 1.03, rect, poly);
+    framedWindow(x, 5.79, 1.58, 2.75, rect);
+    rect(x - 1, 5.51, 2, 0.17, stone, 0.21);
+    rect(x - 1.05, 8.76, 2.1, 0.22, stone, 0.17);
+    rect(x - 0.65, 4.96, 1.3, 0.34, '#b69a6b', 0.06);
+  }
+}
+
 const buildings = new Map([
+  [77685048, {
+    version: 2, eaves: 10.4, peak: 13.7, plaster: '#dfc28c', tile: '#754d3d',
+    outline: [[-158.54,-74.01],[-152.18,-66.69],[-142.06,-54.65],[-137.26,-58.82],
+      [-131.89,-62.96],[-129.5,-65.04],[-124.41,-69.19],[-119.34,-72.93],
+      [-127.1,-84.09],[-135.48,-77.44],[-138.94,-81.74],[-146.72,-75.5],
+      [-142.95,-71.21],[-146.25,-68.29],[-154.05,-78.17]],
+    first: 2, bays: [2, 2, 1, 2, 2], draw: continuation,
+    partyWall: 7, roof: [2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 1],
+    ridge: [[-141,-64],[-141,-64],[-133.888,-69.804],[-132.11,-71.255],
+      [-126.776,-75.608],[-123.22,-78.51],[-123.22,-78.51],[-132.11,-71.255],
+      [-141,-64],[-141,-64],[-141,-64]],
+  }],
   [77685062, {
     version: 3, eaves: 10.4, peak: 13.7, plaster: '#e5bd70', tile: '#754d3d',
     outline: [[-146.51,-105.19],[-143.95,-100.05],[-131.01,-107.66],[-120.62,-89.33],
       [-127.1,-84.09],[-119.34,-72.93],[-115.91,-75.61],[-114.55,-76.66],
       [-109.76,-80.83],[-105.29,-84.14],[-104.55,-88.42],[-107.77,-93.83],
       [-112.42,-101.9],[-122.05,-118.9],[-135.2,-111.35],[-140.26,-108.47]],
-    bays: [0, 0, 0, 0, 0, 1, 0, 2, 2, 1, 2, 3, 6], draw: arcade,
+    first: 5, bays: [1, 0, 2, 2, 1, 2, 3, 6], draw: arcade,
     partyWall: 4, roof: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 2],
     ridge: [[-113,-88],[-123.22,-78.51],[-123.22,-78.51],[-120.154,-81.357],[-119.132,-82.306],
       [-115.044,-86.102],[-113,-88],[-113,-88],[-114.8,-91],[-119,-98],[-125,-108],[-125,-108],[-125,-108]],
@@ -87,7 +115,7 @@ const buildings = new Map([
     version: 2, eaves: 9.6, peak: 12.6, plaster: '#d5dfbb', tile: '#79584a',
     outline: [[-95.8,-109.44],[-94.99,-108.1],[-88.92,-97.88],[-79.93,-105.78],
       [-71.85,-112.85],[-63.76,-120.78],[-73.03,-130.68],[-85.9,-119.03]],
-    bays: [0, 4, 3, 3, 3], draw: greenFront,
+    first: 0, bays: [0, 4, 3, 3, 3], draw: greenFront,
     roof: [0, 1, 2, 3, 4, 5, 6, 7],
     ridge: [[-87,-108],[-87,-108],[-87,-108],[-84,-111],[-75,-119],[-75,-119],[-75,-119],[-84,-111]],
   }],
@@ -119,8 +147,9 @@ export function westJunction(building) {
     return x !== point[0] || z !== point[1];
   })) return null;
   const faces = [[[0, 0], [1, 0], (_, rect, poly) => pitchedRoof(spec, poly)]];
-  bays.forEach((count, i) => {
-    if (count) faces.push([outline[i], outline[i + 1],
+  bays.forEach((count, offset) => {
+    const i = spec.first + offset;
+    faces.push([outline[i], outline[i + 1],
       (length, rect, poly) => draw(length, rect, poly, count, i)]);
   });
   return { geometry: reliefGeometry(faces), wallHeight: eaves, palette: [tile, plaster] };

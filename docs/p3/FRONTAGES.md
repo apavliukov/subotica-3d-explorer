@@ -331,3 +331,19 @@ and short balcony in 089–090. Arched glazing turns onto both streets.
 Alternating triangular and curved window heads simplify the upper pairs
 in 088–089. The 1.72 m strip between arches stays solid. The 10.4 m
 cornice and 13.7 m ridge are visual estimates. The rear wing stays flat.
+
+### Ref 64
+
+Frames 088–089 do not resolve a change of property. Continue the cornice
+and ridge of 65 across the shared 13.59 m wall at Трг републике 16.
+Nine arches follow five mapped edges toward 68. Their spacing, the paler
+plaster and simpler lintels are inferred. Check the division and actual
+shop openings with a frontal photo from the opposite pavement.
+
+[Before and after at eye height](west-junction.jpg) in Chrome, 640 × 360.
+From top to bottom the cameras (east, south in metres) are (−94, −85),
+(−76, −97), (−90, −77), (−99, −97), (−115, −64) and (−123, −54).
+All six passed collision checks. The fifth pair shows the join with 65
+and the continuous bands over the narrow pier. Against cba3d8d the three
+frontages add 2,251 triangles in each view, no draw calls and about
+1.68 kB of gzipped JavaScript in the comparison builds.
