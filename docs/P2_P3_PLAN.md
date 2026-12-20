@@ -304,7 +304,7 @@ Save the P3 baseline and compare each change at the same camera and resolution.
 | P4.5 | [Stone paving pass complete](p4/README.md#p45-stone-paving). | Checked joint scale and seams at walking height. Repeat the walk on hardware. |
 | P4.6 | [ACES daylight tuning complete](p4/README.md#p46-aces-daylight). | Checked pale plaster, roof colors and highlights from the square and above. |
 | P4.7 | [Vegetation and street details complete](p4/README.md#p47-vegetation-and-street-details). | Checked sightlines and walking clearance. Hardware timing remains open. |
-| P4.8 | Test subtle bloom, lens scatter and vignetting in street view. | Compare with effects disabled and keep the overhead view clear. |
+| P4.8 | [Street lens trial complete](p4/README.md#p48-street-lens-trial). | Compared the square and sun. Overhead frames match. Keep effects optional pending hardware timing. |
 
 Repeat the [walk benchmark](PERFORMANCE.md) in Chrome and Firefox on Intel
 UHD 620. Record paired views, transfer size, frame intervals, draw calls and

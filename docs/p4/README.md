@@ -138,3 +138,32 @@ metres against the obstacle footprints with 1 mm tolerance.
 The main bundle grew from 188.09 to 189.23 kB gzip. Initial HTML, CSS,
 JavaScript and scene data total about 255 kB gzip. No new downloads.
 Chrome and Firefox walking frame intervals on Intel UHD 620 remain unverified.
+
+## P4.8 street lens trial
+
+Use `?lens=1` for street view or `?lens=1&gtao=1` to include ambient
+occlusion. Both effects default to off. The overhead camera always renders
+directly.
+
+![City Hall and the sun with effects off, on and the absolute difference amplified four times](lens.png)
+
+| View | Direct | Lens |
+| --- | --- | --- |
+| Square | [Off](lens-square-off.jpg) | [On](lens-square-on.jpg) |
+| Toward the sun | [Off](lens-sun-off.jpg) | [On](lens-sun-on.jpg) |
+
+Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
+The second pair uses the same position and looks at (-51, 27.65, -78.5).
+The difference column uses lossless captures before resizing. Fine edges
+also reflect differences between direct and offscreen antialiasing.
+
+The strongest change at City Hall is the slight darkening of the corners.
+The sun gains a narrow halo. Wider bloom levels approximate lens scatter.
+The vignette reduces linear light by up to 12% before ACES. In all four
+combinations of lens and GTAO, overhead PNGs were byte-identical and
+switching back restored the original street frame for that combination.
+
+The main bundle grew from 189.23 to 189.28 kB gzip. Lens alone loads
+another 5.56 kB gzip including the shared composer. The small visual
+change leaves little reason to add the blur passes to every frame.
+Keep the trial optional pending Chrome and Firefox timings on Intel UHD 620.

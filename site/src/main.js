@@ -69,7 +69,7 @@ async function initialize() {
 
   canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  // GTAO’s OutputPass reads the same settings as direct rendering.
+  // The optional OutputPass reads the same settings as direct rendering.
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
@@ -78,13 +78,16 @@ async function initialize() {
   worldElement.append(canvas);
   const scene = createWorld(data);
   let composer;
-  if (new URLSearchParams(location.search).get('gtao') === '1'
+  const params = new URLSearchParams(location.search);
+  const gtao = params.get('gtao') === '1';
+  const lens = params.get('lens') === '1';
+  if ((gtao || lens)
       && renderer.extensions.has('EXT_color_buffer_float')) {
     try {
-      const { createWalkComposer } = await import('./gtao.js');
-      composer = createWalkComposer(renderer, scene, walking);
+      const { createWalkComposer } = await import('./postprocessing.js');
+      composer = await createWalkComposer(renderer, scene, walking, { gtao, lens });
     } catch (error) {
-      console.warn('GTAO unavailable, using direct rendering.', error);
+      console.warn('Postprocessing unavailable, using direct rendering.', error);
     }
   }
   const boundary = studyOutline(data.bounds);
