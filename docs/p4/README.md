@@ -83,7 +83,7 @@ The joints stay aligned across texture boundaries in both views.
 Height and roughness share a linear texture. The two patterns together
 use about 5.3 MiB of RGBA8 textures including mipmaps. The main bundle
 grew from 187.96 to 188.07 kB gzip with no additional downloads.
-Check distant repetition and frame times on the Intel UHD 620 walk.
+The [hardware walk](../PERFORMANCE.md#p4-default-walk-on-intel-uhd-620) covers frame times. Distant repetition still needs visual review in motion.
 
 ## P4.6 ACES daylight
 
@@ -137,7 +137,7 @@ metres against the obstacle footprints with 1 mm tolerance.
 
 The main bundle grew from 188.09 to 189.23 kB gzip. Initial HTML, CSS,
 JavaScript and scene data total about 255 kB gzip. No new downloads.
-Chrome and Firefox walking frame intervals on Intel UHD 620 remain unverified.
+See the [P4 default walk](../PERFORMANCE.md#p4-default-walk-on-intel-uhd-620) for Chrome and Firefox timings with the street details in place.
 
 ## P4.8 street lens trial
 
@@ -166,4 +166,4 @@ switching back restored the original street frame for that combination.
 The main bundle grew from 189.23 to 189.28 kB gzip. Lens alone loads
 another 5.56 kB gzip including the shared composer. The small visual
 change leaves little reason to add the blur passes to every frame.
-Keep the trial optional pending Chrome and Firefox timings on Intel UHD 620.
+Keep the trial optional. The hardware benchmark covers direct rendering only.

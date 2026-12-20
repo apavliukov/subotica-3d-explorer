@@ -1,0 +1,8 @@
+workload,display,angle,trace,frames,fps,raf_p95_ms,callback_p95_ms,start_gap_p95_ms,start_gap_max_ms,gaps_over_100_ms
+Walk,Xvfb,Vulkan,True,1454,48.4,33.4,2.3,29.6,79.8,0
+Walk,XWayland,OpenGL,True,1568,52.1,24.6,4.5,24.2,468.2,10
+Walk,XWayland,OpenGL,False,1570,52.2,33.1,3.6,32.5,362.0,10
+Walk,Wayland,OpenGL ES,False,3209,53.4,16.8,3.7,19,528.5,21
+Walk,Wayland,OpenGL ES,True,1653,55.0,16.8,4.2,18.9,404.5,8
+CSS,Wayland,OpenGL ES,False,1687,56.2,20.4,0.1,20.3,194.4,1
+Clear,Wayland,OpenGL ES,False,1681,56.0,16.8,0.1,18.1,280.5,6

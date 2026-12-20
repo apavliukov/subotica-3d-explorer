@@ -289,7 +289,10 @@ entrance depth and ground-floor use as well as the window rhythm.
 Use realistic daylight and textured surfaces (preview A) as the visual direction.
 Match individual facade colors to field photos under comparable light.
 
-**In progress.** See the [first daylight comparison](p4/README.md). Use the playable
+**Rendering baseline accepted.** Keep the [current daylight and materials](p4/README.md)
+with front-to-back facade layers. Further performance work is on hold.
+
+Use the playable
 [Métro Paris](https://developers.openai.com/showcase/metro-paris) as a
 reference for lighting and surface detail. Keep Three.js and WebGL 2.
 Start with one fixed street view of City Hall from Liberty Square.
@@ -301,16 +304,23 @@ Save the P3 baseline and compare each change at the same camera and resolution.
 | P4.2 | Add an HDR sky and environment lighting. Match the fog to the horizon and test the transition from shade into the square. | Shaded facades retain detail and distant roofs remain legible. |
 | P4.3 | Introduce shared PBR materials for plaster, stone, roof tiles, metal and glass. Use normal and roughness maps where visible. | Windows reflect the sky and surface highlights vary by material. |
 | P4.4 | Trial ground-truth ambient occlusion (GTAO). | Recesses and contact points gain depth without halos or doubled shadows. |
-| P4.5 | [Stone paving pass complete](p4/README.md#p45-stone-paving). | Checked joint scale and seams at walking height. Repeat the walk on hardware. |
+| P4.5 | [Stone paving pass complete](p4/README.md#p45-stone-paving). | Checked joint scale and seams at walking height. Timed the default walk on hardware. |
 | P4.6 | [ACES daylight tuning complete](p4/README.md#p46-aces-daylight). | Checked pale plaster, roof colors and highlights from the square and above. |
-| P4.7 | [Vegetation and street details complete](p4/README.md#p47-vegetation-and-street-details). | Checked sightlines and walking clearance. Hardware timing remains open. |
-| P4.8 | [Street lens trial complete](p4/README.md#p48-street-lens-trial). | Compared the square and sun. Overhead frames match. Keep effects optional pending hardware timing. |
+| P4.7 | [Vegetation and street details complete](p4/README.md#p47-vegetation-and-street-details). | Checked sightlines and walking clearance. The walk peaked at 117,695 triangles. |
+| P4.8 | [Street lens trial complete](p4/README.md#p48-street-lens-trial). | Compared the square and sun. Overhead frames match. Keep lens effects off by default. |
 
-Repeat the [walk benchmark](PERFORMANCE.md) in Chrome and Firefox on Intel
-UHD 620. Record paired views, transfer size, frame intervals, draw calls and
-triangles. Keep the default within 5 MB compressed on initial load and
-33.3 ms at the 95th percentile while walking. Make costly effects optional
-or defer them if they exceed those budgets.
+The [P4 hardware benchmark](PERFORMANCE.md#p4-default-walk-on-intel-uhd-620)
+records paired views, transfer size, frame intervals, draw calls and triangles
+for Chrome and Firefox on Intel UHD 620. The default load fits within 5 MB.
+[Front-to-back facade layers](PERFORMANCE.md#front-to-back-facade-layers)
+cut mean GPU time by 28% on the fixed route. Firefox met the 33.3 ms walking
+p95 limit. Chrome missed it on Xvfb (66.7 and 33.4 ms).
+[Desktop traces](PERFORMANCE.md#chrome-frame-preparation-and-presentation)
+showed periodic presentation stalls even on simple canvas controls.
+The 100,000 triangle target remains open. Keep GTAO and lens effects
+optional. Revisit optimization after a substantial scene change or a
+reproducible slowdown specific to the walk. Use the
+[benchmark protocol](PERFORMANCE.md#p06-walk-benchmark) for comparisons.
 
 ## Street review after the P4.4 trial
 

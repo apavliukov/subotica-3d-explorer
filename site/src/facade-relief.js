@@ -51,17 +51,10 @@ export function reliefGeometry(frontages) {
     const dx = (ex - x) / length;
     const dz = (ez - z) / length;
 
-    // The anchored edges have the exterior on their left in scene coordinates.
-    // Relief polygons must be convex and ordered counterclockwise in facade coordinates.
+    const faces = [];
     function polygon(points, shade, depth) {
-      color.set(shade);
-      for (let i = 1; i < points.length - 1; i++) {
-        // A vertex can override the face depth for returns and bevels.
-        for (const [u, y, offset = depth] of [points[0], points[i], points[i + 1]]) {
-          positions.push(x + dx * u - dz * offset, y, z + dz * u + dx * offset);
-          colors.push(color.r, color.g, color.b);
-        }
-      }
+      // Some builders reverse the same outline for the back face.
+      faces.push({ points: points.slice(), shade, depth });
     }
 
     function rectangle(left, bottom, width, height, shade, depth) {
@@ -70,6 +63,24 @@ export function reliefGeometry(frontages) {
     }
 
     draw(length, rectangle, polygon);
+
+    // Draw projecting layers first so the depth test can reject hidden fragments.
+    // Keep ties stable and leave frontages with returns or bevels in authored order.
+    if (faces.every(({ points, depth }) => depth !== undefined && points.every(p => p[2] === undefined))) {
+      faces.sort((a, b) => b.depth - a.depth);
+    }
+
+    // The anchored edges have the exterior on their left in scene coordinates.
+    // Relief polygons must be convex and ordered counterclockwise in facade coordinates.
+    for (const { points, shade, depth } of faces) {
+      color.set(shade);
+      for (let i = 1; i < points.length - 1; i++) {
+        for (const [u, y, offset = depth] of [points[0], points[i], points[i + 1]]) {
+          positions.push(x + dx * u - dz * offset, y, z + dz * u + dx * offset);
+          colors.push(color.r, color.g, color.b);
+        }
+      }
+    }
   }
 
   const geometry = new BufferGeometry();

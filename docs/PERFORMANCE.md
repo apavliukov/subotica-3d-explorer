@@ -13,6 +13,12 @@ mean frame rate, peak draw calls and peak submitted triangles. Sample two
 seconds of idle street view and switch to the overhead view. Reset the camera,
 resize the viewport and switch back to street view.
 
+For new runs, also record the longest interval between drawing callback
+starts and the count over 100 ms. Note the display server, ANGLE backend
+and whether tracing was active. Compare like configurations. If long
+pauses recur, repeat the [canvas controls](#chrome-frame-preparation-and-presentation)
+in the same desktop session before changing scene quality.
+
 ## Laptop results
 
 The test ran on a Core i7-8550U with Intel UHD Graphics 620 through Xwayland.
@@ -210,3 +216,248 @@ Repeat the full browser comparison after P3.
 
 Counts include instances. The roof grew from 101 to 1,488 triangles and
 the tower from 7,297 to 9,025. Both share the existing 128 × 128 map.
+
+## P4 default walk on Intel UHD 620
+
+**Current baseline.** Keep the [sorted facade layers](#front-to-back-facade-layers)
+and the existing lighting, textures and geometry. GTAO and lens effects
+remain off by default. Sorting reduced mean GPU time by 28% on the fixed
+route and preserved the checked views. Full walks still show variable
+Chrome frame intervals. The [presentation traces](#chrome-frame-preparation-and-presentation)
+and canvas controls do not justify further reductions in scene detail.
+The tables below distinguish the original P4 build from the sorted build.
+
+On 20 December 2026, the production build at `5f14016` ran the P0.6
+protocol above on the Core i7-8550U laptop. Chrome 159.0.8154.112 used
+ANGLE/Vulkan on Xvfb. Firefox 156.0 used Xwayland and reported a generic
+Intel renderer. Its process opened `renderD128` (Intel `8086:5917`).
+The browsers ran separately with the default lighting and materials.
+GTAO and lens effects stayed off.
+
+| Browser | Three cold loads (ms) | Median (ms) | Mean FPS | Walking p95 (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Chrome | 2,275, 1,514, 1,450 | 1,514 | 42.2 | 33.4 |
+| Chrome repeat | 1,582, 1,737, 1,828 | 1,737 | 37.5 | 49.9 |
+| Firefox | 3,837, 2,784, 2,400 | 2,784 | 56.7 | 17.3 |
+
+Firefox met both walking targets. Chrome averaged above 30 FPS but
+exceeded the 33.3 ms p95 limit on both routes. The first miss was only
+0.1 ms at the reporting precision. The repeat reached 49.9 ms. These
+runs do not isolate the cause. Profile the default Chrome walk before
+enabling any extra passes.
+
+The four startup responses totaled 248,055 gzip bytes at the local
+10 Mbps cap. HTML used 1,199 bytes, CSS 1,556, JavaScript 186,375 and
+scene JSON 58,925. All loads cleared the six-second and 5 MB limits.
+
+| View | Peak calls | Peak submitted triangles | Chrome | Firefox |
+| --- | ---: | ---: | --- | --- |
+| Walk | 37 | 117,695 | [Start](p4/p4-hw-chromium-street.png) | [Start](p4/p4-hw-firefox-street.png) |
+| Overhead | 42 | 128,317 | [North up](p4/p4-hw-chromium-overhead.png) | [North up](p4/p4-hw-firefox-overhead.png) |
+
+The table shows the first run in each browser, including instances.
+The Chrome repeat peaked at 36 calls and 117,656 triangles while walking
+and matched the overhead counts.
+Calls stayed below 100. Triangles exceeded the 100,000 target by 17.7%
+while walking and 28.3% overhead. Neither browser rendered during the
+two idle seconds. Both completed the four legs with pointer lock and
+passed release, reset, overhead, resize and return to street view.
+Local logs and original captures are in `build/p4-hw/`.
+
+### Chrome GPU profile
+
+The [individual runs](p4/chrome-profile.csv) use a temporary production
+build instrumented at `5f14016` on the same Chrome and Intel Vulkan setup.
+Each page warmed up for 30 frames and replayed 180 fixed camera poses
+at 170° with the starting pitch. The path uses the first W/S pair above,
+simulated at 60 Hz and sampled every tenth step. All variants reached
+(-22.96, -21.21) and used identical positions. The 1280 × 720 viewport
+includes the UI, leaving a 1201 × 588 drawing buffer with 4× MSAA.
+
+WebGL timer queries (`EXT_disjoint_timer_query_webgl2`) surround
+`renderer.render`. GPU times exclude presentation. JavaScript timings
+cover one movement step per pose, the minimap and render submission.
+CPU and GPU work can overlap. Use the full walks above for acceptance.
+The short replays isolate rendering costs and skip pointer input.
+Near samples have z > −25 m and far samples have z < −50 m.
+
+Median of run means in milliseconds. Each row changes one setting or group
+from the default. The savings overlap.
+
+| Case | Change | Runs | GPU | Near GPU | Far GPU |
+| --- | --- | ---: | ---: | ---: | ---: |
+| base | Default | 9 | 11.49 | 18.26 | 8.90 |
+| flat | All meshes unlit | 1 | 5.39 | 6.63 | 4.72 |
+| walls | Normal-mapped buildings unlit | 1 | 6.37 | 6.87 | 5.93 |
+| half | 600 × 294 buffer | 1 | 6.88 | 7.86 | 6.47 |
+| facade | Only City Hall facade relief unlit | 2 | 9.14 | 7.99 | 9.11 |
+| lambert | Diffuse City Hall relief with vertex colors | 1 | 10.51 | 14.50 | 8.68 |
+| indexed | Forward triangle index on City Hall relief | 2 | 13.38 | 21.30 | 9.99 |
+| reverse | Reverse triangle order on City Hall relief | 3 | 10.73 | 11.68 | 9.55 |
+| front | Draw City Hall relief and main block first | 1 | 11.41 | 18.41 | 8.82 |
+| normal | Disable normal maps | 1 | 10.74 | 15.82 | 9.08 |
+| maps | Disable normal, bump, roughness and metalness maps | 1 | 9.89 | 15.27 | 7.68 |
+| shadow | Disable shadows | 2 | 10.43 | 15.97 | 8.40 |
+| env | Disable environment lighting, retain sky | 2 | 10.75 | 15.53 | 8.64 |
+| floor | Bump-mapped paving unlit | 1 | 11.87 | 18.59 | 9.74 |
+| aa | Disable MSAA | 1 | 12.17 | 19.96 | 8.13 |
+| furniture | Hide all instanced meshes | 1 | 12.53 | 19.55 | 9.72 |
+| minimap | Skip minimap redraw | 1 | 11.95 | 18.95 | 8.84 |
+
+**The largest GPU cost on this route is shading buildings close to the
+camera.** Unlit building materials cut mean GPU time by about 45% at
+the same peak triangle count. Halving both buffer dimensions saved 40%.
+Hiding instanced meshes removed 39,432 peak triangles but stayed within
+the default GPU range (10.36–13.47 ms). Shadow sampling and environment
+lighting showed smaller gains. The sun reuses its depth map during the walk.
+Movement and minimap updates each averaged under 0.25 ms in every default
+run. The queries do not measure browser composition or explain every
+missed frame.
+
+The strongest local result came from the City Hall facade relief. Its
+triangles overlap in screen space. Reversing their submission order while
+preserving winding, materials and geometry saved 36% near the facade.
+Adding an index in the original order failed to reproduce the gain.
+This suggests that drawing nearer details first can avoid shading hidden
+layers. The start and near captures matched pixel for pixel in all three
+orders. Other viewpoints and depth ties still need review.
+
+The improvement was local. Across all poses, the reverse case saved
+about 7% GPU time. Two of its three short replays had high submission
+times and fell below 30 FPS. The temporary builds, raw samples and
+screenshots are under `build/p4-profile/`.
+
+A separate production build with only the reversed facade index completed
+the full 60-second Chrome walk without GPU queries. It averaged 45.9 FPS
+at 33.4 ms p95, with 37 peak calls and 117,695 triangles. This single
+run still missed the 33.3 ms limit. The next experiment uses each layer’s
+outward offset to determine the submission order.
+
+### Front-to-back facade layers
+
+The relief builder sorts each flat frontage once by descending outward
+offset. Coplanar details keep their original sequence. If a frontage has
+per-vertex depth, the entire frontage keeps its original order. This keeps
+the geometry non-indexed and leaves the material, texture and shadow
+settings unchanged.
+
+Compared with `5f14016`, all 14 Chrome RGB captures matched pixel for pixel
+at 1201 × 588. The cameras covered the square, the entrance at walking
+height, other sides of City Hall, the arcade, garden and surrounding streets.
+After sorting triangles for comparison, all vertex attributes matched
+across 82,006 triangles in 24 non-indexed meshes.
+The full production builds also produced byte-identical start and overhead
+PNGs in both browsers, compared with each browser's own original captures.
+
+| Full walk | Median cold load (ms) | Mean FPS | Walking p95 (ms) |
+| --- | ---: | ---: | ---: |
+| Chrome original, fresh control | 1,516 | 40.7 | 50.0 |
+| Chrome sorted | 1,945 | 28.9 | 66.7 |
+| Chrome sorted repeat | 1,815 | 44.5 | 33.4 |
+| Firefox original, earlier P4 run | 2,784 | 56.7 | 17.3 |
+| Firefox sorted | 2,867 | 57.7 | 17.2 |
+
+Chrome missed the 33.3 ms limit twice. The first sorted walk also missed
+30 FPS and backed up only to z = −76 m. Movement caps each step at 50 ms.
+The repeat reached z = −80 m. These runs do not establish a consistent
+FPS gain. Firefox met both targets. Startup grew by 75 gzip bytes to
+248,130. Peak counts across the sorted walks stayed at 37 calls and
+117,695 triangles, with 42 calls and 128,317 triangles overhead. Idle
+rendering stayed at zero. Pointer release, reset, resize and switching
+views passed.
+
+In [six fixed-camera replays](p4/facade-order.csv), the sorted build
+used less GPU time in all three pairs. Both builds followed the same
+180 poses from the Chrome profile. The table shows the median of three
+runs per build. The gain is concentrated at the entrance.
+
+| GPU measurement | Original | Sorted | Reduction |
+| --- | ---: | ---: | ---: |
+| Mean across the route | 11.46 ms | 8.24 ms | 28% |
+| Mean near the facade | 19.23 ms | 7.88 ms | 59% |
+| Mean far from the facade | 8.36 ms | 8.35 ms | <1% |
+| 95th percentile across the route | 21.80 ms | 12.82 ms | 41% |
+
+These timers cover the 3D render only. The following traces examine
+frame scheduling and presentation.
+Local builds, captures and raw samples are in `build/p4-order/`.
+
+### Chrome frame preparation and presentation
+
+The sorted production build ran in Chrome 159.0.8154.112 on the Intel
+UHD 620 laptop. The [timing samples](p4/chrome-frame-timing.csv) cover
+one W/S pair per run except for the 60-second native Wayland walk.
+Each walk used the same 1280 × 720 viewport, DPR 1, captured pointer and
+170° heading. These diagnostic runs used one load per session.
+
+The walk benchmark tracks differences between animation timestamps for
+callbacks that draw. It does not measure when pixels reach the panel.
+For this comparison, calculate FPS and p95 from consecutive drawing
+callbacks inside the walk, excluding the gap from the preceding camera
+adjustment. Measure callback start and end separately with
+`performance.now()`. Chrome presentation events report browser feedback.
+The stages overlap, so their durations cannot be added.
+
+**Xvfb with ANGLE/Vulkan.** WebGL ran on Intel, but the trace recorded
+`SoftwareRenderer::SwapBuffers` on the display path. There were 1,454
+`GLES2::ReadPixels` calls on the renderer main thread for 1,454 drawing
+callbacks. The calls took 13.84 ms on average (21.78 ms p95), accounting
+for 76% of the time inside `ProxyMain::BeginMainFrame`. The nested command
+buffer wait averaged 13.19 ms. These reads happened in Chrome's layer
+update. The walk code makes no pixel readback request. The display
+compositor also spent 17.78 ms on average in `Display::DrawAndSwap`.
+
+**XWayland with ANGLE/OpenGL.** No main-thread readbacks appeared in
+the trace. Mean main-frame time fell from 17.92 to 3.47 ms and mean
+`Display::DrawAndSwap` time fell to 1.21 ms. The display and ANGLE
+backend changed together. All ten callback gaps over 100 ms overlapped
+long `NativeViewGLSurfaceEGL:RealSwapBuffers` calls on Chrome's GPU thread.
+These swaps took 3.02 seconds in total with just 16 ms of thread CPU time.
+The longest lasted 476 ms. A repeat without tracing still had ten long
+gaps. The trace locates the wait at the buffer swap boundary but cannot
+isolate the driver, desktop compositor or another system component.
+
+**Native Wayland with ANGLE/OpenGL ES.** The untraced minute reached
+53.4 FPS and 16.8 ms p95, yet 21 intervals between callback starts
+exceeded 100 ms. The longest was 528.5 ms. On the traced half-route,
+all eight gaps over 100 ms had two outstanding swaps at their midpoint,
+the limit reported by `Swap throttled`. Frame ticks resumed around the first
+swap completions. No new main frame or draw-and-swap began in
+the interior of those gaps. The drawing callback itself took 4.2 ms p95.
+One earlier trace lost pointer lock during the return leg and was excluded.
+
+| Chrome walk | Duration | FPS | rAF p95 | JS callback p95 | Longest start gap | Gaps >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Xvfb, traced | 30 s | 48.4 | 33.4 ms | 2.3 ms | 79.8 ms | 0 |
+| XWayland, traced | 30 s | 52.1 | 24.6 ms | 4.5 ms | 468.2 ms | 10 |
+| XWayland | 30 s | 52.2 | 33.1 ms | 3.6 ms | 362.0 ms | 10 |
+| Wayland, traced | 30 s | 55.0 | 16.8 ms | 4.2 ms | 404.5 ms | 8 |
+| Wayland | 60 s | 53.4 | 16.8 ms | 3.7 ms | 528.5 ms | 21 |
+
+**Controls.** On Wayland a 1201 × 588 WebGL 2 canvas clearing color
+and depth every frame reproduced six 187–280 ms gaps over 30 seconds.
+They started 3.88, 8.89, 13.91, 18.89, 23.94 and 28.94 seconds into
+the sample. Moving a small element via CSS had one startup gap over
+100 ms. Neither page loaded the walk, Three.js or scene data.
+
+A separate matched check used one Chrome Wayland session and four 15 s
+runs. Each run loaded a fresh 1201 × 588 canvas and changed its full
+background color on every animation callback. Canvas 2D used
+`fillRect` and WebGL 2 used `clear` with alpha and antialiasing.
+Both paths produced nine long gaps in 30 seconds apiece.
+
+| Order | Canvas | Start gap p95 | Longest gap | Gaps >100 ms |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | 2D | 17.5 ms | 278.8 ms | 4 |
+| 2 | WebGL 2 | 17.9 ms | 279.3 ms | 4 |
+| 3 | WebGL 2 | 17.5 ms | 283.9 ms | 5 |
+| 4 | 2D | 20.0 ms | 377.0 ms | 5 |
+
+**Benchmark decision.** Keep Xvfb results separate from desktop results.
+Report maximum callback gap and gaps over 100 ms alongside p95 and FPS.
+A passing p95 can hide periodic stalls. Recheck with the same canvas
+control in a clean desktop session before attributing stalls to the
+scene or changing material quality. The tests identify a presentation
+bottleneck on this machine. They do not identify which system component
+caused the five-second pattern. Raw CDP traces and controls remain local
+under `build/p4-trace/`.
