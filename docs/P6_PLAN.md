@@ -177,8 +177,8 @@ set the initial state of the panel.
   presets from P6.0 with toggles: time of day, cinema, GTAO, bloom,
   sound. New presets from later steps (night, summer, weather) join the
   same panel. Changing a toggle updates the URL without reloading.
-- Sprint: hold Shift for 4× speed, as in games. Keep the speed button and
-  `F` for now and decide on them after trying Shift.
+- Fast walking: Caps Lock toggles 4× speed. Shift was tried and dropped.
+  `F` is full screen. The speed and reset buttons show on touch screens only.
 - Minimap: drop the "Study area" header line. Put a single **N** at the
   top center of the map. Move the City Hall legend and the 50 m scale
   onto the map as a semi-transparent overlay, so the block shrinks to the
@@ -186,6 +186,17 @@ set the initial state of the panel.
 
 Check: the default walk still idles without new frames with the panel
 closed and open. Every URL preset has a matching control.
+
+TODO: add a second flag beside the Serbian one on the welcome card,
+drawn in SVG. Confirm first which flag is meant: the Bunjevac flag or the
+city flag in light blue and white. Unicode has no emoji for either.
+
+TODO: choose one web font and bundle it. The stack starts with Avenir
+Next, which only macOS has, so Windows and Linux show different faces.
+
+TODO (later): interface languages. English stays the default; add
+Serbian, Croatian, Hungarian and Russian. Keep the strings in one module
+and pick the language from the URL and the browser.
 
 ## P6.M — Mobile layout and touch controls · M–L
 

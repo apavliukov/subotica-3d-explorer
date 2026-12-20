@@ -19,6 +19,13 @@
 !site/vite.config.js
 !site/public/
 !site/public/_headers
+!site/public/favicon.ico
+!site/public/favicon.svg
+!site/public/favicon-96x96.png
+!site/public/apple-touch-icon.png
+!site/public/web-app-manifest-192x192.png
+!site/public/web-app-manifest-512x512.png
+!site/public/site.webmanifest
 !site/src/
 !site/src/**
 

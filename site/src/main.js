@@ -5,7 +5,8 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
 import { createFurnitureCollisionCheck } from './street-furniture.js';
-import { readPresets } from './presets.js';
+import { readSettings, resolvePresets, settingsSearch } from './presets.js';
+import { createSettingsPanel } from './settings-panel.js';
 import { createAnimationClock } from './animation-clock.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
@@ -25,8 +26,19 @@ const walkHelp = document.querySelector('#walk-help');
 const overheadHelp = document.querySelector('#overhead-help');
 const reticle = document.querySelector('#reticle');
 const status = document.querySelector('#status');
+const welcome = document.querySelector('#welcome');
+const controls = document.querySelector('.controls');
+const legend = document.querySelector('#legend');
+const legendToggle = document.querySelector('#legend-toggle');
+const touchButtons = document.querySelector('.touch-buttons');
+const minimap = document.querySelector('#minimap');
+const mapToggle = document.querySelector('#map-toggle');
+const settingsToggle = document.querySelector('#settings-toggle');
+const settingsPanel = document.querySelector('#settings');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
-const presets = readPresets(location.search);
+// Caps Lock walks fast, as a toggle rather than a held key.
+const FAST = 4;
+let presets = resolvePresets(readSettings(location.search));
 document.documentElement.classList.toggle('cinema', presets.cinema);
 
 function showStatus(message = '') {
@@ -67,6 +79,7 @@ async function initialize() {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) {
     report('webgl-unavailable');
+    welcome.hidden = true;
     showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
     return;
   }
@@ -81,16 +94,41 @@ async function initialize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
   worldElement.append(canvas);
   const scene = createWorld(data);
-  let composer;
-  const { gtao, lens } = presets;
-  if ((gtao || lens)
-      && renderer.extensions.has('EXT_color_buffer_float')) {
-    try {
-      const { createWalkComposer } = await import('./postprocessing.js');
-      composer = await createWalkComposer(renderer, scene, walking, { gtao, lens });
-    } catch (error) {
-      console.warn('Postprocessing unavailable, using direct rendering.', error);
+  let composer = null;
+  let composerEffects = 'none';
+  let composerBuild = 0;
+
+  function disposeComposer(target) {
+    if (!target) return;
+    for (const pass of target.passes) pass.dispose();
+    target.dispose();
+  }
+
+  // Rebuilds the effect chain when GTAO or bloom change. A later call wins
+  // over one still loading its passes.
+  async function applyEffects() {
+    const { gtao, lens } = presets;
+    const effects = `${gtao}:${lens}`;
+    if (effects === composerEffects) return;
+    composerEffects = effects;
+    const build = ++composerBuild;
+    let next = null;
+    if ((gtao || lens) && renderer.extensions.has('EXT_color_buffer_float')) {
+      try {
+        const { createWalkComposer } = await import('./postprocessing.js');
+        next = await createWalkComposer(renderer, scene, walking, { gtao, lens });
+      } catch (error) {
+        console.warn('Postprocessing unavailable, using direct rendering.', error);
+      }
     }
+    if (build !== composerBuild) {
+      disposeComposer(next);
+      return;
+    }
+    disposeComposer(composer);
+    composer = next;
+    if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
+    requestFrame();
   }
   const boundary = studyOutline(data.bounds);
   scene.add(boundary);
@@ -102,20 +140,22 @@ async function initialize() {
   const keys = new Set();
   const stride = new Vector3();
   const right = new Vector3();
-  let multiplier = 1;
+  let fast = false;
 
-  function cycleSpeed() {
-    multiplier = multiplier === 4 ? 1 : multiplier * 2;
-    pace.textContent = `${multiplier}×`;
-    speed.textContent = `Speed ${multiplier}×`;
+  function setFast(value) {
+    fast = value;
+    pace.textContent = fast ? `${FAST}×` : '1×';
+    speed.textContent = fast ? `Speed ${FAST}×` : 'Speed 1×';
   }
 
-  // Animated features register here; P6.1+ read presets.time and presets.mute.
+  // Animated features register here; P6.1+ read presets.time and presets.mute,
+  // which the settings panel can change at any time.
   const clock = createAnimationClock();
   let currentView = 'walk';
   let previous = null;
   let frame = null;
   let contextLost = false;
+  await applyEffects();
 
   function requestFrame() {
     if (!contextLost && frame === null) frame = requestAnimationFrame(render);
@@ -137,12 +177,19 @@ async function initialize() {
     requestFrame();
   }
 
+  let walked = false;
+
+  // The welcome card waits in the centre until the walk starts and returns
+  // on pause with a Continue button. The key list stays until H hides it.
   function updateControls() {
+    if (contextLost) return;
     const isWalk = currentView === 'walk';
-    start.hidden = !isWalk || lock.isLocked;
-    speed.hidden = !isWalk || lock.isLocked;
-    reset.hidden = !isWalk || lock.isLocked;
+    const active = isWalk && lock.isLocked;
+    if (active) walked = true;
+    welcome.hidden = !isWalk || active;
+    start.textContent = walked ? 'Continue walking' : 'Start walking';
     walkHelp.hidden = !isWalk;
+    touchButtons.hidden = !isWalk;
     overheadHelp.hidden = isWalk;
     reticle.hidden = !lock.isLocked || !isWalk;
     walkView.setAttribute('aria-pressed', String(isWalk));
@@ -158,8 +205,28 @@ async function initialize() {
     requestFrame();
   }
 
+  function applySettings(settings) {
+    const previousRatio = presets.maxPixelRatio;
+    presets = resolvePresets(settings);
+    history.replaceState(history.state, '', `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`);
+    document.documentElement.classList.toggle('cinema', presets.cinema);
+    if (presets.maxPixelRatio !== previousRatio) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
+      resize();
+    }
+    applyEffects();
+    // Cinema from a click fills the screen, like F11. A cinema link cannot
+    // ask for full screen before a gesture, so it opens in the window.
+    if (presets.cinema && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else if (!presets.cinema && document.fullscreenElement) {
+      document.exitFullscreen();
+    }
+  }
+
   async function beginWalk() {
     if (currentView !== 'walk' || lock.isLocked) return;
+    panel.close();
     showStatus();
     try {
       await canvas.requestPointerLock();
@@ -168,12 +235,41 @@ async function initialize() {
     }
   }
 
-  speed.addEventListener('click', cycleSpeed);
+  const panel = createSettingsPanel(settingsToggle, settingsPanel, readSettings(location.search), applySettings);
+  speed.addEventListener('click', () => setFast(!fast));
   start.addEventListener('click', beginWalk);
   canvas.addEventListener('click', beginWalk);
-  reset.addEventListener('click', () => {
+  function resetView() {
     resetWalk();
     requestFrame();
+  }
+
+  function toggleLegend() {
+    const shown = legend.hidden;
+    legend.hidden = !shown;
+    legendToggle.setAttribute('aria-pressed', String(shown));
+  }
+
+  function toggleMap() {
+    const shown = minimap.hidden;
+    minimap.hidden = !shown;
+    mapToggle.setAttribute('aria-pressed', String(shown));
+  }
+
+  // Keys that work both on the welcome card and while walking.
+  const toggleKeys = {
+    KeyR: resetView,
+    KeyM: toggleMap,
+    KeyV: () => panel.set('mute', !presets.mute),
+    KeyF: () => panel.set('cinema', !presets.cinema),
+    KeyH: toggleLegend,
+  };
+
+  reset.addEventListener('click', resetView);
+  mapToggle.addEventListener('click', toggleMap);
+  legendToggle.addEventListener('click', toggleLegend);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) panel.set('cinema', false);
   });
   walkView.addEventListener('click', () => setView('walk'));
   overheadView.addEventListener('click', () => setView('overhead'));
@@ -189,18 +285,29 @@ async function initialize() {
     showStatus('Mouse capture is unavailable. Click Start walking to try again.');
   });
   window.addEventListener('keydown', event => {
-    if (currentView !== 'walk' || !lock.isLocked) return;
-    if (event.code === 'KeyF' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      if (!event.repeat) cycleSpeed();
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const toggle = toggleKeys[event.code];
+    if (toggle && plain && !event.repeat && !event.target.closest?.('input, textarea, select')) {
+      if (event.code !== 'KeyR' || currentView === 'walk') toggle();
       return;
     }
+    if (currentView !== 'walk' || !lock.isLocked) return;
+    // Read the lock state itself, so the speed matches the keyboard light
+    // even when Caps Lock was switched before the walk started.
+    if (event.getModifierState) setFast(event.getModifierState('CapsLock'));
     if (!walkKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
     requestFrame();
   });
-  window.addEventListener('keyup', event => keys.delete(event.code));
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('keyup', event => {
+    keys.delete(event.code);
+    // Linux reports the new Caps Lock state only on key up.
+    if (event.code === 'CapsLock' && lock.isLocked) setFast(event.getModifierState('CapsLock'));
+  });
+  window.addEventListener('blur', () => {
+    keys.clear();
+  });
   document.addEventListener('visibilitychange', () => {
     keys.clear();
     previous = null;
@@ -212,6 +319,8 @@ async function initialize() {
     contextLost = true;
     cancelAnimationFrame(frame);
     if (lock.isLocked) lock.unlock();
+    welcome.hidden = true;
+    controls.hidden = true;
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
     for (const button of [start, reset, speed, walkView, overheadView]) button.disabled = true;
   });
@@ -237,7 +346,7 @@ async function initialize() {
       stride.set(heading.x, 0, heading.z).normalize();
       right.set(-stride.z, 0, stride.x);
       stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
-      const distance = 4 * multiplier * delta;
+      const distance = 4 * (fast ? FAST : 1) * delta;
       movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
     }
     drawMap(walking.position, heading);
@@ -251,6 +360,7 @@ async function initialize() {
 }
 
 initialize().catch(error => {
+  welcome.hidden = true;
   showStatus(error.message);
   report(startupStage);
 });

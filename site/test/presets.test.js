@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MAX_STEP, createAnimationClock } from '../src/animation-clock.js';
-import { readPresets } from '../src/presets.js';
+import { DEFAULT_SETTINGS, readPresets, readSettings, settingsSearch } from '../src/presets.js';
+import { SETTING_CONTROLS } from '../src/settings-panel.js';
 
 test('the default walk keeps noon light and no extra effects', () => {
   assert.deepEqual(readPresets(''), {
@@ -24,6 +25,19 @@ test('single effect flags keep working without cinema', () => {
   assert.equal(lens.lens, true);
   assert.equal(lens.gtao, false);
   assert.equal(readPresets('?gtao=1').gtao, true);
+});
+
+test('settings write back to the URL without defaults or lost parameters', () => {
+  assert.equal(settingsSearch(DEFAULT_SETTINGS), '');
+  assert.equal(settingsSearch({ ...DEFAULT_SETTINGS, cinema: true, mute: true }, '?debug=2&gtao=1'), '?debug=2&cinema=1&mute=1');
+  for (const search of ['?time=golden&lens=1', '?cinema=1&gtao=1&mute=1']) {
+    assert.deepEqual(readSettings(settingsSearch(readSettings(search))), readSettings(search));
+  }
+});
+
+test('every URL setting has a control in the settings panel', () => {
+  const controlled = SETTING_CONTROLS.map(control => control.name).sort();
+  assert.deepEqual(controlled, Object.keys(readSettings('')).sort());
 });
 
 test('the clock is idle until a feature animates and caps long steps', () => {
