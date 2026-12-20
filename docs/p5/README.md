@@ -137,17 +137,26 @@ partitioning. The original street frontage mask still drives window selection.
 
 ## December 21 walk priorities
 
-1. **Roads first.** Recheck the Димитрија Туцовића turn by the shops
-   against the yellow frontage at Трг републике 16 (ref 64, way/77685048 v2).
-   The hand-drawn bend in `scripts/osm_surfaces.py` controls both road and
-   pavement. On the straight segment from (−100.5, −83.3) to (−131.2, −52.4)
-   the 3.3 m half-width leaves about 5.5 m at ring vertex 3 and 2.8 m at
-   vertex 7 (zero-based). These are model clearances, not field measurements.
-   Align the straight curb with the facade, keep a continuous sidewalk,
-   and limit rounding to the junction. Preserve the accepted cycle route
-   from the yellow building toward City Hall. Compare overhead and walking
-   views in both directions. Test curb clearance and crossing continuity,
-   then inspect the other roads for similar drift.
+Next session: [Street walk and 13 open screenshot references](roads/README.md).
+The curb corrections below predate that review.
+
+1. **West turn corrected.** The straight curb on Димитрија Туцовића follows
+   the yellow frontage at Трг републике 16 (ref 64, way/77685048 v2).
+   At ring vertices 3 and 7 the previous 5.5 and 2.8 m clearances are now
+   both about 3.3 m. The five facade vertices span 3.23–3.49 m. The importer
+   checks the curb, continuous stone paving and crossing. The exported
+   cycleways and crossing stripes match the previous scene.
+
+   **South streets corrected.** The narrow gaps at Штросмајерова 3 and 11
+   were on adjoining streets. At number 3 the two service lanes now leave
+   about 2.0 and 2.3 m along the walls. At number 11 the model has only
+   about 5.85 m between the staggered corners of refs 80 and 86. A single
+   estimated 2.68 m lane on Ернеа Лањиа leaves at least 1.55 m on both sides.
+   Аге Мамужића connects the two junctions. On Петра Драпшина the curbs
+   follow the opposite walls independently, leaving about 3.4 m by ref 33
+   and 4.9 m by ref 67. These are model estimates, not field measurements.
+   The importer checks curb alignment, adjacent corners and continuous
+   paving. Both exported cycleway layers match the previous scene.
 2. **New Fountain square.** Trace gaps in paving near the Jovan Nenad
    monument and the fountain separately from the fountain pad. Check the
    surface polygons, materials and collision mask together. Locate blue

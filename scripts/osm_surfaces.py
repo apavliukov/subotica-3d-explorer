@@ -106,16 +106,31 @@ def garden_lawns(square, layers):
     return set_precision(garden.union(yard).buffer(-0.55).buffer(0.55, quad_segs=4), GRID)
 
 
+def street_layer_factory(square, mapped):
+    def layer(kind, material, ids, area):
+        sources = [f"way/{i}" for i in ids]
+        if not mapped.keys() >= set(sources):
+            raise ValueError(f"Review street references: {sources}")
+        return kind, material, sources, set_precision(area, GRID).intersection(square)
+
+    return layer
+
+
 def west_streets(square, ways):
     """Field corrections in local east/south metres, independent of the survey mask."""
     mapped = {key: area for key, _, area, _ in ways}
 
     # Follow Димитрија Туцовића around the corner toward the yellow
     # frontage. The pedestrian square has no third motor arm.
-    bend = LineString([(-134.64, -160), (-99.4, -94.7), (-97.95, -91.5),
-                       (-97.55, -89.3), (-97.86, -87.1), (-98.9, -85.05),
-                       (-100.5, -83.3), (-131.2, -52.4), (-137.94, -41.38),
-                       (-141.87, -37.83), (-146.25, -35.22), (-150.97, -33.22)])
+    # A 13.72 m radius turn ends tangent to the line through ref 64
+    # vertices 7 and 3, offset 6.6 m (3.3 m sidewalk plus half a road).
+    bend = LineString([(-134.64, -160), (-99.4, -94.7), (-98.54, -92.75),
+                       (-97.99, -90.7), (-97.76, -88.58), (-97.86, -86.45),
+                       (-98.3, -84.37), (-99.05, -82.37), (-100.1, -80.52),
+                       (-101.42, -78.85), (-102.99, -77.41), (-133.3, -53.54),
+                       (-134, -52.45), (-134.3, -51.1), (-134.57, -46.89),
+                       (-137.94, -41.38), (-141.87, -37.83),
+                       (-146.25, -35.22), (-150.97, -33.22)])
     # A separate street ends level with the end of ref 35 opposite ref 63.
     hotel = LineString([(-59.2, -113.9), (-46.6, -127.1), (-11.47, -163.97)])
     # Four estimated 3 m lanes past Жетелац. Taper to the mapped
@@ -153,11 +168,7 @@ def west_streets(square, ways):
         stripes.append(LineString([(x - 0.88, z - 1.63), (x + 0.88, z + 1.63)])
                        .buffer(0.21, cap_style="flat"))
 
-    def layer(kind, material, ids, area):
-        sources = [f"way/{i}" for i in ids]
-        if not mapped.keys() >= set(sources):
-            raise ValueError(f"Review west street references: {sources}")
-        return kind, material, sources, set_precision(area, GRID).intersection(square)
+    layer = street_layer_factory(square, mapped)
 
     return [
         layer("path", "crossing", [], union_all(stripes)),
@@ -165,6 +176,103 @@ def west_streets(square, ways):
         layer("road", "asphalt", [75683518, 953832743, 75682138, 1087959169,
                                  652826622, 75682156, 652826620, 1430702616], roads),
     ], layer("path", "stone", [], sidewalk), cycle.buffer(2.6)
+
+
+def south_streets(square, ways):
+    """Local curb estimates in east/south metres. Preserve the survey frontage mask."""
+    mapped = {key: area for key, _, area, _ in ways}
+    # Петра Драпшина narrows between refs 30 and 7, then opens out.
+    # Trace the two sides separately along refs 30/67/77 and 7/33/58.
+    west = [(-108.08, 35), (-110.92, 40), (-121.48, 59.5), (-131.09, 78.4),
+            (-137.19, 94.65), (-139.85, 111.6), (-141.87, 127.3), (-143, 151)]
+    east = [(-101.18, 35), (-104.31, 40.5), (-114.2, 55.45), (-127.07, 83.94),
+            (-129.65, 90.1), (-132.7, 105.65), (-135.93, 122), (-138, 151)]
+    petra = Polygon(west + east[::-1])
+
+    # Штросмајерова 3 faces two service lanes. Keep the cycle junction
+    # at the southwest end and follow the two perpendicular walls of ref 3.
+    albe = LineString([(12.5, 98.73), (16.9, 94.87), (50.39, 70.09), (50.79, 68.84)])
+    side = LineString([(28.75, 38.32), (30.93, 43.88), (50.06, 69.58), (50.79, 68.84)])
+    lanes = albe.buffer(1.65).union(side.buffer(1.85))
+    # Carry the paving to the corner without covering the cycle crossing
+    # or the continuation of Трг слободе beyond the opposite junction.
+    corner = LineString([(6.75, 97.82), (15, 91.72)]).buffer(2, cap_style="flat")
+    sidewalks = lanes.buffer(3).intersection(box(12, 40, 55, 105)).union(corner)
+    sidewalks = sidewalks.difference(mapped["way/75683416"])
+
+    # Аге Мамужића runs past refs 28/41/55 opposite 27/54/72/81.
+    # Shift the Ернеа Лањиа junction between the staggered corners
+    # of refs 80 and 86 (Штросмајерова 11).
+    age = LineString([(40.04, 78.53), (42.2, 81.56), (50.93, 94.98), (92.84, 154.77)])
+    # Only 5.85 m between the two walls, leaving a single 2.68 m lane.
+    ernea = LineString([(66, 152.85), (73.27, 147.7), (83.1, 140.33)])
+
+    layer = street_layer_factory(square, mapped)
+    return [
+        layer("road", "asphalt", [1430702616], petra),
+        layer("road", "asphalt", [75683185, 75682227], lanes),
+        layer("road", "stone", [75682043, 1430699020], age.buffer(2.4, cap_style="flat")),
+        layer("road", "asphalt", [75682274], ernea.buffer(1.34)),
+        layer("path", "stone", [], union_all([
+            petra.buffer(5.2, quad_segs=3).intersection(box(-150, 35, -95, 150)),
+            age.buffer(6), ernea.buffer(6),
+            sidewalks,
+        ])),
+    ]
+
+
+def check_south_sidewalks(buildings, surfaces, exported):
+    """Measure final curbs, including adjacent roads at the junctions."""
+    roads = union_all([area for (kind, *_), area in zip(surfaces, exported) if kind == "road"])
+    paving = union_all([area for (kind, material, *_), area in zip(surfaces, exported)
+                        if (kind, material) == ("path", "stone")])
+    houses = {(b["osm_type"], b["osm_id"]): shape(b["geometry"]) for b in buildings}
+    # OSM key, street-facing edge starts, minimum wall-to-road distance.
+    for key, edges, minimum in [
+        (("relation", 1180037), (1, 2), 2),  # Штросмајерова 3
+        (("relation", 1187621), (14,), 1.5),  # Штросмајерова 11
+        (("way", 77810192), (), 1.5),  # Opposite corner, ref 80
+        (("way", 77810159), (), 2),  # Ref 27
+        (("way", 77810174), (), 2),  # Ref 28
+        (("way", 77894322), (11,), 3),  # Петра Драпшина 3
+        (("way", 77691090), (2,), 4),  # Петра Драпшина 4
+    ]:
+        house = houses[key]
+        if house.distance(roads) < minimum:
+            raise ValueError(f"Road within {minimum} m of {key}")
+        for index in edges:
+            wall = LineString(house.exterior.coords[index:index + 2])
+            # Leave the corner transitions out of the parallelism check.
+            gaps = [wall.interpolate(t, normalized=True).distance(roads) for t in (0.2, 0.5, 0.8)]
+            if max(gaps) - min(gaps) > 0.15:
+                raise ValueError(f"Uneven curb at {key}, edge {index}: {gaps}")
+            strip = wall.offset_curve(0.8).buffer(0.6, cap_style="flat")
+            if not paving.covers(strip):
+                raise ValueError(f"Interrupted sidewalk at {key}, edge {index}")
+
+
+def check_west_sidewalk(buildings, surfaces, exported):
+    """Check the finished curb and paving after splitting the street layers."""
+    house = next(b for b in buildings if b["osm_id"] == 77685048 and b["osm_type"] == "way")
+    facade = LineString(house["geometry"]["coordinates"][0][3:8])
+
+    def surface(kind, material):
+        return union_all([area for (role, finish, *_), area in zip(surfaces, exported)
+                          if (role, finish) == (kind, material)])
+
+    road = surface("road", "asphalt")
+    gaps = [road.distance(Point(vertex)) for vertex in facade.coords]
+    if min(gaps) < 3 or abs(gaps[0] - gaps[-1]) > 0.05:
+        raise ValueError(f"Review ref 64 curb clearances in metres: {gaps}")
+
+    # Leave a small margin at the irregular wall and the rounded junction.
+    sidewalk = facade.offset_curve(1.6).buffer(1.3, cap_style="flat")
+    if not surface("path", "stone").covers(sidewalk):
+        raise ValueError("Interrupted stone sidewalk along ref 64")
+    crossing = surface("path", "crossing")
+    if len(crossing.geoms) != 9 or not road.union(crossing).covers(
+            LineString([(-103.25, -95.36), (-97.85, -98.28)])):
+        raise ValueError("Interrupted crossing on Димитрија Туцовића")
 
 
 def northwest_garden(ways, cycle_clearance):
@@ -320,7 +428,8 @@ def build_surfaces(root, geometry, buildings):
     layers.append(("grass", "grass", [], garden_lawns(square, layers)))
     traffic, pavement, cycle_clearance = west_streets(square, ways)
     garden = northwest_garden(ways, cycle_clearance)
-    layers[2:2] = [*traffic, *garden, pavement]
+    crossing, track, roads = traffic
+    layers[2:2] = [crossing, track, *south_streets(square, ways), roads, *garden, pavement]
     surfaces = partition_surfaces(layers)
 
     # Keep the street mask for window placement independent of free movement.
@@ -335,6 +444,8 @@ def build_surfaces(root, geometry, buildings):
     # sub-centimetre overlaps in the actual browser meshes.
     exported = [shape(mapping(area)) for *_, area in surfaces]
     overlap = sum(first.intersection(second).area for first, second in combinations(exported, 2))
+    check_west_sidewalk(buildings, surfaces, exported)
+    check_south_sidewalks(buildings, surfaces, exported)
     exported_walls = shape(mapping(footprints))
     exported_square = box(*BOUNDS)
     building_overlap = sum(area.intersection(exported_walls).area for area in exported)
