@@ -287,3 +287,11 @@ The conservation institute describes six upper windows with six panes
 each, paired central pilasters, shops and a tiled pitched roof. Frame
 093 shows the join through trees. The 8.9 m eaves, 12.1 m ridge, colours
 and shop divisions are estimates. The address remains absent from OSM.
+
+### Ref 11 · Трг републике 6
+
+Way 77765205 v3 joins refs 18 and 5. Frames 079 and 093 show a pale
+upper storey behind trees. Five bays, corner blocks, 8.6 m eaves and
+an 11.65 m ridge interpolate the obscured run. As on ref 18 the two
+levels are a rendering assumption. The undated register entry and the
+9 m import fallback stay unchanged.

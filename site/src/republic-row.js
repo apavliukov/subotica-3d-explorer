@@ -5,7 +5,9 @@ const cream = '#fff0d2', glass = '#404753', wood = '#554139';
 // West to east from Hausbrandt. The fair hides the individual shop entrances.
 const fronts = new Map([
   [77765200, { version: 6, start: [-34.45, -99.58], end: [-16.26, -94.18],
-    bays: 6, plaster: '#e4c997', eaves: 8.9, ridge: 12.1, tile: '#984d39' }],
+    bays: 6, pilasters: true, plaster: '#e4c997', eaves: 8.9, ridge: 12.1, tile: '#984d39' }],
+  [77765205, { version: 3, start: [-16.26, -94.18], end: [-0.7, -89.68],
+    bays: 5, plaster: '#f0dfb9', eaves: 8.6, ridge: 11.65, tile: '#80564a' }],
 ]);
 
 function shop(x, width, rect) {
@@ -32,7 +34,7 @@ function roof({ start, end, eaves, ridge, tile }, poly) {
   poly(b.reverse(), tile);
 }
 
-function elevation({ bays, eaves }) {
+function elevation({ bays, eaves, pilasters }) {
   return (length, rect) => {
     const span = length / bays;
     rect(0, 0, length, 0.66, '#b09a81', 0.03);
@@ -43,7 +45,18 @@ function elevation({ bays, eaves }) {
     for (let i = 0; i < bays; i++) {
       const x = span * (i + 0.5);
       shop(x, span * 0.78, rect);
-      upperWindow(x, rect);
+      if (pilasters) upperWindow(x, rect);
+      else {
+        framedWindow(x, 5.08, 1.58, 2.48, rect);
+        rect(x - 1, 4.82, 2, 0.17, cream, 0.18);
+        rect(x - 1, 7.77, 2, 0.16, cream, 0.17);
+      }
+    }
+    if (!pilasters) {
+      for (const left of [0, length - 0.4]) {
+        for (let i = 0; i < 9; i++) rect(left, 4.18 + i * 0.45, 0.4, 0.41, cream, 0.15);
+      }
+      return;
     }
     for (let i = 0; i <= bays; i++) {
       const center = i * span;
