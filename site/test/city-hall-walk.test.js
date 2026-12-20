@@ -43,3 +43,26 @@ test('a long southward step stops short of the mapped tower storefront', () => {
   assert.ok(!blocked(player.x, player.z));
   assert.ok(outsideWalkable(player.x, player.z + 0.15));
 });
+
+test('garden paths remain open in both directions past the school and offices', () => {
+  const paths = [
+    [[-12, 76], [28.5, 44.6], [31.7, 42], [37, 39], [61, 37.5], [90, 34.5]],
+    [[51, 68], [52, 61], [61, 37.5], [68, 19], [76, 3]],
+    [[28.5, 44.6], [46.8, 69]],
+  ];
+  for (const path of paths) {
+    for (const route of [path, path.slice().reverse()]) {
+      const player = { x: route[0][0], z: route[0][1] };
+      for (const [x, z] of route) {
+        movePlayer(player, x - player.x, z - player.z, blocked);
+        assert.ok(Math.hypot(player.x - x, player.z - z) < 0.01, `blocked approaching ${x}, ${z}`);
+      }
+    }
+  }
+});
+
+test('garden beds, benches, lamps and trunks stop the player', () => {
+  for (const [x, z] of [[-8, 57], [78, 26], [48, 41.4], [42, 42], [31.96, 46.28]]) {
+    assert.ok(hitsFurniture(x, z));
+  }
+});

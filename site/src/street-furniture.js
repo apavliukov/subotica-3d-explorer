@@ -1,3 +1,4 @@
+import { addGardens, gardenObstacles } from './city-hall-gardens.js';
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
 import { cafeTerrace } from './hausbrandt.js';
@@ -16,7 +17,7 @@ function facing(x, z, towardX, towardZ) {
   return [x, z, Math.atan2(towardX - x, towardZ - z)];
 }
 
-// Benches and Liberty Square trees use OSM nodes projected into the retained scene.
+// Fountain benches and Liberty Square trees use OSM nodes projected into the retained scene.
 // Park trees, lamp positions and orientations are estimates from the fieldwork views.
 const squares = [
   {
@@ -26,6 +27,21 @@ const squares = [
     ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
     lamps: [[-53, -67, 0.55], [-32, -54, 0.55], [-43, -74, 0.55]],
     trees: [[-61, -58, 2], [-53, -82, 4], [-26, -76, 5]],
+    parkLamps: true,
+  },
+  {
+    benches: [
+      facing(-5, 53, 0, 60), facing(16, 38, 21, 45),
+      facing(48, 41.4, 48, 37), facing(69, 39.3, 68, 34), facing(81, 32, 82, 37),
+    ],
+    lamps: [[-10, 61, 0.65], [42, 42, 0], [74, 32, 0]],
+    trees: [
+      [-14, 62, 1], [-4, 51, 4], [6, 46, 3], [18, 36, 2],
+      [31.96, 46.28, 1], [34.61, 50.25, 3], [37.73, 54.35, 2],
+      [40.73, 58.2, 5], [43.45, 61.89, 3], [46.34, 65.86, 1],
+      [50, 53, 2], [55, 44, 4], [58, 26, 1], [61, 51, 2], [73, 42, 5],
+      [74, 20, 4], [81, 22, 3], [89, 30, 5],
+    ],
     parkLamps: true,
   },
   {
@@ -128,6 +144,7 @@ function addInstances(scene, name, placements, geometry) {
 
 export function addStreetFurniture(scene, data) {
   if (data.source_sha256 !== snapshot) return;
+  addGardens(scene);
   const terrace = cafeTerrace(data);
   for (const covered of [false, true]) {
     const sets = terrace.filter(p => p.parasol === covered).map(p => [p.x, p.z, p.angle]);
@@ -135,10 +152,11 @@ export function addStreetFurniture(scene, data) {
       sets, terraceSet(covered));
   }
   const bench = detailGeometry(benchParts());
+  const tree = detailGeometry(treeParts());
   for (const square of squares) {
     addInstances(scene, 'Square benches', square.benches, bench);
     addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.parkLamps)));
-    if (square.trees.length) addInstances(scene, 'Square trees', square.trees, detailGeometry(treeParts()));
+    if (square.trees.length) addInstances(scene, 'Square trees', square.trees, tree);
   }
 }
 
@@ -149,7 +167,7 @@ export function createFurnitureCollisionCheck(data) {
     ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
     ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
   ]);
-  supports.push(...terraceObstacles(cafeTerrace(data), radius));
+  supports.push(...gardenObstacles(radius), ...terraceObstacles(cafeTerrace(data), radius));
   const benches = squares.flatMap(square => square.benches.map(([x, z, angle]) =>
     [x, z, Math.cos(angle), Math.sin(angle)]));
   return (x, z) => supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||

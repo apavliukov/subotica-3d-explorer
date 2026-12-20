@@ -253,3 +253,19 @@ eaves and a 13.65 m hip in place of the 9 m fallback for rendering only.
 The first 10 m of ref 27 repeats the lighter balcony wing before the green
 four-storey office grid. The roof step behind the trees is uncertain, so
 the underlying 13.2 m block remains continuous. Rear elevations are generic.
+
+### City Hall gardens · walking review
+
+[Six comparisons](gardens.jpg) show the previous scene on the left and
+the revised scene on the right. Camera positions in east/south metres
+are (−2, 36), (54.5, 54), (98, 14), (52, 38), (−12, 43) and (85, 35).
+All six cleared collisions in Chrome with SwiftShader. The three facades
+and both gardens together added 24,303 triangles and four draw calls
+in each view.
+
+Frames 028–029, 035, 037 and 045 guide the lawns, low planting, benches
+and lamps. Their positions and the tree groups are estimates. The six
+trees along the school end follow OSM nodes 9480986189–9480986194 with
+a visual offset of about 1.1 m toward the road to keep the path clear.
+The imported paths and walking boundary are unchanged. The walking tests
+cover the school perimeter, cross-garden path and diagonal in both directions.
