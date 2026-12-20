@@ -222,3 +222,15 @@ paired and single windows, curved pediments and a corbelled cornice.
 The slab projects an estimated 2.36 m at 4.83 m above pavement. Its
 brackets clear the walking route. Both Chrome views add 791 triangles
 and retain 12 draw calls with SwiftShader.
+
+### Ref 31 · apartment frontage north of the corner
+
+[Street comparison](ref-31.jpg) from (54, −115) and (54, −89).
+Way 77810148 v5 shares the end of ref 13's square wing at (66.9, −103.34).
+Frames 079–081 show pale piers, projecting upper floors, horizontal glazing
+and slender supports under a dark roof edge immediately beyond that wing.
+The 0.94 m projection, opening spacing and shaded ground floor are estimates.
+Trees obscure the northern continuation. The model retains the six mapped
+levels and 19.8 m estimated height. The roof behind the edge and the other
+elevations remain generic. Both Chrome views add 154 triangles with no
+additional draw calls using SwiftShader.
