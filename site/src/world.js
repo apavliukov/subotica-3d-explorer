@@ -1,17 +1,18 @@
+import { addDaylight } from './daylight.js';
 import { arcadeAccess, hiddenYard, lawn } from './street-rows.js';
 import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
 import { reliefGeometry, streetWindows } from './facade-relief.js';
 import {
-  AmbientLight, BufferGeometry, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
-  Fog, LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
+  BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute,
+  LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, MeshStandardMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
   Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY_HALL_MAIN_BLOCK, createCityHallFacade, createTowerGeometry } from './city-hall-facade.js';
 import { createLandmarkFacade } from './landmark-facades.js';
 import { addFountains } from './fountains.js';
-import { createCityHallMaterial, createSurfaceMaterials, masonry } from './materials.js';
+import { applyFinishes, facadeMaterial, createCityHallMaterial, createSurfaceMaterials, masonry } from './materials.js';
 import { addStreetFurniture } from './street-furniture.js';
 
 export const CITY_HALL = 1180039;
@@ -46,15 +47,12 @@ function buildingGeometry(building, height = building.height_m.value) {
 
 export function createWorld(data) {
   const scene = new Scene();
-  scene.fog = new Fog(0xd9e0d3, 120, 390);
-  scene.add(new AmbientLight(0xfff2db, 1.55));
-  const sun = new DirectionalLight(0xffedcd, 2.15);
-  sun.position.set(-65, 95, -110);
-  scene.add(sun);
+  addDaylight(scene);
 
   const ground = new Mesh(new PlaneGeometry(1100, 1100), new MeshLambertMaterial({ color: 0xa7a58e }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.02;
+  const flatSurfaces = new Set([ground]);
   scene.add(ground);
 
   const surfaceMaterial = createSurfaceMaterials();
@@ -66,16 +64,18 @@ export function createWorld(data) {
     }
     const geometry = new ShapeGeometry(shapes);
     geometry.rotateX(-Math.PI / 2);
-    scene.add(new Mesh(geometry, surfaceMaterial(surface)));
+    const paving = new Mesh(geometry, surfaceMaterial(surface));
+    flatSurfaces.add(paving);
+    scene.add(paving);
   }
   addStreetFurniture(scene, data);
 
   const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
-  const hallWall = new MeshLambertMaterial({ color: masonry.civicWall });
-  const hallRoof = new MeshLambertMaterial({ color: masonry.civicRoof });
+  const hallWall = new MeshStandardMaterial({ color: masonry.civicWall, roughness: 0.88 });
+  const hallRoof = new MeshStandardMaterial({ color: masonry.civicRoof, roughness: 0.53 });
   const hallMaterials = [hallRoof, hallWall];
   const towerMaterials = [
-    new MeshLambertMaterial({ color: masonry.towerRoof }),
+    new MeshStandardMaterial({ color: masonry.towerRoof, roughness: 0.45, metalness: 0.72 }),
     hallWall,
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
@@ -117,7 +117,7 @@ export function createWorld(data) {
   }
   if (contextGeometries.length) {
     const geometry = mergeGeometries(contextGeometries);
-    scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
+    scene.add(new Mesh(geometry, facadeMaterial));
   }
   const cityHallMaterial = createCityHallMaterial();
   for (const part of data.building_parts) {
@@ -135,6 +135,15 @@ export function createWorld(data) {
       if (roof) scene.add(roof);
     }
   }
+  scene.traverse(object => {
+    if (!object.isMesh) return;
+    if (object.material === facadeMaterial || object.material === cityHallMaterial) {
+      applyFinishes(object.geometry);
+    }
+    // Flat ground and paving need no depth pass.
+    object.castShadow = !flatSurfaces.has(object);
+    object.receiveShadow = true;
+  });
   return scene;
 }
 

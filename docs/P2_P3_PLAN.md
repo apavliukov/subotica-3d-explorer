@@ -289,7 +289,7 @@ entrance depth and ground-floor use as well as the window rhythm.
 Use realistic daylight and textured surfaces (preview A) as the visual direction.
 Match individual facade colors to field photos under comparable light.
 
-**Deferred until after the P3.3c building review.** Use the playable
+**In progress.** See the [first daylight comparison](p4/README.md). Use the playable
 [Métro Paris](https://developers.openai.com/showcase/metro-paris) as a
 reference for lighting and surface detail. Keep Three.js and WebGL 2.
 Start with one fixed street view of City Hall from Liberty Square.

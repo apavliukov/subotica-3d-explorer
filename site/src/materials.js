@@ -1,4 +1,4 @@
-import { CanvasTexture, MeshLambertMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, Color, DataTexture, Float32BufferAttribute, MeshLambertMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 
 export const masonry = {
   civicWall: '#98574f',
@@ -13,6 +13,45 @@ export const masonry = {
   wood: '#766c56',
   copper: '#748e83',
 };
+
+// A second UV channel selects a finish without splitting batched facades.
+// Each pixel stores roughness in green and metalness in blue.
+const finishes = new DataTexture(new Uint8Array([
+  0, 225, 0, 255, // plaster
+  0, 40, 0, 255,  // glazing
+  0, 115, 185, 255, // weathered copper
+  0, 187, 0, 255, // stone
+  0, 135, 0, 255, // glazed tiles
+]), 5, 1);
+finishes.channel = 1;
+finishes.needsUpdate = true;
+
+const finishByColor = new Map([
+  [masonry.glass, 1], [masonry.copper, 2], [masonry.towerRoof, 2],
+  [masonry.stone, 3], [masonry.archStone, 3], [masonry.plinth, 3],
+].map(([shade, index]) => [new Color(shade).getHex(), index]));
+
+function buildingMaterial(map = null) {
+  return new MeshStandardMaterial({
+    vertexColors: true, map, roughnessMap: finishes, metalnessMap: finishes, metalness: 1,
+  });
+}
+
+export const facadeMaterial = buildingMaterial();
+
+export function applyFinishes(geometry) {
+  const colors = geometry.getAttribute('color');
+  const uv = new Float32Array(colors.count * 2);
+  const color = new Color();
+  const tiled = geometry.userData.surfaceVertices ?? 0;
+  for (let i = 0; i < colors.count; i++) {
+    const index = i < tiled ? 4 : finishByColor.get(color.fromBufferAttribute(colors, i).getHex()) ?? 0;
+    uv[2 * i] = (index + 0.5) / finishes.image.width;
+    uv[2 * i + 1] = 0.5;
+  }
+  geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
+  return geometry;
+}
 
 const surfaceColors = {
   plaza: { default: '#b6aa94', stone: '#b6b0a4', asphalt: '#9b9384', unpaved: '#bca477' },
@@ -99,7 +138,7 @@ export function createFountainCeramic() {
   map.wrapS = map.wrapT = RepeatWrapping;
   map.repeat.set(1 / 0.64, 1 / 0.48);
   map.anisotropy = 4;
-  return new MeshLambertMaterial({ color: '#465ea9', map });
+  return new MeshStandardMaterial({ color: '#465ea9', map, roughness: 0.29 });
 }
 
 // One repeat covers 16 staggered courses. The white swatch
@@ -129,5 +168,5 @@ export function createCityHallMaterial() {
   map.colorSpace = SRGBColorSpace;
   map.wrapS = map.wrapT = RepeatWrapping;
   map.anisotropy = 4;
-  return new MeshLambertMaterial({ vertexColors: true, map });
+  return buildingMaterial(map);
 }

@@ -1,5 +1,5 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
-import { masonry } from './materials.js';
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
+import { facadeMaterial, masonry } from './materials.js';
 
 export function arch(x, bottom, width, spring, rise) {
   const half = width / 2;
@@ -24,8 +24,6 @@ export function archedWindow(x, bottom, width, spring, rise, rectangle, polygon)
   rectangle(x - width / 2, spring - 0.18, width, 0.09, masonry.wood, 0.11);
   rectangle(x - 0.035, bottom, 0.07, spring + rise - bottom, masonry.wood, 0.11);
 }
-
-const facadeMaterial = new MeshLambertMaterial({ vertexColors: true });
 
 export function createFacadeRelief(building, version, height, name, frontages) {
   if (building.osm_version !== version || building.height_m.value !== height ||
