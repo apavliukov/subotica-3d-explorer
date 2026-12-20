@@ -27,7 +27,7 @@ const squares = [
     ].map(([x, z]) => facing(x, z, -40.82, -58.80)),
     lamps: [[-53, -67, 0.55], [-32, -54, 0.55], [-43, -74, 0.55]],
     trees: [[-61, -58, 2], [-53, -82, 4], [-26, -76, 5]],
-    parkLamps: true,
+    park: true,
   },
   {
     benches: [
@@ -42,7 +42,7 @@ const squares = [
       [50, 53, 2], [55, 44, 4], [58, 26, 1], [61, 51, 2], [73, 42, 5],
       [74, 20, 4], [81, 22, 3], [89, 30, 5],
     ],
-    parkLamps: true,
+    park: true,
   },
   {
     benches: [
@@ -53,7 +53,7 @@ const squares = [
       [34.16, -53.35, 1], [43.22, -41.26, 3], [52.64, -27.38, 4], [61.06, -15.18, 5],
       [99.64, -32.29, 1], [105.30, -27.81, 3], [110.93, -22.32, 5], [116.26, -16.83, 2],
     ],
-    parkLamps: false,
+    park: false,
   },
 ];
 
@@ -87,6 +87,15 @@ function lampParts(park) {
   for (const x of park ? [-0.50, 0, 0.50] : [0]) {
     const y = 3.22 - Math.abs(x) * 0.44;
     const width = park ? 0.18 : 0.23;
+    // The four dark corner rails follow the taper of the glass panes.
+    for (const dx of [-1, 1]) {
+      for (const dz of [-1, 1]) {
+        const corner = width / Math.sqrt(2);
+        parts.push([taperedRod(
+          [x + dx * corner * 0.55, y + 0.13, dz * corner * 0.55],
+          [x + dx * corner, y + 0.53, dz * corner], 0.012, 0.015, 4), iron]);
+      }
+    }
     if (x) {
       parts.push([taperedRod([0, y - 0.31, 0], [x, y - 0.12, 0], 0.033, 0.023), iron]);
       parts.push([taperedRod([x, y - 0.12, 0], [x, y + 0.02, 0], 0.026, 0.035), iron]);
@@ -96,6 +105,8 @@ function lampParts(park) {
         .translate(x, y + 0.065, 0), iron],
       [new CylinderGeometry(width, width * 0.55, 0.40, 4).rotateY(Math.PI / 4)
         .translate(x, y + 0.33, 0), '#ccc7ad'],
+      [new CylinderGeometry(width * 1.13, width * 1.13, 0.035, 4).rotateY(Math.PI / 4)
+        .translate(x, y + 0.53, 0), iron],
       [new CylinderGeometry(0.045, width * 1.13, 0.17, 4).rotateY(Math.PI / 4)
         .translate(x, y + 0.61, 0), iron],
       [new CylinderGeometry(0.009, 0.041, 0.14, 6).translate(x, y + 0.76, 0), iron],
@@ -104,10 +115,13 @@ function lampParts(park) {
   return parts;
 }
 
-function treeParts() {
+function treeParts(park) {
+  // Inscribe the square planter in the same collision circle as the park edging.
+  const sides = park ? 12 : 4;
+  const rim = park ? 0.08 : 0.32;
   const parts = [
-    [new CylinderGeometry(treeRadius, treeRadius, 0.08, 12).translate(0, 0.04, 0), masonry.plinth],
-    [new CylinderGeometry(0.47, 0.47, 0.012, 12).translate(0, 0.083, 0), '#514a3d'],
+    [new CylinderGeometry(treeRadius, treeRadius, rim, sides).translate(0, rim / 2, 0), masonry.plinth],
+    [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
     [taperedRod([0, 0.07, 0], [0.12, 2.8, 0.08], 0.18, 0.105, 8), bark],
     [taperedRod([0.12, 2.7, 0.08], [-0.19, 5.9, -0.13], 0.11, 0.024), bark],
   ];
@@ -117,12 +131,17 @@ function treeParts() {
     const point = (distance, height, turn = 0) => [
       Math.cos(angle + turn) * distance, height, Math.sin(angle + turn) * distance,
     ];
-    const fork = point(0.94, y + 1.19);
+    const t = (y - 2.7) / 3.2;
+    const joint = y < 2.7 ? [0.09, y, 0.06] : [0.12 - 0.31 * t, y, 0.08 - 0.21 * t];
+    const fork = point(0.94 + 0.19 * Math.cos(i * 3), y + 1.19);
+    const spur = point(1.42, y + 2.39, -0.4);
     const twig = point(1.78, y + 2.14, 0.16);
     parts.push(
-      [taperedRod([0.055, y, 0.035], fork, 0.072, 0.044), bark],
+      [taperedRod(joint, fork, 0.072, 0.044), bark],
       [taperedRod(fork, twig, 0.044, 0.012, 5), bark],
-      [taperedRod(fork, point(1.42, y + 2.39, -0.4), 0.028, 0.007, 5), bark],
+      [taperedRod(fork, spur, 0.028, 0.007, 5), bark],
+      [taperedRod(spur, point(1.67, y + 2.88, -0.65), 0.01, 0.003, 3), bark],
+      [taperedRod(spur, point(1.51, y + 3.11, -0.29), 0.01, 0.003, 3), bark],
       [taperedRod(twig, point(2.08, y + 2.75, 0.25), 0.014, 0.004, 5), bark],
       [taperedRod(twig, point(1.84, y + 2.66, -0.13), 0.012, 0.004, 5), bark],
     );
@@ -152,11 +171,13 @@ export function addStreetFurniture(scene, data) {
       sets, terraceSet(covered));
   }
   const bench = detailGeometry(benchParts());
-  const tree = detailGeometry(treeParts());
+  const parkTree = detailGeometry(treeParts(true));
+  const plazaTree = detailGeometry(treeParts(false));
   for (const square of squares) {
     addInstances(scene, 'Square benches', square.benches, bench);
-    addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.parkLamps)));
-    if (square.trees.length) addInstances(scene, 'Square trees', square.trees, tree);
+    addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
+    if (square.trees.length) addInstances(scene, 'Square trees', square.trees,
+      square.park ? parkTree : plazaTree);
   }
 }
 

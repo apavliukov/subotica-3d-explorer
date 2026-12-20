@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Group, Matrix4, Vector3 } from 'three';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
+import { addStreetFurniture, createFurnitureCollisionCheck } from '../src/street-furniture.js';
 import { createCollisionCheck, movePlayer } from '../src/world.js';
 
 const outsideWalkable = createCollisionCheck(scene);
@@ -82,4 +83,29 @@ test('the garden tree clears the planted toilet roof and the street viewpoint', 
   assert.equal(hitsFurniture(-14, 62), false);
   assert.ok(hitsFurniture(-13, 57));
   assert.equal(blocked(-20, 66), false);
+});
+
+test('low vegetation and lamp bases stay inside their walking obstacles', () => {
+  const group = new Group();
+  addStreetFurniture(group, scene);
+  // Allow 1 mm for floating-point transforms at the edges of the bases.
+  const inside = createFurnitureCollisionCheck({ ...scene, player_radius_m: 0.001 });
+  const matrix = new Matrix4();
+  const point = new Vector3();
+  for (const name of ['City Hall gardens', 'Square trees', 'Square lamps']) {
+    const meshes = group.children.filter(mesh => mesh.name === name);
+    assert.ok(meshes.length, name);
+    for (const mesh of meshes) {
+      const positions = mesh.geometry.attributes.position;
+      for (let i = 0; i < (mesh.count ?? 1); i++) {
+        if (mesh.isInstancedMesh) mesh.getMatrixAt(i, matrix);
+        else matrix.identity();
+        for (let j = 0; j < positions.count; j++) {
+          point.fromBufferAttribute(positions, j).applyMatrix4(matrix);
+          if (name === 'City Hall gardens') assert.ok(point.y < 1);
+          if (point.y < 2) assert.ok(inside(point.x, point.z), name);
+        }
+      }
+    }
+  }
 });

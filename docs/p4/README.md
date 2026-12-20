@@ -110,3 +110,31 @@ none did afterward. The JPEGs above are for visual comparison.
 Direct rendering and GTAO's existing OutputPass share the renderer settings.
 The main bundle grew from 188.07 to 188.09 kB gzip. No extra pass or
 download is needed. Frame times on Intel UHD 620 remain unverified.
+
+## P4.7 vegetation and street details
+
+Frames 035, 037 and 045 show low planting and bare branches. The new
+shrub clusters stay below one metre. Branches follow the leaning trunks
+and split into finer twigs. Frames 060 and 067 inform the square tree
+surrounds and dark lantern frames. The park keeps the triple lanterns
+seen in 086–087. Dimensions are estimates. All positions and walking
+obstacles are unchanged.
+
+Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
+Counts are for a stationary frame with cached shadows and GTAO off.
+
+| View | Before | After | Draw calls (both) | Triangles before → after |
+| --- | --- | --- | ---: | ---: |
+| Garden | [P4.6](garden47-before.jpg) | [P4.7](garden47.jpg) | 32 | 98,462 → 106,830 |
+| Single lantern | [P4.6](lamp47-before.jpg) | [P4.7](lamp47.jpg) | 30 | 100,427 → 105,827 |
+| City Hall | [P4.6](square47-before.jpg) | [P4.7](square47.jpg) | 37 | 105,929 → 115,521 |
+
+The garden camera at (41, 1.65, 48) faces (46, 1.8, 42). The bench and
+path remain visible beyond the shrubs. The lantern camera at (85, 1.65, -19)
+faces (82, 2, -22). The fixed square camera above still has a clear view
+of the tower. Walking tests cover the route and check vertices below two
+metres against the obstacle footprints with 1 mm tolerance.
+
+The main bundle grew from 188.09 to 189.23 kB gzip. Initial HTML, CSS,
+JavaScript and scene data total about 255 kB gzip. No new downloads.
+Chrome and Firefox walking frame intervals on Intel UHD 620 remain unverified.
