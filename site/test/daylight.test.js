@@ -28,7 +28,11 @@ test('batched finishes distinguish glass, metal and tile without changing roof U
   geometry.userData.surfaceVertices = 1;
   const uv = new Float32BufferAttribute(new Float32Array(colors.length * 2), 2);
   geometry.setAttribute('uv', uv);
+  geometry.setAttribute('position', new Float32BufferAttribute(colors.flatMap(() => [1.28, 0.64, 0]), 3));
+  geometry.setAttribute('normal', new Float32BufferAttribute(colors.flatMap(() => [0, 0, 1]), 3));
   applyFinishes(geometry);
+  const grain = geometry.getAttribute('uv' + facadeMaterial.normalMap.channel);
+  assert.deepEqual([...grain.array], [0, 0, 0, 0, 0, 0, 1, 0.5, 2, 1]);
   assert.equal(geometry.getAttribute('uv'), uv);
   const map = facadeMaterial.roughnessMap;
   const coords = geometry.getAttribute('uv' + map.channel);

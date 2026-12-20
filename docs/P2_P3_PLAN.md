@@ -312,15 +312,29 @@ triangles. Keep the default within 5 MB compressed on initial load and
 33.3 ms at the 95th percentile while walking. Make costly effects optional
 or defer them if they exceed those budgets.
 
-## Street review before P4
+## Street review after the P4.4 trial
 
-Keep the 300 × 300 m study area. Recheck blank street fronts at eye level,
-then review walking routes around the Blue Fountain and the gardens between
-City Hall and the music school. Keep roads walkable. Where a planted area
-blocks movement, show its edge with a curb, planting or low railing.
-Preserve paths through the gardens. Check the visual edge against collisions
-in both directions. Review the monument by the New Fountain, street furniture
-and shopfronts before committing to a material style.
+Take these steps alongside P4.5, starting with walking access. Keep the
+300 × 300 m study area.
+
+1. Reproduce invisible barriers in both directions. Compare the walkable
+   polygons and furniture collisions with the visible street edges. Keep
+   roads, paths and ordinary lawns walkable, including crossings between
+   them. Test routes around the Blue Fountain and through the gardens
+   between City Hall and the music school. Retain collisions for solid
+   objects and the study boundary. Mark any blocked beds with visible edges.
+2. Give lawns continuous grass coverage, fine texture and natural edges.
+   Check for thin green strips and gaps at path crossings. Change cycleways
+   from grey-green to red and verify Штросмајерова at walking height.
+3. Follow Аге Мамужића toward the centre from the three-section building
+   (likely ref 86). Check the white single-storey house after the yellow
+   one (likely 81 after 80). Add windows to exposed blank sides. At the
+   music school junction, inspect the yellow house on the left between
+   the school and the green house. Continue the street trim and window
+   rhythm around the visible sides and courtyard. Verify the footprints
+   before editing and keep shared walls blank.
+
+Review the monument by the New Fountain, street furniture and shopfronts.
 
 Compare the [City Hall](p3/style-0.jpg), [Korzo approach](p3/style-1.jpg)
 and [music school](p3/style-2.jpg) at matching street cameras. Left uses

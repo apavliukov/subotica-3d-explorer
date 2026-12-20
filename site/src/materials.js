@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, DataTexture, Float32BufferAttribute, MeshLambertMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, Color, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 
 export const masonry = {
   civicWall: '#98574f',
@@ -31,9 +31,40 @@ const finishByColor = new Map([
   [masonry.stone, 3], [masonry.archStone, 3], [masonry.plinth, 3],
 ].map(([shade, index]) => [new Color(shade).getHex(), index]));
 
+// Periodic height differences give the grain a continuous slope across repeats.
+function masonryNormals() {
+  const size = 128;
+  const heights = new Float32Array(size * size);
+  let seed = 23;
+  for (let i = 0; i < heights.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    heights[i] = seed / 2 ** 32;
+  }
+  const height = (x, y) => heights[((y + size) % size) * size + (x + size) % size];
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = 4 * (y * size + x);
+      pixels[i] = Math.round(127.5 + 26 * (height(x - 1, y) - height(x + 1, y)));
+      pixels[i + 1] = Math.round(127.5 + 26 * (height(x, y - 1) - height(x, y + 1)));
+      pixels[i + 2] = pixels[i + 3] = 255;
+    }
+  }
+  const map = new DataTexture(pixels, size, size);
+  map.channel = 2;
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.generateMipmaps = true;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+const normalMap = masonryNormals();
+
 function buildingMaterial(map = null) {
   return new MeshStandardMaterial({
-    vertexColors: true, map, roughnessMap: finishes, metalnessMap: finishes, metalness: 1,
+    vertexColors: true, map, normalMap, roughnessMap: finishes, metalnessMap: finishes, metalness: 1,
   });
 }
 
@@ -42,13 +73,27 @@ export const facadeMaterial = buildingMaterial();
 export function applyFinishes(geometry) {
   const colors = geometry.getAttribute('color');
   const uv = new Float32Array(colors.count * 2);
+  const grain = new Float32Array(uv.length);
+  const positions = geometry.getAttribute('position');
+  const normals = geometry.getAttribute('normal');
   const color = new Color();
   const tiled = geometry.userData.surfaceVertices ?? 0;
   for (let i = 0; i < colors.count; i++) {
     const index = i < tiled ? 4 : finishByColor.get(color.fromBufferAttribute(colors, i).getHex()) ?? 0;
     uv[2 * i] = (index + 0.5) / finishes.image.width;
     uv[2 * i + 1] = 0.5;
+    // Constant UVs leave glass, metal and glazed tiles smooth. Project the
+    // grain onto the dominant face plane in metres, independent of roof UVs.
+    if (index !== 0 && index !== 3) continue;
+    const span = index === 3 ? 1.28 : 0.64;
+    const nx = Math.abs(normals.getX(i));
+    const ny = Math.abs(normals.getY(i));
+    const nz = Math.abs(normals.getZ(i));
+    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+    grain[2 * i] = (nx > Math.max(ny, nz) ? z : x) / span;
+    grain[2 * i + 1] = (ny >= Math.max(nx, nz) ? z : y) / span;
   }
+  geometry.setAttribute('uv2', new Float32BufferAttribute(grain, 2));
   geometry.setAttribute('uv1', new Float32BufferAttribute(uv, 2));
   return geometry;
 }

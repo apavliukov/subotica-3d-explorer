@@ -74,6 +74,16 @@ async function initialize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   worldElement.append(canvas);
   const scene = createWorld(data);
+  let composer;
+  if (new URLSearchParams(location.search).get('gtao') === '1'
+      && renderer.extensions.has('EXT_color_buffer_float')) {
+    try {
+      const { createWalkComposer } = await import('./gtao.js');
+      composer = createWalkComposer(renderer, scene, walking);
+    } catch (error) {
+      console.warn('GTAO unavailable, using direct rendering.', error);
+    }
+  }
   const boundary = studyOutline(data.bounds);
   scene.add(boundary);
   const outsideWalkable = createCollisionCheck(data);
@@ -105,6 +115,7 @@ async function initialize() {
     const { clientWidth: width, clientHeight: height } = worldElement;
     const aspect = width / Math.max(height, 1);
     renderer.setSize(width, height, false);
+    composer?.setSize(width, height);
     walking.aspect = aspect;
     walking.updateProjectionMatrix();
     const halfHeight = Math.max((south - north) / 2 + 7, ((east - west) / 2 + 7) / aspect);
@@ -215,7 +226,8 @@ async function initialize() {
     const isOverhead = currentView === 'overhead';
     boundary.visible = isOverhead;
     scene.fog.near = isOverhead ? 280 : 120;
-    renderer.render(scene, isOverhead ? overhead : walking);
+    if (composer && !isOverhead) composer.render();
+    else renderer.render(scene, isOverhead ? overhead : walking);
     if (moving) requestFrame();
   }
 }

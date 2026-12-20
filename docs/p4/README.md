@@ -16,11 +16,28 @@ The procedural sky supplies the background and reflections. The fog shares
 its horizon color. Reflections include the sky and a ground tint only.
 
 The shared finish texture uses the existing masonry palette and roof vertex
-range. Custom facade colors default to plaster. The next material pass
-should check those colors against field photos and add close-range normal
-detail. Check contact shadows from walking height on the way out of the arcade.
+range. Custom facade colors default to plaster. Check those colors against field photos.
 
 The gzip estimate for JavaScript rose from 184.51 to 186.06 kB. The sky
 and finish map require no network requests. These captures used software
 WebGL. The [Chrome and Firefox walk benchmark](../PERFORMANCE.md) on Intel
 UHD 620 remains open, including cold starts, frame times and rendering counts.
+
+## P4.3 relief and P4.4 GTAO trial
+
+| Direct rendering | Street view with `?gtao=1` |
+| --- | --- |
+| ![Square with masonry grain](grain.jpg) | ![Square with GTAO](gtao.jpg) |
+| ![Arcade pier](near-grain.jpg) | ![Contact shading at the pier](near-gtao.jpg) |
+
+Chromium with SwiftShader, production build, 1280 × 720 at DPR 1.
+The first pair uses the square camera above. The second looks from
+(4.14, 1.65, -139.82) toward (6.5, 1.3, -139.9) under the arcade.
+Both pairs use a shared, mipmapped normal texture repeating every 64 cm
+on plaster and 128 cm on stone. Glazing, metal and roof tiles stay smooth.
+
+The difference is small across the square. At the near pier a soft shadow
+anchors the base without an obvious second outline. Check for halos in
+motion on hardware before enabling GTAO by default. The overhead view
+always renders directly. The main JavaScript bundle is 187.73 kB gzip.
+The optional pass adds 9.98 kB gzip and requires floating-point render targets.
