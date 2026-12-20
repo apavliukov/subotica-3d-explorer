@@ -311,3 +311,15 @@ and refs 4, 18, 11 and 5 on the right. Cameras in east/south metres were
 All six positions cleared collisions in Chrome with SwiftShader. Each
 view gained 1,306 triangles with no extra draw calls. The instrumented
 JavaScript bundle grew by 1.81 kB compressed with gzip.
+
+## West junction
+
+### Ref 63
+
+Frames 090–092 place the sage lower wall and pedimented door across
+Димитрија Туцовића from the yellow arcade. The balcony faces the market
+lane toward 35. The mapped corner has no chamfer, so the door occupies the
+last bay on the street side. The 9.6 m parapet, 12.6 m hip and window
+spacing behind the trees are estimates. The glazed terrace is omitted.
+All three frontages use the December 18 outlines and leave survey counts,
+source heights and collision geometry unchanged.

@@ -1,3 +1,4 @@
+import { westJunction } from './west-junction.js';
 import { republicRow } from './republic-row.js';
 import { creditBank } from './credit-bank.js';
 import { gardenFrontage } from './garden-frontages.js';
@@ -111,7 +112,7 @@ const outline = [
 ];
 
 export function createLandmarkFacade(building) {
-  const row = republicRow(building);
+  const row = republicRow(building) ?? westJunction(building);
   if (row) return row;
   if (building.osm_id === 77765203) return creditBank(building);
   if ([1180037, 79401086, 77810159].includes(building.osm_id)) return gardenFrontage(building);
