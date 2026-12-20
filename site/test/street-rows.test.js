@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import scene from '../../build/import/scene.json' with { type: 'json' };
+import { createLandmarkFacade } from '../src/landmark-facades.js';
+import { hiddenYard, streetRow } from '../src/street-rows.js';
+import { createCollisionCheck, movePlayer } from '../src/world.js';
+import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
+
+const byRef = ref => scene.buildings.find(b => b.ref === ref);
+
+test('the demo keeps the survey intact and hides only the two yard buildings', () => {
+  assert.deepEqual(scene.buildings.filter(hiddenYard).map(b => b.ref).sort(), [59,66]);
+  assert.equal(scene.buildings.length, 78);
+  assert.equal(scene.buildings.filter(streetRow).length, 39);
+  for (const [height, refs] of [
+    [4.55,[89,77,58,33,71,41,43,45,54,55,57,72,73,80,81,85,97]],
+    [7.85,[83,30,62,93,95,38,48,92,96]],
+    [9.7,[88]], [10.5,[34]], [11.8,[86]], [12.3,[94]], [19.8,[51]],
+    [11.15,[67,79]], [13,[52,70]], [17.75,[40,25,22,17]],
+  ]) {
+    for (const ref of refs) {
+      const building = byRef(ref);
+      const copy = structuredClone(building);
+      const { geometry, wallHeight } = createLandmarkFacade(building);
+      assert.ok(Math.abs(wallHeight-height) < 0.001);
+      assert.ok(geometry.attributes.position.array.every(Number.isFinite));
+      assert.deepEqual(building, copy);
+      assert.equal(streetRow({ ...building, osm_version: 0 }), null);
+      for (const v of copy.geometry.coordinates[0]) v[0] += 0.1;
+      assert.equal(streetRow(copy), null);
+    }
+  }
+});
+
+test('the arcade leads to the courtyard and back while the piers and shop stay solid', () => {
+  const outside = createCollisionCheck(scene);
+  const furniture = createFurnitureCollisionCheck(scene);
+  const blocked = (x,z) => outside(x,z) || furniture(x,z);
+  const player = { x: 8, z: -146 };
+  for (const [x,z] of [[3.8,-139.4],[-2.3,-133],[-4.5,-130.5],[-2.3,-133],[3.8,-139.4],[8,-146]]) {
+    movePlayer(player,x-player.x,z-player.z,blocked);
+    assert.ok(Math.hypot(player.x-x,player.z-z) < 0.01);
+  }
+  assert.ok(blocked(6.65,-139.75));
+  assert.ok(blocked(6,-136));
+  assert.ok(blocked(-179,6));
+  const changed = structuredClone(scene);
+  changed.buildings.find(b => b.ref === 40).osm_version++;
+  assert.ok(createCollisionCheck(changed)(1,-137));
+});
+
+test('only the outer wings of ref 86 have projecting roofs above the glass', () => {
+  const block = byRef(86);
+  assert.equal(block.geometry.coordinates.length, 3);
+  const { geometry, wallHeight } = streetRow(block);
+  const { position, normal } = geometry.attributes;
+  const wings = new Set();
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) <= wallHeight + 0.01) continue;
+    assert.ok(normal.getY(i) > 0);
+    const z = position.getZ(i);
+    assert.ok(z < 160.38 || z > 174.53);
+    wings.add(z < 160.38 ? 'north' : 'south');
+  }
+  assert.equal(wings.size, 2);
+  const changed = structuredClone(block);
+  changed.geometry.coordinates.pop();
+  assert.equal(streetRow(changed), null);
+  assert.equal(streetRow({ ...block, osm_type: 'way' }), null);
+});
+
+test('the high row and the two-storey gate meet the adjoining eaves', () => {
+  assert.equal(streetRow(byRef(51)).wallHeight, byRef(31).height_m.value);
+  assert.equal(streetRow(byRef(34)).wallHeight, createLandmarkFacade(byRef(24)).wallHeight);
+  assert.equal(streetRow(byRef(70)).wallHeight, createLandmarkFacade(byRef(44)).wallHeight);
+});

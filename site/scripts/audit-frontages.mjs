@@ -1,4 +1,5 @@
 // P3.3a plan-view visibility screen. Run after the building import.
+import { hiddenYard } from '../src/street-rows.js';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../src/landmark-facades.js';
 import { theatreZones } from '../src/theatre.js';
@@ -7,6 +8,7 @@ import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
 import { createCollisionCheck, polygons } from '../src/world.js';
 
 const blocked = createCollisionCheck(scene);
+const pavementBlocked = createCollisionCheck(scene, { passages: false });
 const furniture = createFurnitureCollisionCheck(scene);
 const results = new Map();
 const replaced = new Set(scene.building_parts.map(part => part.parent));
@@ -14,8 +16,9 @@ const edges = [];
 const scores = new Map();
 for (const building of scene.buildings) {
   const key = `${building.osm_type}/${building.osm_id}`;
+  if (hiddenYard(building)) continue;
   const custom = replaced.has(key) || theatreZones(building) || createLandmarkFacade(building);
-  const windows = custom ? 'custom' : streetWindows(building, blocked) ? 'generic' : 'none';
+  const windows = custom ? 'custom' : streetWindows(building, pavementBlocked) ? 'generic' : 'none';
   results.set(key, { ref: building.ref, key, version: building.osm_version, windows, span: 0 });
   for (const [outline] of polygons(building.geometry)) {
     for (let i = 1; i < outline.length; i++) {

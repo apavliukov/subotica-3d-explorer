@@ -1,6 +1,7 @@
+import { arcadeAccess, hiddenYard, lawn } from './street-rows.js';
 import { createTheatre } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
-import { streetWindows } from './facade-relief.js';
+import { reliefGeometry, streetWindows } from './facade-relief.js';
 import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
   Fog, LineBasicMaterial, LineLoop, Mesh, MeshLambertMaterial, Path, PlaneGeometry, Scene, Shape, ShapeGeometry,
@@ -78,10 +79,13 @@ export function createWorld(data) {
     hallWall,
   ];
   const replacedParents = new Set(data.building_parts.map(part => part.parent));
-  const contextGeometries = [];
-  const blocked = createCollisionCheck(data);
+  const contextGeometries = [reliefGeometry([[[0,0],[1,0],(_,rect,poly) => {
+    poly(lawn.slice(0,-1).reverse().map(([x,z]) => [x,0.012,z]), '#91ab65');
+  }]])];
+  const blocked = createCollisionCheck(data, { passages: false });
 
   for (const building of data.buildings) {
+    if (hiddenYard(building)) continue;
     if (replacedParents.has(`${building.osm_type}/${building.osm_id}`)) continue;
     const theatre = createTheatre(building);
     if (theatre) {
@@ -96,7 +100,9 @@ export function createWorld(data) {
       const windows = streetWindows(building, blocked);
       if (windows) contextGeometries.push(windows);
     }
-    const geometry = buildingGeometry(building, landmark?.wallHeight);
+    const lift = landmark?.lift ?? 0;
+    const geometry = buildingGeometry(building, (landmark?.wallHeight ?? building.height_m.value) - lift);
+    if (lift) geometry.translate(0,lift,0);
     // Context walls and window relief share only positions, normals and vertex colors.
     delete geometry.attributes.uv;
     const colors = new Float32Array(geometry.getAttribute('position').count * 3);
@@ -151,16 +157,18 @@ function containsPoint(ring, x, z) {
   return inside;
 }
 
-export function createCollisionCheck(data) {
+export function createCollisionCheck(data, { passages = true } = {}) {
   const [west, north, east, south] = data.bounds;
   const radius = data.player_radius_m;
   const walkable = polygons(data.walkable);
+  const underArcade = passages && arcadeAccess(data);
 
   return (x, z) => {
     if (x < west + radius || x > east - radius ||
         z < north + radius || z > south - radius) {
       return true;
     }
+    if (underArcade && underArcade(x,z)) return false;
     return !walkable.some(([outline, ...holes]) =>
       containsPoint(outline, x, z) && !holes.some(ring => containsPoint(ring, x, z))
     );

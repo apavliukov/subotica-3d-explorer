@@ -4,7 +4,7 @@ import scene from '../../build/import/scene.json' with { type: 'json' };
 import { streetWindows } from '../src/facade-relief.js';
 import { createCollisionCheck } from '../src/world.js';
 
-const blocked = createCollisionCheck(scene);
+const blocked = createCollisionCheck(scene, { passages: false });
 // First directed edge in the retained ring and visible bay counts along the street.
 const fronts = [
   // Штросмајерова (batch E)

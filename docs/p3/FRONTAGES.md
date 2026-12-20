@@ -459,3 +459,65 @@ rose by 762–778 per view. This comparison does not measure laptop GPU time.
 All five retain the 9 m fallback in the import. Roof profiles, dimensions,
 colors and bay counts are visual estimates. See the [coverage list](AUDIT.md#current-coverage--2026-12-20)
 for the remaining standard models.
+
+### Schematic street rows
+
+[Before and after](street-rows.jpg) at eye level, left to right. The
+third pair shows the shopping arcade from outside the walk boundary.
+Chrome software rendering submitted 1,008 extra triangles per view
+with unchanged draw calls. The owner described the rows on 2026-12-20.
+Treat colors, heights, splits and uses as design approximations. The
+description date is not an observation date.
+
+- Петра Драпшина from 89 toward the centre. Use 89, 83, 77, 67, 30
+  opposite the lawn, 62, 58 and 33. The color breaks on 30 and 33
+  approximate multiple premises. Preserve the modeled corner geometry
+  on 12 and 7 and change the plaster. Hide yard refs 59 and 66.
+- Матка Вуковића 3 (52). Match the 13 m eaves of 19. Six white
+  pillars stand before glazing recessed by 3 m. The upper wall is blank.
+- Димитрија Туцовића. Use two levels on green 95 and sand 93.
+- Трг цара Јована Ненада. Assume 71 is the low cream front opposite
+  38. Match 48 to 38 and keep its arch closed. Give 79 three levels.
+  Estimate five levels on 40 and carry the height through 25, 22 and
+  yellow 17. The two-storey arcade on 40 opens into a small courtyard.
+  Its four piers, arch and exit location are estimates. Walk from
+  (8, −146) via (3.8, −139.4) and (−2.3, −133) to (−4.5, −130.5).
+  Only the walk uses this shortcut. Keep imported pavement for window tests.
+
+### Eastern and southern approaches
+
+[Ten pairs before and after](east-south.jpg), left to right. The last
+pair uses a camera outside the playable square to inspect Vuka Karadžića.
+The other nine positions clear the walk test. The 14 Chrome comparison
+cameras retain their draw counts and add 1,148 submitted triangles each.
+These are schematic choices from the owner's December 20 description.
+No floor counts or measurements were added to the survey.
+
+- Вука Караџића 5 (51) shares the 19.8 m top of 31. Use a white base
+  and burgundy upper walls. The six rows are inferred from the neighbour.
+- Браће Радића. Centre the gate and balcony on 34 at the eaves height
+  of 24. Continue via pink 45, white 57, beige 43 and 73 to grey 85.
+  Keep the two-storey frontage of 70 at library height. The bright yellow
+  single-storey shop beyond it is a backdrop outside the eastern limit.
+  Leave 92, 96 and 97 as background.
+- Аге Мамужића. The three long street edges of 86 give the divisions
+  between two tall sand wings and a flat glass centre. Preserve both
+  courtyard holes. Interpret the opposite three-storey block as 94.
+  Place the full-height glass across its join with 88. Continue upper
+  glazing over the light shop base on 88. The reflections use fixed
+  color bands. The respective eaves of 86, 94 and 88 are estimated at
+  11.8, 12.3 and 9.7 m. The lower row includes yellow 80, white 81,
+  72 and 55, cream 54 with rose trim and sand 41.
+
+### Braće Radića at Maksima Gorkog
+
+[Four pairs before and after](radica-corner.jpg), left to right. The
+first view looks south from (148, 88) inside the walk. The other three
+use inspection cameras outside the boundary. Draw calls stayed constant
+and each view added 232 submitted triangles.
+
+The revised description replaces the grey two-storey treatment of 85
+with a single white storey. Follow it with two pink storeys on 92 and
+two yellow storeys on 96. The dark lilac single-storey corner on 97
+faces both streets. Colors and heights are schematic. The import,
+survey register and walk boundary remain unchanged.

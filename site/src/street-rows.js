@@ -1,0 +1,288 @@
+import { balcony } from './balcony.js';
+import { sandWings, sandBlock, glassStorey } from './age-mamuzica.js';
+import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
+
+// Schematic street elevations from the December walkthrough notes. Street
+// vertices follow the imported direction, which can oppose walking order.
+const rows = new Map([
+  [77810116, { version: 4, floors: 6, color: '#943e50', counts: [5, 1, 4, 5], top: 19.8, modern: true, base: '#faf6ee',
+    start: 5, street: [[123.6,-133.68],[144.53,-144.71],[140.85,-148.78],[126.61,-164.54],[112.81,-179.81]] }],
+  [77810171, { version: 5, floors: 2, color: '#e8c99f', bays: 3, top: 10.5, gate: true, base: '#976044',
+    start: 4, street: [[123.81,49.7],[121.77,42.86]] }],
+  [79401090, { version: 2, floors: 1, color: '#f1c6c7', bays: 3,
+    start: 3, street: [[127.27,59.5],[123.81,49.7]] }],
+  [79130418, { version: 3, floors: 1, color: '#faf8f0', bays: 4,
+    start: 7, street: [[132.23,74.8],[127.27,59.5]] }],
+  [77810120, { version: 2, floors: 1, color: '#e3ceaa', bays: 1, roofDepth: 3,
+    start: 25, street: [[133.55,79.1],[132.23,74.8]] }],
+  [79469504, { version: 1, floors: 2, color: '#ebd4b2', bays: 7, top: 13, base: '#e2aaa6', backdrop: true,
+    start: 0, street: [[142.61,56.73],[151.12,80.82]] }],
+  [77810190, { version: 5, floors: 1, color: '#dfc7a0', counts: [6, 1],
+    start: 20, street: [[142.04,102.12],[134.5,81.69],[133.55,79.1]] }],
+  [1029437605, { version: 3, floors: 1, color: '#faf9f4', bays: 4, modern: true,
+    start: 3, street: [[147.71,115.06],[142.04,102.12]] }],
+  [77810150, { version: 5, floors: 2, color: '#e6a4ac', bays: 4,
+    start: 8, street: [[151.54,128.12],[147.71,115.06]] }],
+  [77810140, { version: 3, floors: 2, color: '#efc354', bays: 4,
+    start: 2, street: [[156.15,139.9],[151.54,128.12]] }],
+  [79130420, { version: 2, floors: 1, color: '#79577f', counts: [4, 5], roofEnd: 1, roofDepth: 4,
+    start: 5, street: [[149.53,163.68],[162.93,155.32],[156.15,139.9]] }],
+  [77810112, { version: 1, floors: 1, color: '#e2bd88', bays: 2,
+    start: 4, street: [[51.65,105.13],[46.98,98.02]] }],
+  [77810070, { version: 3, floors: 1, color: '#fff1d5', bays: 3, trim: '#d78192',
+    start: 0, street: [[60.13,98.84],[65.1,105.81]] }],
+  [77810072, { version: 3, floors: 1, color: '#f5f4eb', bays: 8,
+    start: 6, street: [[68.71,129.51],[51.65,105.13]] }],
+  [77810092, { version: 4, floors: 1, color: '#fffaf0', bays: 5,
+    start: 0, street: [[71.51,115.37],[82.12,130.49]] }],
+  [77810192, { version: 1, floors: 1, color: '#efc04d', counts: [1, 3], roofEnd: 1, roofDepth: 4,
+    start: 2, street: [[70.87,145.82],[67.77,141.09],[59.14,146.7]] }],
+  [77810146, { version: 3, floors: 1, color: '#f8f8f1', bays: 4,
+    start: 0, street: [[82.12,130.49],[89.47,140.43]] }],
+  [1187621, { version: 7, floors: 2, color: '#ebce9b', counts: [5, 5, 5, 1, 5, 1], top: 11.8, type: 'relation', rings: 3, draw: sandWings,
+    start: 11, street: [[108.91,189.97],[98.25,174.53],[89.06,160.38],[79.55,146.66],[75.67,149.57],[58.65,161.57],[54.17,164.89]] }],
+  [77810090, { version: 3, floors: 2, color: '#dfdfda', bays: 6, top: 9.7, draw: glassStorey,
+    start: 0, street: [[89.25,141.33],[100.37,156.59]] }],
+  [77810078, { version: 3, floors: 3, color: '#deb780', bays: 4, top: 12.3, draw: sandBlock,
+    start: 0, street: [[100.37,156.59],[107.89,166.42]] }],
+  [77691089, { version: 3, floors: 1, color: '#67b78d', bays: 2, shop: true,
+    start: 4, street: [[-147.31,141.12],[-146.78,127.14]] }],
+  [77691087, { version: 3, floors: 2, color: '#a7cbdc', bays: 5,
+    start: 3, street: [[-146.78,127.14],[-144.74,111.48]] }],
+  [77691074, { version: 3, floors: 1, color: '#ebc668', bays: 5,
+    start: 5, street: [[-144.74,111.48],[-142.39,94.56]] }],
+  [77691090, { version: 3, floors: 3, color: '#f2d893', bays: 5,
+    start: 2, street: [[-142.39,94.56],[-136.22,78.13]] }],
+  [77691073, { version: 2, floors: 2, color: '#ebcc78', bays: 12, split: 6, second: '#f4dc91',
+    start: 1, street: [[-136.22,78.13],[-115.82,40.31]] }],
+  [77894347, { counts: [1,2,2], version: 3, floors: 2, color: '#e3d2e0',
+    start: 11, street: [[-128.11,104.98],[-128.76,108.36],[-129.74,114.27],[-131.35,121.88]] }],
+  [77894319, { counts: [4,1], version: 3, floors: 1, color: '#b3cd99',
+    start: 4, street: [[-125.18,88.49],[-127.76,101.59],[-128.11,104.98]] }],
+  [77894322, { counts: [7,2], version: 3, floors: 1, color: '#dec193', split: 5, second: '#ebd7b7',
+    start: 11, street: [[-111.7,58.2],[-122.73,82.6],[-125.18,88.49]] }],
+  [77685192, { version: 2, floors: 2, color: '#bcd7b1', bays: 5,
+    start: 4, street: [[-134.99,-141.45],[-143.7,-157.01]] }],
+  [77685227, { version: 5, floors: 2, color: '#e4c493', bays: 7,
+    start: 0, street: [[-128.44,-167.59],[-117.59,-146.62]] }],
+  [77765208, { counts: [4,0,1,1], version: 6, floors: 2, color: '#e4c292',
+    start: 8, street: [[-29.43,-133.41],[-38.78,-122.97],[-39.53,-122.12],[-41.78,-119.63],[-45.08,-116.28]] }],
+  [77685235, { version: 4, floors: 1, color: '#eee0c3', bays: 9, shop: true,
+    start: 5, street: [[-50.72,-133.44],[-26.2,-155.71]] }],
+  [77765206, { counts: [2,5,1,1], version: 4, floors: 2, color: '#eadbc3', base: '#f4f1e9', portal: 6,
+    start: 10, street: [[-9.04,-155.11],[-13.24,-150.95],[-25.56,-137.58],[-27.85,-135.12],[-29.43,-133.41]] }],
+  [1015962587, { counts: [7,3], roofEnd: 1, version: 1, floors: 3, color: '#ddbe91',
+    start: 2, street: [[-89.11,-156.32],[-71.59,-135.53],[-63.18,-142.42]] }],
+  [77765207, { version: 5, floors: 5, color: '#bcbcb5', bays: 2, modern: true,
+    start: 11, street: [[15.02,-134.49],[10.69,-138.16]] }],
+  [77765212, { counts: [1,3], version: 5, floors: 5, color: '#c9c3b7', modern: true,
+    start: 8, street: [[24.38,-122.65],[20.81,-125.73],[13.5,-132.81]] }],
+  [77765204, { counts: [1,2], version: 1, floors: 5, color: '#e4c36b', modern: true,
+    start: 7, street: [[32.19,-116.69],[28.11,-119.72],[24.38,-122.65]] }],
+  [77765211, { counts: [1,1,0,2], version: 4, floors: 5, color: '#b2b5b3', modern: true, lift: 7.2,
+    start: 7, street: [[11.48,-139.05],[7.89,-142.08],[5.86,-143.78],[4.62,-142.5],[0.7,-145.92]] }],
+  [77691115, { version: 5, floors: 3, color: '#eeeae1', bays: 6, lift: 4.4, blank: true,
+    start: 13, street: [[-160.22,14.98],[-190.23,36.78]] }],
+]);
+
+const stone = '#f7eedb', frame = '#604c40', glass = '#41545c';
+const arcade = rows.get(77765211);
+const shops = rows.get(77691115);
+export const lawn = [[-130,125],[-103,127],[-100,149],[-133,149],[-130,125]];
+
+export function hiddenYard(building) {
+  return building.osm_type === 'way' && (
+    (building.osm_id === 77894352 && building.osm_version === 1) ||
+    (building.osm_id === 77894350 && building.osm_version === 2));
+}
+
+function match(building) {
+  const spec = rows.get(building.osm_id);
+  if (!spec || building.osm_type !== (spec.type ?? 'way') || building.osm_version !== spec.version ||
+      building.height_m.rule !== '9 m fallback' || building.height_m.value !== 9 ||
+      building.geometry.type !== 'Polygon' || building.geometry.coordinates.length !== (spec.rings ?? 1)) return null;
+  const [ring] = building.geometry.coordinates;
+  if (spec === arcade && (ring[2]?.[0] !== -3.87 || ring[2][1] !== -134.25 ||
+      ring[3]?.[0] !== -0.76 || ring[3][1] !== -131.89)) return null;
+  return spec.street.every(([x,z], i) => ring[spec.start + i]?.[0] === x &&
+    ring[spec.start + i][1] === z) ? spec : null;
+}
+
+function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
+  const a = [0,top,0], b = [length,top,0], c = [length,top,-depth], d = [0,top,-depth];
+  const rise = depth * 0.39;
+  const l = [depth * 0.45,top + rise,-depth / 2], r = [length - l[0],l[1],l[2]];
+  poly([a,b,r,l], '#a35e45');
+  poly([b,c,r], '#884b39');
+  poly([c,d,l,r], '#92513d');
+  poly([d,a,l], '#884b39');
+}
+
+function elevation(spec, top, count, offset, length, rect, poly) {
+  const step = length / Math.max(1,count);
+  const bottom = spec.lift ?? 0;
+  const floor = (top - 0.55) / spec.floors;
+  const belt = spec.top ? floor : 4.1;
+  if (!bottom) {
+    if (spec.base) rect(0, 0, length, belt, spec.base, 0.01);
+    rect(0, 0, length, 0.5, '#938677', 0.035);
+  }
+  if (spec.split && offset + count > spec.split) {
+    const seam = step * Math.max(0, spec.split - offset);
+    rect(seam, 0.5, length - seam, top - 0.5, spec.second, 0.02);
+    rect(seam - 0.12, 0, 0.24, top, stone, 0.12);
+  }
+  rect(0, top - 0.42, length, 0.23, stone, 0.16);
+  rect(0, top - 0.19, length, 0.19, '#765b49', 0.23);
+  if (spec.blank) return;
+  for (let i = 0; i < count; i++) {
+    const x = (i + 0.5) * step;
+    const bay = offset + i;
+    if (!bottom) {
+      if (spec.gate && i === 1) {
+        rect(x-1.53,0,3.06,4.48,stone,0.08);
+        rect(x-1.37,0,2.74,4.32,'#50362c',0.1);
+        for (const side of [-1,1]) {
+          const left = x + side*0.68 - 0.59;
+          rect(left,0.17,1.18,2.86,'#77503c',0.12);
+          rect(left,3.19,1.18,0.98,glass,0.12);
+        }
+        balcony(x,belt,3.55,0.86,stone,'#3d3734',rect,poly);
+      } else if (bay === spec.portal) {
+        poly(arch(x, 0, 3.26, 2.43, 1.4), stone, 0.08);
+        poly(arch(x, 0, 2.92, 2.42, 1.21), '#342e29', 0.11);
+      } else if (spec.shop || spec.modern || bay === (spec.portal ? 8 : 1) || bay === spec.split) {
+        const width = Math.min(3, step - 0.45);
+        rect(x - width / 2, 0.05, width, 3.36, frame, 0.07);
+        rect(x - width / 2 + 0.12, 0.18, width - 0.24, 3.1, glass, 0.09);
+        rect(x - 0.06, 0.18, 0.12, 3.1, stone, 0.12);
+        rect(x - width / 2, 2.68, width, 0.1, stone, 0.12);
+      } else {
+        if (spec.trim) rect(x-1.01,0.7,2.02,2.76,spec.trim,0.04);
+        const width = spec.gate ? 1.14 : 1.55;
+        framedWindow(x, 0.91, width, spec.top ? belt-1.65 : 2.32, rect);
+        rect(x - width/2 - 0.18, 0.7, width + 0.36, 0.15, stone, 0.15);
+      }
+    }
+    for (let level = bottom ? 2 : 1; level < spec.floors; level++) {
+      const y = spec.top ? floor * level : 4.25 + (level - 1) * 3.3;
+      const h = spec.top ? floor * 0.68 : 2.1;
+      framedWindow(x, y + 0.48, Math.min(step - 0.57, spec.modern ? 2.3 : 1.53), h, rect);
+      if (!spec.modern) rect(x - 1, y + h + 0.62, 2, 0.13, stone, 0.14);
+    }
+  }
+  if (spec.floors > 1) rect(0, bottom || belt - 0.1, length, 0.2, stone, 0.18);
+}
+
+// The arcade uses the chord across the stepped street front as its local
+// x axis. Depth increases inward. Use the same pier centres for walking.
+const piers = [0.65, 4.45, 8.85, 12.12];
+function basis(spec) {
+  const [x,z] = spec.street[0], [a,b] = spec.street.at(-1);
+  const length = Math.hypot(a-x,b-z);
+  const dx = (a-x)/length, dz = (b-z)/length;
+  return {
+    length,
+    point: (u,d) => [x + dx*u + dz*d, z + dz*u - dx*d],
+    local: (px,pz) => [(px-x)*dx + (pz-z)*dz, (px-x)*dz - (pz-z)*dx],
+  };
+}
+
+// Continue through the rear opening into the gap between 40 and 25.
+export function passagePlan(data) {
+  if (!data.buildings.some(b => match(b) === arcade)) return null;
+  const { point } = basis(arcade);
+  return [point(5.1,-0.5), point(8.2,-0.5), point(8.2,3.9), [-3.87,-134.25],
+    [-6.3,-131.1], [-3.2,-128.8], [-0.76,-131.89], point(5.1,3.9), point(5.1,-0.5)];
+}
+
+export function arcadeAccess(data) {
+  if (!data.buildings.some(b => match(b) === arcade)) return () => false;
+  const { local } = basis(arcade);
+  return (x,z) => {
+    const [u,d] = local(x,z);
+    if (d < -1.5 || d > 16.3 || u < 1.25 || u > 11.6) return false;
+    if (d > 3.45) {
+      const t = Math.min(1, Math.max(0, (d-3.9)/8.6));
+      return u > 5.4 + 1.5*t && u < 7.9 + 2*t;
+    }
+    return !piers.some(p => Math.abs(u-p) < 0.68 && Math.abs(d-2) < 0.68);
+  };
+}
+
+function colonnade(spec, ring, faces) {
+  const { point, length } = basis(spec);
+  const mall = spec === shops;
+  const depth = mall ? 3 : 3.9;
+  const columns = mall ? Array.from({ length: 6 }, (_,i) => 0.5 + i*(length-1)/5) : piers;
+  const wall = (a,b,color) => faces.push([a,b,(w,rect) => rect(0,0,w,spec.lift,color,0)]);
+  for (const u of columns) {
+    const d = mall ? 0.5 : 2;
+    const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]) => point(u+i*0.34,d+j*0.34));
+    corners.forEach((p,i) => wall(p,corners[(i+1)%4], '#fffaf0'));
+  }
+  function shop(a,b) {
+    faces.push([point(a,depth),point(b,depth),(w,rect) => {
+      rect(0,0,w,spec.lift,'#595753',0);
+      rect(0,0.12,w,3.5,glass,0.04);
+      for (let x = 0; x < w; x += 1.5) rect(x,0,0.08,3.62,stone,0.08);
+      rect(0,2.9,w,0.09,stone,0.08);
+    }]);
+  }
+  if (mall) shop(0,length);
+  else {
+    shop(0,5);
+    shop(8.3,length);
+    wall(point(5,depth),ring[3],'#988979');
+    wall(ring[2],point(8.3,depth),'#988979');
+    faces.push([point(5,depth),point(8.3,depth),(_,rect,poly) => {
+      poly([[0,0.01,0],[3.3,0.01,0],[4.95,0.01,-8.4],[1.48,0.01,-8.73]], '#a59985');
+    }]);
+    function opening(_,rect,poly) {
+      const curve = arch(1.65,0,3.3,2.7,1.65).slice(2).reverse();
+      for (let i = 1; i < curve.length; i++) {
+        const a = curve[i-1], b = curve[i];
+        poly([a,b,[b[0],7.2],[a[0],7.2]],stone,0);
+      }
+    }
+    faces.push([point(5,depth),point(8.3,depth),opening],
+      [point(8.3,depth),point(5,depth),opening]);
+  }
+  for (let i = 0; i < ring.length-1; i++) {
+    if (!mall && i === 2) continue;
+    if (i >= spec.start && i < spec.start + spec.street.length-1) continue;
+    wall(ring[i],ring[i+1],spec.color);
+    wall(ring[i+1],ring[i],'#988979');
+  }
+}
+
+export function streetRow(building) {
+  const spec = match(building);
+  if (!spec) return null;
+  const { street, bays, floors, lift } = spec;
+  const top = spec.top ?? (spec === shops ? 13 : 4.55 + (floors-1)*3.3);
+  const faces = [];
+  if (!spec.modern && !lift && !spec.draw) {
+    faces.push([street[0],street.at(spec.roofEnd ?? -1),(w,rect,poly) => roof(w,top,poly,spec.roofDepth)]);
+  }
+  if (spec.backdrop) {
+    // The next low shop is just east of the walk limit. Close the visible
+    // end of the row without adding a selectable building or collision.
+    const end = [159.2,103.6];
+    faces.push([street[1],end,(w,rect,poly) => {
+      rect(0,0,w,4.55,'#ffca31',0);
+      roof(w,4.55,poly);
+      elevation({ floors: 1 },4.55,6,0,w,rect,poly);
+    }], [end,[165,101.5],(w,rect) => rect(0,0,w,4.55,'#efb829',0)]);
+  }
+  if (lift) colonnade(spec,building.geometry.coordinates[0],faces);
+  const counts = spec.counts ?? [bays];
+  let offset = 0;
+  counts.forEach((count,i) => {
+    const first = offset;
+    faces.push([street[i],counts.length === 1 ? street.at(-1) : street[i+1],
+      (w,rect,poly) => spec.draw ? spec.draw(i,top,count,w,rect,poly) : elevation(spec,top,count,first,w,rect,poly)]);
+    offset += count;
+  });
+  return { geometry: reliefGeometry(faces), wallHeight: top, lift, palette: ['#786258',spec.color] };
+}

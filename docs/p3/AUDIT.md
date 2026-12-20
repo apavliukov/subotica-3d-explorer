@@ -2,7 +2,32 @@
 
 ## Current coverage · 2026-12-20
 
-The [latest photo pass](FRONTAGES.md#theatre-return-and-western-approaches)
+After the [corner update](FRONTAGES.md#braće-radića-at-maksima-gorkog),
+the renderer selects custom geometry for all 76 visible parents. This
+includes schematic treatments with unverified heights and colors. The
+import retains 78 selected parents, including hidden yard refs 59 and 66.
+
+## Before the corner update
+
+The [eastern and southern pass](FRONTAGES.md#eastern-and-southern-approaches)
+adds 17 schematic models. Of 78 selected parents, 73 have custom geometry,
+92 has generic windows and 96 and 97 have no window relief. These last
+three refs remain background beyond the requested street run. The two
+hidden yard buildings remain in the import. The yellow shop beyond 70
+is scenery outside the boundary and adds no survey parent.
+
+## First schematic pass
+
+The [schematic street pass](FRONTAGES.md#schematic-street-rows) leaves
+56 custom, 16 generic (34, 41, 43, 45, 54, 55, 57, 70, 72, 73, 80, 81,
+85, 86, 88, 92) and four blank (51, 94, 96, 97) buildings visible.
+The renderer and minimap omit 59 and 66. The import retains all 78
+selected parents. The [photo route](PHOTO_ROUTE.md) remains available
+for verification. Stops 5–7 cover that group.
+
+## Before the schematic pass
+
+The [previous photo pass](FRONTAGES.md#theatre-return-and-western-approaches)
 moves five of the 46 standard models to custom geometry. The screen now
 uses the renderer's facade selectors and part replacements. Across 5,659
 clear grid positions the 78 selected parents break down as follows.

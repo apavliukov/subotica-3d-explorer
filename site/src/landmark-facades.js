@@ -1,3 +1,4 @@
+import { streetRow } from './street-rows.js';
 import { theatreAnnex } from './theatre.js';
 import { strosmajerova } from './strosmajerova.js';
 import { westJunction } from './west-junction.js';
@@ -116,7 +117,7 @@ const outline = [
 export function createLandmarkFacade(building) {
   if (building.osm_id === 79584687) return gardenToilet(building);
   if (building.osm_id === 673392489) return theatreAnnex(building);
-  const row = republicRow(building) ?? westJunction(building) ?? strosmajerova(building);
+  const row = streetRow(building) ?? republicRow(building) ?? westJunction(building) ?? strosmajerova(building);
   if (row) return row;
   if (building.osm_id === 77765203) return creditBank(building);
   if ([1180037, 79401086, 77810159].includes(building.osm_id)) return gardenFrontage(building);

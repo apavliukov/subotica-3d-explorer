@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../src/landmark-facades.js';
-import { cafeTerrace } from '../src/hausbrandt.js';
+import { cafeTerrace, hausbrandtFacade } from '../src/hausbrandt.js';
 import { addStreetFurniture, createFurnitureCollisionCheck } from '../src/street-furniture.js';
 import { createCollisionCheck } from '../src/world.js';
 
@@ -15,7 +15,7 @@ test('Hausbrandt targets the clipped corner and leaves number 9 alone', () => {
     { height_m: { value: 8 } }, { levels: { value: 3 } }]) {
     assert.equal(createLandmarkFacade({ ...cafe, ...change }), null);
   }
-  assert.equal(createLandmarkFacade(scene.buildings.find(b => b.ref === 38)), null);
+  assert.equal(hausbrandtFacade(scene.buildings.find(b => b.ref === 38)), null);
 });
 
 test('Hausbrandt roof rises over the corner without changing the survey footprint', () => {

@@ -72,10 +72,10 @@ without errors.
 
 ### New session
 
-For the client demo, start with ref 89 (Петра Драпшина 10) and review the
-approach toward refs 30 and 33. The [audit](p3/AUDIT.md) counts 37 custom
-models and 41 remaining. Use the [photo route](p3/PHOTO_ROUTE.md) for
-optional checks. Prioritize visible rooflines, wall colors and openings.
+For the client demo, review the [eastern and southern approaches](p3/FRONTAGES.md#eastern-and-southern-approaches)
+from inside the walk. The [audit](p3/AUDIT.md) now covers all 76
+visible parents, including the corner at Максима Горког.
+Prioritize visible rooflines, wall colors and openings.
 Use simplified procedural variations where evidence is missing. Keep
 estimates out of the observation register. Record capture date and review
 date separately for new references. See [field sources](FIELDWORK.md).
