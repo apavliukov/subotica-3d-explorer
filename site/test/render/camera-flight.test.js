@@ -1,7 +1,6 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, Group, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, Group, InstancedMesh, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import {
     CHIME_LEAD,
@@ -55,7 +54,8 @@ function tallFurniture() {
     const matrix = new Matrix4();
     const at = new Vector3();
     group.traverse((object) => {
-        if (!object.isInstancedMesh || !/trees|lamps|parasols/i.test(object.name)) return;
+        if (!(object instanceof InstancedMesh) || !/trees|lamps|parasols/i.test(object.name))
+            return;
         const box = new Box3().setFromBufferAttribute(object.geometry.attributes.position);
         const reach = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z);
         for (let i = 0; i < object.count; i++) {

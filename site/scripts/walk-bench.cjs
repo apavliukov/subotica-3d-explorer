@@ -1,4 +1,4 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
+// @ts-nocheck: browser benchmark; its page code and the Playwright it loads by path are untyped.
 // P0.6 walk benchmark (docs/PERFORMANCE.md), as run for P6 on 21 December 2026.
 // Three cold loads, two seconds of idle street view, then W/S along the route
 // at a 170° heading with the pointer captured, the overhead view and a resize.

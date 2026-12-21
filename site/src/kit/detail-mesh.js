@@ -12,6 +12,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const detailMaterial = new MeshLambertMaterial({ vertexColors: true });
 
+/** @typedef {[BufferGeometry, ColorRepresentation]} DetailPart A primitive and its colour. */
+
 /**
  * Merges primitives into one geometry, each painted one vertex colour.
  * @param {readonly (readonly [BufferGeometry, ColorRepresentation])[]} parts

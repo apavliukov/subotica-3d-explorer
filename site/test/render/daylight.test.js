@@ -1,7 +1,16 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BufferGeometry, Color, DataUtils, Float32BufferAttribute, Scene, Vector3 } from 'three';
+import {
+    BufferGeometry,
+    Color,
+    DataUtils,
+    DirectionalLight,
+    Float32BufferAttribute,
+    Scene,
+    Vector3,
+} from 'three';
+
+/** @import { DataTexture } from 'three' */
 import { addDaylight } from '../../src/render/daylight.js';
 import {
     applyFinishes,
@@ -14,7 +23,7 @@ test('the sun covers the study square and tower with one cached shadow pass', ()
     const scene = new Scene();
     addDaylight(scene);
     scene.updateMatrixWorld();
-    const sun = scene.children.find((light) => light.isDirectionalLight);
+    const sun = scene.children.find((light) => light instanceof DirectionalLight);
     assert.ok(sun.castShadow && sun.shadow.needsUpdate && !sun.shadow.autoUpdate);
     sun.shadow.updateMatrices(sun);
     for (const x of [-150, 150]) {
@@ -24,7 +33,11 @@ test('the sun covers the study square and tower with one cached shadow pass', ()
     }
     assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
     assert.equal(scene.background, scene.environment);
-    assert.ok(scene.environment.image.data.some((value) => DataUtils.fromHalfFloat(value) > 1));
+    assert.ok(
+        /** @type {DataTexture} */ (scene.environment).image.data.some(
+            (value) => DataUtils.fromHalfFloat(value) > 1,
+        ),
+    );
 });
 
 test('batched finishes distinguish glass, metal and tile without changing roof UVs', () => {
@@ -58,7 +71,7 @@ test('batched finishes distinguish glass, metal and tile without changing roof U
     const grain = geometry.getAttribute('uv' + facadeMaterial.normalMap.channel);
     assert.deepEqual([...grain.array], [0, 0, 0, 0, 0, 0, 1, 0.5, 2, 1]);
     assert.equal(geometry.getAttribute('uv'), uv);
-    const map = facadeMaterial.roughnessMap;
+    const map = /** @type {DataTexture} */ (facadeMaterial.roughnessMap);
     const coords = geometry.getAttribute('uv' + map.channel);
     const [tile, glass, copper, stone, plaster] = colors.map((_, i) => {
         const offset = Math.floor(coords.getX(i) * map.image.width) * 4;
@@ -73,10 +86,10 @@ test('stone paving shares aligned finishes and wraps its staggered joints', () =
     const surface = createSurfaceMaterials();
     const stone = (kind) => surface({ kind, material: 'stone' });
     assert.equal(stone('path'), stone('plaza'));
-    for (const [kind, width, length] of [
+    for (const [kind, width, length] of /** @type {[string, number, number][]} */ ([
         ['plaza', 0.4, 0.3],
         ['road', 0.2, 0.16],
-    ]) {
+    ])) {
         const { map, bumpMap, roughnessMap } = stone(kind);
         assert.equal(bumpMap, roughnessMap);
         assert.deepEqual(map.repeat.toArray(), [1 / (8 * width), 1 / (8 * length)]);
@@ -97,7 +110,7 @@ test('stone paving shares aligned finishes and wraps its staggered joints', () =
 test('evening changes reuse the lights and refresh the shadow only when needed', () => {
     const scene = new Scene();
     const setTime = addDaylight(scene);
-    const sun = scene.children.find((light) => light.isDirectionalLight);
+    const sun = scene.children.find((light) => light instanceof DirectionalLight);
     const noon = scene.environment;
     setTime('golden');
     assert.notEqual(scene.environment, noon);

@@ -1,10 +1,13 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { BoxGeometry, CircleGeometry, CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { createWaterSurfaceMaterial, followSky, registerWater } from './water.js';
 
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
+
 // OSM artwork centres, December 18. Dimensions and poses are estimates.
+/** @type {[x: number, z: number, radius: number]} */
 const basin = [-99.06, -33.94, 1.96];
+/** @type {[x: number, z: number, radius: number, type: string][]} */
 const statues = [
     [-102.71, -21.43, 0.62, 'reaper'],
     [-83.46, -48.06, 0.48, 'bust'],
@@ -38,17 +41,24 @@ const railRuns = [
 ];
 
 export function railPostGeometry() {
+    /** @type {DetailPart[]} */
     const parts = [];
     // A square stone shoe, flared foot, narrow shaft and rounded cap.
     parts.push([new BoxGeometry(0.19, 0.065, 0.19).translate(0, 0.0325, 0), '#77736a']);
-    for (const [bottom, top, y, h, open = true] of [
+    for (const [
+        bottom,
+        top,
+        y,
+        h,
+        open = true,
+    ] of /** @type {[number, number, number, number, boolean?][]} */ ([
         [0.077, 0.045, 0.065, 0.07],
         [0.045, 0.032, 0.135, 0.27],
         [0.053, 0.053, 0.16, 0.035, false],
         [0.032, 0.067, 0.405, 0.035],
         [0.067, 0.058, 0.44, 0.055],
         [0.058, 0, 0.495, 0.025],
-    ]) {
+    ])) {
         parts.push([
             new CylinderGeometry(top, bottom, h, 6, 1, open).translate(0, y + h / 2, 0),
             blackIron,
@@ -65,6 +75,9 @@ function addRails(parts, data) {
                 ? [lawn.geometry.coordinates]
                 : lawn.geometry.coordinates;
         for (const [ring] of polygons) {
+            /**
+             * @param {readonly number[]} point0
+             */
             const indexOf = ([x, z]) => ring.findIndex(([u, v]) => Math.hypot(x - u, z - v) < 0.1);
             // Fence the two whole lawns flanking the Blue Fountain, including
             // the circular edges and both sides of each straight entrance.
@@ -100,6 +113,7 @@ function addRails(parts, data) {
 }
 
 export function addNorthwestGarden(scene, data) {
+    /** @type {DetailPart[]} */
     const parts = [];
     const stone = '#bcb7a6',
         iron = '#363936',
@@ -129,10 +143,10 @@ export function addNorthwestGarden(scene, data) {
         const a = (i * Math.PI) / 24;
         const x = cx + 1.78 * Math.sin(a),
             z = cz + 1.78 * Math.cos(a);
-        for (const [y, h, depth, color] of [
+        for (const [y, h, depth, color] of /** @type {[number, number, number, string][]} */ ([
             [0.22, 0.16, 0.22, stone],
             [0.34, 0.08, 0.33, iron],
-        ]) {
+        ])) {
             parts.push([new BoxGeometry(0.24, h, depth).rotateY(a).translate(x, y, z), color]);
         }
     }

@@ -1,7 +1,8 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Group, Matrix4, Raycaster, Shape, Vector2, Vector3 } from 'three';
+import { Group, InstancedMesh, Matrix4, Raycaster, Shape, Vector2, Vector3 } from 'three';
+
+/** @import { Mesh } from 'three' */
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import {
     addStreetFurniture,
@@ -309,12 +310,12 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Square benches',
         'Street bollards',
     ]) {
-        const meshes = group.children.filter((mesh) => mesh.name === name);
+        const meshes = /** @type {Mesh[]} */ (group.children.filter((mesh) => mesh.name === name));
         assert.ok(meshes.length, name);
         for (const mesh of meshes) {
             const positions = mesh.geometry.attributes.position;
             for (let i = 0; i < (mesh.count ?? 1); i++) {
-                if (mesh.isInstancedMesh) mesh.getMatrixAt(i, matrix);
+                if (mesh instanceof InstancedMesh) mesh.getMatrixAt(i, matrix);
                 else matrix.identity();
                 for (let j = 0; j < positions.count; j++) {
                     point.fromBufferAttribute(positions, j).applyMatrix4(matrix);
@@ -361,7 +362,8 @@ test('northwest lawns and basin block shortcuts while the paved circle stays ope
 test('garden details leave the paths and all four fieldwork viewpoints clear', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
-    const positions = group.getObjectByName('Northwest garden').geometry.attributes.position;
+    const garden = /** @type {Mesh} */ (group.getObjectByName('Northwest garden'));
+    const positions = garden.geometry.attributes.position;
     for (let i = 0; i < positions.count; i += 3) {
         const x = positions.getX(i),
             z = positions.getZ(i);
@@ -380,7 +382,7 @@ test('garden details leave the paths and all four fieldwork viewpoints clear', (
 test('black railings follow the north and south lawns and leave the basin approaches open', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
-    const posts = group.getObjectByName('Garden rail posts');
+    const posts = /** @type {InstancedMesh} */ (group.getObjectByName('Garden rail posts'));
     const matrix = new Matrix4();
     const positions = [];
     for (let i = 0; i < posts.count; i++) {
@@ -427,7 +429,7 @@ test('Holy Trinity and Bíró Károly have walkable paving around solid bases', 
 test('Blue Fountain seats face inward and leave both straight entrances clear', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
-    const seats = group.getObjectByName('Square benches');
+    const seats = /** @type {InstancedMesh} */ (group.getObjectByName('Square benches'));
     const matrix = new Matrix4();
     const angle = (55 * Math.PI) / 180;
     const axis = new Vector3(Math.cos(angle), 0, Math.sin(angle));

@@ -117,12 +117,11 @@ module and add its builder to `landmark-facades.js`.
 
 TypeScript checks the client's JavaScript (`checkJs`) through JSDoc
 annotations: `pnpm typecheck` runs it, and so do the pre-commit hook and CI.
-`site/src/types.d.ts` describes the scene records. A new file is checked from
-the start. Files written before the check open with
-`// @ts-nocheck: not yet typed`; typing one means removing that line and
-fixing what `pnpm typecheck` reports.
+`site/src/types.d.ts` describes the scene records. Every file is checked
+except the two Playwright benchmarks in `site/scripts/`, whose page code
+TypeScript cannot see.
 
-`kit/` and `buildings/` are typed. Point data stays `number[]`, because
+Point data stays `number[]`, because
 TypeScript reads literals and the scene JSON that way; helpers take
 `readonly number[]` instead of demanding `[x, z]` tuples. Facade code shares
 the `Draw`, `Rectangle`, `Polygon` and `Frontage` types from

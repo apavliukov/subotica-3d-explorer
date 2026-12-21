@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import {
     BoxGeometry,
     CylinderGeometry,
@@ -24,6 +23,10 @@ import {
     registerWater,
 } from './water.js';
 
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
+
+/** @typedef {[number, number, number]} Vec3 */
+
 const blue = { center: [-40.82, -58.8] };
 const modern = { center: [96.16, -9.37] };
 const waterJet = '#a2c5cf';
@@ -35,6 +38,13 @@ function flatSurface(shape, material, height = 0) {
     return mesh;
 }
 
+/**
+ * @param {Vec3} from
+ * @param {Vec3} control
+ * @param {Vec3} to
+ * @param {number} width
+ * @param {number} segments
+ */
 function jet(from, control, to, width, segments) {
     const path = new QuadraticBezierCurve3(
         new Vector3(...from),
@@ -44,6 +54,7 @@ function jet(from, control, to, width, segments) {
     return new TubeGeometry(path, segments, width, 5);
 }
 
+/** @param {readonly [unknown, unknown]} part Geometry and shade. */
 const isStream = ([, shade]) => shade === waterJet || shade === brightJet;
 
 // Jets and their splash rings as animated meshes.
@@ -61,6 +72,7 @@ function blueFountain(scene, outline) {
         point.clone().set(x + (point.x - x) * 0.947, -z + (point.y + z) * 0.947),
     );
     const angle = (55 * Math.PI) / 180;
+    /** @type {(distance: number, y: number, offset?: number) => Vec3} */
     const along = (distance, y, offset = 0) => [
         x + distance * Math.cos(angle) - offset * Math.sin(angle),
         y,
@@ -91,6 +103,8 @@ function blueFountain(scene, outline) {
     }
     rim(outline, inset, 0, 0.43);
     pools.push(new ShapeGeometry(new Shape(inset)).rotateX(-Math.PI / 2).translate(0, 0.23, 0));
+
+    /** @type {DetailPart[]} */
 
     const parts = [];
     // Raised end bowls feed a chain of smaller spill basins toward the centre.
@@ -170,6 +184,7 @@ function blueFountain(scene, outline) {
     );
     for (let i = 0; i < 10; i++) {
         const angle = (i * Math.PI) / 5;
+        /** @type {(r: number, y: number) => Vec3} */
         const point = (r, y) => [x + r * Math.cos(angle), y, z + r * Math.sin(angle)];
         parts.push([jet(point(0.6, 0.49), point(1.0, 1.6), point(1.53, 0.25), 0.03, 10), waterJet]);
     }
@@ -224,6 +239,7 @@ function newFountain(scene, shape, paving) {
         const arcs = ring === rings.length - 1;
         for (let i = 0; i < count; i++) {
             const angle = ((i + 0.25 * ring) * Math.PI * 2) / count;
+            /** @type {(r: number, y: number) => Vec3} */
             const point = (r, y) => [x + r * Math.cos(angle), y, z + r * Math.sin(angle)];
             plates.push([
                 new CylinderGeometry(0.095, 0.102, 0.016, 10).translate(...point(radius, 0.009)),

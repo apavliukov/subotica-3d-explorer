@@ -10,6 +10,8 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
+
 // OSM node 926778154 v11. Bearing inferred from frames 049 and 076.
 const x = 70.77,
     z = -36.41;
@@ -25,6 +27,7 @@ export function monumentObstacle(clearance) {
 // Local +Z faces forward. The cloaked ruler and the two attendants look
 // in three different directions, with the attendants standing on side ledges.
 function figure(cloak, robe) {
+    /** @type {DetailPart[]} */
     const parts = [];
     function rod(a, b, r, end, color = marble) {
         parts.push([taperedRod(a, b, r, end, 7), color]);
@@ -143,6 +146,7 @@ function monumentMaterial(geometry, blocks) {
 }
 
 export function addMonument(scene) {
+    /** @type {DetailPart[]} */
     const parts = [];
     const blocks = [];
     function slab(width, depth, bottom, height, color = marble, topWidth = width) {

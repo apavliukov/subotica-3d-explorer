@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Scene } from 'three';
@@ -11,7 +10,7 @@ import {
 } from '../../src/render/postprocessing.js';
 
 // SMAAPass decodes its lookup textures through Image, which Node lacks.
-globalThis.Image ??= class {};
+globalThis.Image ??= /** @type {typeof Image} */ (/** @type {unknown} */ (class {}));
 
 test('street effects skip the multisampled target and smooth edges with SMAA before the output transform', async () => {
     const renderer = {

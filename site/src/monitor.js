@@ -1,7 +1,17 @@
+/**
+ * Reports uncaught errors from the bundle to the Worker, once per kind.
+ * @param {EventTarget & { fetch: typeof fetch }} browser The window.
+ * @param {string} bundleUrl URL of the running bundle.
+ */
 export function installMonitor(browser, bundleUrl) {
     const bundle = new URL(bundleUrl).pathname.split('/').pop();
     const seen = new Set();
 
+    /**
+     * @param {string} kind
+     * @param {number} [line]
+     * @param {number} [column]
+     */
     function report(kind, line = 0, column = 0) {
         if (seen.has(kind)) return;
         seen.add(kind);
@@ -21,7 +31,8 @@ export function installMonitor(browser, bundleUrl) {
     }
 
     browser.addEventListener('error', (event) => {
-        if (event.filename === bundleUrl) report('runtime', event.lineno, event.colno);
+        const { filename, lineno, colno } = /** @type {ErrorEvent} */ (event);
+        if (filename === bundleUrl) report('runtime', lineno, colno);
     });
     browser.addEventListener('unhandledrejection', () => report('rejection'));
     return report;

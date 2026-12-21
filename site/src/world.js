@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { arcadeAccess, courtyardGates, hiddenYard } from './buildings/street-rows.js';
 import { createTheatre, theatreAccess } from './buildings/theatre.js';
 import { createCityHallRoof } from './buildings/city-hall-roof.js';
@@ -79,6 +78,7 @@ export function createWorld(data) {
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
+    /** @type {Set<import('three').Object3D>} */
     const flatSurfaces = new Set([ground]);
     scene.add(ground);
 
@@ -180,7 +180,7 @@ export function createWorld(data) {
         }
     }
     scene.traverse((object) => {
-        if (!object.isMesh) return;
+        if (!(object instanceof Mesh)) return;
         if (object.material === facadeMaterial || object.material === cityHallMaterial) {
             applyFinishes(object.geometry);
         }

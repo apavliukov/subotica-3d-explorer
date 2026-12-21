@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { addNorthwestGarden, northwestObstacles, railPostGeometry } from './northwest-garden.js';
 import { addMonument, monumentObstacle } from './jovan-nenad.js';
 import {
@@ -12,6 +11,8 @@ import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.j
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
+
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
 
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
 const benchWidth = 1.85;
@@ -163,6 +164,7 @@ const squares = [
 function bollardParts() {
     // Frame 055 shows a bolted footplate and two pale reflective bands.
     const paint = '#292e34';
+    /** @type {DetailPart[]} */
     const parts = [
         [new CylinderGeometry(bollardRadius, bollardRadius, 0.02, 16).translate(0, 0.01, 0), iron],
         [new CylinderGeometry(0.045, 0.045, 0.87, 12).translate(0, 0.455, 0), paint],
@@ -186,6 +188,7 @@ function bollardParts() {
 }
 
 function benchParts() {
+    /** @type {DetailPart[]} */
     const parts = [];
     for (const x of [-0.72, 0.72]) {
         parts.push(
@@ -213,6 +216,7 @@ function benchParts() {
 }
 
 function lampParts(park) {
+    /** @type {DetailPart[]} */
     const parts = [
         [new CylinderGeometry(0.13, lampRadius, 0.27, 10).translate(0, 0.135, 0), iron],
         [new CylinderGeometry(0.065, 0.11, 0.58, 10).translate(0, 0.56, 0), iron],
@@ -286,6 +290,7 @@ function treeParts(park) {
     // Inscribe the square planter in the same collision circle as the park edging.
     const sides = park ? 12 : 4;
     const rim = park ? 0.08 : 0.32;
+    /** @type {DetailPart[]} */
     const parts = [
         [
             new CylinderGeometry(treeRadius, treeRadius, rim, sides).translate(0, rim / 2, 0),

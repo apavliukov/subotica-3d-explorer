@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installMonitor } from '../src/monitor.js';
@@ -9,8 +8,12 @@ const filename = origin + '/assets/index-abc_1234.js';
 
 test('runtime errors reach the Worker once without exception text', async (t) => {
     const log = t.mock.method(console, 'error', () => {});
-    const browser = new EventTarget();
-    const send = (browser.fetch = t.mock.fn(() => Promise.reject(new Error('offline'))));
+    const browser = /** @type {EventTarget & { fetch: typeof fetch }} */ (new EventTarget());
+    const send = t.mock.fn(
+        /** @type {(path: string, options: RequestInit) => Promise<Response>} */
+        (() => Promise.reject(new Error('offline'))),
+    );
+    browser.fetch = /** @type {typeof fetch} */ (/** @type {unknown} */ (send));
     installMonitor(browser, filename);
     for (const source of ['https://other.example/script.js', filename, filename]) {
         browser.dispatchEvent(

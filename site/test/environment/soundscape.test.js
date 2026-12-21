@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -70,7 +69,7 @@ function fakeAudio() {
         log,
         createContext: () => {
             log.created++;
-            return context;
+            return /** @type {AudioContext} */ (/** @type {unknown} */ (context));
         },
         count: (kind) => log.nodes.filter((item) => item.kind === kind).length,
     };
@@ -181,7 +180,11 @@ test('a context built while standing still hears from the camera', () => {
         ...quiet,
         createContext: () => {
             const context = audio.createContext();
-            context.listener.positionX.setTargetAtTime = (value) => placed.push(value);
+            const { positionX } = context.listener;
+            positionX.setTargetAtTime = (value) => {
+                placed.push(value);
+                return positionX;
+            };
             return context;
         },
     });

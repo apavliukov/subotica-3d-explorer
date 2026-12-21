@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import {
     Color,
     DataTexture,
@@ -13,6 +12,22 @@ import {
     Vector3,
 } from 'three';
 
+/**
+ * @typedef {object} Lighting
+ * @property {[number, number, number]} position Sun position relative to the target.
+ * @property {number} sun
+ * @property {number} power
+ * @property {number} exposure
+ * @property {number} sky
+ * @property {number} ground
+ * @property {number} fill
+ * @property {number} environment
+ * @property {number} horizon
+ * @property {number} zenith
+ * @property {number} glow
+ */
+
+/** @type {Record<string, Lighting>} */
 const lighting = {
     noon: {
         position: [-210, 260, -175],

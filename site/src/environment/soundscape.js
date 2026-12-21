@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 // Procedural sound for the walk (P6.3). Every source is synthesized with the
 // Web Audio API: no audio files, licences or downloads.
 //
@@ -84,10 +83,11 @@ export function strikesForHour(hour) {
     return hour % 12 || 12;
 }
 
+/** @param {Date} date */
 export function msUntilNextHour(date) {
     const next = new Date(date);
     next.setHours(date.getHours() + 1, 0, 0, 0);
-    return next - date;
+    return next.getTime() - date.getTime();
 }
 
 // Steps per second for the walking speed factor (1 or the fast multiplier).
@@ -131,8 +131,24 @@ function setPosition(node, prefix, [x, y, z], time) {
 }
 
 // `createContext` is injectable for tests. `random` too, for repeatable birds.
+/**
+ * @typedef {object} SoundscapeOptions Defaults use the browser; tests replace them.
+ * @property {() => AudioContext} [createContext]
+ * @property {() => number} [random]
+ * @property {() => Date} [now]
+ * @property {(callback: () => void, ms: number) => unknown} [setTimer]
+ * @property {(id: any) => void} [clearTimer]
+ * @property {boolean} [muted]
+ * @property {boolean} [active]
+ */
+
+/** @param {SoundscapeOptions} [options] */
 export function createSoundscape({
-    createContext = () => new (window.AudioContext || window.webkitAudioContext)(),
+    createContext = () =>
+        new (
+            window.AudioContext ||
+            /** @type {typeof AudioContext} */ (/** @type {any} */ (window).webkitAudioContext)
+        )(),
     random = Math.random,
     now = () => new Date(),
     setTimer = (callback, ms) => setTimeout(callback, ms),

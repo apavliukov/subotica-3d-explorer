@@ -1,6 +1,7 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { CylinderGeometry } from 'three';
 import { detailGeometry, taperedRod } from '../kit/detail-mesh.js';
+
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
 
 const iron = '#30292a',
     walnut = '#8d4d32',
@@ -10,6 +11,7 @@ const chairRadius = 0.34;
 const tableRadius = 0.38;
 
 // Distances along the square wing and out from its wall, in metres.
+/** @type {[along: number, depth: number, parasol?: boolean][]} */
 const layout = [
     [0, 0.93],
     [3.46, 0.93],
@@ -48,6 +50,7 @@ export function terraceObstacles(placements, radius) {
 }
 
 export function terraceSet(parasol) {
+    /** @type {DetailPart[]} */
     const parts = [];
     function round(x, y, top, base, height, color, sides = 12) {
         parts.push([new CylinderGeometry(top, base, height, sides).translate(x, y, 0), color]);

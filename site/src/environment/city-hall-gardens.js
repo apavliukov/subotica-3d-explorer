@@ -1,6 +1,8 @@
 import { CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
+
 // Approximate shrub groups from frames 035, 037 and 045.
 const beds = [
     [-8, 57, 1.7],
@@ -42,6 +44,7 @@ export function gardenObstacles(radius) {
 }
 
 export function addGardens(scene) {
+    /** @type {DetailPart[]} */
     const parts = [];
     for (const [x, z, r] of beds) {
         parts.push(

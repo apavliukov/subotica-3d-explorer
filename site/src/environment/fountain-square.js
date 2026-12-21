@@ -1,6 +1,8 @@
 import { BoxGeometry, ExtrudeGeometry, IcosahedronGeometry, Mesh, Shape, Vector2 } from 'three';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 
+/** @import { DetailPart } from '../kit/detail-mesh.js' */
+
 function slab(shape, bottom, top) {
     return new ExtrudeGeometry(shape, { depth: top - bottom, bevelEnabled: false })
         .rotateX(-Math.PI / 2)
@@ -44,6 +46,7 @@ function seating(parts) {
 }
 
 export function squareEdges(kind, shapes) {
+    /** @type {DetailPart[]} */
     const parts = [];
     if (kind === 'seat') {
         for (const shape of shapes) {
