@@ -27,10 +27,10 @@ CITY_HALL_PARTS = {
     ("relation", "21304032"): (4465.0, "building:levels", "4"),
 }
 PART_TOLERANCE_M2 = 1e-6
-# Way IDs corresponding to the 19 omitted references in PRELIMINARY_SELECTION.md.
+# Way IDs corresponding to the 18 screened references in PRELIMINARY_SELECTION.md.
 DRAFT_OMISSIONS = {
     "77765201", "77894278", "77894343", "77894247", "77894338", "77894309",
-    "77691104", "77894334", "77691081", "77894357", "673392490", "77894354",
+    "77691104", "77894334", "77691081", "77894357", "77894354",
     "77691075", "77685221", "77685082", "77685091", "79130419", "77685200",
     "77685170",
 }
@@ -179,7 +179,7 @@ def compare_baseline(buildings, parts, register, square, duplicate_ways, selecte
         "osm_levels": sum("building:levels" in item["tags"] for item in buildings.values()),
     }
     expected = {"total": 97, "by_type": {"way": 93, "relation": 4}, "inside": 59,
-                "crossing_or_touching": 38, "selected": 78, "osm_height": 0, "osm_levels": 9}
+                "crossing_or_touching": 38, "selected": 79, "osm_height": 0, "osm_levels": 9}
     differences = [
         f"{name}: expected {value}, got {inventory[name]}"
         for name, value in expected.items() if inventory[name] != value
@@ -314,8 +314,7 @@ def run(output):
         if key == CITY_HALL:
             entry["height_m"] = None
         if key not in selected:
-            reason = ("Courtyard observation" if key[1] == "673392490"
-                      else "Screened in the preliminary visibility pass")
+            reason = "Screened in the preliminary visibility pass"
             excluded.append({"osm_key": osm_label(key), "ref": entry["ref"],
                              "status": "needs_review", "reason": reason})
         entries.append(entry)

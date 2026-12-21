@@ -118,7 +118,7 @@ map in the walk. The retained OSM snapshot and building survey are unchanged.
 
 The December 20 walk review places ref 79 behind the [hotel gate](westwalk-gate.jpg)
 between 69 and 71. The walk and minimap hide that building. Its original
-survey record remains in the 78 selected parents. The black gate closes
+survey record remains among the selected parents. The black gate closes
 the driveway. The [hotel street](westwalk-hotel.jpg) ends on the line
 between 35 and 63, with paving beyond it.
 
@@ -177,7 +177,9 @@ The curb corrections below predate that review.
 3. **Rear elevations reviewed.** The [pedestrian survey](REAR.md)
    records 18 street views and 26 supplementary views across 33 buildings.
    The [photo check](REAR.md#photo-check--refs-24-44-62-and-63)
-   adds three library windows. Refs 24, 62 and 63 need further views. The grey block
+   adds three library windows. The [theatre check](REAR.md#theatre-photo-check)
+   restores ref 50 on Korzo and closes the false gap between the wings.
+   Refs 24, 62 and 63 need further views. The grey block
    in item 2 below is complete.
 
 ## Remaining field corrections
@@ -186,10 +188,9 @@ The user paused before the following changes. Coordinate with the ongoing
 P6 interface work. Reference images are local under
 `build/fieldwork/dec20-followup/`.
 
-1. Compare `theatre.png` with the six-column portico in `site/src/theatre.js`.
-   Project it forward. Join the lower two-storey right wing directly to it,
-   with a short front parallel to the columns before turning the corner.
-   Remove the empty connecting strip. Check oblique views and collisions.
+1. **Theatre right wing corrected.** The [portico comparison](../p3/THEATRE.md#right-wing-and-portico)
+   shows the stepped entrance, single front bay and turn toward the square.
+   The [Korzo wing](REAR.md#theatre-photo-check) uses ref 50.
 2. **Grey block complete.** The paired gables of ref 5 and the shops
    of 18 and 11 in `fountain.png` place the view at the Blue Fountain.
    [Before and after](grey-block.jpg) shows cropped eye-level views from

@@ -29,7 +29,8 @@ The [Python import](../scripts/import_buildings.py) joins the survey register
 to OSM objects by type and ID. It reads local inputs, projects coordinates
 with pyproj and uses Shapely for polygon operations. The December 18, 2026
 baseline contains 97 parent buildings. The [selection rules](survey/SELECTION.md)
-and the importer's explicit omissions leave 78 in the scene. The other 19
+and the importer's explicit omissions leave 79 in the scene, including the
+[Korzo theatre wing](p5/REAR.md#theatre-photo-check). The other 18
 remain in the inventory with reasons for review. A baseline mismatch stops
 the build.
 

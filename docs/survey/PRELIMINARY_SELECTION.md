@@ -2,6 +2,12 @@
 
 Snapshot from 2026-12-18. See the [snapshot and survey map](README.md) and the [agreed selection rules](SELECTION.md).
 
+## Current street scene
+
+The December 21 [theatre review](../p5/REAR.md#theatre-photo-check)
+identifies ref 50 as the Korzo wing. The importer now selects all 79
+geometric candidates and retains the 18 screened entries for review.
+
 ## Initial street scene
 
 Use the [geometric inclusion candidates](#geometric-inclusion-candidates) except for ref 50. This gives the first draft 78 buildings. Keep the walking route on public streets and open squares and leave courtyard interiors out of the walk.
@@ -11,7 +17,7 @@ Use the [geometric inclusion candidates](#geometric-inclusion-candidates) except
 | Leave out the screened candidates | 10, 14, 20, 21, 26, 32, 39, 42, 46, 47, 53, 60, 75, 76, 82, 84, 90, 91 |
 | Leave out the additional courtyard candidate | 50 |
 
-The initial pass found a geometric sightline to ref 50 from the mapped Корзо pedestrian area. Leave it out provisionally based on the courtyard observation. The [full building register](buildings.csv) retains all 97 entries. The checks below are available if something looks wrong during an ordinary street walk.
+The initial pass found a geometric sightline to ref 50 from the mapped Корзо pedestrian area. The initial draft left it out based on the provisional courtyard observation. The [full building register](buildings.csv) retains all 97 entries. The checks below are available if something looks wrong during an ordinary street walk.
 
 ## Earlier geometric pass
 

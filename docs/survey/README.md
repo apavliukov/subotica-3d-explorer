@@ -36,12 +36,12 @@ The first build may download the pinned, hash-checked wheels for Linux amd64 or
 arm64. Rebuild the image after editing the register. The import reads the
 retained snapshot and joins observations by OSM type and ID.
 
-- `build/import/scene.json` contains the [78 draft footprints](PRELIMINARY_SELECTION.md)
+- `build/import/scene.json` contains the [79 draft footprints](PRELIMINARY_SELECTION.md)
   and two City Hall parts. Ring coordinates are local meters relative to the
   documented UTM center, with east first and south second. The City Hall parent
   provides the footprint and its parts provide separate heights.
 - `build/import/quality-report.json` contains all 97 joined records, observation
-  issues, 19 provisional omissions and baseline counts. Incomplete observations
+  issues, 18 provisional omissions and baseline counts. Incomplete observations
   retain their values in the report and receive a source-based or estimated
   height in the scene. The City Hall check reports area coverage and overlap
   before coordinate rounding, with a tolerance of 0.000001 m².

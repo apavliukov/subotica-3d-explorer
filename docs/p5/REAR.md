@@ -15,6 +15,54 @@ evidence to add windows in this pass.
 | 62 | 013–017, 138 | These cover the junction at the start of Петра Драпшина. No clear view of the lawn side of number 7. Obtain a view along the grass before adding bays. |
 | 63 | 090–092, 143–145 | The green bank meets a brown shop row in the street view. The model exposes a gap here. Neither the street windows nor those behind the terrace establish openings on edges 7 and 6. Verify the intervening frontage first. |
 
+## Theatre photo check
+
+[Theatre plan](theatre-plan.svg) · December 18 OSM snapshot, EPSG:32634
+
+Frame 099 (`20261220_131308.jpg`), frame 098 and the December 21
+map review place the historic Korzo frontage on ref 16, the glass
+wing on ref 50 and the other modern wing on ref 29. The lane
+Иве Војновића separates the complex from Laguna. The lane is beyond
+the walk's east boundary at X = 150 m. The [Korzo view](theatre-korzo.jpg)
+looks from (114, 1.65, −76) toward (139, 7, −65).
+
+The [street detail](theatre-korzo-corner.jpg) matches the glass corner
+in frame 099. The [raised view](theatre-korzo-raised.jpg) shows the
+return above the seam between the pale and yellow walls. The street
+detail uses (107, 1.65, −74) toward (134, 10, −65), vertical FOV 35°.
+The raised camera uses (77, 27, −66) toward (138, 9, −70), vertical FOV 37°.
+
+The two edges of ref 50 meet at about 88° in plan. The light glass
+continues 12.93 m along G–F before meeting the high wall. This distance
+is estimated from the elevated reference supplied on December 21. The
+higher roof now ends behind the glass corner. The ridge and square-side
+roof slope retain their previous positions.
+
+Ref 50 (way/673392490 v6) was present in the snapshot and omitted
+as a courtyard in the preliminary selection. Its 37.76 m street edge
+now carries the two rows of nine recessed openings. The 5.2 m glazed
+end strip, 0.32 m recess and regular spacing are estimates. The 18.3 m
+roof uses the Korzo project reference. The import keeps all 97 survey
+records and selects 79 parents. The selected polygon adds 436.96 m²
+before clipping. Heights and tags in the register remain unchanged.
+
+The three blank elevations in the original survey sheets are now
+internal boundaries. Shared node pairs in the retained snapshot follow.
+
+| Ref | Scene edge | Shared nodes |
+|---|---|---|
+| 16 | 4 | 6306169432–6306169433 |
+| 29 (way/673392489 v4) | 6 | 6306169428–6306169432 |
+| 29 | 5 | 6306169430–6306169428 |
+
+All three outlines close with valid rings in EPSG:32634. Shared lengths
+are 23.51 m for 16/50, 42.95 m for 29/50 and 26.62 m for 16/29.
+Each pair overlaps by 0 m² (tolerance 0.000001 m²). The paired openings
+in 056–058 face Цара Душана on edge 3 of ref 29. The [right wing
+comparison](../p3/THEATRE.md#right-wing-and-portico) covers the other side.
+
+## Reading the survey
+
 These are observations of the model. A bare wall may be a real fire wall,
 a service elevation or a consequence of buildings omitted at the boundary.
 Verify openings from photographs before changing any of them. Keep the

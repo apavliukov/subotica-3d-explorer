@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 480" font-family="sans-serif" fill="#15354a">
+  <title>National Theatre at Korzo, north up</title>
+  <desc>Street edges of 16 and 50, annex 29, and the inferred division between the historic and modern facades.</desc>
+  <rect width="780" height="480" fill="#faf9f4"/>
+  <text x="22" y="32" font-weight="bold" font-size="21">National Theatre · Korzo</text>
+  <text x="755" y="32" text-anchor="end" font-size="15">North ↑</text>
+  <g transform="translate(-431 456) scale(5.25)" stroke="#224355" stroke-width=".32" stroke-linejoin="round">
+    <path fill="#f2d392" d="M101.17 -60.26L97.95 -45.71 101.07 -45.02 102.49 -44.71 101.75 -41.39 120.51 -23.59 138.99 -42.75 133.91 -65.71 113.96 -61.4 113.13 -57.62Z"/>
+    <path fill="#a5d4e1" stroke-dasharray="1 .7" d="M111.644 -32.0034L120.51 -23.59 138.99 -42.75 136.704 -53.082 122.193 -47.973Z"/>
+    <path fill="#e3ddcf" d="M120.51 -23.59L140.8 -3.05 151.39 -12.77 153.97 -11.69 189.23 -32.37 171.94 -69.22 159.77 -63.95 138.99 -42.75Z"/>
+    <path fill="#a5d4e1" d="M133.91 -65.71L138.99 -42.75 159.77 -63.95 171.94 -69.22 171.04 -72.6Z"/>
+    <path fill="none" stroke="#17718e" stroke-width="1.2" d="M113.96 -61.4L133.91 -65.71"/>
+    <path fill="none" stroke="#ab3b50" stroke-width="1.2" d="M136.704 -53.082L133.91 -65.71 171.04 -72.6"/>
+    <path fill="none" stroke="#8e5611" stroke-width="1.2" d="M101.17 -60.26L97.95 -45.71"/>
+    <path fill="none" stroke="#8e5611" stroke-width="1.1" d="M101.07 -45.02L102.49 -44.71 101.75 -41.39 111.644 -32.0034"/>
+    <path fill="none" stroke="#17718e" stroke-width="1.1" d="M111.644 -32.0034L120.51 -23.59 140.8 -3.05"/>
+    <path fill="none" stroke="#526575" stroke-width=".25" stroke-dasharray=".7 .6" d="M97.95 -45.71L97.17 -42.2 106.86 -40.07 106.21 -37.16"/>
+  </g>
+  <g font-size="18" font-weight="bold">
+    <text x="194" y="218">16</text><text x="320" y="158">50</text><text x="394" y="297">29</text>
+    <text transform="translate(198 102) rotate(-11)">Корзо</text>
+  </g>
+  <g font-size="14">
+    <text x="12" y="131" fill="#8e5611">Portico</text><path d="M59 130L89 154" stroke="#8e5611"/>
+    <text x="184" y="141" transform="rotate(-12 184 141)" fill="#155970">20.41 m</text>
+    <text x="330" y="95" transform="rotate(-11 330 95)" fill="#923447">37.76 m</text>
+    <text x="505" y="91" font-weight="bold">December 18 snapshot</text>
+    <text x="505" y="115">16 · Historic and modern zones</text>
+    <text x="505" y="136">29 · Annex</text>
+    <text x="505" y="157">50 · Modern Korzo wing</text>
+    <text x="505" y="185">Dashed lines show the roof split</text>
+    <text x="505" y="203">and the original entrance outline.</text>
+    <text x="25" y="317">Straight wall</text>
+    <path d="M103 311L139 278" stroke="#15354a"/>
+    <text x="22" y="453">The colour break is estimated. The historic and modern walls follow the same line.</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import { addDaylight } from './daylight.js';
 import { arcadeAccess, courtyardGates, hiddenYard } from './street-rows.js';
-import { createTheatre } from './theatre.js';
+import { createTheatre, theatreAccess } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
 import { streetWindows } from './facade-relief.js';
 import {
@@ -96,6 +96,11 @@ export function createWorld(data) {
     const theatre = createTheatre(building);
     if (theatre) {
       scene.add(theatre);
+      if (theatre.forecourt) {
+        const paving = new Mesh(theatre.forecourt, surfaceMaterial({ kind: 'plaza', material: 'stone' }));
+        flatSurfaces.add(paving);
+        scene.add(paving);
+      }
       continue;
     }
     const landmark = createLandmarkFacade(building);
@@ -176,6 +181,7 @@ export function createCollisionCheck(data, { frontage = false } = {}) {
   const [west, north, east, south] = data.bounds;
   const radius = data.player_radius_m;
   const walkable = polygons(frontage ? data.street_frontage : data.walkable);
+  const underPortico = !frontage && theatreAccess(data);
   const underArcade = !frontage && arcadeAccess(data);
   const gate = courtyardGates(data);
 
@@ -185,6 +191,10 @@ export function createCollisionCheck(data, { frontage = false } = {}) {
       return true;
     }
     if (gate?.blocks(x,z)) return true;
+    if (underPortico) {
+      const accessible = underPortico(x, z);
+      if (accessible !== null) return !accessible;
+    }
     if (underArcade && underArcade(x,z)) return false;
     return !walkable.some(([outline, ...holes]) =>
       containsPoint(outline, x, z) && !holes.some(ring => containsPoint(ring, x, z))

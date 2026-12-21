@@ -10,7 +10,7 @@ const byRef = ref => scene.buildings.find(b => b.ref === ref);
 
 test('the demo keeps the survey intact and hides three yard buildings', () => {
   assert.deepEqual(scene.buildings.filter(hiddenYard).map(b => b.ref).sort(), [59,66,79]);
-  assert.equal(scene.buildings.length, 78);
+  assert.equal(scene.buildings.length, 79);
   assert.equal(scene.buildings.filter(streetRow).length, 38);
   for (const [height, refs] of [
     [4.55,[89,77,58,33,71,41,43,45,54,55,57,72,73,80,81,85,97]],

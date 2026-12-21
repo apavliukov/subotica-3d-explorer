@@ -1,5 +1,9 @@
 # National Theatre — P3.1
 
+See the [current entrance](#right-wing-and-portico) and [three-footprint
+plan](../p5/REAR.md#theatre-photo-check). The P3.1 studies below document
+the earlier two-footprint model.
+
 ## P3.1a — Baseline
 
 At Корзо 2, [survey ref 16](../survey/buildings.csv) matches one selected
@@ -146,3 +150,34 @@ From `site/`, run `node --test --test-isolation=none` with the imported
 scene present, then `npm run build`. The [tests](../../site/test/theatre.test.js)
 check the split, roof areas and heights, column contacts, camera access
 and fallback on changed input. The built scene JSON matches the import.
+
+## Right wing and portico
+
+The December 20 follow-up image `theatre.png` shows one bay to the
+right of the last column. Frames 100–102 show the open side of the
+porch, a short wall behind the doors, then the front bay parallel to
+the columns. The long side turns toward the modern cladding. Frames
+048 and 104 help locate the doors. Frame 101 shows a blind upper
+surround nearest the corner. Trees partially obscure the other bays.
+
+| Front | Oblique | Corner | Fountain |
+|---|---|---|---|
+| [View](theatre-wing-0.jpg) | [View](theatre-wing-1.jpg) | [View](theatre-wing-2.jpg) | [View](theatre-wing-3.jpg) |
+| (77, −59) | (83, −28) | (94, −37) | (89, −19) |
+| (104, 5, −51) | (107, 5, −43) | (103, 4, −46) | (110, 7, −42) |
+
+The cameras use eye height 1.65 m. The column line stays inside A–B.
+The 14.9 m portico projects in front of the doors by 3.2 m. The short
+front bay begins 4.65 m behind the column frontage and spans about 3.4 m.
+
+Frame 102 (`20261220_131434.jpg`) shows a straight run from that corner
+through the material change. Extending D–E back to the short front bay
+fills the roughly 7.86 m² triangular notch by C. The five bays run about
+13.6 m to the estimated colour break 38% along D–E. The white cladding
+continues on the same line. The high glass wall follows the line toward G from that break
+as far as the ridge, then turns toward the rear of the Korzo wing. The low hip rises from 8.1 m to 9 m. Dimensions are visual estimates.
+
+The walk opens the paving behind the columns and blocks the filled
+triangle, doors and column bases. The imported survey outline remains
+unchanged. Ref 50 now closes the gap on Korzo and supplies the lower
+modern roof. The historic frontage along G–H stays at 9 m.
