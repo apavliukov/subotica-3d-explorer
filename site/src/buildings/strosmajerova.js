@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { balcony } from '../kit/balcony.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';

@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 // Time of day benchmark: plays the 20 s opening flight (?intro=1) once per
 // configuration and prints one JSON line each. It records intervals between
 // drawing animation frames, GPU time per drawing frame from

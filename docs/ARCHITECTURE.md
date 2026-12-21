@@ -98,13 +98,6 @@ own folder and `kit/`, apart from three links: the minimap reads the street
 row passages, and the Hausbrandt facade and the street furniture share the
 café terrace. Tests in `site/test/` follow the same folders.
 
-A building module models one surveyed OSM footprint. Its builder takes a scene
-building and returns null unless `pinnedRing` from `kit/pinned-footprint.js`
-confirms the id, version, height and outline it was surveyed against, so an
-upstream OSM edit falls back to the plain extrusion instead of a misplaced
-facade. At most one builder accepts a building. To add a building, write its
-module and add its builder to `landmark-facades.js`.
-
 | Folder | Contents |
 | --- | --- |
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
@@ -113,12 +106,29 @@ module and add its builder to `landmark-facades.js`.
 | `render/` | Daylight, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch controls. |
 
+A building module models one surveyed OSM footprint. Its builder takes a scene
+building and returns null unless `pinnedRing` from `kit/pinned-footprint.js`
+confirms the id, version, height and outline it was surveyed against, so an
+upstream OSM edit falls back to the plain extrusion instead of a misplaced
+facade. At most one builder accepts a building. To add a building, write its
+module and add its builder to `landmark-facades.js`.
+
+### Types
+
+TypeScript checks the client's JavaScript (`checkJs`) through JSDoc
+annotations: `pnpm typecheck` runs it, and so do the pre-commit hook and CI.
+`site/src/types.d.ts` describes the scene records. A new file is checked from
+the start. Files written before the check open with
+`// @ts-nocheck: not yet typed`; typing one means removing that line and
+fixing what `pnpm typecheck` reports. Most of those errors come from point
+literals that TypeScript reads as `number[]` instead of `[x, z]` pairs.
+
 ## Build and deployment
 
 The [Dockerfile](../Dockerfile) pins the Python and Node base images.
 Python installs dependencies with hashes and Node uses
 `pnpm install --frozen-lockfile`.
-[CI](../.github/workflows/ci.yml) runs ESLint and a Prettier check on the client, then
+[CI](../.github/workflows/ci.yml) runs ESLint, the type check and a Prettier check on the client, then
 `make deploy-dry-run` on pull requests
 targeting `main` and pushes to `main`.
 

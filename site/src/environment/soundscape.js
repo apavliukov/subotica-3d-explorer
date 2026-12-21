@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 // Procedural sound for the walk (P6.3). Every source is synthesized with the
 // Web Audio API: no audio files, licences or downloads.
 //

@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Matrix4, Raycaster, Shape, Vector2, Vector3 } from 'three';

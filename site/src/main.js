@@ -6,6 +6,7 @@ import {
     Euler,
     Frustum,
     Matrix4,
+    Mesh,
     OrthographicCamera,
     PCFShadowMap,
     PerspectiveCamera,
@@ -44,38 +45,58 @@ const report =
         : () => {};
 let startupStage = 'scene';
 
-const worldElement = document.querySelector('#world');
-const map = document.querySelector('#map');
-const start = document.querySelector('#start');
-const intro = document.querySelector('#intro');
-const reset = document.querySelector('#reset');
-const speed = document.querySelector('#speed');
-const pace = document.querySelector('#pace');
-const walkView = document.querySelector('#walk-view');
-const overheadView = document.querySelector('#overhead-view');
+/**
+ * The page element for `selector`; index.html holds every one main.js uses.
+ * @template {Element} [T=HTMLElement]
+ * @param {string} selector
+ * @returns {T}
+ */
+function element(selector) {
+    const found = document.querySelector(selector);
+    if (!found) throw new Error(`index.html has no ${selector}`);
+    return /** @type {T} */ (found);
+}
+
+const worldElement = element('#world');
+const map = element('#map');
+/** @type {HTMLButtonElement} */
+const start = element('#start');
+/** @type {HTMLButtonElement} */
+const intro = element('#intro');
+/** @type {HTMLButtonElement} */
+const reset = element('#reset');
+/** @type {HTMLButtonElement} */
+const speed = element('#speed');
+const pace = element('#pace');
+/** @type {HTMLButtonElement} */
+const walkView = element('#walk-view');
+/** @type {HTMLButtonElement} */
+const overheadView = element('#overhead-view');
 // Touch screens switch views with one round button instead of the header.
-const viewToggle = document.querySelector('#view-toggle');
-const walkHelp = document.querySelector('#walk-help');
-const overheadHelp = document.querySelector('#overhead-help');
-const reticle = document.querySelector('#reticle');
-const status = document.querySelector('#status');
-const welcome = document.querySelector('#welcome');
-const controls = document.querySelector('.controls');
-const legend = document.querySelector('#legend');
-const legendToggle = document.querySelector('#legend-toggle');
-const touchButtons = document.querySelector('.touch-buttons');
-const pause = document.querySelector('#pause');
-const touchHelp = document.querySelector('#touch-help');
-const minimap = document.querySelector('#minimap');
-const mapToggle = document.querySelector('#map-toggle');
-const fullscreenToggle = document.querySelector('#fullscreen-toggle');
-const viewport = document.querySelector('.viewport');
-const settingsToggle = document.querySelector('#settings-toggle');
-const tools = document.querySelector('.tools');
-const toolMenu = document.querySelector('#tool-menu');
-const menuToggle = document.querySelector('#menu-toggle');
-const settingsPanel = document.querySelector('#settings');
-const flightOverlay = document.querySelector('#flight');
+/** @type {HTMLButtonElement} */
+const viewToggle = element('#view-toggle');
+const walkHelp = element('#walk-help');
+const overheadHelp = element('#overhead-help');
+const reticle = element('#reticle');
+const status = element('#status');
+const welcome = element('#welcome');
+const controls = element('.controls');
+const legend = element('#legend');
+const legendToggle = element('#legend-toggle');
+const touchButtons = element('.touch-buttons');
+const pause = element('#pause');
+const touchHelp = element('#touch-help');
+const minimap = element('#minimap');
+/** @type {HTMLButtonElement} */
+const mapToggle = element('#map-toggle');
+const fullscreenToggle = element('#fullscreen-toggle');
+const viewport = element('.viewport');
+const settingsToggle = element('#settings-toggle');
+const tools = element('.tools');
+const toolMenu = element('#tool-menu');
+const menuToggle = element('#menu-toggle');
+const settingsPanel = element('#settings');
+const flightOverlay = element('#flight');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 // Caps Lock walks fast, as a toggle rather than a held key.
 const FAST = 4;
@@ -116,6 +137,7 @@ async function initialize() {
     overhead.lookAt(centerX, 0, centerZ);
     const heading = new Vector3();
 
+    /** @type {[number, number, number]} */
     const spawnTarget = [0, 30, -23];
 
     function resetWalk() {
@@ -408,8 +430,8 @@ async function initialize() {
     document.addEventListener('pointerdown', (event) => {
         if (
             !toolMenu.hidden &&
-            !tools.contains(event.target) &&
-            !settingsPanel.contains(event.target)
+            !tools.contains(/** @type {Node} */ (event.target)) &&
+            !settingsPanel.contains(/** @type {Node} */ (event.target))
         ) {
             setMenuOpen(false);
         }
@@ -486,7 +508,7 @@ async function initialize() {
             toggle &&
             plain &&
             !event.repeat &&
-            !event.target.closest?.('input, textarea, select')
+            !(event.target instanceof Element && event.target.closest('input, textarea, select'))
         ) {
             if (event.code !== 'KeyR' || currentView === 'walk') toggle();
             return;
@@ -567,8 +589,9 @@ async function initialize() {
                 removeFeature?.();
                 scene.remove(horizon);
                 horizon.traverse((part) => {
-                    part.geometry?.dispose();
-                    part.material?.dispose();
+                    if (!(part instanceof Mesh)) return;
+                    part.geometry.dispose();
+                    part.material.dispose();
                 });
                 flight = null;
                 document.documentElement.classList.remove('flying');
@@ -653,8 +676,9 @@ async function initialize() {
         const isOverhead = currentView === 'overhead';
         boundary.visible = isOverhead;
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
-        scene.fog.near = fog.near;
-        scene.fog.far = fog.far;
+        const sceneFog = /** @type {import('three').Fog} */ (scene.fog);
+        sceneFog.near = fog.near;
+        sceneFog.far = fog.far;
         // Mouse look and walking draw at the adaptive scale; the settle frame
         // after them draws at full resolution.
         const recent = lastDrawn !== null && time - lastDrawn < RUN_GAP;

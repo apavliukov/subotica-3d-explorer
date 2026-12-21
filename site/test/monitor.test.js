@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installMonitor } from '../src/monitor.js';

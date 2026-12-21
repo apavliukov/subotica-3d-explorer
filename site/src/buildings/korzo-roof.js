@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import dormer from './korzo-dormer.json' with { type: 'json' };
 import { shoppingWing, turn } from './korzo-shops.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';

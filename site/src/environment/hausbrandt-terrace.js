@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { CylinderGeometry } from 'three';
 import { detailGeometry, taperedRod } from '../kit/detail-mesh.js';
 

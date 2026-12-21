@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { arcadeAccess, courtyardGates, hiddenYard } from './buildings/street-rows.js';
 import { createTheatre, theatreAccess } from './buildings/theatre.js';
 import { createCityHallRoof } from './buildings/city-hall-roof.js';

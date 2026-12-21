@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { addNorthwestGarden, northwestObstacles, railPostGeometry } from './northwest-garden.js';
 import { addMonument, monumentObstacle } from './jovan-nenad.js';
 import {

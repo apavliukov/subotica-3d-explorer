@@ -2,17 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pinnedRing, runsAlong, sameRing } from '../../src/kit/pinned-footprint.js';
 
+/** @import { Ring, SceneBuilding } from '../../src/types' */
+/** @import { Pin } from '../../src/kit/pinned-footprint.js' */
+
+/** @type {Ring} */
 const ring = [
     [0, 0],
     [4, 0],
     [4, 3],
     [0, 0],
 ];
+/** @type {SceneBuilding} */
 const building = {
     osm_type: 'way',
     osm_id: 7,
     osm_version: 2,
-    levels: { value: 3 },
+    ref: 1,
+    tags: {},
+    selected: true,
+    levels: { value: 3, origin: 'osm' },
     height_m: { origin: 'estimated', rule: '9 m fallback', value: 9 },
     geometry: { type: 'Polygon', coordinates: [ring] },
 };
@@ -31,7 +39,8 @@ test('a pin returns the outer ring while every given field still matches', () =>
 });
 
 test('any upstream change to a pinned field drops the model', () => {
-    for (const pin of [
+    /** @type {Pin[]} */
+    const changes = [
         { type: 'relation' },
         { id: 8 },
         { version: 3 },
@@ -39,10 +48,16 @@ test('any upstream change to a pinned field drops the model', () => {
         { rings: 2 },
         { height: { value: 9.9 } },
         { height: { origin: 'observed' } },
-    ]) {
+    ];
+    for (const pin of changes) {
         assert.equal(pinnedRing(building, pin), null, JSON.stringify(pin));
     }
-    const multi = { ...building, geometry: { type: 'MultiPolygon', coordinates: [[ring]] } };
+    const multi = /** @type {SceneBuilding} */ (
+        /** @type {unknown} */ ({
+            ...building,
+            geometry: { type: 'MultiPolygon', coordinates: [[ring]] },
+        })
+    );
     assert.equal(pinnedRing(multi, {}), null);
 });
 

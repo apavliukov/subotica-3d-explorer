@@ -1,3 +1,4 @@
+// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { detailMaterial } from '../kit/detail-mesh.js';

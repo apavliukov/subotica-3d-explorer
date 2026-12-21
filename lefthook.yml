@@ -14,3 +14,7 @@ pre-commit:
       glob: '*.{js,mjs,cjs,css,html,json,yml,yaml}'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    typecheck:
+      root: site/
+      glob: '*.{js,mjs,cjs,ts,json}'
+      run: pnpm exec tsc -p .

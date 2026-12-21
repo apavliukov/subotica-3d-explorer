@@ -28,12 +28,13 @@ jobs:
           node-version: '24.18.0'
           package-manager-cache: false
 
-      - name: Lint and format-check the client
+      - name: Lint, type-check and format-check the client
         working-directory: site
         run: |
           corepack enable
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm lint
+          pnpm typecheck
           pnpm format:check
 
       - name: Install Wrangler
