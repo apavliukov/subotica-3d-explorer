@@ -8,7 +8,9 @@
 // - Footsteps while walking, faster when walking fast.
 //
 // No AudioContext exists until `resume()` runs inside a user gesture, and
-// none is made while muted. Hidden tabs and mute suspend the context.
+// none is made while muted. The scene is heard only while it is active (the
+// walk or the opening flight): the welcome card, a pause, hidden tabs and
+// mute suspend the context.
 
 // Coordinates are scene metres: x east, z south, y up.
 // Each source plays at `level` within `refDistance` and fades linearly to
@@ -102,12 +104,14 @@ export function createSoundscape({
   setTimer = (callback, ms) => setTimeout(callback, ms),
   clearTimer = id => clearTimeout(id),
   muted: initiallyMuted = false,
+  active: initiallyActive = true,
 } = {}) {
   let context = null;
   let master = null;
   let noise = null;
   let muted = initiallyMuted;
   let hidden = false;
+  let active = initiallyActive;
   let hourTimer = null;
   let birdTimer = null;
   let stepClock = 0;
@@ -277,7 +281,7 @@ export function createSoundscape({
   }
 
   function audible() {
-    return context !== null && !muted && !hidden;
+    return context !== null && !muted && !hidden && active;
   }
 
   function applyState() {
@@ -302,6 +306,11 @@ export function createSoundscape({
     },
     setHidden(value) {
       hidden = value;
+      applyState();
+    },
+    // Whether the player is in the scene: walking or watching the flight.
+    setActive(value) {
+      active = value;
       applyState();
     },
     // Called every rendered frame with the camera, its heading and whether

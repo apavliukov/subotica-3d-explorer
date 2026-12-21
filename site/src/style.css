@@ -251,7 +251,7 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
 
 /* P6.2 opening flight: letterbox bars and a title card over the canvas. The
    interface returns when the flight lands or is skipped. */
-.flying .tools, .flying .map, .flying .controls, .flying .welcome, .flying #reticle { display: none; }
+.flying .tools, .flying .perf, .flying .map, .flying .controls, .flying .welcome, .flying #reticle { display: none; }
 .flight { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .letterbox { position: absolute; left: 0; right: 0; height: 10%; background: #0c0d0b; transition: transform .9s cubic-bezier(.6, 0, .4, 1); }
 .letterbox.top { top: 0; }

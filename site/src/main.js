@@ -165,8 +165,9 @@ async function initialize() {
   // which the settings panel can change at any time.
   const clock = createAnimationClock();
   // Browsers allow audio only after a gesture, so the context is built on
-  // the first click or key press with sound on.
-  const sound = createSoundscape({ muted: presets.mute });
+  // the first click or key press with sound on. It plays only while the
+  // player walks or the intro flies; the welcome card and a pause are silent.
+  const sound = createSoundscape({ muted: presets.mute, active: false });
   for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(type, () => sound.resume(), { capture: true });
   }
@@ -225,6 +226,7 @@ async function initialize() {
     const isWalk = currentView === 'walk';
     const active = isWalk && lock.isLocked;
     if (active) walked = true;
+    sound.setActive(active || Boolean(flight));
     welcome.hidden = !isWalk || active || Boolean(flight);
     start.textContent = walked ? 'Continue walking' : 'Start walking';
     walkHelp.hidden = !isWalk;

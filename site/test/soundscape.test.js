@@ -155,3 +155,17 @@ test('a context built while standing still hears from the camera', () => {
   sound.resume();
   assert.deepEqual(placed, [origin.x]);
 });
+
+test('the scene is silent outside the walk and the intro', () => {
+  const audio = fakeAudio();
+  const sound = createSoundscape({ ...quiet, createContext: audio.createContext, active: false });
+  sound.resume();
+  assert.equal(audio.log.created, 1, 'a gesture outside the walk still unlocks audio');
+  assert.equal(audio.log.state, 'suspended', 'but nothing plays on the welcome card');
+  sound.setActive(true);
+  assert.equal(audio.log.state, 'running');
+  sound.setActive(false);
+  assert.equal(audio.log.state, 'suspended', 'a pause silences the fountains');
+  sound.resume();
+  assert.equal(audio.log.state, 'suspended', 'a click while paused keeps it silent');
+});
