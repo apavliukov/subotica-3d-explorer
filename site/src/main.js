@@ -198,6 +198,9 @@ async function initialize() {
   const stride = new Vector3();
   const right = new Vector3();
   let fast = false;
+  // Caps Lock is held: other keys would still see its old state on X11.
+  let capsDown = false;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 
   function setFast(value) {
     fast = value;
@@ -436,11 +439,21 @@ async function initialize() {
       return;
     }
     if (currentView !== 'walk' || !lock.isLocked) return;
-    // Read the lock state itself, so the speed matches the keyboard light
-    // even when Caps Lock was switched before the walk started. Repeats of a
-    // held key are skipped: Linux repeats them with the Caps Lock state of
-    // the first press, which undid a switch made while walking.
-    if (event.getModifierState && !event.repeat) setFast(event.getModifierState('CapsLock'));
+    if (event.code === 'CapsLock') {
+      // X11 reports the lock state from before each event, so neither event
+      // of the press that switches Caps Lock off sees it off. Count presses
+      // instead. macOS sends one event per switch with the right state.
+      if (mac) setFast(event.getModifierState('CapsLock'));
+      else if (!event.repeat) {
+        capsDown = true;
+        setFast(!fast);
+      }
+      return;
+    }
+    // Other keys read the lock state itself, so the speed matches the
+    // keyboard light even when Caps Lock was switched before the walk
+    // started. Repeats are skipped: they carry the state of the first press.
+    if (event.getModifierState && !event.repeat && !capsDown) setFast(event.getModifierState('CapsLock'));
     if (!walkKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
@@ -448,11 +461,13 @@ async function initialize() {
   });
   window.addEventListener('keyup', event => {
     keys.delete(event.code);
-    // Linux reports the new Caps Lock state only on key up.
-    if (event.code === 'CapsLock' && lock.isLocked) setFast(event.getModifierState('CapsLock'));
+    if (event.code !== 'CapsLock') return;
+    capsDown = false;
+    if (mac && lock.isLocked) setFast(event.getModifierState('CapsLock'));
   });
   window.addEventListener('blur', () => {
     keys.clear();
+    capsDown = false;
   });
   document.addEventListener('visibilitychange', () => {
     keys.clear();
