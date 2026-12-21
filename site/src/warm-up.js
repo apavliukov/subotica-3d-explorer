@@ -4,16 +4,16 @@
 // only (docs/PERFORMANCE.md). Call it behind the welcome card, and again after
 // a change that recompiles materials, such as a new time or effect chain.
 export function drawEverything(scene, draw) {
-  const culled = [];
-  scene.traverse(object => {
-    if (object.frustumCulled) {
-      object.frustumCulled = false;
-      culled.push(object);
+    const culled = [];
+    scene.traverse((object) => {
+        if (object.frustumCulled) {
+            object.frustumCulled = false;
+            culled.push(object);
+        }
+    });
+    try {
+        draw();
+    } finally {
+        for (const object of culled) object.frustumCulled = true;
     }
-  });
-  try {
-    draw();
-  } finally {
-    for (const object of culled) object.frustumCulled = true;
-  }
 }

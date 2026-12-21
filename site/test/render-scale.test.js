@@ -3,31 +3,31 @@ import test from 'node:test';
 import { createRenderScale, MIN_SCALE } from '../src/render-scale.js';
 
 const run = (scaler, interval, seconds) => {
-  let changed = 0;
-  for (let t = 0; t < seconds; t += interval) changed += scaler.frame(interval);
-  return changed;
+    let changed = 0;
+    for (let t = 0; t < seconds; t += interval) changed += scaler.frame(interval);
+    return changed;
 };
 
 test('slow frames lower the resolution down to the floor', () => {
-  const scaler = createRenderScale();
-  assert.ok(run(scaler, 1 / 25, 1.05) >= 1);
-  assert.ok(scaler.scale < 1);
-  run(scaler, 1 / 20, 30);
-  assert.equal(scaler.scale, MIN_SCALE);
+    const scaler = createRenderScale();
+    assert.ok(run(scaler, 1 / 25, 1.05) >= 1);
+    assert.ok(scaler.scale < 1);
+    run(scaler, 1 / 20, 30);
+    assert.equal(scaler.scale, MIN_SCALE);
 });
 
 test('fast frames raise it back to full, steady ones keep it', () => {
-  const scaler = createRenderScale();
-  run(scaler, 1 / 25, 3);
-  const lowered = scaler.scale;
-  run(scaler, 1 / 45, 3);
-  assert.equal(scaler.scale, lowered);
-  run(scaler, 1 / 60, 20);
-  assert.equal(scaler.scale, 1);
+    const scaler = createRenderScale();
+    run(scaler, 1 / 25, 3);
+    const lowered = scaler.scale;
+    run(scaler, 1 / 45, 3);
+    assert.equal(scaler.scale, lowered);
+    run(scaler, 1 / 60, 20);
+    assert.equal(scaler.scale, 1);
 });
 
 test('presentation stalls do not count as slow drawing', () => {
-  const scaler = createRenderScale();
-  run(scaler, 0.4, 10);
-  assert.equal(scaler.scale, 1);
+    const scaler = createRenderScale();
+    run(scaler, 0.4, 10);
+    assert.equal(scaler.scale, 1);
 });

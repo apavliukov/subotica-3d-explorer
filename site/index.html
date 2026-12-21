@@ -1,125 +1,284 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f7f4ed">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-title" content="City Hall of Subotica">
-    <link rel="manifest" href="/site.webmanifest">
-    <title>City Hall of Subotica</title>
-  </head>
-  <body>
-    <header class="masthead">
-      <h1 class="identity">
-        <img class="mark" src="/favicon.svg" width="512" height="512" alt="">
-        <span>City Hall of Subotica</span>
-      </h1>
-      <div class="views" role="group" aria-label="Camera view">
-        <button id="walk-view" aria-pressed="true" disabled>Street view</button>
-        <button id="overhead-view" aria-pressed="false" disabled>Overhead</button>
-      </div>
-    </header>
-    <main>
-      <section class="viewport" aria-label="Subotica city centre explorer">
-        <div id="world"></div>
-        <div id="flight" class="flight" hidden>
-          <div class="letterbox top"></div>
-          <div class="letterbox bottom"><span class="skip pointer-only">Any key or click skips</span><span class="skip touch-only">Tap to skip</span></div>
-          <div class="title-card" aria-hidden="true">
-            <p class="eyebrow">Subotica, Serbia</p>
-            <p class="title">City Hall</p>
-            <p class="date">December 2026</p>
-          </div>
-        </div>
-        <div class="tools">
-          <button id="pause" class="tool touch-only" data-tip="Pause" aria-label="Pause" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
-          </button>
-          <button id="menu-toggle" class="tool" data-tip="Menu" data-key="Tab" aria-label="Menu" aria-keyshortcuts="Tab" aria-controls="tool-menu" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M5 7h14M5 12h14M5 17h14"/><path class="cross" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
-          </button>
-          <div id="tool-menu" class="tool-menu" hidden>
-            <button id="settings-toggle" class="tool" data-tip="Settings" aria-label="Settings" aria-controls="settings" aria-expanded="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-            </button>
-            <button id="time-toggle" class="tool" data-tip="Time of day" data-key="T" aria-label="Time of day" aria-keyshortcuts="T"></button>
-            <button id="sound-toggle" class="tool" data-tip="Sound" data-key="V" aria-label="Sound" aria-keyshortcuts="V" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3L17 5v14l-10-4.5H4z"/><path d="M7 14.5 8.3 19h2.3l-1-4"/><path class="off" d="M3 3l18 18"/></svg>
-            </button>
-            <button id="fullscreen-toggle" class="tool" data-tip="Full screen" data-key="F" aria-label="Full screen" aria-keyshortcuts="F" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-            </button>
-            <button id="view-toggle" class="tool touch-only" data-tip="Overhead" aria-label="Overhead view" aria-pressed="false" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
-            </button>
-            <button id="map-toggle" class="tool" data-tip="Map" data-key="M" aria-label="Map" aria-keyshortcuts="M" aria-controls="minimap" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
-            </button>
-          </div>
-        </div>
-        <div id="settings" class="settings" role="region" aria-label="Settings" hidden></div>
-        <div id="reticle" aria-hidden="true" hidden></div>
-        <aside id="minimap" class="map" aria-label="Orientation map">
-          <canvas id="map" width="360" height="360" role="img" aria-label="Footprints and current position, north up"></canvas>
-          <span class="map-north" aria-hidden="true">N</span>
-          <div class="map-legend"><span><i></i> City Hall</span><span class="scale"><i></i>50 m</span></div>
-        </aside>
-        <div id="welcome" class="welcome">
-          <img class="arms" src="/src/assets/subotica-coat-of-arms.webp" width="240" height="240" alt="Coat of arms of Subotica">
-          <p class="eyebrow"><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><path fill="#c6363c" d="M0 0h3v.67H0z"/><path fill="#0c4076" d="M0 .67h3v.66H0z"/><path fill="#fff" d="M0 1.33h3V2H0z"/></svg>Subotica, Serbia</p>
-          <h2>A walk around City Hall</h2>
-          <p class="intro">Subotica is a city of Art Nouveau facades in the north of Serbia. Step onto the square in front of its City Hall and walk among the fountains, gardens and buildings around it.</p>
-          <div id="welcome-time" class="welcome-time"></div>
-          <div class="actions">
-            <button id="start" class="primary" disabled>Loading the walk…</button>
-            <button id="intro" class="secondary" disabled>Play intro</button>
-          </div>
-          <a class="official" href="https://subotica.ls.gov.rs/" target="_blank" rel="noopener">Official city website <span aria-hidden="true">↗</span></a>
-          <p class="attribution touch-only"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a></p>
-        </div>
-        <div class="controls">
-          <div id="legend" class="legend">
-            <dl id="walk-help">
-              <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd>
-              <dt><kbd>Caps</kbd></dt><dd>Fast <output id="pace">1×</output></dd>
-              <dt><kbd>Tab</kbd></dt><dd>Menu</dd>
-              <dt><kbd>R</kbd></dt><dd>Reset view</dd>
-              <dt><kbd>T</kbd></dt><dd>Time of day</dd>
-              <dt><kbd>M</kbd></dt><dd>Map</dd>
-              <dt><kbd>V</kbd></dt><dd>Sound</dd>
-              <dt><kbd>F</kbd></dt><dd>Full screen</dd>
-              <dt><kbd>P</kbd></dt><dd>Performance</dd>
-              <dt><kbd>H</kbd></dt><dd>Hide keys</dd>
-              <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
-            </dl>
-            <p id="overhead-help" hidden>North is up. The outline marks the 300 m study square.</p>
-          </div>
-          <div class="controls-row">
-            <button id="legend-toggle" class="tool" data-tip="Keys" data-key="H" aria-label="Keys" aria-keyshortcuts="H" aria-controls="legend" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
-            </button>
-            <div class="touch-buttons">
-              <button id="reset" class="secondary" disabled>Reset</button>
-              <button id="speed" class="secondary" disabled>Speed 1×</button>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#f7f4ed" />
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="City Hall of Subotica" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <title>City Hall of Subotica</title>
+    </head>
+    <body>
+        <header class="masthead">
+            <h1 class="identity">
+                <img class="mark" src="/favicon.svg" width="512" height="512" alt="" />
+                <span>City Hall of Subotica</span>
+            </h1>
+            <div class="views" role="group" aria-label="Camera view">
+                <button id="walk-view" aria-pressed="true" disabled>Street view</button>
+                <button id="overhead-view" aria-pressed="false" disabled>Overhead</button>
             </div>
-          </div>
-        </div>
-        <p id="touch-help" class="touch-help" hidden>Drag on the left to walk, on the right to look around</p>
-        <p id="status" class="status" role="status" hidden></p>
-      </section>
-    </main>
-    <footer class="credits">
-      <span>Made with <span class="heart" role="img" aria-label="love">♥</span> in Subotica by Aleksandr Pavliukov · Updated December 2026</span>
-      <span>
-        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-        <span aria-hidden="true"> · </span><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
-        <span aria-hidden="true"> · </span><a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
-      </span>
-    </footer>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+        </header>
+        <main>
+            <section class="viewport" aria-label="Subotica city centre explorer">
+                <div id="world"></div>
+                <div id="flight" class="flight" hidden>
+                    <div class="letterbox top"></div>
+                    <div class="letterbox bottom">
+                        <span class="skip pointer-only">Any key or click skips</span
+                        ><span class="skip touch-only">Tap to skip</span>
+                    </div>
+                    <div class="title-card" aria-hidden="true">
+                        <p class="eyebrow">Subotica, Serbia</p>
+                        <p class="title">City Hall</p>
+                        <p class="date">December 2026</p>
+                    </div>
+                </div>
+                <div class="tools">
+                    <button
+                        id="pause"
+                        class="tool touch-only"
+                        data-tip="Pause"
+                        aria-label="Pause"
+                        hidden
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 6v12M15 6v12" />
+                        </svg>
+                    </button>
+                    <button
+                        id="menu-toggle"
+                        class="tool"
+                        data-tip="Menu"
+                        data-key="Tab"
+                        aria-label="Menu"
+                        aria-keyshortcuts="Tab"
+                        aria-controls="tool-menu"
+                        aria-expanded="false"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="bars" d="M5 7h14M5 12h14M5 17h14" />
+                            <path class="cross" d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+                        </svg>
+                    </button>
+                    <div id="tool-menu" class="tool-menu" hidden>
+                        <button
+                            id="settings-toggle"
+                            class="tool"
+                            data-tip="Settings"
+                            aria-label="Settings"
+                            aria-controls="settings"
+                            aria-expanded="false"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+                                <circle cx="16" cy="7" r="2" />
+                                <circle cx="10" cy="17" r="2" />
+                            </svg>
+                        </button>
+                        <button
+                            id="time-toggle"
+                            class="tool"
+                            data-tip="Time of day"
+                            data-key="T"
+                            aria-label="Time of day"
+                            aria-keyshortcuts="T"
+                        ></button>
+                        <button
+                            id="sound-toggle"
+                            class="tool"
+                            data-tip="Sound"
+                            data-key="V"
+                            aria-label="Sound"
+                            aria-keyshortcuts="V"
+                            aria-pressed="true"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 9.5h3L17 5v14l-10-4.5H4z" />
+                                <path d="M7 14.5 8.3 19h2.3l-1-4" />
+                                <path class="off" d="M3 3l18 18" />
+                            </svg>
+                        </button>
+                        <button
+                            id="fullscreen-toggle"
+                            class="tool"
+                            data-tip="Full screen"
+                            data-key="F"
+                            aria-label="Full screen"
+                            aria-keyshortcuts="F"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                            </svg>
+                        </button>
+                        <button
+                            id="view-toggle"
+                            class="tool touch-only"
+                            data-tip="Overhead"
+                            aria-label="Overhead view"
+                            aria-pressed="false"
+                            disabled
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3 3 7.5l9 4.5 9-4.5z" />
+                                <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+                            </svg>
+                        </button>
+                        <button
+                            id="map-toggle"
+                            class="tool"
+                            data-tip="Map"
+                            data-key="M"
+                            aria-label="Map"
+                            aria-keyshortcuts="M"
+                            aria-controls="minimap"
+                            aria-pressed="true"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" />
+                                <path d="M9 4v13.5M15 6.5V20" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div
+                    id="settings"
+                    class="settings"
+                    role="region"
+                    aria-label="Settings"
+                    hidden
+                ></div>
+                <div id="reticle" aria-hidden="true" hidden></div>
+                <aside id="minimap" class="map" aria-label="Orientation map">
+                    <canvas
+                        id="map"
+                        width="360"
+                        height="360"
+                        role="img"
+                        aria-label="Footprints and current position, north up"
+                    ></canvas>
+                    <span class="map-north" aria-hidden="true">N</span>
+                    <div class="map-legend">
+                        <span><i></i> City Hall</span><span class="scale"><i></i>50 m</span>
+                    </div>
+                </aside>
+                <div id="welcome" class="welcome">
+                    <img
+                        class="arms"
+                        src="/src/assets/subotica-coat-of-arms.webp"
+                        width="240"
+                        height="240"
+                        alt="Coat of arms of Subotica"
+                    />
+                    <p class="eyebrow">
+                        <svg class="flag" viewBox="0 0 3 2" aria-hidden="true">
+                            <path fill="#c6363c" d="M0 0h3v.67H0z" />
+                            <path fill="#0c4076" d="M0 .67h3v.66H0z" />
+                            <path fill="#fff" d="M0 1.33h3V2H0z" /></svg
+                        >Subotica, Serbia
+                    </p>
+                    <h2>A walk around City Hall</h2>
+                    <p class="intro">
+                        Subotica is a city of Art Nouveau facades in the north of Serbia. Step onto
+                        the square in front of its City Hall and walk among the fountains, gardens
+                        and buildings around it.
+                    </p>
+                    <div id="welcome-time" class="welcome-time"></div>
+                    <div class="actions">
+                        <button id="start" class="primary" disabled>Loading the walk…</button>
+                        <button id="intro" class="secondary" disabled>Play intro</button>
+                    </div>
+                    <a
+                        class="official"
+                        href="https://subotica.ls.gov.rs/"
+                        target="_blank"
+                        rel="noopener"
+                        >Official city website <span aria-hidden="true">↗</span></a
+                    >
+                    <p class="attribution touch-only">
+                        <a href="https://www.openstreetmap.org/copyright"
+                            >© OpenStreetMap contributors</a
+                        >
+                        · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> ·
+                        <a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
+                    </p>
+                </div>
+                <div class="controls">
+                    <div id="legend" class="legend">
+                        <dl id="walk-help">
+                            <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
+                            <dd>Move</dd>
+                            <dt><kbd>Caps</kbd></dt>
+                            <dd>Fast <output id="pace">1×</output></dd>
+                            <dt><kbd>Tab</kbd></dt>
+                            <dd>Menu</dd>
+                            <dt><kbd>R</kbd></dt>
+                            <dd>Reset view</dd>
+                            <dt><kbd>T</kbd></dt>
+                            <dd>Time of day</dd>
+                            <dt><kbd>M</kbd></dt>
+                            <dd>Map</dd>
+                            <dt><kbd>V</kbd></dt>
+                            <dd>Sound</dd>
+                            <dt><kbd>F</kbd></dt>
+                            <dd>Full screen</dd>
+                            <dt><kbd>P</kbd></dt>
+                            <dd>Performance</dd>
+                            <dt><kbd>H</kbd></dt>
+                            <dd>Hide keys</dd>
+                            <dt><kbd>Esc</kbd></dt>
+                            <dd>Pause</dd>
+                        </dl>
+                        <p id="overhead-help" hidden>
+                            North is up. The outline marks the 300 m study square.
+                        </p>
+                    </div>
+                    <div class="controls-row">
+                        <button
+                            id="legend-toggle"
+                            class="tool"
+                            data-tip="Keys"
+                            data-key="H"
+                            aria-label="Keys"
+                            aria-keyshortcuts="H"
+                            aria-controls="legend"
+                            aria-pressed="true"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="6" width="18" height="12" rx="2" />
+                                <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
+                            </svg>
+                        </button>
+                        <div class="touch-buttons">
+                            <button id="reset" class="secondary" disabled>Reset</button>
+                            <button id="speed" class="secondary" disabled>Speed 1×</button>
+                        </div>
+                    </div>
+                </div>
+                <p id="touch-help" class="touch-help" hidden>
+                    Drag on the left to walk, on the right to look around
+                </p>
+                <p id="status" class="status" role="status" hidden></p>
+            </section>
+        </main>
+        <footer class="credits">
+            <span
+                >Made with <span class="heart" role="img" aria-label="love">♥</span> in Subotica by
+                Aleksandr Pavliukov · Updated December 2026</span
+            >
+            <span>
+                <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+                <span aria-hidden="true"> · </span
+                ><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+                <span aria-hidden="true"> · </span
+                ><a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
+            </span>
+        </footer>
+        <script type="module" src="/src/main.js"></script>
+    </body>
 </html>

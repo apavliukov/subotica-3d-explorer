@@ -6,39 +6,54 @@ import worker from '../worker.js';
 const origin = 'https://example.org';
 const filename = origin + '/assets/index-abc_1234.js';
 
-test('runtime errors reach the Worker once without exception text', async t => {
-  const log = t.mock.method(console, 'error', () => {});
-  const browser = new EventTarget();
-  const send = browser.fetch = t.mock.fn(() => Promise.reject(new Error('offline')));
-  installMonitor(browser, filename);
-  for (const source of ['https://other.example/script.js', filename, filename]) {
-    browser.dispatchEvent(Object.assign(new Event('error'), {
-      filename: source, lineno: 2, colno: 42, message: 'private',
-    }));
-  }
-  browser.dispatchEvent(new Event('unhandledrejection'));
-  assert.equal(send.mock.callCount(), 2);
-  const [path, options] = send.mock.calls[0].arguments;
-  assert.equal(options.credentials, 'omit');
-  assert.equal(JSON.stringify(options).includes('private'), false);
-  const request = new Request(origin + path, options);
-  request.headers.set('Origin', origin);
-  assert.equal((await worker.fetch(request)).status, 204);
-  assert.deepEqual(log.mock.calls[0].arguments, [{
-    event: 'walk-client-error', kind: 'runtime', bundle: 'index-abc_1234.js', location: '2:42',
-  }]);
+test('runtime errors reach the Worker once without exception text', async (t) => {
+    const log = t.mock.method(console, 'error', () => {});
+    const browser = new EventTarget();
+    const send = (browser.fetch = t.mock.fn(() => Promise.reject(new Error('offline'))));
+    installMonitor(browser, filename);
+    for (const source of ['https://other.example/script.js', filename, filename]) {
+        browser.dispatchEvent(
+            Object.assign(new Event('error'), {
+                filename: source,
+                lineno: 2,
+                colno: 42,
+                message: 'private',
+            }),
+        );
+    }
+    browser.dispatchEvent(new Event('unhandledrejection'));
+    assert.equal(send.mock.callCount(), 2);
+    const [path, options] = send.mock.calls[0].arguments;
+    assert.equal(options.credentials, 'omit');
+    assert.equal(JSON.stringify(options).includes('private'), false);
+    const request = new Request(origin + path, options);
+    request.headers.set('Origin', origin);
+    assert.equal((await worker.fetch(request)).status, 204);
+    assert.deepEqual(log.mock.calls[0].arguments, [
+        {
+            event: 'walk-client-error',
+            kind: 'runtime',
+            bundle: 'index-abc_1234.js',
+            location: '2:42',
+        },
+    ]);
 });
 
-test('unknown routes, cross-origin and invalid reports do not log', async t => {
-  const log = t.mock.method(console, 'error', () => {});
-  const url = origin + '/client-error';
-  const headers = { Origin: origin, 'X-Walk-Bundle': 'index-abc_1234.js', 'X-Walk-Location': '0:0',
-    'X-Walk-Error': 'private' };
-  for (const [request, status] of [
-    [new Request(origin), 404],
-    [new Request(url), 405],
-    [new Request(url, { method: 'POST' }), 403],
-    [new Request(url, { method: 'POST', headers }), 400],
-  ]) assert.equal((await worker.fetch(request)).status, status);
-  assert.equal(log.mock.callCount(), 0);
+test('unknown routes, cross-origin and invalid reports do not log', async (t) => {
+    const log = t.mock.method(console, 'error', () => {});
+    const url = origin + '/client-error';
+    const headers = {
+        Origin: origin,
+        'X-Walk-Bundle': 'index-abc_1234.js',
+        'X-Walk-Location': '0:0',
+        'X-Walk-Error': 'private',
+    };
+    for (const [request, status] of [
+        [new Request(origin), 404],
+        [new Request(url), 405],
+        [new Request(url, { method: 'POST' }), 403],
+        [new Request(url, { method: 'POST', headers }), 400],
+    ])
+        assert.equal((await worker.fetch(request)).status, status);
+    assert.equal(log.mock.callCount(), 0);
 });

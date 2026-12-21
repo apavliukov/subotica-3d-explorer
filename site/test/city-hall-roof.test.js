@@ -5,120 +5,135 @@ import { createTowerGeometry } from '../src/city-hall-facade.js';
 import { createCityHallRoof } from '../src/city-hall-roof.js';
 
 test('roof meets the shaft and all five eave rings without gaps or folded slopes', () => {
-  const part = scene.building_parts.find(p => p.osm_id === 21304032);
-  const rings = structuredClone(part.geometry.coordinates);
-  const { attributes, userData } = createCityHallRoof(part).geometry;
-  const positions = attributes.position.array.subarray(0, userData.surfaceVertices * 3);
-  assert.ok(attributes.position.count / 3 <= 12000);
-  const edges = new Set();
-  let area = 0;
-  for (let i = 0; i < positions.length; i += 9) {
-    const vertices = [0, 3, 6].map(offset => Array.from(positions.slice(i + offset, i + offset + 3)));
-    const [[x, , z], [u, , v], [s, , t]] = vertices;
-    const projection = ((v - z) * (s - x) - (u - x) * (t - z)) / 2;
-    // Vertical gables can round a few square millimeters below zero in Float32.
-    assert.ok(projection > -0.0001, `inverted triangle ${i / 9}`);
-    area += Math.abs(projection);
-    for (let k = 0; k < 3; k++) {
-      const a = vertices[k], b = vertices[(k + 1) % 3];
-      if (!edges.delete(`${b} ${a}`)) {
-        assert.ok(!edges.has(`${a} ${b}`));
-        edges.add(`${a} ${b}`);
-      }
+    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
+    const rings = structuredClone(part.geometry.coordinates);
+    const { attributes, userData } = createCityHallRoof(part).geometry;
+    const positions = attributes.position.array.subarray(0, userData.surfaceVertices * 3);
+    assert.ok(attributes.position.count / 3 <= 12000);
+    const edges = new Set();
+    let area = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+        const vertices = [0, 3, 6].map((offset) =>
+            Array.from(positions.slice(i + offset, i + offset + 3)),
+        );
+        const [[x, , z], [u, , v], [s, , t]] = vertices;
+        const projection = ((v - z) * (s - x) - (u - x) * (t - z)) / 2;
+        // Vertical gables can round a few square millimeters below zero in Float32.
+        assert.ok(projection > -0.0001, `inverted triangle ${i / 9}`);
+        area += Math.abs(projection);
+        for (let k = 0; k < 3; k++) {
+            const a = vertices[k],
+                b = vertices[(k + 1) % 3];
+            if (!edges.delete(`${b} ${a}`)) {
+                assert.ok(!edges.has(`${a} ${b}`));
+                edges.add(`${a} ${b}`);
+            }
+        }
     }
-  }
 
-  // Only the mapped perimeter and courtyard edges may remain unpaired.
-  const expected = new Set();
-  let footprint = 0;
-  for (const ring of rings) {
-    const vertex = ([x, z]) => {
-      const meetsShaft = (x === 7 && z === -22.42) || (x === -0.11 && z === -17.2);
-      return [x, meetsShaft ? 20 : 13.2, z].map(Math.fround);
-    };
-    for (let k = 1; k < ring.length; k++) {
-      const [x, z] = ring[k - 1], [u, v] = ring[k];
-      footprint += (z * u - x * v) / 2;
-      expected.add(`${vertex(ring[k - 1])} ${vertex(ring[k])}`);
+    // Only the mapped perimeter and courtyard edges may remain unpaired.
+    const expected = new Set();
+    let footprint = 0;
+    for (const ring of rings) {
+        const vertex = ([x, z]) => {
+            const meetsShaft = (x === 7 && z === -22.42) || (x === -0.11 && z === -17.2);
+            return [x, meetsShaft ? 20 : 13.2, z].map(Math.fround);
+        };
+        for (let k = 1; k < ring.length; k++) {
+            const [x, z] = ring[k - 1],
+                [u, v] = ring[k];
+            footprint += (z * u - x * v) / 2;
+            expected.add(`${vertex(ring[k - 1])} ${vertex(ring[k])}`);
+        }
     }
-  }
-  assert.deepEqual(edges, expected);
-  assert.ok(Math.abs(area - footprint) < 0.001);
-  assert.deepEqual(part.geometry.coordinates, rings);
+    assert.deepEqual(edges, expected);
+    assert.ok(Math.abs(area - footprint) < 0.001);
+    assert.deepEqual(part.geometry.coordinates, rings);
 });
 
 function pointsAt(position, height) {
-  const points = new Set();
-  for (let i = 0; i < position.count; i++) {
-    if (position.getY(i) === Math.fround(height)) points.add([position.getX(i), position.getZ(i)].join());
-  }
-  return points.size;
+    const points = new Set();
+    for (let i = 0; i < position.count; i++) {
+        if (position.getY(i) === Math.fround(height))
+            points.add([position.getX(i), position.getZ(i)].join());
+    }
+    return points.size;
 }
 
 test('the gallery roof, copper hood and clock housing have eight sides', () => {
-  const tower = createTowerGeometry(scene.building_parts.find(p => p.osm_id === 21304031));
-  for (const height of [43.27, 46.43, 52.75]) {
-    assert.equal(pointsAt(tower.attributes.position, height), 8);
-  }
+    const tower = createTowerGeometry(scene.building_parts.find((p) => p.osm_id === 21304031));
+    for (const height of [43.27, 46.43, 52.75]) {
+        assert.equal(pointsAt(tower.attributes.position, height), 8);
+    }
 });
 
 test('the entrance turret stands right of the crest and below the clock gallery', () => {
-  const part = scene.building_parts.find(p => p.osm_id === 21304032);
-  const { attributes: { position }, userData } = createCityHallRoof(part).geometry;
-  // Four wall corners and four hips above the flared skirt.
-  assert.equal(pointsAt(position, 13.1), 4);
-  assert.equal(pointsAt(position, 20.5), 4);
-  const heights = position.array.filter((_, i) => i % 3 === 1);
-  assert.equal(Math.max(...heights.slice(0, userData.surfaceVertices)), 24);
-  const tip = Math.max(...heights);
-  assert.ok(tip > 26 && tip < 29);
-  const i = heights.indexOf(tip);
-  const u = 0.808 * position.getX(i) - 0.589 * position.getZ(i);
-  assert.ok(u < -12 && u > -21);
+    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
+    const {
+        attributes: { position },
+        userData,
+    } = createCityHallRoof(part).geometry;
+    // Four wall corners and four hips above the flared skirt.
+    assert.equal(pointsAt(position, 13.1), 4);
+    assert.equal(pointsAt(position, 20.5), 4);
+    const heights = position.array.filter((_, i) => i % 3 === 1);
+    assert.equal(Math.max(...heights.slice(0, userData.surfaceVertices)), 24);
+    const tip = Math.max(...heights);
+    assert.ok(tip > 26 && tip < 29);
+    const i = heights.indexOf(tip);
+    const u = 0.808 * position.getX(i) - 0.589 * position.getZ(i);
+    assert.ok(u < -12 && u > -21);
 });
 
 test('ceramic mapping stays on the roof and leaves the copper clock housing plain', () => {
-  const tower = createTowerGeometry(scene.building_parts.find(p => p.osm_id === 21304031));
-  const roof = createCityHallRoof(scene.building_parts.find(p => p.osm_id === 21304032));
-  for (const geometry of [tower, roof.geometry]) {
-    const { position, uv } = geometry.attributes;
-    assert.equal(uv.count, position.count);
-    assert.ok(uv.array.every(Number.isFinite));
-    let tiled = 0;
-    for (let i = 0; i < uv.count; i += 3) {
-      const triangle = uv.array.subarray(i * 2, i * 2 + 6);
-      if (triangle.every(value => value === 0.5)) continue;
-      const [a, b, c, d, e, f] = triangle;
-      assert.ok(Math.abs((c - a) * (f - b) - (d - b) * (e - a)) > 1e-8);
-      tiled++;
+    const tower = createTowerGeometry(scene.building_parts.find((p) => p.osm_id === 21304031));
+    const roof = createCityHallRoof(scene.building_parts.find((p) => p.osm_id === 21304032));
+    for (const geometry of [tower, roof.geometry]) {
+        const { position, uv } = geometry.attributes;
+        assert.equal(uv.count, position.count);
+        assert.ok(uv.array.every(Number.isFinite));
+        let tiled = 0;
+        for (let i = 0; i < uv.count; i += 3) {
+            const triangle = uv.array.subarray(i * 2, i * 2 + 6);
+            if (triangle.every((value) => value === 0.5)) continue;
+            const [a, b, c, d, e, f] = triangle;
+            assert.ok(Math.abs((c - a) * (f - b) - (d - b) * (e - a)) > 1e-8);
+            tiled++;
+        }
+        if (geometry === tower) assert.equal(tiled, 0);
+        else assert.ok(tiled > 0 && tiled < position.count / 3);
     }
-    if (geometry === tower) assert.equal(tiled, 0);
-    else assert.ok(tiled > 0 && tiled < position.count / 3);
-  }
-  tower.computeBoundingBox();
-  assert.equal(tower.boundingBox.max.y, 76);
-  assert.ok(tower.attributes.position.count / 3 <= 776 + 20000);
+    tower.computeBoundingBox();
+    assert.equal(tower.boundingBox.max.y, 76);
+    assert.ok(tower.attributes.position.count / 3 <= 776 + 20000);
 });
 
 test('entrance tiles follow the ridge and descend on both sides', () => {
-  const part = scene.building_parts.find(p => p.osm_id === 21304032);
-  const { position, uv } = createCityHallRoof(part).geometry.attributes;
-  const ring = part.geometry.coordinates[0];
-  const [a,b] = ring.slice(24,26);
-  const crest = a.map((v,i) => (v+b[i])/2);
-  const sides = new Set();
-  for (let i = 0; i < position.count; i++) {
-    if (position.getY(i) !== 24 || Math.hypot(position.getX(i)-crest[0], position.getZ(i)-crest[1]) > 0.001) continue;
-    if (uv.getY(i) === 0.5) continue; // Painted gable face.
-    const start = i - i%3;
-    const ridge = start === i ? start+1 : start;
-    assert.ok(Math.abs(uv.getY(i)-0.98) < 0.001);
-    assert.ok(Math.abs(uv.getY(ridge)-uv.getY(i)) < 0.001);
-    const length = Math.hypot(position.getX(i)-position.getX(ridge),position.getZ(i)-position.getZ(ridge));
-    assert.ok(Math.abs(Math.abs(uv.getX(i)-uv.getX(ridge))*4-length) < 0.001);
-    const slope = i === start+1 ? start+2 : start+1;
-    assert.ok(uv.getY(slope) < uv.getY(i));
-    sides.add(Math.sign(position.getX(slope)-crest[0]));
-  }
-  assert.equal(sides.size, 2);
+    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
+    const { position, uv } = createCityHallRoof(part).geometry.attributes;
+    const ring = part.geometry.coordinates[0];
+    const [a, b] = ring.slice(24, 26);
+    const crest = a.map((v, i) => (v + b[i]) / 2);
+    const sides = new Set();
+    for (let i = 0; i < position.count; i++) {
+        if (
+            position.getY(i) !== 24 ||
+            Math.hypot(position.getX(i) - crest[0], position.getZ(i) - crest[1]) > 0.001
+        )
+            continue;
+        if (uv.getY(i) === 0.5) continue; // Painted gable face.
+        const start = i - (i % 3);
+        const ridge = start === i ? start + 1 : start;
+        assert.ok(Math.abs(uv.getY(i) - 0.98) < 0.001);
+        assert.ok(Math.abs(uv.getY(ridge) - uv.getY(i)) < 0.001);
+        const length = Math.hypot(
+            position.getX(i) - position.getX(ridge),
+            position.getZ(i) - position.getZ(ridge),
+        );
+        assert.ok(Math.abs(Math.abs(uv.getX(i) - uv.getX(ridge)) * 4 - length) < 0.001);
+        const slope = i === start + 1 ? start + 2 : start + 1;
+        assert.ok(uv.getY(slope) < uv.getY(i));
+        sides.add(Math.sign(position.getX(slope) - crest[0]));
+    }
+    assert.equal(sides.size, 2);
 });

@@ -10,22 +10,22 @@
 export const MAX_STEP = 0.1;
 
 export function createAnimationClock() {
-  const elapsed = { value: 0 };
-  const features = new Set();
-  return {
-    elapsed,
-    get active() {
-      return features.size > 0;
-    },
-    add(feature) {
-      features.add(feature);
-      return () => features.delete(feature);
-    },
-    advance(seconds) {
-      const delta = Math.min(Math.max(seconds, 0), MAX_STEP);
-      elapsed.value += delta;
-      for (const feature of features) feature.update?.(elapsed.value, delta);
-      return delta;
-    },
-  };
+    const elapsed = { value: 0 };
+    const features = new Set();
+    return {
+        elapsed,
+        get active() {
+            return features.size > 0;
+        },
+        add(feature) {
+            features.add(feature);
+            return () => features.delete(feature);
+        },
+        advance(seconds) {
+            const delta = Math.min(Math.max(seconds, 0), MAX_STEP);
+            elapsed.value += delta;
+            for (const feature of features) feature.update?.(elapsed.value, delta);
+            return delta;
+        },
+    };
 }

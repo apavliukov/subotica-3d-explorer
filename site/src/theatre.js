@@ -6,7 +6,7 @@ import { masonry } from './materials.js';
 
 // docs/p3/THEATRE.md records the 2013 envelope, assumed datum and inferred roof breaks.
 const square = 22.43;
-const korzo = 18.30;
+const korzo = 18.3;
 const eaves = 9;
 const ridge = 10.85;
 const roof = '#8d9fa8';
@@ -17,377 +17,582 @@ const porticoWidth = 14.9;
 const recess = 3.2;
 const wingHeight = 8.1;
 const setback = 4.65;
-const columns = Array.from({ length: 6 }, (_, k) => 0.75 + k * (porticoWidth - 1.5) / 5);
+const columns = Array.from({ length: 6 }, (_, k) => 0.75 + (k * (porticoWidth - 1.5)) / 5);
 
 const snapshot = [
-  [97.17, -42.2], [106.86, -40.07], [106.21, -37.16],
-  [120.51, -23.59], [138.99, -42.75], [133.91, -65.71], [113.96, -61.4],
-  [113.13, -57.62], [101.17, -60.26], [97.17, -42.2],
+    [97.17, -42.2],
+    [106.86, -40.07],
+    [106.21, -37.16],
+    [120.51, -23.59],
+    [138.99, -42.75],
+    [133.91, -65.71],
+    [113.96, -61.4],
+    [113.13, -57.62],
+    [101.17, -60.26],
+    [97.17, -42.2],
 ];
 
 // Frame 099 shows the pale glass turning along the shared G–F edge.
 // The aerial view places the taller glazing farther back. Its setback
 // along G–F is estimated. Both meshes must use the same junction.
 function korzoReturn(g, f) {
-  return g.map((v, k) => v + 0.55 * (f[k] - v));
+    return g.map((v, k) => v + 0.55 * (f[k] - v));
 }
 
 export function theatreZones(building) {
-  if (building.osm_type !== 'way' || building.osm_id !== 77810121 ||
-      building.osm_version !== 15 || building.height_m.value !== eaves ||
-      building.height_m.origin !== 'estimated' || building.height_m.rule !== '9 m fallback' ||
-      building.geometry.type !== 'Polygon' || building.geometry.coordinates.length !== 1) return null;
-  const [ring] = building.geometry.coordinates;
-  if (ring.length !== snapshot.length ||
-      snapshot.some(([x, z], k) => ring[k][0] !== x || ring[k][1] !== z)) return null;
+    if (
+        building.osm_type !== 'way' ||
+        building.osm_id !== 77810121 ||
+        building.osm_version !== 15 ||
+        building.height_m.value !== eaves ||
+        building.height_m.origin !== 'estimated' ||
+        building.height_m.rule !== '9 m fallback' ||
+        building.geometry.type !== 'Polygon' ||
+        building.geometry.coordinates.length !== 1
+    )
+        return null;
+    const [ring] = building.geometry.coordinates;
+    if (
+        ring.length !== snapshot.length ||
+        snapshot.some(([x, z], k) => ring[k][0] !== x || ring[k][1] !== z)
+    )
+        return null;
 
-  // The colour break is estimated. Both facades follow the same D–E line.
-  const [b, c, d, e, f, g, h, i, a] = ring;
-  const join = d.map((v, k) => v + 0.38 * (e[k] - v));
-  // Keep the square side on its original plane through the ridge.
-  // Only the left roof slope extends back to meet the Korzo return.
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const along = ([x, z]) => ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / length;
-  const t = (porticoWidth / 2 - along(g)) / (along(join) - along(g));
-  const peak = g.map((v, n) => v + t * (join[n] - v));
-  const k = korzoReturn(g, f);
-  const fraction = along(k) / (along(k) - along(peak));
-  const j = k.map((v, n) => v + fraction * (peak[n] - v));
-  return {
-    historic: [a, b, c, d, join, peak, j, i],
-    lower: [i, j, k, g, h],
-    upper: [join, e, f, k, j, peak],
-  };
+    // The colour break is estimated. Both facades follow the same D–E line.
+    const [b, c, d, e, f, g, h, i, a] = ring;
+    const join = d.map((v, k) => v + 0.38 * (e[k] - v));
+    // Keep the square side on its original plane through the ridge.
+    // Only the left roof slope extends back to meet the Korzo return.
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const along = ([x, z]) => ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / length;
+    const t = (porticoWidth / 2 - along(g)) / (along(join) - along(g));
+    const peak = g.map((v, n) => v + t * (join[n] - v));
+    const k = korzoReturn(g, f);
+    const fraction = along(k) / (along(k) - along(peak));
+    const j = k.map((v, n) => v + fraction * (peak[n] - v));
+    return {
+        historic: [a, b, c, d, join, peak, j, i],
+        lower: [i, j, k, g, h],
+        upper: [join, e, f, k, j, peak],
+    };
 }
 
 function wall(top, shade, bottom = 0) {
-  return (length, rect) => rect(0, bottom, length, top - bottom, shade, 0);
+    return (length, rect) => rect(0, bottom, length, top - bottom, shade, 0);
 }
 
 function historicWall(length, rect, polygon) {
-  rect(0, 0, length, eaves, plaster, 0);
-  rect(0, 0, length, 0.47, masonry.stone, 0.035);
-  rect(0, 3.85, length, 0.19, limestone, 0.06);
-  rect(0, 8.22, length, 0.12, masonry.stone, 0.05);
-  rect(0, 8.42, length, 0.58, limestone, 0.09);
-  // Frames 100–102 show a banded base and smooth pale upper plaster.
-  rect(0, 4.04, length, 4.18, '#efe9d9', 0.01);
-  for (let y = 0.6; y < 3.85; y += 0.28) rect(0, y, length, 0.022, '#aa9475', 0.02);
-  const bays = Math.round(length / 2.65);
-  for (let k = 0; k < bays; k++) {
-    const x = (k + 0.5) * length / bays;
-    for (const y of [1, 4.7]) {
-      const height = y === 1 ? 2 : 2.65;
-      rect(x - 0.76, y - 0.13, 1.52, height + 0.26, limestone, 0.04);
-      rect(x - 0.61, y, 1.22, height, masonry.glass, 0.065);
-      rect(x - 0.04, y, 0.08, height, masonry.wood, 0.085);
-      rect(x - 0.61, y + height * 0.7, 1.22, 0.08, masonry.wood, 0.085);
-      if (y > 1) polygon([[x - 0.92, 7.53], [x + 0.92, 7.53], [x, 7.92]], limestone, 0.08);
+    rect(0, 0, length, eaves, plaster, 0);
+    rect(0, 0, length, 0.47, masonry.stone, 0.035);
+    rect(0, 3.85, length, 0.19, limestone, 0.06);
+    rect(0, 8.22, length, 0.12, masonry.stone, 0.05);
+    rect(0, 8.42, length, 0.58, limestone, 0.09);
+    // Frames 100–102 show a banded base and smooth pale upper plaster.
+    rect(0, 4.04, length, 4.18, '#efe9d9', 0.01);
+    for (let y = 0.6; y < 3.85; y += 0.28) rect(0, y, length, 0.022, '#aa9475', 0.02);
+    const bays = Math.round(length / 2.65);
+    for (let k = 0; k < bays; k++) {
+        const x = ((k + 0.5) * length) / bays;
+        for (const y of [1, 4.7]) {
+            const height = y === 1 ? 2 : 2.65;
+            rect(x - 0.76, y - 0.13, 1.52, height + 0.26, limestone, 0.04);
+            rect(x - 0.61, y, 1.22, height, masonry.glass, 0.065);
+            rect(x - 0.04, y, 0.08, height, masonry.wood, 0.085);
+            rect(x - 0.61, y + height * 0.7, 1.22, 0.08, masonry.wood, 0.085);
+            if (y > 1)
+                polygon(
+                    [
+                        [x - 0.92, 7.53],
+                        [x + 0.92, 7.53],
+                        [x, 7.92],
+                    ],
+                    limestone,
+                    0.08,
+                );
+        }
     }
-  }
 }
 
 // Frame 046 shows a dark opening below the projecting pale panel courses.
 function cladding(length, rect, shutter = false) {
-  const sill = 9.6;
-  rect(0, 0, length, square, '#d1c6af', shutter ? 0.01 : 0);
-  for (let y = 1; y < sill - 0.5; y++) rect(0, y, length, 0.035, '#b9ae99', 0.02);
-  if (shutter) {
-    rect(length - 12, 0.06, 10.6, 9.04, frames, 0.06);
-    for (let y = 0.14; y < 8.9; y += 0.32) rect(length - 11.8, y, 10.2, 0.29, '#687277', 0.08);
-  }
-  rect(0, sill - 0.48, length, 0.48, frames, 0.05);
-  const pitch = (square - sill) / 12;
-  for (let row = 0; row < 12; row++) {
-    const y = sill + row * pitch;
-    rect(0, y, length, pitch - 0.035, row % 3 ? limestone : '#e8dfcb', 0.1);
-    for (let x = row % 2 ? 1.18 : 2.36; x < length; x += 2.36) {
-      rect(x, y, 0.032, pitch, '#d5ccb9', 0.115);
+    const sill = 9.6;
+    rect(0, 0, length, square, '#d1c6af', shutter ? 0.01 : 0);
+    for (let y = 1; y < sill - 0.5; y++) rect(0, y, length, 0.035, '#b9ae99', 0.02);
+    if (shutter) {
+        rect(length - 12, 0.06, 10.6, 9.04, frames, 0.06);
+        for (let y = 0.14; y < 8.9; y += 0.32) rect(length - 11.8, y, 10.2, 0.29, '#687277', 0.08);
     }
-  }
+    rect(0, sill - 0.48, length, 0.48, frames, 0.05);
+    const pitch = (square - sill) / 12;
+    for (let row = 0; row < 12; row++) {
+        const y = sill + row * pitch;
+        rect(0, y, length, pitch - 0.035, row % 3 ? limestone : '#e8dfcb', 0.1);
+        for (let x = row % 2 ? 1.18 : 2.36; x < length; x += 2.36) {
+            rect(x, y, 0.032, pitch, '#d5ccb9', 0.115);
+        }
+    }
 }
 
 function glazing(bottom, top, shade, depth = 0, trimStart = 0) {
-  return (length, rect) => {
-    rect(0, bottom, length, top - bottom, shade, depth);
-    // Keep the existing mullion grid when clipping a run at the ridge.
-    const span = length + trimStart;
-    const bays = Math.ceil(span / 1.38);
-    for (let k = 0; k < bays; k++) {
-      const x = k * span / bays - trimStart;
-      if (x >= 0) rect(x, bottom, 0.075, top - bottom, frames, depth + 0.04);
-    }
-    for (let y = top - 0.17; y > bottom; y -= 3.6) {
-      rect(0, y, length, 0.12, frames, depth + 0.05);
-    }
-  };
+    return (length, rect) => {
+        rect(0, bottom, length, top - bottom, shade, depth);
+        // Keep the existing mullion grid when clipping a run at the ridge.
+        const span = length + trimStart;
+        const bays = Math.ceil(span / 1.38);
+        for (let k = 0; k < bays; k++) {
+            const x = (k * span) / bays - trimStart;
+            if (x >= 0) rect(x, bottom, 0.075, top - bottom, frames, depth + 0.04);
+        }
+        for (let y = top - 0.17; y > bottom; y -= 3.6) {
+            rect(0, y, length, 0.12, frames, depth + 0.05);
+        }
+    };
 }
 
 // Frames 098–099, looking east along Korzo. The curtain wall reaches
 // the pavement only at the far end, beside the Laguna frontage.
 function korzoFront(length, rect, polygon) {
-  const strip = 5.2;
-  const width = length - strip;
-  const pitch = width / 9;
-  const inset = -0.32;
-  glazing(eaves, korzo, '#8faeb5')(length, rect);
-  glazing(0, eaves, '#8faeb5')(strip, rect);
-  polygon([[strip, 0, 0], [strip, 0, inset], [strip, eaves, inset], [strip, eaves, 0]], frames);
-  rect(strip, 0, width, eaves, frames, inset);
-  for (const [bottom, top] of [[0, 0.4], [3.7, 5], [7.9, eaves]]) {
-    rect(strip, bottom, width, top - bottom, limestone, 0);
-    rect(strip, top - 0.09, width, 0.09, masonry.archStone, 0.05);
-  }
-  for (const [bottom, top] of [[0.4, 3.7], [5, 7.9]]) {
-    let start = strip;
-    for (let bay = 0; bay < 9; bay++) {
-      const left = strip + (bay + 0.19) * pitch;
-      const right = left + 0.62 * pitch;
-      rect(start, bottom, left - start, top - bottom, limestone, 0);
-      rect(left + 0.06, bottom, right - left - 0.12, top - bottom - 0.06, masonry.glass, inset + 0.01);
-      rect(left, bottom + 0.57, right - left, 0.08, frames, inset + 0.02);
-      polygon([[left, bottom, 0], [left, bottom, inset], [left, top, inset], [left, top, 0]], masonry.archStone);
-      polygon([[right, bottom, inset], [right, bottom, 0], [right, top, 0], [right, top, inset]], masonry.archStone);
-      polygon([[left, bottom, 0], [right, bottom, 0], [right, bottom, inset], [left, bottom, inset]], limestone);
-      polygon([[left, top, inset], [right, top, inset], [right, top, 0], [left, top, 0]], masonry.stone);
-      start = right;
+    const strip = 5.2;
+    const width = length - strip;
+    const pitch = width / 9;
+    const inset = -0.32;
+    glazing(eaves, korzo, '#8faeb5')(length, rect);
+    glazing(0, eaves, '#8faeb5')(strip, rect);
+    polygon(
+        [
+            [strip, 0, 0],
+            [strip, 0, inset],
+            [strip, eaves, inset],
+            [strip, eaves, 0],
+        ],
+        frames,
+    );
+    rect(strip, 0, width, eaves, frames, inset);
+    for (const [bottom, top] of [
+        [0, 0.4],
+        [3.7, 5],
+        [7.9, eaves],
+    ]) {
+        rect(strip, bottom, width, top - bottom, limestone, 0);
+        rect(strip, top - 0.09, width, 0.09, masonry.archStone, 0.05);
     }
-    rect(start, bottom, length - start, top - bottom, limestone, 0);
-  }
+    for (const [bottom, top] of [
+        [0.4, 3.7],
+        [5, 7.9],
+    ]) {
+        let start = strip;
+        for (let bay = 0; bay < 9; bay++) {
+            const left = strip + (bay + 0.19) * pitch;
+            const right = left + 0.62 * pitch;
+            rect(start, bottom, left - start, top - bottom, limestone, 0);
+            rect(
+                left + 0.06,
+                bottom,
+                right - left - 0.12,
+                top - bottom - 0.06,
+                masonry.glass,
+                inset + 0.01,
+            );
+            rect(left, bottom + 0.57, right - left, 0.08, frames, inset + 0.02);
+            polygon(
+                [
+                    [left, bottom, 0],
+                    [left, bottom, inset],
+                    [left, top, inset],
+                    [left, top, 0],
+                ],
+                masonry.archStone,
+            );
+            polygon(
+                [
+                    [right, bottom, inset],
+                    [right, bottom, 0],
+                    [right, top, 0],
+                    [right, top, inset],
+                ],
+                masonry.archStone,
+            );
+            polygon(
+                [
+                    [left, bottom, 0],
+                    [right, bottom, 0],
+                    [right, bottom, inset],
+                    [left, bottom, inset],
+                ],
+                limestone,
+            );
+            polygon(
+                [
+                    [left, top, inset],
+                    [right, top, inset],
+                    [right, top, 0],
+                    [left, top, 0],
+                ],
+                masonry.stone,
+            );
+            start = right;
+        }
+        rect(start, bottom, length - start, top - bottom, limestone, 0);
+    }
 }
 
 function entrance(_, rect, polygon) {
-  const span = porticoWidth;
-  const mid = span / 2;
-  rect(0, 0, span, 7.85, '#96764f', -recess);
-  for (let k = 1; k < columns.length; k++) {
-    const x = (columns[k - 1] + columns[k]) / 2;
-    rect(x - 0.97, 0, 1.94, 3.2, masonry.stone, 0.04 - recess);
-    rect(x - 0.83, 0, 1.66, 3, masonry.shadow, 0.08 - recess);
-    rect(x - 0.045, 0, 0.09, 3, masonry.wood, 0.1 - recess);
-    polygon(arch(x, 4, 1.52, 6.55, 0.72), masonry.glass, 0.07 - recess);
-    rect(x - 0.04, 4, 0.08, 3.23, masonry.wood, 0.1 - recess);
-    for (const y of [5.25, 6.5]) rect(x - 0.76, y, 1.52, 0.08, masonry.wood, 0.1 - recess);
-  }
-  rect(0, 7.85, span, 1.15, limestone, 0);
-  rect(0, 8.08, span, 0.09, masonry.stone, 0.04);
-  rect(0, 8.82, span, 0.18, masonry.stone, 0.09);
-  polygon([[0, 9], [span, 9], [mid, ridge]], limestone, 0);
-  polygon([[1.15, 9.16], [span - 1.15, 9.16], [mid, 10.55]], masonry.stone, 0.02);
-  polygon([[0, 7.85, 0], [0, 7.85, -recess], [span, 7.85, -recess],
-    [span, 7.85, 0]], masonry.stone);
-  // The side of the porch is open below the entablature (frame 100).
-  polygon([[span, 7.85, 0], [span, 7.85, -recess], [span, eaves, -recess],
-    [span, eaves, 0]], limestone);
+    const span = porticoWidth;
+    const mid = span / 2;
+    rect(0, 0, span, 7.85, '#96764f', -recess);
+    for (let k = 1; k < columns.length; k++) {
+        const x = (columns[k - 1] + columns[k]) / 2;
+        rect(x - 0.97, 0, 1.94, 3.2, masonry.stone, 0.04 - recess);
+        rect(x - 0.83, 0, 1.66, 3, masonry.shadow, 0.08 - recess);
+        rect(x - 0.045, 0, 0.09, 3, masonry.wood, 0.1 - recess);
+        polygon(arch(x, 4, 1.52, 6.55, 0.72), masonry.glass, 0.07 - recess);
+        rect(x - 0.04, 4, 0.08, 3.23, masonry.wood, 0.1 - recess);
+        for (const y of [5.25, 6.5]) rect(x - 0.76, y, 1.52, 0.08, masonry.wood, 0.1 - recess);
+    }
+    rect(0, 7.85, span, 1.15, limestone, 0);
+    rect(0, 8.08, span, 0.09, masonry.stone, 0.04);
+    rect(0, 8.82, span, 0.18, masonry.stone, 0.09);
+    polygon(
+        [
+            [0, 9],
+            [span, 9],
+            [mid, ridge],
+        ],
+        limestone,
+        0,
+    );
+    polygon(
+        [
+            [1.15, 9.16],
+            [span - 1.15, 9.16],
+            [mid, 10.55],
+        ],
+        masonry.stone,
+        0.02,
+    );
+    polygon(
+        [
+            [0, 7.85, 0],
+            [0, 7.85, -recess],
+            [span, 7.85, -recess],
+            [span, 7.85, 0],
+        ],
+        masonry.stone,
+    );
+    // The side of the porch is open below the entablature (frame 100).
+    polygon(
+        [
+            [span, 7.85, 0],
+            [span, 7.85, -recess],
+            [span, eaves, -recess],
+            [span, eaves, 0],
+        ],
+        limestone,
+    );
 }
 
 // Frames 048 and 101–102. The first upper surround on the long side
 // is blind. The notice case below the fourth bay is also opaque.
 function wingWall(length, rect, bays) {
-  rect(0, 0, length, 3.94, plaster, 0);
-  rect(0, 3.94, length, wingHeight - 3.94, '#efe9d9', 0);
-  rect(0, 0, length, 0.4, masonry.stone, 0.03);
-  for (let y = 0.55; y < 3.9; y += 0.31) rect(0, y, length, 0.023, '#aa9475', 0.02);
-  rect(0, 3.86, length, 0.16, limestone, 0.08);
-  rect(0, wingHeight - 0.23, length, 0.23, limestone, 0.12);
-  for (let k = 0; k < bays; k++) {
-    const x = length * (k + 0.5) / bays;
-    const door = bays === 5 && [1, 2, 4].includes(k);
-    for (const upper of [false, true]) {
-      const bottom = upper ? 4.8 : door ? 0.08 : 1.02;
-      const top = upper ? 6.94 : 2.75;
-      const height = top - bottom;
-      rect(x - 0.67, bottom - 0.06, 1.34, height + 0.12, limestone, 0.04);
-      rect(x - 0.78, top + 0.08, 1.56, 0.14, limestone, 0.1);
-      if (upper && bays === 5 && k === 0) {
-        rect(x - 0.53, bottom, 1.06, height, '#ded8c9', 0.06);
-      } else if (!upper && k === 3) {
-        rect(x - 0.53, bottom, 1.06, height, masonry.wood, 0.06);
-        rect(x - 0.45, bottom + 0.08, 0.9, height - 0.16, plaster, 0.08);
-      } else {
-        rect(x - 0.55, bottom, 1.1, height, masonry.wood, 0.06);
-        rect(x - 0.47, bottom + 0.08, 0.94, height - 0.16, masonry.glass, 0.08);
-        rect(x - 0.035, bottom, 0.07, height, masonry.wood, 0.1);
-        rect(x - 0.5, top - 0.54, 1, 0.075, masonry.wood, 0.1);
-        if (!upper && door) rect(x - 0.5, bottom, 1, 0.52, masonry.wood, 0.11);
-      }
+    rect(0, 0, length, 3.94, plaster, 0);
+    rect(0, 3.94, length, wingHeight - 3.94, '#efe9d9', 0);
+    rect(0, 0, length, 0.4, masonry.stone, 0.03);
+    for (let y = 0.55; y < 3.9; y += 0.31) rect(0, y, length, 0.023, '#aa9475', 0.02);
+    rect(0, 3.86, length, 0.16, limestone, 0.08);
+    rect(0, wingHeight - 0.23, length, 0.23, limestone, 0.12);
+    for (let k = 0; k < bays; k++) {
+        const x = (length * (k + 0.5)) / bays;
+        const door = bays === 5 && [1, 2, 4].includes(k);
+        for (const upper of [false, true]) {
+            const bottom = upper ? 4.8 : door ? 0.08 : 1.02;
+            const top = upper ? 6.94 : 2.75;
+            const height = top - bottom;
+            rect(x - 0.67, bottom - 0.06, 1.34, height + 0.12, limestone, 0.04);
+            rect(x - 0.78, top + 0.08, 1.56, 0.14, limestone, 0.1);
+            if (upper && bays === 5 && k === 0) {
+                rect(x - 0.53, bottom, 1.06, height, '#ded8c9', 0.06);
+            } else if (!upper && k === 3) {
+                rect(x - 0.53, bottom, 1.06, height, masonry.wood, 0.06);
+                rect(x - 0.45, bottom + 0.08, 0.9, height - 0.16, plaster, 0.08);
+            } else {
+                rect(x - 0.55, bottom, 1.1, height, masonry.wood, 0.06);
+                rect(x - 0.47, bottom + 0.08, 0.94, height - 0.16, masonry.glass, 0.08);
+                rect(x - 0.035, bottom, 0.07, height, masonry.wood, 0.1);
+                rect(x - 0.5, top - 0.54, 1, 0.075, masonry.wood, 0.1);
+                if (!upper && door) rect(x - 0.5, bottom, 1, 0.52, masonry.wood, 0.11);
+            }
+        }
     }
-  }
 }
 
 function cap(ring, height) {
-  const shape = new Shape(ring.map(([x, z]) => new Vector2(x, -z)));
-  const geometry = new ShapeGeometry(shape);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, height, 0);
-  return geometry;
+    const shape = new Shape(ring.map(([x, z]) => new Vector2(x, -z)));
+    const geometry = new ShapeGeometry(shape);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, height, 0);
+    return geometry;
 }
 
 // Extend the stage frontage back to the short front bay. The mapped
 // B–C–D notch lies behind this straight wall in frame 102.
 function porticoBasis([a, b, , d, join]) {
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const dx = (b[0] - a[0]) / length, dz = (b[1] - a[1]) / length;
-  const inset = (u, depth) => [a[0] + u * dx + depth * dz, a[1] + u * dz - depth * dx];
-  const inward = ([x, z]) => (x - a[0]) * dz - (z - a[1]) * dx;
-  const t = (setback - inward(d)) / (inward(join) - inward(d));
-  const corner = d.map((v, k) => v + t * (join[k] - v));
-  return { length, dx, dz, inset, corner };
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const dx = (b[0] - a[0]) / length,
+        dz = (b[1] - a[1]) / length;
+    const inset = (u, depth) => [a[0] + u * dx + depth * dz, a[1] + u * dz - depth * dx];
+    const inward = ([x, z]) => (x - a[0]) * dz - (z - a[1]) * dx;
+    const t = (setback - inward(d)) / (inward(join) - inward(d));
+    const corner = d.map((v, k) => v + t * (join[k] - v));
+    return { length, dx, dz, inset, corner };
 }
 
 // Override the walk mask at the porch and the filled B–C–D notch.
 // Return null elsewhere to defer to the imported mask.
 export function theatreAccess(data) {
-  const building = data.buildings.find(b => b.osm_id === 77810121);
-  const zones = building && theatreZones(building);
-  if (!zones) return null;
-  const [a, , , d, join] = zones.historic;
-  const { length, dx, dz } = porticoBasis(zones.historic);
-  const margin = data.player_radius_m + 0.12;
-  const sideLength = Math.hypot(join[0] - d[0], join[1] - d[1]);
-  return (x, z) => {
-    const u = (x - a[0]) * dx + (z - a[1]) * dz;
-    const v = (x - a[0]) * dz - (z - a[1]) * dx;
-    if (u < -margin || v < -margin || v > setback + sideLength) return null;
-    const outside = ((z - d[1]) * (join[0] - d[0]) - (x - d[0]) * (join[1] - d[1])) / sideLength;
-    if (v >= setback - margin && outside <= margin) return false;
-    if (u > length + margin || v >= setback - margin) return null;
-    if (v > recess - margin && u < porticoWidth + margin) return false;
-    return columns.every(center => Math.hypot(center - u, v - 0.61) > 0.57 + data.player_radius_m);
-  };
+    const building = data.buildings.find((b) => b.osm_id === 77810121);
+    const zones = building && theatreZones(building);
+    if (!zones) return null;
+    const [a, , , d, join] = zones.historic;
+    const { length, dx, dz } = porticoBasis(zones.historic);
+    const margin = data.player_radius_m + 0.12;
+    const sideLength = Math.hypot(join[0] - d[0], join[1] - d[1]);
+    return (x, z) => {
+        const u = (x - a[0]) * dx + (z - a[1]) * dz;
+        const v = (x - a[0]) * dz - (z - a[1]) * dx;
+        if (u < -margin || v < -margin || v > setback + sideLength) return null;
+        const outside =
+            ((z - d[1]) * (join[0] - d[0]) - (x - d[0]) * (join[1] - d[1])) / sideLength;
+        if (v >= setback - margin && outside <= margin) return false;
+        if (u > length + margin || v >= setback - margin) return null;
+        if (v > recess - margin && u < porticoWidth + margin) return false;
+        return columns.every(
+            (center) => Math.hypot(center - u, v - 0.61) > 0.57 + data.player_radius_m,
+        );
+    };
 }
 
 export function createTheatre(building) {
-  if (building.osm_id === 673392490) return theatreKorzo(building);
-  const zones = theatreZones(building);
-  if (!zones) return null;
-  const [a, b, , , join, peak, j, i] = zones.historic;
-  const [, e, f, k] = zones.upper;
-  const [, , , g, h] = zones.lower;
-  const { dx, dz, inset, corner } = porticoBasis(zones.historic);
-  const parts = [
-    [cap(zones.upper, square), masonry.stone],
-    [cap(zones.lower, eaves), roof],
-  ];
-  for (const u of columns) {
-    const [x, z] = inset(u, 0.61);
-    const column = (bottom, top, r1, r2) => taperedRod([x, bottom, z], [x, top, z], r1, r2, 12);
-    // Two rounded mouldings above the pedestal, visible in frame 100.
-    parts.push([column(0, 0.22, 0.57, 0.57), masonry.stone],
-      [column(0.22, 0.31, 0.51, 0.55), limestone],
-      [column(0.31, 0.4, 0.55, 0.46), limestone],
-      [column(0.4, 0.51, 0.46, 0.43), masonry.stone],
-      [column(0.51, 0.58, 0.43, 0.5), limestone],
-      [column(0.58, 0.66, 0.5, 0.4), limestone],
-      [column(0.66, 7.42, 0.4, 0.32), limestone],
-      [column(7.42, 7.85, 0.34, 0.55), limestone]);
-  }
-
-  // Clip the pediment slopes to the glazed wall.
-  const local = ([x, z]) => [(x - a[0]) * dx + (z - a[1]) * dz, (z - a[1]) * dx - (x - a[0]) * dz];
-  const [start, near] = local(peak), [end, far] = local(join);
-  const depth = u => near + (far - near) * (u - start) / (end - start);
-  // Keep the column line inside the survey outline. The wing steps back
-  // behind the doors before meeting the square frontage.
-  const porch = inset(porticoWidth, recess);
-  const inner = inset(porticoWidth, setback);
-  const hip = inset(porticoWidth, setback + local(corner)[0] - porticoWidth);
-  const roofJoin = inset(porticoWidth, -depth(porticoWidth));
-  const wingRoof = (_, rect, polygon) => {
-    const low = ([x, z]) => [x, wingHeight, z];
-    const high = ([x, z]) => [x, eaves, z];
-    polygon([low(inner), low(corner), high(hip)], roof);
-    polygon([high(hip), low(corner), low(join), high(roofJoin)], roof);
-  };
-  const pitchedRoof = (_, rect, polygon) => {
-    const mid = porticoWidth / 2;
-    for (const [left, right, low, high] of [[0, mid, eaves, ridge], [mid, porticoWidth, ridge, eaves]]) {
-      polygon([[left, low, 0], [right, high, 0], [right, high, depth(right)],
-        [left, low, left === 0 ? local(j)[1] : depth(left)]], roof);
+    if (building.osm_id === 673392490) return theatreKorzo(building);
+    const zones = theatreZones(building);
+    if (!zones) return null;
+    const [a, b, , , join, peak, j, i] = zones.historic;
+    const [, e, f, k] = zones.upper;
+    const [, , , g, h] = zones.lower;
+    const { dx, dz, inset, corner } = porticoBasis(zones.historic);
+    const parts = [
+        [cap(zones.upper, square), masonry.stone],
+        [cap(zones.lower, eaves), roof],
+    ];
+    for (const u of columns) {
+        const [x, z] = inset(u, 0.61);
+        const column = (bottom, top, r1, r2) => taperedRod([x, bottom, z], [x, top, z], r1, r2, 12);
+        // Two rounded mouldings above the pedestal, visible in frame 100.
+        parts.push(
+            [column(0, 0.22, 0.57, 0.57), masonry.stone],
+            [column(0.22, 0.31, 0.51, 0.55), limestone],
+            [column(0.31, 0.4, 0.55, 0.46), limestone],
+            [column(0.4, 0.51, 0.46, 0.43), masonry.stone],
+            [column(0.51, 0.58, 0.43, 0.5), limestone],
+            [column(0.58, 0.66, 0.5, 0.4), limestone],
+            [column(0.66, 7.42, 0.4, 0.32), limestone],
+            [column(7.42, 7.85, 0.34, 0.55), limestone],
+        );
     }
-  };
-  const walls = reliefGeometry([
-    [a, b, pitchedRoof],
-    [a, b, entrance],
-    [porch, inner, (length, rect) => wingWall(length, rect, 0)],
-    [inner, corner, (length, rect) => wingWall(length, rect, 1)],
-    [corner, join, (length, rect) => wingWall(length, rect, 5)],
-    [porch, roofJoin, wall(eaves, limestone, wingHeight)],
-    [[0, 0], [1, 0], wingRoof],
-    [roofJoin, join, (length, rect, polygon) => {
-      polygon([[0, eaves], [length, wingHeight], [length, eaves]], limestone, 0);
-    }],
-    [join, e, (length, rect) => cladding(length, rect)],
-    [e, f, wall(square, limestone, korzo)], [f, k, wall(square, limestone, korzo)],
-    [g, h, historicWall], [h, i, historicWall],
-    [i, inset(0, recess), historicWall], [inset(0, recess), a, wall(eaves, limestone, 7.85)],
-    [k, peak, glazing(eaves, square, '#52727e')],
-    [peak, join, glazing(eaves, square, '#52727e', 0, Math.hypot(peak[0] - g[0], peak[1] - g[1]))],
-  ]);
-  const mesh = new Mesh(mergeGeometries([detailGeometry(parts), walls]), detailMaterial);
-  mesh.name = 'National Theatre';
-  mesh.forecourt = cap([a, b, inset(local(b)[0], setback), corner, inner, porch, inset(0, recess)], 0);
-  return mesh;
+
+    // Clip the pediment slopes to the glazed wall.
+    const local = ([x, z]) => [
+        (x - a[0]) * dx + (z - a[1]) * dz,
+        (z - a[1]) * dx - (x - a[0]) * dz,
+    ];
+    const [start, near] = local(peak),
+        [end, far] = local(join);
+    const depth = (u) => near + ((far - near) * (u - start)) / (end - start);
+    // Keep the column line inside the survey outline. The wing steps back
+    // behind the doors before meeting the square frontage.
+    const porch = inset(porticoWidth, recess);
+    const inner = inset(porticoWidth, setback);
+    const hip = inset(porticoWidth, setback + local(corner)[0] - porticoWidth);
+    const roofJoin = inset(porticoWidth, -depth(porticoWidth));
+    const wingRoof = (_, rect, polygon) => {
+        const low = ([x, z]) => [x, wingHeight, z];
+        const high = ([x, z]) => [x, eaves, z];
+        polygon([low(inner), low(corner), high(hip)], roof);
+        polygon([high(hip), low(corner), low(join), high(roofJoin)], roof);
+    };
+    const pitchedRoof = (_, rect, polygon) => {
+        const mid = porticoWidth / 2;
+        for (const [left, right, low, high] of [
+            [0, mid, eaves, ridge],
+            [mid, porticoWidth, ridge, eaves],
+        ]) {
+            polygon(
+                [
+                    [left, low, 0],
+                    [right, high, 0],
+                    [right, high, depth(right)],
+                    [left, low, left === 0 ? local(j)[1] : depth(left)],
+                ],
+                roof,
+            );
+        }
+    };
+    const walls = reliefGeometry([
+        [a, b, pitchedRoof],
+        [a, b, entrance],
+        [porch, inner, (length, rect) => wingWall(length, rect, 0)],
+        [inner, corner, (length, rect) => wingWall(length, rect, 1)],
+        [corner, join, (length, rect) => wingWall(length, rect, 5)],
+        [porch, roofJoin, wall(eaves, limestone, wingHeight)],
+        [[0, 0], [1, 0], wingRoof],
+        [
+            roofJoin,
+            join,
+            (length, rect, polygon) => {
+                polygon(
+                    [
+                        [0, eaves],
+                        [length, wingHeight],
+                        [length, eaves],
+                    ],
+                    limestone,
+                    0,
+                );
+            },
+        ],
+        [join, e, (length, rect) => cladding(length, rect)],
+        [e, f, wall(square, limestone, korzo)],
+        [f, k, wall(square, limestone, korzo)],
+        [g, h, historicWall],
+        [h, i, historicWall],
+        [i, inset(0, recess), historicWall],
+        [inset(0, recess), a, wall(eaves, limestone, 7.85)],
+        [k, peak, glazing(eaves, square, '#52727e')],
+        [
+            peak,
+            join,
+            glazing(eaves, square, '#52727e', 0, Math.hypot(peak[0] - g[0], peak[1] - g[1])),
+        ],
+    ]);
+    const mesh = new Mesh(mergeGeometries([detailGeometry(parts), walls]), detailMaterial);
+    mesh.name = 'National Theatre';
+    mesh.forecourt = cap(
+        [a, b, inset(local(b)[0], setback), corner, inner, porch, inset(0, recess)],
+        0,
+    );
+    return mesh;
 }
 
 // The Korzo glass wing occupies ref 50. G–F is shared with the stage.
 function theatreKorzo(building) {
-  if (building.osm_type !== 'way' || building.osm_id !== 673392490 ||
-      building.osm_version !== 6 || building.height_m.origin !== 'estimated' ||
-      building.height_m.rule !== '9 m fallback' || building.height_m.value !== 9 ||
-      building.geometry.type !== 'Polygon' || building.geometry.coordinates.length !== 1) return null;
-  const [ring] = building.geometry.coordinates;
-  const outline = [snapshot[5], snapshot[4], [159.77, -63.95], [171.94, -69.22],
-    [171.04, -72.6], snapshot[5]];
-  if (ring.length !== outline.length ||
-      outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)) return null;
-  const [g, f, , lane, end] = ring;
-  const geometry = reliefGeometry([
-    [end, g, korzoFront],
-    [g, korzoReturn(g, f), glazing(eaves, korzo, '#8faeb5')],
-    // The annex extrusion already closes the two shared segments from F to the lane.
-    [lane, end, glazing(0, korzo, '#8faeb5', 0.03)],
-  ]);
-  const mesh = new Mesh(mergeGeometries([detailGeometry([[cap(ring, korzo), roof]]), geometry]), detailMaterial);
-  mesh.name = 'National Theatre · Korzo';
-  return mesh;
+    if (
+        building.osm_type !== 'way' ||
+        building.osm_id !== 673392490 ||
+        building.osm_version !== 6 ||
+        building.height_m.origin !== 'estimated' ||
+        building.height_m.rule !== '9 m fallback' ||
+        building.height_m.value !== 9 ||
+        building.geometry.type !== 'Polygon' ||
+        building.geometry.coordinates.length !== 1
+    )
+        return null;
+    const [ring] = building.geometry.coordinates;
+    const outline = [
+        snapshot[5],
+        snapshot[4],
+        [159.77, -63.95],
+        [171.94, -69.22],
+        [171.04, -72.6],
+        snapshot[5],
+    ];
+    if (
+        ring.length !== outline.length ||
+        outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
+    )
+        return null;
+    const [g, f, , lane, end] = ring;
+    const geometry = reliefGeometry([
+        [end, g, korzoFront],
+        [g, korzoReturn(g, f), glazing(eaves, korzo, '#8faeb5')],
+        // The annex extrusion already closes the two shared segments from F to the lane.
+        [lane, end, glazing(0, korzo, '#8faeb5', 0.03)],
+    ]);
+    const mesh = new Mesh(
+        mergeGeometries([detailGeometry([[cap(ring, korzo), roof]]), geometry]),
+        detailMaterial,
+    );
+    mesh.name = 'National Theatre · Korzo';
+    return mesh;
 }
 
 // Frames 046, 056 and 057. The stage frontage continues across the OSM seam.
 // Only the street strip rises to the high roof. Its depth is inferred.
 export function theatreAnnex(building) {
-  if (building.osm_type !== 'way' || building.osm_id !== 673392489 ||
-      building.osm_version !== 4 || building.height_m.rule !== '9 m fallback' ||
-      building.height_m.value !== 9 || building.geometry.type !== 'Polygon' ||
-      building.geometry.coordinates.length !== 1) return null;
-  const [ring] = building.geometry.coordinates;
-  const outline = [snapshot[3], [140.8,-3.05], [151.39,-12.77], [153.97,-11.69],
-    [189.23,-32.37], [171.94,-69.22], [159.77,-63.95], snapshot[4], snapshot[3]];
-  if (ring.length !== outline.length ||
-      outline.some(([x,z], i) => ring[i][0] !== x || ring[i][1] !== z)) return null;
-  const [a,b,c,d,e] = ring;
-  const back = a.map((v,i) => v + (snapshot[4][i] - v) * 0.54);
-  const geometry = reliefGeometry([
-    [a,b,(length, rect) => cladding(length, rect, true)],
-    [b,c,(length, rect) => {
-      for (let y = 1; y < 9; y++) rect(0, y, length, 0.04, '#b9ae99', 0.03);
-      glazing(9.6, square, '#496170', 0.09)(length, rect);
-      rect(0, 9.1, length, 0.5, frames, 0.13);
-      rect(length - 1.8, 0.05, 1.6, 3.2, frames, 0.06);
-    }],
-    [c,back,wall(square, limestone, korzo)],
-    [[0,0],[1,0],(_, rect, poly) => poly([a,b,c,back].map(([x,z]) => [x,square,z]), limestone)],
-    [d,e,(length, rect) => {
-      rect(11, 0.05, 8, 4.5, frames, 0.06);
-      for (const start of [3, 9, 20, 26]) {
-        for (const y of [6, 10, 14]) {
-          for (const x of [start, start + 2]) {
-            rect(x, y, 1.48, 2, '#bdb29d', 0.04);
-            rect(x + 0.21, y, 1.27, 1.87, frames, 0.07);
-          }
-        }
-      }
-    }],
-  ]);
-  return { geometry, wallHeight: korzo, palette: [roof, limestone] };
+    if (
+        building.osm_type !== 'way' ||
+        building.osm_id !== 673392489 ||
+        building.osm_version !== 4 ||
+        building.height_m.rule !== '9 m fallback' ||
+        building.height_m.value !== 9 ||
+        building.geometry.type !== 'Polygon' ||
+        building.geometry.coordinates.length !== 1
+    )
+        return null;
+    const [ring] = building.geometry.coordinates;
+    const outline = [
+        snapshot[3],
+        [140.8, -3.05],
+        [151.39, -12.77],
+        [153.97, -11.69],
+        [189.23, -32.37],
+        [171.94, -69.22],
+        [159.77, -63.95],
+        snapshot[4],
+        snapshot[3],
+    ];
+    if (
+        ring.length !== outline.length ||
+        outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
+    )
+        return null;
+    const [a, b, c, d, e] = ring;
+    const back = a.map((v, i) => v + (snapshot[4][i] - v) * 0.54);
+    const geometry = reliefGeometry([
+        [a, b, (length, rect) => cladding(length, rect, true)],
+        [
+            b,
+            c,
+            (length, rect) => {
+                for (let y = 1; y < 9; y++) rect(0, y, length, 0.04, '#b9ae99', 0.03);
+                glazing(9.6, square, '#496170', 0.09)(length, rect);
+                rect(0, 9.1, length, 0.5, frames, 0.13);
+                rect(length - 1.8, 0.05, 1.6, 3.2, frames, 0.06);
+            },
+        ],
+        [c, back, wall(square, limestone, korzo)],
+        [
+            [0, 0],
+            [1, 0],
+            (_, rect, poly) =>
+                poly(
+                    [a, b, c, back].map(([x, z]) => [x, square, z]),
+                    limestone,
+                ),
+        ],
+        [
+            d,
+            e,
+            (length, rect) => {
+                rect(11, 0.05, 8, 4.5, frames, 0.06);
+                for (const start of [3, 9, 20, 26]) {
+                    for (const y of [6, 10, 14]) {
+                        for (const x of [start, start + 2]) {
+                            rect(x, y, 1.48, 2, '#bdb29d', 0.04);
+                            rect(x + 0.21, y, 1.27, 1.87, frames, 0.07);
+                        }
+                    }
+                }
+            },
+        ],
+    ]);
+    return { geometry, wallHeight: korzo, palette: [roof, limestone] };
 }

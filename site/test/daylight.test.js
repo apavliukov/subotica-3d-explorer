@@ -2,96 +2,122 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferGeometry, Color, DataUtils, Float32BufferAttribute, Scene, Vector3 } from 'three';
 import { addDaylight } from '../src/daylight.js';
-import { applyFinishes, createSurfaceMaterials, facadeMaterial, masonry } from '../src/materials.js';
+import {
+    applyFinishes,
+    createSurfaceMaterials,
+    facadeMaterial,
+    masonry,
+} from '../src/materials.js';
 
 test('the sun covers the study square and tower with one cached shadow pass', () => {
-  const scene = new Scene();
-  addDaylight(scene);
-  scene.updateMatrixWorld();
-  const sun = scene.children.find(light => light.isDirectionalLight);
-  assert.ok(sun.castShadow && sun.shadow.needsUpdate && !sun.shadow.autoUpdate);
-  sun.shadow.updateMatrices(sun);
-  for (const x of [-150, 150]) {
-    for (const z of [-150, 150]) {
-      assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(x, 0, z)));
+    const scene = new Scene();
+    addDaylight(scene);
+    scene.updateMatrixWorld();
+    const sun = scene.children.find((light) => light.isDirectionalLight);
+    assert.ok(sun.castShadow && sun.shadow.needsUpdate && !sun.shadow.autoUpdate);
+    sun.shadow.updateMatrices(sun);
+    for (const x of [-150, 150]) {
+        for (const z of [-150, 150]) {
+            assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(x, 0, z)));
+        }
     }
-  }
-  assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
-  assert.equal(scene.background, scene.environment);
-  assert.ok(scene.environment.image.data.some(value => DataUtils.fromHalfFloat(value) > 1));
+    assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
+    assert.equal(scene.background, scene.environment);
+    assert.ok(scene.environment.image.data.some((value) => DataUtils.fromHalfFloat(value) > 1));
 });
 
 test('batched finishes distinguish glass, metal and tile without changing roof UVs', () => {
-  const geometry = new BufferGeometry();
-  const colors = ['#ffffff', masonry.glass, masonry.copper, masonry.archStone, masonry.civicWall];
-  geometry.setAttribute('color', new Float32BufferAttribute(colors.flatMap(c => new Color(c).toArray()), 3));
-  geometry.userData.surfaceVertices = 1;
-  const uv = new Float32BufferAttribute(new Float32Array(colors.length * 2), 2);
-  geometry.setAttribute('uv', uv);
-  geometry.setAttribute('position', new Float32BufferAttribute(colors.flatMap(() => [1.28, 0.64, 0]), 3));
-  geometry.setAttribute('normal', new Float32BufferAttribute(colors.flatMap(() => [0, 0, 1]), 3));
-  applyFinishes(geometry);
-  const grain = geometry.getAttribute('uv' + facadeMaterial.normalMap.channel);
-  assert.deepEqual([...grain.array], [0, 0, 0, 0, 0, 0, 1, 0.5, 2, 1]);
-  assert.equal(geometry.getAttribute('uv'), uv);
-  const map = facadeMaterial.roughnessMap;
-  const coords = geometry.getAttribute('uv' + map.channel);
-  const [tile, glass, copper, stone, plaster] = colors.map((_, i) => {
-    const offset = Math.floor(coords.getX(i) * map.image.width) * 4;
-    return { roughness: map.image.data[offset + 1], metalness: map.image.data[offset + 2] };
-  });
-  assert.ok(glass.roughness < tile.roughness && tile.roughness < stone.roughness);
-  assert.ok(stone.roughness < plaster.roughness);
-  assert.ok(copper.metalness > glass.metalness);
+    const geometry = new BufferGeometry();
+    const colors = ['#ffffff', masonry.glass, masonry.copper, masonry.archStone, masonry.civicWall];
+    geometry.setAttribute(
+        'color',
+        new Float32BufferAttribute(
+            colors.flatMap((c) => new Color(c).toArray()),
+            3,
+        ),
+    );
+    geometry.userData.surfaceVertices = 1;
+    const uv = new Float32BufferAttribute(new Float32Array(colors.length * 2), 2);
+    geometry.setAttribute('uv', uv);
+    geometry.setAttribute(
+        'position',
+        new Float32BufferAttribute(
+            colors.flatMap(() => [1.28, 0.64, 0]),
+            3,
+        ),
+    );
+    geometry.setAttribute(
+        'normal',
+        new Float32BufferAttribute(
+            colors.flatMap(() => [0, 0, 1]),
+            3,
+        ),
+    );
+    applyFinishes(geometry);
+    const grain = geometry.getAttribute('uv' + facadeMaterial.normalMap.channel);
+    assert.deepEqual([...grain.array], [0, 0, 0, 0, 0, 0, 1, 0.5, 2, 1]);
+    assert.equal(geometry.getAttribute('uv'), uv);
+    const map = facadeMaterial.roughnessMap;
+    const coords = geometry.getAttribute('uv' + map.channel);
+    const [tile, glass, copper, stone, plaster] = colors.map((_, i) => {
+        const offset = Math.floor(coords.getX(i) * map.image.width) * 4;
+        return { roughness: map.image.data[offset + 1], metalness: map.image.data[offset + 2] };
+    });
+    assert.ok(glass.roughness < tile.roughness && tile.roughness < stone.roughness);
+    assert.ok(stone.roughness < plaster.roughness);
+    assert.ok(copper.metalness > glass.metalness);
 });
 
 test('stone paving shares aligned finishes and wraps its staggered joints', () => {
-  const surface = createSurfaceMaterials();
-  const stone = kind => surface({ kind, material: 'stone' });
-  assert.equal(stone('path'), stone('plaza'));
-  for (const [kind, width, length] of [['plaza', 0.4, 0.3], ['road', 0.2, 0.16]]) {
-    const { map, bumpMap, roughnessMap } = stone(kind);
-    assert.equal(bumpMap, roughnessMap);
-    assert.deepEqual(map.repeat.toArray(), [1 / (8 * width), 1 / (8 * length)]);
-    assert.deepEqual(map.repeat, bumpMap.repeat);
-    assert.equal(map.rotation, bumpMap.rotation);
-    const { data, width: size } = bumpMap.image;
-    const height = (x, y) => data[4 * (y * size + x)];
-    const half = size / 16;
-    for (const x of [0, size - 1]) {
-      assert.ok(height(x, half) < 100 && height(x, 3 * half) > 200);
+    const surface = createSurfaceMaterials();
+    const stone = (kind) => surface({ kind, material: 'stone' });
+    assert.equal(stone('path'), stone('plaza'));
+    for (const [kind, width, length] of [
+        ['plaza', 0.4, 0.3],
+        ['road', 0.2, 0.16],
+    ]) {
+        const { map, bumpMap, roughnessMap } = stone(kind);
+        assert.equal(bumpMap, roughnessMap);
+        assert.deepEqual(map.repeat.toArray(), [1 / (8 * width), 1 / (8 * length)]);
+        assert.deepEqual(map.repeat, bumpMap.repeat);
+        assert.equal(map.rotation, bumpMap.rotation);
+        const { data, width: size } = bumpMap.image;
+        const height = (x, y) => data[4 * (y * size + x)];
+        const half = size / 16;
+        for (const x of [0, size - 1]) {
+            assert.ok(height(x, half) < 100 && height(x, 3 * half) > 200);
+        }
+        for (const y of [0, size - 1]) assert.ok(height(half, y) < 100);
+        assert.ok(data[1] > data[4 * (half * size + half) + 1]);
+        assert.ok(map.image.data.every((channel) => channel >= 110));
     }
-    for (const y of [0, size - 1]) assert.ok(height(half, y) < 100);
-    assert.ok(data[1] > data[4 * (half * size + half) + 1]);
-    assert.ok(map.image.data.every(channel => channel >= 110));
-  }
 });
 
 test('evening changes reuse the lights and refresh the shadow only when needed', () => {
-  const scene = new Scene();
-  const setTime = addDaylight(scene);
-  const sun = scene.children.find(light => light.isDirectionalLight);
-  const noon = scene.environment;
-  setTime('golden');
-  assert.notEqual(scene.environment, noon);
-  assert.ok(sun.position.y > 0 && sun.position.y < 100);
-  scene.updateMatrixWorld();
-  sun.shadow.updateMatrices(sun);
-  for (const x of [-150, 150]) {
-    for (const z of [-150, 150]) {
-      assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(x, 0, z)));
+    const scene = new Scene();
+    const setTime = addDaylight(scene);
+    const sun = scene.children.find((light) => light.isDirectionalLight);
+    const noon = scene.environment;
+    setTime('golden');
+    assert.notEqual(scene.environment, noon);
+    assert.ok(sun.position.y > 0 && sun.position.y < 100);
+    scene.updateMatrixWorld();
+    sun.shadow.updateMatrices(sun);
+    for (const x of [-150, 150]) {
+        for (const z of [-150, 150]) {
+            assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(x, 0, z)));
+        }
     }
-  }
-  assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
-  const sky = scene.environment;
-  sun.shadow.needsUpdate = false;
-  setTime('golden');
-  assert.equal(scene.environment, sky);
-  assert.equal(sun.shadow.needsUpdate, false);
-  setTime('dusk');
-  assert.equal(sun.intensity, 0);
-  assert.equal(sun.castShadow, false);
-  setTime('noon');
-  assert.ok(sun.castShadow && sun.shadow.needsUpdate);
-  assert.equal(scene.children.length, 2);
+    assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
+    const sky = scene.environment;
+    sun.shadow.needsUpdate = false;
+    setTime('golden');
+    assert.equal(scene.environment, sky);
+    assert.equal(sun.shadow.needsUpdate, false);
+    setTime('dusk');
+    assert.equal(sun.intensity, 0);
+    assert.equal(sun.castShadow, false);
+    setTime('noon');
+    assert.ok(sun.castShadow && sun.shadow.needsUpdate);
+    assert.equal(scene.children.length, 2);
 });

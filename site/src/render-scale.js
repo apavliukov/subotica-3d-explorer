@@ -18,35 +18,38 @@ const DOWN = 0.85;
 const UP = 1.08;
 
 export function createRenderScale({ min = MIN_SCALE } = {}) {
-  let scale = 1;
-  let total = 0;
-  let count = 0;
-  return {
-    get scale() {
-      return scale;
-    },
-    // Records the interval between two consecutive drawn frames, in seconds.
-    // Returns true when the scale changed.
-    frame(interval) {
-      if (interval <= 0 || interval > STALL) return false;
-      total += interval;
-      count++;
-      if (total < WINDOW) return false;
-      const mean = total / count;
-      total = 0;
-      count = 0;
-      const next = mean > SLOW ? Math.max(min, scale * DOWN)
-        : mean < FAST ? Math.min(1, scale * UP)
-          : scale;
-      // Ignore steps too small to change the buffer by a few pixels.
-      if (Math.abs(next - scale) < 0.01) return false;
-      scale = next;
-      return true;
-    },
-    // A new run of frames starts its own window.
-    restart() {
-      total = 0;
-      count = 0;
-    },
-  };
+    let scale = 1;
+    let total = 0;
+    let count = 0;
+    return {
+        get scale() {
+            return scale;
+        },
+        // Records the interval between two consecutive drawn frames, in seconds.
+        // Returns true when the scale changed.
+        frame(interval) {
+            if (interval <= 0 || interval > STALL) return false;
+            total += interval;
+            count++;
+            if (total < WINDOW) return false;
+            const mean = total / count;
+            total = 0;
+            count = 0;
+            const next =
+                mean > SLOW
+                    ? Math.max(min, scale * DOWN)
+                    : mean < FAST
+                      ? Math.min(1, scale * UP)
+                      : scale;
+            // Ignore steps too small to change the buffer by a few pixels.
+            if (Math.abs(next - scale) < 0.01) return false;
+            scale = next;
+            return true;
+        },
+        // A new run of frames starts its own window.
+        restart() {
+            total = 0;
+            count = 0;
+        },
+    };
 }

@@ -1,9 +1,25 @@
 import { addDaylight } from './daylight.js';
 import { installMonitor } from './monitor.js';
 import './style.css';
-import { ACESFilmicToneMapping, Euler, Frustum, Matrix4, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import {
+    ACESFilmicToneMapping,
+    Euler,
+    Frustum,
+    Matrix4,
+    OrthographicCamera,
+    PCFShadowMap,
+    PerspectiveCamera,
+    Vector3,
+    WebGLRenderer,
+} from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
+import {
+    createCollisionCheck,
+    createWorld,
+    EYE_HEIGHT,
+    movePlayer,
+    studyOutline,
+} from './world.js';
 import { createMinimap } from './minimap.js';
 import { createFurnitureCollisionCheck } from './street-furniture.js';
 import { nextTime, readSettings, resolvePresets, settingsSearch } from './presets.js';
@@ -17,9 +33,10 @@ import { createRenderScale } from './render-scale.js';
 import { createTouchControls, lookAngles } from './touch-controls.js';
 import { drawEverything } from './warm-up.js';
 
-const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
-  ? installMonitor(window, import.meta.url)
-  : () => {};
+const report =
+    import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
+        ? installMonitor(window, import.meta.url)
+        : () => {};
 let startupStage = 'scene';
 
 const worldElement = document.querySelector('#world');
@@ -65,567 +82,613 @@ let presets = resolvePresets(readSettings(location.search));
 document.documentElement.classList.toggle('cinema', presets.cinema);
 
 function showStatus(message = '') {
-  status.textContent = message;
-  status.hidden = !message;
+    status.textContent = message;
+    status.hidden = !message;
 }
 
 async function initialize() {
-  const response = await fetch(new URL(`${import.meta.env.BASE_URL}scene.json`, document.baseURI));
-  if (!response.ok) throw new Error(`Scene data could not be loaded (HTTP ${response.status}).`);
-  const data = await response.json();
-  if (data.schema_version !== 3 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
-    throw new Error('The scene data version or coordinate system is unsupported. Rebuild the walk.');
-  }
-
-  startupStage = 'initialize';
-  const [west, north, east, south] = data.bounds;
-  const [spawnX, spawnZ] = data.spawn;
-  const drawMap = createMinimap(map, data);
-  const walking = new PerspectiveCamera(72, 1, 0.15, 620);
-  const overhead = new OrthographicCamera(-1, 1, 1, -1, 0.1, 520);
-  const centerX = (west + east) / 2;
-  const centerZ = (north + south) / 2;
-  overhead.position.set(centerX, 165, centerZ);
-  overhead.up.set(0, 0, -1);
-  overhead.lookAt(centerX, 0, centerZ);
-  const heading = new Vector3();
-
-  const spawnTarget = [0, 30, -23];
-
-  function resetWalk() {
-    walking.position.set(spawnX, EYE_HEIGHT, spawnZ);
-    walking.lookAt(...spawnTarget);
-    walking.getWorldDirection(heading);
-  }
-
-  resetWalk();
-  drawMap(walking.position, heading);
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!context) {
-    report('webgl-unavailable');
-    welcome.hidden = true;
-    showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
-    return;
-  }
-
-  canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  // The optional OutputPass reads the same settings as direct rendering.
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
-  // Count every pass of a frame, postprocessing included; render() resets.
-  renderer.info.autoReset = false;
-  worldElement.append(canvas);
-  const perf = createPerfOverlay(worldElement.parentElement);
-  perf.setEnabled(presets.perf);
-  const scene = createWorld(data);
-  const setTime = addDaylight(scene, presets.time, renderer);
-  let composer = null;
-  let composerEffects = 'none';
-  let composerBuild = 0;
-  // The next frame draws the whole scene to upload and compile everything.
-  let warmUp = true;
-
-  function disposeComposer(target) {
-    if (!target) return;
-    for (const pass of target.passes) pass.dispose();
-    target.dispose();
-  }
-
-  // Rebuilds the effect chain when GTAO or bloom change. A later call wins
-  // over one still loading its passes.
-  async function applyEffects() {
-    const { gtao, lens } = presets;
-    const effects = `${gtao}:${lens}`;
-    if (effects === composerEffects) return;
-    composerEffects = effects;
-    const build = ++composerBuild;
-    let next = null;
-    if ((gtao || lens) && renderer.extensions.has('EXT_color_buffer_float')) {
-      try {
-        const { createWalkComposer } = await import('./postprocessing.js');
-        next = await createWalkComposer(renderer, scene, walking, { gtao, lens });
-      } catch (error) {
-        console.warn('Postprocessing unavailable, using direct rendering.', error);
-      }
+    const response = await fetch(
+        new URL(`${import.meta.env.BASE_URL}scene.json`, document.baseURI),
+    );
+    if (!response.ok) throw new Error(`Scene data could not be loaded (HTTP ${response.status}).`);
+    const data = await response.json();
+    if (data.schema_version !== 3 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
+        throw new Error(
+            'The scene data version or coordinate system is unsupported. Rebuild the walk.',
+        );
     }
-    if (build !== composerBuild) {
-      disposeComposer(next);
-      return;
+
+    startupStage = 'initialize';
+    const [west, north, east, south] = data.bounds;
+    const [spawnX, spawnZ] = data.spawn;
+    const drawMap = createMinimap(map, data);
+    const walking = new PerspectiveCamera(72, 1, 0.15, 620);
+    const overhead = new OrthographicCamera(-1, 1, 1, -1, 0.1, 520);
+    const centerX = (west + east) / 2;
+    const centerZ = (north + south) / 2;
+    overhead.position.set(centerX, 165, centerZ);
+    overhead.up.set(0, 0, -1);
+    overhead.lookAt(centerX, 0, centerZ);
+    const heading = new Vector3();
+
+    const spawnTarget = [0, 30, -23];
+
+    function resetWalk() {
+        walking.position.set(spawnX, EYE_HEIGHT, spawnZ);
+        walking.lookAt(...spawnTarget);
+        walking.getWorldDirection(heading);
     }
-    disposeComposer(composer);
-    composer = next;
-    if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
-    // Materials compile again for the effect chain's targets.
-    warmUp = true;
-    requestFrame();
-  }
-  const boundary = studyOutline(data.bounds);
-  scene.add(boundary);
-  const outsideWalkable = createCollisionCheck(data);
-  const hitsFurniture = createFurnitureCollisionCheck(data);
-  const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
-  if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
-  const lock = new PointerLockControls(walking, canvas);
-  // A touch walk is active from Start walking until the pause button.
-  let touchWalking = false;
-  const isPlaying = () => lock.isLocked || touchWalking;
-  const look = new Euler(0, 0, 0, 'YXZ');
-  const touchControls = createTouchControls(canvas, viewport, {
-    onLook(dx, dy, width) {
-      look.setFromQuaternion(walking.quaternion);
-      const angles = lookAngles(look.y, look.x, dx, dy, width);
-      look.set(angles.pitch, angles.yaw, 0);
-      walking.quaternion.setFromEuler(look);
-      requestFrame();
-    },
-    onChange() {
-      if (touchControls.stick.x || touchControls.stick.y) touchHelp.hidden = true;
-      requestFrame();
-    },
-  });
 
-  function setTouchWalking(value) {
-    touchWalking = value;
-    touchControls.setEnabled(value);
-    updateControls();
-    requestFrame();
-  }
-  const keys = new Set();
-  const stride = new Vector3();
-  const right = new Vector3();
-  let fast = false;
-  // Caps Lock is held: other keys would still see its old state on X11.
-  let capsDown = false;
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-
-  function setFast(value) {
-    fast = value;
-    pace.textContent = fast ? `${FAST}×` : '1×';
-    speed.textContent = fast ? `Speed ${FAST}×` : 'Speed 1×';
-  }
-
-  // Animated features register here; P6.1+ read presets.time and presets.mute,
-  // which the settings panel can change at any time.
-  const clock = createAnimationClock();
-  // Browsers allow audio only after a gesture, so the context is built on
-  // the first click or key press with sound on. It plays only while the
-  // player walks or the intro flies; the welcome card and a pause are silent.
-  const sound = createSoundscape({ muted: presets.mute, active: false });
-  for (const type of ['pointerdown', 'keydown']) {
-    window.addEventListener(type, () => sound.resume(), { capture: true });
-  }
-  // Water moves only while the player walks or the intro flies, and a
-  // fountain is near and in view. The welcome card, a pause and the overhead
-  // view keep a still frame, so the walk renders on demand everywhere else.
-  const water = { update: elapsed => { waterTime.value = elapsed; } };
-  const view = new Frustum();
-  const viewMatrix = new Matrix4();
-  let stopWater = null;
-
-  function watchWater() {
-    walking.updateMatrixWorld();
-    view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse));
-    const playing = isPlaying() || Boolean(flight);
-    const shown = currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
-    if (shown && !stopWater) stopWater = clock.add(water);
-    else if (!shown && stopWater) {
-      stopWater();
-      stopWater = null;
-    }
-  }
-  let currentView = 'walk';
-  let flight = null;
-  let previous = null;
-  let frame = null;
-  let contextLost = false;
-  await applyEffects();
-
-  function requestFrame() {
-    if (!contextLost && frame === null) frame = requestAnimationFrame(render);
-  }
-
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = worldElement;
-    const aspect = width / Math.max(height, 1);
-    renderer.setSize(width, height, false);
-    composer?.setSize(width, height);
-    walking.aspect = aspect;
-    walking.updateProjectionMatrix();
-    const halfHeight = Math.max((south - north) / 2 + 7, ((east - west) / 2 + 7) / aspect);
-    overhead.left = -halfHeight * aspect;
-    overhead.right = halfHeight * aspect;
-    overhead.top = halfHeight;
-    overhead.bottom = -halfHeight;
-    overhead.updateProjectionMatrix();
-    requestFrame();
-  }
-
-  let walked = false;
-  let mapWanted = true;
-
-  // The welcome card waits in the centre until the walk starts and returns
-  // on pause with a Continue button. The key list stays until H hides it.
-  function updateControls() {
-    if (contextLost) return;
-    const isWalk = currentView === 'walk';
-    const active = isWalk && isPlaying();
-    if (active) walked = true;
-    sound.setActive(active || Boolean(flight));
-    welcome.hidden = !isWalk || active || Boolean(flight);
-    start.textContent = walked ? 'Continue walking' : 'Start walking';
-    walkHelp.hidden = !isWalk;
-    touchButtons.hidden = !isWalk;
-    overheadHelp.hidden = isWalk;
-    // The overhead view is a map already: the minimap leaves and returns
-    // with the street view, as the visitor last left it.
-    minimap.hidden = !isWalk || !mapWanted;
-    mapToggle.disabled = !isWalk;
-    mapToggle.setAttribute('aria-pressed', String(mapWanted));
-    reticle.hidden = !active;
-    pause.hidden = !touchWalking || !isWalk;
-    if (!touchWalking) touchHelp.hidden = true;
-    walkView.setAttribute('aria-pressed', String(isWalk));
-    overheadView.setAttribute('aria-pressed', String(!isWalk));
-    viewToggle.setAttribute('aria-pressed', String(!isWalk));
-  }
-
-  function setView(view) {
-    flight?.skip();
-    currentView = view;
-    if (view === 'overhead' && lock.isLocked) lock.unlock();
-    if (view === 'overhead' && touchWalking) setTouchWalking(false);
-    keys.clear();
-    showStatus();
-    updateControls();
-    requestFrame();
-  }
-
-  function applySettings(settings) {
-    const previousRatio = presets.maxPixelRatio;
-    const previousTime = presets.time;
-    presets = resolvePresets(settings);
-    setTime(presets.time);
-    // Sun shadows and the sky change the material programs.
-    if (presets.time !== previousTime) warmUp = true;
-    requestFrame();
-    history.replaceState(history.state, '', `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`);
-    document.documentElement.classList.toggle('cinema', presets.cinema);
-    if (presets.maxPixelRatio !== previousRatio) {
-      useRatio(fullRatio());
-      resize();
-    }
-    applyEffects();
-    perf.setEnabled(presets.perf);
-    sound.setMuted(presets.mute);
-    if (!presets.mute) sound.resume();
-  }
-
-  // Full screen shows only the 3D view and its overlays, without effects.
-  // Cinema (?cinema=1) stays a separate link-only preset.
-  function toggleFullscreen() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    // A touch screen fills it with the whole page, so the view switch
-    // above the canvas stays reachable.
-    else (touch ? document.documentElement : viewport).requestFullscreen?.().catch(() => {});
-  }
-
-  async function beginWalk() {
-    if (flight) {
-      flight.skip();
-      return;
-    }
-    if (currentView !== 'walk' || isPlaying()) return;
-    panel.close();
-    showStatus();
-    if (touch) {
-      if (!walked) touchHelp.hidden = false;
-      setTouchWalking(true);
-      return;
-    }
-    try {
-      await canvas.requestPointerLock();
-    } catch {
-      showStatus('Mouse capture is unavailable. Click Start walking to try again.');
-    }
-  }
-
-  const panel = createSettingsPanel(settingsToggle, settingsPanel, readSettings(location.search), applySettings);
-
-  // The round tools stay folded under the menu button until it opens them.
-  // A press outside the tools and the settings panel folds them again.
-  function setMenuOpen(open) {
-    toolMenu.hidden = !open;
-    menuToggle.setAttribute('aria-expanded', String(open));
-    if (!open) panel.close();
-  }
-  menuToggle.addEventListener('click', () => setMenuOpen(toolMenu.hidden));
-  document.addEventListener('pointerdown', event => {
-    if (!toolMenu.hidden && !tools.contains(event.target) && !settingsPanel.contains(event.target)) {
-      setMenuOpen(false);
-    }
-  });
-  tools.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || toolMenu.hidden) return;
-    setMenuOpen(false);
-    menuToggle.focus();
-  });
-  speed.addEventListener('click', () => setFast(!fast));
-  pause.addEventListener('click', () => setTouchWalking(false));
-  start.addEventListener('click', beginWalk);
-  canvas.addEventListener('click', beginWalk);
-  function resetView() {
     resetWalk();
-    requestFrame();
-  }
-
-  function toggleLegend() {
-    const shown = legend.hidden;
-    legend.hidden = !shown;
-    legendToggle.setAttribute('aria-pressed', String(shown));
-  }
-
-  function toggleMap() {
-    if (currentView !== 'walk') return;
-    mapWanted = !mapWanted;
-    updateControls();
-  }
-
-  // Keys that work both on the welcome card and while walking.
-  const toggleKeys = {
-    KeyR: resetView,
-    KeyM: toggleMap,
-    KeyT: () => panel.set('time', nextTime(presets.time)),
-    KeyV: () => panel.set('mute', !presets.mute),
-    KeyH: toggleLegend,
-    KeyF: toggleFullscreen,
-    KeyP: () => panel.set('perf', !presets.perf),
-  };
-
-  reset.addEventListener('click', resetView);
-  mapToggle.addEventListener('click', toggleMap);
-  fullscreenToggle.hidden = !document.fullscreenEnabled;
-  fullscreenToggle.addEventListener('click', toggleFullscreen);
-  document.addEventListener('fullscreenchange', () => {
-    fullscreenToggle.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
-  });
-  legendToggle.addEventListener('click', toggleLegend);
-  walkView.addEventListener('click', () => setView('walk'));
-  overheadView.addEventListener('click', () => setView('overhead'));
-  viewToggle.addEventListener('click', () => setView(currentView === 'walk' ? 'overhead' : 'walk'));
-  lock.addEventListener('change', requestFrame);
-
-  // PointerLockControls dispatches its events around the native state change.
-  document.addEventListener('pointerlockchange', () => {
-    keys.clear();
-    updateControls();
-    if (currentView === 'walk' && !lock.isLocked) start.focus();
-  });
-  document.addEventListener('pointerlockerror', () => {
-    showStatus('Mouse capture is unavailable. Click Start walking to try again.');
-  });
-  window.addEventListener('keydown', event => {
-    if (flight) {
-      if (!event.repeat) flight.skip();
-      return;
-    }
-    const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const toggle = toggleKeys[event.code];
-    if (toggle && plain && !event.repeat && !event.target.closest?.('input, textarea, select')) {
-      if (event.code !== 'KeyR' || currentView === 'walk') toggle();
-      return;
-    }
-    if (currentView !== 'walk' || !lock.isLocked) return;
-    // The folded menu hides the hotkey badges on the round tools. Tab opens it
-    // during a pointer-locked walk; elsewhere Tab keeps moving the focus.
-    if (event.code === 'Tab' && plain && !event.shiftKey) {
-      event.preventDefault();
-      if (!event.repeat) setMenuOpen(toolMenu.hidden);
-      return;
-    }
-    if (event.code === 'CapsLock') {
-      // X11 reports the lock state from before each event, so neither event
-      // of the press that switches Caps Lock off sees it off. Count presses
-      // instead. macOS sends one event per switch with the right state.
-      if (mac) setFast(event.getModifierState('CapsLock'));
-      else if (!event.repeat) {
-        capsDown = true;
-        setFast(!fast);
-      }
-      return;
-    }
-    // Other keys read the lock state itself, so the speed matches the
-    // keyboard light even when Caps Lock was switched before the walk
-    // started. Repeats are skipped: they carry the state of the first press.
-    if (event.getModifierState && !event.repeat && !capsDown) setFast(event.getModifierState('CapsLock'));
-    if (!walkKeys.has(event.code)) return;
-    event.preventDefault();
-    keys.add(event.code);
-    requestFrame();
-  });
-  window.addEventListener('keyup', event => {
-    keys.delete(event.code);
-    if (event.code !== 'CapsLock') return;
-    capsDown = false;
-    if (mac && lock.isLocked) setFast(event.getModifierState('CapsLock'));
-  });
-  window.addEventListener('blur', () => {
-    keys.clear();
-    capsDown = false;
-  });
-  document.addEventListener('visibilitychange', () => {
-    keys.clear();
-    previous = null;
-    sound.setHidden(document.hidden);
-    if (!document.hidden) requestFrame();
-  });
-
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    cancelAnimationFrame(frame);
-    if (lock.isLocked) lock.unlock();
-    touchControls.setEnabled(false);
-    pause.hidden = true;
-    welcome.hidden = true;
-    controls.hidden = true;
-    showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
-    for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle]) button.disabled = true;
-  });
-
-  // The opening flight plays from Play intro on the welcome card, or on load
-  // with ?intro=1 for presentations. The welcome card returns on landing.
-  function startFlight() {
-    if (flight || contextLost) return;
-    if (currentView !== 'walk') setView('walk');
-    panel.close();
-    const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
-    let removeFeature = null;
-    const horizon = createHorizon(scene.fog);
-    scene.add(horizon);
-    flight = createCameraFlight(walking, path, {
-      onChime: () => sound.chime(),
-      onEnd() {
-        removeFeature?.();
-        scene.remove(horizon);
-        horizon.traverse(part => {
-          part.geometry?.dispose();
-          part.material?.dispose();
-        });
-        flight = null;
-        document.documentElement.classList.remove('flying');
-        flightOverlay.classList.add('landing');
-        setTimeout(() => { if (!flight) flightOverlay.hidden = true; }, 1000);
-        updateControls();
-        if (!presets.cinema) start.focus();
-        requestFrame();
-      },
-    });
-    document.documentElement.classList.add('flying');
-    flightOverlay.classList.remove('landing');
-    // Re-showing the overlay after a style flush restarts the title card.
-    flightOverlay.hidden = true;
-    void flightOverlay.offsetWidth;
-    flightOverlay.hidden = false;
-    removeFeature = clock.add(flight);
-    updateControls();
-    requestFrame();
-  }
-
-  intro.addEventListener('click', startFlight);
-  if (new URLSearchParams(location.search).get('intro') === '1') startFlight();
-  new ResizeObserver(resize).observe(worldElement);
-  resize();
-  showStatus();
-  updateControls();
-  for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle]) button.disabled = false;
-
-  // Adaptive resolution while frames follow each other; a frame drawn this
-  // long after the last one counts as a new run.
-  const RUN_GAP = 250;
-  // A still view gets one sharp frame this long after the last busy one.
-  const SETTLE = 300;
-  const scaler = createRenderScale();
-  let lastDrawn = null;
-  let settle = null;
-
-  function fullRatio() {
-    return Math.min(window.devicePixelRatio, presets.maxPixelRatio);
-  }
-
-  function useRatio(ratio) {
-    if (ratio === renderer.getPixelRatio()) return;
-    renderer.setPixelRatio(ratio);
-    composer?.setPixelRatio(ratio);
-  }
-
-  function render(time) {
-    frame = null;
-    const { stick } = touchControls;
-    const moving = currentView === 'walk' && isPlaying() && (keys.size > 0 || stick.x !== 0 || stick.y !== 0);
-    watchWater();
-    // Continuous frames only while something animates on a visible tab.
-    const animating = clock.active && !document.hidden;
-    const continuous = previous !== null;
-    const seconds = previous === null ? 0 : (time - previous) / 1000;
-    const delta = Math.min(seconds, 0.05);
-    previous = moving || animating ? time : null;
-    if (animating) clock.advance(seconds);
-    walking.getWorldDirection(heading);
-    let step = 0;
-    if (moving) {
-      // Keys walk at a full step; the touch stick sets a pace up to one.
-      const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y;
-      const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x;
-      step = Math.min(Math.hypot(forward, sideways), 1);
-      stride.set(heading.x, 0, heading.z).normalize();
-      right.set(-stride.z, 0, stride.x);
-      stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
-      const distance = 4 * (fast ? FAST : 1) * step * delta;
-      movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
-    }
-    sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
     drawMap(walking.position, heading);
-    const isOverhead = currentView === 'overhead';
-    boundary.visible = isOverhead;
-    const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
-    scene.fog.near = fog.near;
-    scene.fog.far = fog.far;
-    // Mouse look and walking draw at the adaptive scale; the settle frame
-    // after them draws at full resolution.
-    const recent = lastDrawn !== null && time - lastDrawn < RUN_GAP;
-    if (recent) scaler.frame((time - lastDrawn) / 1000);
-    else scaler.restart();
-    const busy = moving || animating || recent;
-    useRatio(busy ? fullRatio() * scaler.scale : fullRatio());
-    lastDrawn = time;
-    clearTimeout(settle);
-    if (busy) settle = setTimeout(requestFrame, SETTLE);
-    renderer.info.reset();
-    const draw = () => {
-      if (composer && !isOverhead) composer.render();
-      else renderer.render(scene, isOverhead ? overhead : walking);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    if (!context) {
+        report('webgl-unavailable');
+        welcome.hidden = true;
+        showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
+        return;
+    }
+
+    canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
+    const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+    // The optional OutputPass reads the same settings as direct rendering.
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
+    // Count every pass of a frame, postprocessing included; render() resets.
+    renderer.info.autoReset = false;
+    worldElement.append(canvas);
+    const perf = createPerfOverlay(worldElement.parentElement);
+    perf.setEnabled(presets.perf);
+    const scene = createWorld(data);
+    const setTime = addDaylight(scene, presets.time, renderer);
+    let composer = null;
+    let composerEffects = 'none';
+    let composerBuild = 0;
+    // The next frame draws the whole scene to upload and compile everything.
+    let warmUp = true;
+
+    function disposeComposer(target) {
+        if (!target) return;
+        for (const pass of target.passes) pass.dispose();
+        target.dispose();
+    }
+
+    // Rebuilds the effect chain when GTAO or bloom change. A later call wins
+    // over one still loading its passes.
+    async function applyEffects() {
+        const { gtao, lens } = presets;
+        const effects = `${gtao}:${lens}`;
+        if (effects === composerEffects) return;
+        composerEffects = effects;
+        const build = ++composerBuild;
+        let next = null;
+        if ((gtao || lens) && renderer.extensions.has('EXT_color_buffer_float')) {
+            try {
+                const { createWalkComposer } = await import('./postprocessing.js');
+                next = await createWalkComposer(renderer, scene, walking, { gtao, lens });
+            } catch (error) {
+                console.warn('Postprocessing unavailable, using direct rendering.', error);
+            }
+        }
+        if (build !== composerBuild) {
+            disposeComposer(next);
+            return;
+        }
+        disposeComposer(composer);
+        composer = next;
+        if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
+        // Materials compile again for the effect chain's targets.
+        warmUp = true;
+        requestFrame();
+    }
+    const boundary = studyOutline(data.bounds);
+    scene.add(boundary);
+    const outsideWalkable = createCollisionCheck(data);
+    const hitsFurniture = createFurnitureCollisionCheck(data);
+    const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
+    if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
+    const lock = new PointerLockControls(walking, canvas);
+    // A touch walk is active from Start walking until the pause button.
+    let touchWalking = false;
+    const isPlaying = () => lock.isLocked || touchWalking;
+    const look = new Euler(0, 0, 0, 'YXZ');
+    const touchControls = createTouchControls(canvas, viewport, {
+        onLook(dx, dy, width) {
+            look.setFromQuaternion(walking.quaternion);
+            const angles = lookAngles(look.y, look.x, dx, dy, width);
+            look.set(angles.pitch, angles.yaw, 0);
+            walking.quaternion.setFromEuler(look);
+            requestFrame();
+        },
+        onChange() {
+            if (touchControls.stick.x || touchControls.stick.y) touchHelp.hidden = true;
+            requestFrame();
+        },
+    });
+
+    function setTouchWalking(value) {
+        touchWalking = value;
+        touchControls.setEnabled(value);
+        updateControls();
+        requestFrame();
+    }
+    const keys = new Set();
+    const stride = new Vector3();
+    const right = new Vector3();
+    let fast = false;
+    // Caps Lock is held: other keys would still see its old state on X11.
+    let capsDown = false;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+    function setFast(value) {
+        fast = value;
+        pace.textContent = fast ? `${FAST}×` : '1×';
+        speed.textContent = fast ? `Speed ${FAST}×` : 'Speed 1×';
+    }
+
+    // Animated features register here; P6.1+ read presets.time and presets.mute,
+    // which the settings panel can change at any time.
+    const clock = createAnimationClock();
+    // Browsers allow audio only after a gesture, so the context is built on
+    // the first click or key press with sound on. It plays only while the
+    // player walks or the intro flies; the welcome card and a pause are silent.
+    const sound = createSoundscape({ muted: presets.mute, active: false });
+    for (const type of ['pointerdown', 'keydown']) {
+        window.addEventListener(type, () => sound.resume(), { capture: true });
+    }
+    // Water moves only while the player walks or the intro flies, and a
+    // fountain is near and in view. The welcome card, a pause and the overhead
+    // view keep a still frame, so the walk renders on demand everywhere else.
+    const water = {
+        update: (elapsed) => {
+            waterTime.value = elapsed;
+        },
     };
-    if (warmUp && !isOverhead) {
-      warmUp = false;
-      drawEverything(scene, draw);
-    } else {
-      draw();
+    const view = new Frustum();
+    const viewMatrix = new Matrix4();
+    let stopWater = null;
+
+    function watchWater() {
+        walking.updateMatrixWorld();
+        view.setFromProjectionMatrix(
+            viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse),
+        );
+        const playing = isPlaying() || Boolean(flight);
+        const shown =
+            currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
+        if (shown && !stopWater) stopWater = clock.add(water);
+        else if (!shown && stopWater) {
+            stopWater();
+            stopWater = null;
+        }
     }
-    if (perf.enabled) {
-      const reason = [moving && 'walking', stopWater && 'water', flight && 'flight'].filter(Boolean).join(', ');
-      const { calls, triangles } = renderer.info.render;
-      perf.frame(time / 1000, continuous, { calls, triangles, reason, scale: renderer.getPixelRatio() / fullRatio() });
+    let currentView = 'walk';
+    let flight = null;
+    let previous = null;
+    let frame = null;
+    let contextLost = false;
+    await applyEffects();
+
+    function requestFrame() {
+        if (!contextLost && frame === null) frame = requestAnimationFrame(render);
     }
-    if (moving || animating) requestFrame();
-  }
+
+    function resize() {
+        const { clientWidth: width, clientHeight: height } = worldElement;
+        const aspect = width / Math.max(height, 1);
+        renderer.setSize(width, height, false);
+        composer?.setSize(width, height);
+        walking.aspect = aspect;
+        walking.updateProjectionMatrix();
+        const halfHeight = Math.max((south - north) / 2 + 7, ((east - west) / 2 + 7) / aspect);
+        overhead.left = -halfHeight * aspect;
+        overhead.right = halfHeight * aspect;
+        overhead.top = halfHeight;
+        overhead.bottom = -halfHeight;
+        overhead.updateProjectionMatrix();
+        requestFrame();
+    }
+
+    let walked = false;
+    let mapWanted = true;
+
+    // The welcome card waits in the centre until the walk starts and returns
+    // on pause with a Continue button. The key list stays until H hides it.
+    function updateControls() {
+        if (contextLost) return;
+        const isWalk = currentView === 'walk';
+        const active = isWalk && isPlaying();
+        if (active) walked = true;
+        sound.setActive(active || Boolean(flight));
+        welcome.hidden = !isWalk || active || Boolean(flight);
+        start.textContent = walked ? 'Continue walking' : 'Start walking';
+        walkHelp.hidden = !isWalk;
+        touchButtons.hidden = !isWalk;
+        overheadHelp.hidden = isWalk;
+        // The overhead view is a map already: the minimap leaves and returns
+        // with the street view, as the visitor last left it.
+        minimap.hidden = !isWalk || !mapWanted;
+        mapToggle.disabled = !isWalk;
+        mapToggle.setAttribute('aria-pressed', String(mapWanted));
+        reticle.hidden = !active;
+        pause.hidden = !touchWalking || !isWalk;
+        if (!touchWalking) touchHelp.hidden = true;
+        walkView.setAttribute('aria-pressed', String(isWalk));
+        overheadView.setAttribute('aria-pressed', String(!isWalk));
+        viewToggle.setAttribute('aria-pressed', String(!isWalk));
+    }
+
+    function setView(view) {
+        flight?.skip();
+        currentView = view;
+        if (view === 'overhead' && lock.isLocked) lock.unlock();
+        if (view === 'overhead' && touchWalking) setTouchWalking(false);
+        keys.clear();
+        showStatus();
+        updateControls();
+        requestFrame();
+    }
+
+    function applySettings(settings) {
+        const previousRatio = presets.maxPixelRatio;
+        const previousTime = presets.time;
+        presets = resolvePresets(settings);
+        setTime(presets.time);
+        // Sun shadows and the sky change the material programs.
+        if (presets.time !== previousTime) warmUp = true;
+        requestFrame();
+        history.replaceState(
+            history.state,
+            '',
+            `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`,
+        );
+        document.documentElement.classList.toggle('cinema', presets.cinema);
+        if (presets.maxPixelRatio !== previousRatio) {
+            useRatio(fullRatio());
+            resize();
+        }
+        applyEffects();
+        perf.setEnabled(presets.perf);
+        sound.setMuted(presets.mute);
+        if (!presets.mute) sound.resume();
+    }
+
+    // Full screen shows only the 3D view and its overlays, without effects.
+    // Cinema (?cinema=1) stays a separate link-only preset.
+    function toggleFullscreen() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        // A touch screen fills it with the whole page, so the view switch
+        // above the canvas stays reachable.
+        else (touch ? document.documentElement : viewport).requestFullscreen?.().catch(() => {});
+    }
+
+    async function beginWalk() {
+        if (flight) {
+            flight.skip();
+            return;
+        }
+        if (currentView !== 'walk' || isPlaying()) return;
+        panel.close();
+        showStatus();
+        if (touch) {
+            if (!walked) touchHelp.hidden = false;
+            setTouchWalking(true);
+            return;
+        }
+        try {
+            await canvas.requestPointerLock();
+        } catch {
+            showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+        }
+    }
+
+    const panel = createSettingsPanel(
+        settingsToggle,
+        settingsPanel,
+        readSettings(location.search),
+        applySettings,
+    );
+
+    // The round tools stay folded under the menu button until it opens them.
+    // A press outside the tools and the settings panel folds them again.
+    function setMenuOpen(open) {
+        toolMenu.hidden = !open;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        if (!open) panel.close();
+    }
+    menuToggle.addEventListener('click', () => setMenuOpen(toolMenu.hidden));
+    document.addEventListener('pointerdown', (event) => {
+        if (
+            !toolMenu.hidden &&
+            !tools.contains(event.target) &&
+            !settingsPanel.contains(event.target)
+        ) {
+            setMenuOpen(false);
+        }
+    });
+    tools.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || toolMenu.hidden) return;
+        setMenuOpen(false);
+        menuToggle.focus();
+    });
+    speed.addEventListener('click', () => setFast(!fast));
+    pause.addEventListener('click', () => setTouchWalking(false));
+    start.addEventListener('click', beginWalk);
+    canvas.addEventListener('click', beginWalk);
+    function resetView() {
+        resetWalk();
+        requestFrame();
+    }
+
+    function toggleLegend() {
+        const shown = legend.hidden;
+        legend.hidden = !shown;
+        legendToggle.setAttribute('aria-pressed', String(shown));
+    }
+
+    function toggleMap() {
+        if (currentView !== 'walk') return;
+        mapWanted = !mapWanted;
+        updateControls();
+    }
+
+    // Keys that work both on the welcome card and while walking.
+    const toggleKeys = {
+        KeyR: resetView,
+        KeyM: toggleMap,
+        KeyT: () => panel.set('time', nextTime(presets.time)),
+        KeyV: () => panel.set('mute', !presets.mute),
+        KeyH: toggleLegend,
+        KeyF: toggleFullscreen,
+        KeyP: () => panel.set('perf', !presets.perf),
+    };
+
+    reset.addEventListener('click', resetView);
+    mapToggle.addEventListener('click', toggleMap);
+    fullscreenToggle.hidden = !document.fullscreenEnabled;
+    fullscreenToggle.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+        fullscreenToggle.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+    });
+    legendToggle.addEventListener('click', toggleLegend);
+    walkView.addEventListener('click', () => setView('walk'));
+    overheadView.addEventListener('click', () => setView('overhead'));
+    viewToggle.addEventListener('click', () =>
+        setView(currentView === 'walk' ? 'overhead' : 'walk'),
+    );
+    lock.addEventListener('change', requestFrame);
+
+    // PointerLockControls dispatches its events around the native state change.
+    document.addEventListener('pointerlockchange', () => {
+        keys.clear();
+        updateControls();
+        if (currentView === 'walk' && !lock.isLocked) start.focus();
+    });
+    document.addEventListener('pointerlockerror', () => {
+        showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+    });
+    window.addEventListener('keydown', (event) => {
+        if (flight) {
+            if (!event.repeat) flight.skip();
+            return;
+        }
+        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+        const toggle = toggleKeys[event.code];
+        if (
+            toggle &&
+            plain &&
+            !event.repeat &&
+            !event.target.closest?.('input, textarea, select')
+        ) {
+            if (event.code !== 'KeyR' || currentView === 'walk') toggle();
+            return;
+        }
+        if (currentView !== 'walk' || !lock.isLocked) return;
+        // The folded menu hides the hotkey badges on the round tools. Tab opens it
+        // during a pointer-locked walk; elsewhere Tab keeps moving the focus.
+        if (event.code === 'Tab' && plain && !event.shiftKey) {
+            event.preventDefault();
+            if (!event.repeat) setMenuOpen(toolMenu.hidden);
+            return;
+        }
+        if (event.code === 'CapsLock') {
+            // X11 reports the lock state from before each event, so neither event
+            // of the press that switches Caps Lock off sees it off. Count presses
+            // instead. macOS sends one event per switch with the right state.
+            if (mac) setFast(event.getModifierState('CapsLock'));
+            else if (!event.repeat) {
+                capsDown = true;
+                setFast(!fast);
+            }
+            return;
+        }
+        // Other keys read the lock state itself, so the speed matches the
+        // keyboard light even when Caps Lock was switched before the walk
+        // started. Repeats are skipped: they carry the state of the first press.
+        if (event.getModifierState && !event.repeat && !capsDown)
+            setFast(event.getModifierState('CapsLock'));
+        if (!walkKeys.has(event.code)) return;
+        event.preventDefault();
+        keys.add(event.code);
+        requestFrame();
+    });
+    window.addEventListener('keyup', (event) => {
+        keys.delete(event.code);
+        if (event.code !== 'CapsLock') return;
+        capsDown = false;
+        if (mac && lock.isLocked) setFast(event.getModifierState('CapsLock'));
+    });
+    window.addEventListener('blur', () => {
+        keys.clear();
+        capsDown = false;
+    });
+    document.addEventListener('visibilitychange', () => {
+        keys.clear();
+        previous = null;
+        sound.setHidden(document.hidden);
+        if (!document.hidden) requestFrame();
+    });
+
+    canvas.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        contextLost = true;
+        cancelAnimationFrame(frame);
+        if (lock.isLocked) lock.unlock();
+        touchControls.setEnabled(false);
+        pause.hidden = true;
+        welcome.hidden = true;
+        controls.hidden = true;
+        showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
+        for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle])
+            button.disabled = true;
+    });
+
+    // The opening flight plays from Play intro on the welcome card, or on load
+    // with ?intro=1 for presentations. The welcome card returns on landing.
+    function startFlight() {
+        if (flight || contextLost) return;
+        if (currentView !== 'walk') setView('walk');
+        panel.close();
+        const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
+        let removeFeature = null;
+        const horizon = createHorizon(scene.fog);
+        scene.add(horizon);
+        flight = createCameraFlight(walking, path, {
+            onChime: () => sound.chime(),
+            onEnd() {
+                removeFeature?.();
+                scene.remove(horizon);
+                horizon.traverse((part) => {
+                    part.geometry?.dispose();
+                    part.material?.dispose();
+                });
+                flight = null;
+                document.documentElement.classList.remove('flying');
+                flightOverlay.classList.add('landing');
+                setTimeout(() => {
+                    if (!flight) flightOverlay.hidden = true;
+                }, 1000);
+                updateControls();
+                if (!presets.cinema) start.focus();
+                requestFrame();
+            },
+        });
+        document.documentElement.classList.add('flying');
+        flightOverlay.classList.remove('landing');
+        // Re-showing the overlay after a style flush restarts the title card.
+        flightOverlay.hidden = true;
+        void flightOverlay.offsetWidth;
+        flightOverlay.hidden = false;
+        removeFeature = clock.add(flight);
+        updateControls();
+        requestFrame();
+    }
+
+    intro.addEventListener('click', startFlight);
+    if (new URLSearchParams(location.search).get('intro') === '1') startFlight();
+    new ResizeObserver(resize).observe(worldElement);
+    resize();
+    showStatus();
+    updateControls();
+    for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle])
+        button.disabled = false;
+
+    // Adaptive resolution while frames follow each other; a frame drawn this
+    // long after the last one counts as a new run.
+    const RUN_GAP = 250;
+    // A still view gets one sharp frame this long after the last busy one.
+    const SETTLE = 300;
+    const scaler = createRenderScale();
+    let lastDrawn = null;
+    let settle = null;
+
+    function fullRatio() {
+        return Math.min(window.devicePixelRatio, presets.maxPixelRatio);
+    }
+
+    function useRatio(ratio) {
+        if (ratio === renderer.getPixelRatio()) return;
+        renderer.setPixelRatio(ratio);
+        composer?.setPixelRatio(ratio);
+    }
+
+    function render(time) {
+        frame = null;
+        const { stick } = touchControls;
+        const moving =
+            currentView === 'walk' &&
+            isPlaying() &&
+            (keys.size > 0 || stick.x !== 0 || stick.y !== 0);
+        watchWater();
+        // Continuous frames only while something animates on a visible tab.
+        const animating = clock.active && !document.hidden;
+        const continuous = previous !== null;
+        const seconds = previous === null ? 0 : (time - previous) / 1000;
+        const delta = Math.min(seconds, 0.05);
+        previous = moving || animating ? time : null;
+        if (animating) clock.advance(seconds);
+        walking.getWorldDirection(heading);
+        let step = 0;
+        if (moving) {
+            // Keys walk at a full step; the touch stick sets a pace up to one.
+            const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y;
+            const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x;
+            step = Math.min(Math.hypot(forward, sideways), 1);
+            stride.set(heading.x, 0, heading.z).normalize();
+            right.set(-stride.z, 0, stride.x);
+            stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
+            const distance = 4 * (fast ? FAST : 1) * step * delta;
+            movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
+        }
+        sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
+        drawMap(walking.position, heading);
+        const isOverhead = currentView === 'overhead';
+        boundary.visible = isOverhead;
+        const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
+        scene.fog.near = fog.near;
+        scene.fog.far = fog.far;
+        // Mouse look and walking draw at the adaptive scale; the settle frame
+        // after them draws at full resolution.
+        const recent = lastDrawn !== null && time - lastDrawn < RUN_GAP;
+        if (recent) scaler.frame((time - lastDrawn) / 1000);
+        else scaler.restart();
+        const busy = moving || animating || recent;
+        useRatio(busy ? fullRatio() * scaler.scale : fullRatio());
+        lastDrawn = time;
+        clearTimeout(settle);
+        if (busy) settle = setTimeout(requestFrame, SETTLE);
+        renderer.info.reset();
+        const draw = () => {
+            if (composer && !isOverhead) composer.render();
+            else renderer.render(scene, isOverhead ? overhead : walking);
+        };
+        if (warmUp && !isOverhead) {
+            warmUp = false;
+            drawEverything(scene, draw);
+        } else {
+            draw();
+        }
+        if (perf.enabled) {
+            const reason = [moving && 'walking', stopWater && 'water', flight && 'flight']
+                .filter(Boolean)
+                .join(', ');
+            const { calls, triangles } = renderer.info.render;
+            perf.frame(time / 1000, continuous, {
+                calls,
+                triangles,
+                reason,
+                scale: renderer.getPixelRatio() / fullRatio(),
+            });
+        }
+        if (moving || animating) requestFrame();
+    }
 }
 
-initialize().catch(error => {
-  welcome.hidden = true;
-  showStatus(error.message);
-  report(startupStage);
+initialize().catch((error) => {
+    welcome.hidden = true;
+    showStatus(error.message);
+    report(startupStage);
 });
