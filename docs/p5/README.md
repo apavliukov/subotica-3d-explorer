@@ -174,9 +174,11 @@ The curb corrections below predate that review.
    | [Overhead](sq-square.jpg) | [Long bench](sq-wings.jpg) | [West beds](sq-beds.jpg) | [South pair](sq-south.jpg) |
    | --- | --- | --- | --- |
    | (90, −10), 55 m up | (96, −17) | (92, −3) | (110, 19) |
-3. **Rear elevations.** Walk the public approaches for blank rear and
-   side walls. The grey block in item 2 below is complete. Record a
-   view and building ID for each visible gap before adding openings.
+3. **Rear elevations reviewed.** The [pedestrian survey](REAR.md)
+   records 18 street views and 26 supplementary views across 33 buildings.
+   The [photo check](REAR.md#photo-check--refs-24-44-62-and-63)
+   adds three library windows. Refs 24, 62 and 63 need further views. The grey block
+   in item 2 below is complete.
 
 ## Remaining field corrections
 

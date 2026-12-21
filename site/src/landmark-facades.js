@@ -98,6 +98,28 @@ function libraryFront(length, rectangle, polygon) {
   polygon(arch(center, 14.92, 1.03, 15.64, 0.54), masonry.wood, 0.12);
 }
 
+function libraryReturn(length, rectangle, polygon) {
+  libraryBands(length, rectangle);
+  // Edge 7 runs back toward the square. Frame 097 shows two arches by the corner.
+  for (const x of [length - 2.1, length - 5.2]) {
+    archedWindow(x, 0.42, 1.8, 2.68, 0.82, rectangle, polygon);
+    polygon([[x - 0.26, 4.72], [x - 0.14, 3.48], [x + 0.14, 3.48], [x + 0.26, 4.72]], limestone, 0.12);
+  }
+
+  // Frame 059 resolves the near window. Beyond the entrance only the
+  // stone heads are clear enough to reproduce.
+  const nearWindow = length - 8.1;
+  framedWindow(nearWindow, 0.64, 1.4, 2.6, rectangle);
+  for (const x of [nearWindow, 7.5, 4.8, 2.1]) {
+    rectangle(x - 1, 3.36, 2, 0.19, limestone, 0.11);
+    rectangle(x - 1.09, 3.55, 2.18, 0.09, masonry.archStone, 0.14);
+  }
+  const doorway = length - 11.2;
+  polygon(arch(doorway, 0.06, 2.55, 2.95, 1.3), limestone, 0.08);
+  polygon(arch(doorway, 0.06, 2.17, 2.95, 1.11), plaster, 0.11);
+  rectangle(doorway - 0.74, 0.06, 1.48, 2.92, masonry.wood, 0.13);
+}
+
 function librarySide(length, rectangle, polygon) {
   libraryBands(length, rectangle);
   for (let bay = 0; bay < 7; bay++) {
@@ -133,6 +155,7 @@ export function createLandmarkFacade(building) {
   if (ring.length !== outline.length ||
       outline.some(([x, z], i) => x !== ring[i][0] || z !== ring[i][1])) return null;
   const mesh = createFacadeRelief(building, 8, 9, 'City Library facade', [
+    [outline[7], outline[8], libraryReturn],
     [outline[8], outline[0], libraryFront],
     [outline[0], outline[1], librarySide],
   ]);

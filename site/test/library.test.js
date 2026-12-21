@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Color } from 'three';
+import { masonry } from '../src/materials.js';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../src/landmark-facades.js';
 import { createCollisionCheck } from '../src/world.js';
@@ -51,4 +53,26 @@ test('library roof faces up, crest clears the ridge and relief leaves the walk i
   assert.equal(Math.min(...heights), 0);
   assert.equal(Math.max(...heights), 16.5);
   for (const [x, z] of [[110, -13], [103, 20], [123, 3], [135, 17]]) assert.equal(blocked(x, z), false);
+});
+
+test('library return has three ground-floor windows and no inferred upper glazing', () => {
+  const { position, color } = createLandmarkFacade(library).mesh.geometry.attributes;
+  const [a, b] = library.geometry.coordinates[0].slice(7, 9);
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const length = Math.hypot(dx, dz);
+  const glass = new Color(masonry.glass);
+  const bays = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) - a[0], z = position.getZ(i) - a[1];
+    const depth = (z * dx - x * dz) / length;
+    if (depth < 0.01 || depth > 0.2) continue;
+    if (Math.abs(color.getX(i) - glass.r) > 1e-6 ||
+        Math.abs(color.getY(i) - glass.g) > 1e-6 ||
+        Math.abs(color.getZ(i) - glass.b) > 1e-6) continue;
+    const fromSquare = length - (x * dx + z * dz) / length;
+    assert.ok(position.getY(i) < 4.8);
+    assert.ok(fromSquare > 1 && fromSquare < 9);
+    bays.add(Math.floor(fromSquare / 3.5));
+  }
+  assert.deepEqual(bays, new Set([0, 1, 2]));
 });

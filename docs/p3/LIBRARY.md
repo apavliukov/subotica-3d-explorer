@@ -38,6 +38,21 @@ The same wall height continues around the footprint for now. The rear
 roof stays flat. Obtain views along the opposite return and above the wings
 before modelling further roof breaks or assigning a shared level count.
 
+## Narrow street return
+
+Edge 7 runs 21.68 m toward the entrance corner. Frame 097 shows two
+arched ground-floor bays with pale keystones beside the corner. Frame
+059 looks along the same wall past a rectangular opening toward a
+yellow arched entrance. The model places the three windows approximately
+2.1, 5.2 and 8.1 m from the square and the entrance at 11.2 m. The door
+finish, spacing, glazing divisions and dimensions are estimates. Only
+the stone heads are modelled beyond the entrance. The steep view does
+not resolve the glazing there or the extent of the upper row. Do not
+transfer the seven bays on edge 0 to this shorter wall.
+
+[Original street sheet](../p5/rear-street.jpg) · [Updated view](../p5/library-return.jpg)
+from (148, 1.65, 4) toward (153.69, 7.33, 21.77).
+
 ## Walk comparison
 
 Local pairs in `build/p3.2a/` use `before-` (fe8fa1c) and `after-` with
