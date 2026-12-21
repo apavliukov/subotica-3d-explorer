@@ -16,8 +16,8 @@ RUN python -B scripts/import_buildings.py --output /generated
 
 FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS walk-build
 WORKDIR /app
-COPY site/package.json site/package-lock.json ./
-RUN npm ci
+COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
 COPY site/index.html site/worker.js site/vite.config.js ./
 COPY site/src/ ./src/
 COPY site/public/_headers ./public/_headers
@@ -26,7 +26,7 @@ COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
 COPY site/test/ ./test/
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && node --test test/*.test.js
-RUN npm run build
+RUN pnpm build
 
 FROM scratch AS walk-output
 COPY --from=walk-build /app/dist/ /

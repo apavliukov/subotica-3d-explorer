@@ -28,6 +28,13 @@ jobs:
           node-version: '24.18.0'
           package-manager-cache: false
 
+      - name: Lint the client
+        working-directory: site
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm lint
+
       - name: Install Wrangler
         run: npm install --global wrangler@4.176.0
 

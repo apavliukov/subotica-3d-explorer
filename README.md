@@ -108,13 +108,17 @@ make verify     # check the snapshot, rebuild the scene, run tests and HTTP chec
 make help       # all targets
 ```
 
-For development with hot reload (Node.js 24):
+For development with hot reload (Node.js 24, pnpm through Corepack):
 
 ```sh
 make import                                   # writes build/import/scene.json
 cp build/import/scene.json site/public/
-cd site && npm ci && npm run dev
+cd site && pnpm install && pnpm dev
 ```
+
+`pnpm install` also installs the lefthook pre-commit hook, which runs ESLint
+and Prettier on staged files. `pnpm lint`, `pnpm format:check` and `pnpm test`
+check the whole client; the tests read `build/import/scene.json`.
 
 ## Repository
 

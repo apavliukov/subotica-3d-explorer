@@ -111,7 +111,7 @@ async function benchmark(engine, options) {
       try {
         await page.waitForFunction(() => window.firstDraw && !document.querySelector('#start').disabled, { timeout: 10000 });
       } catch (error) {
-        throw new Error(await page.locator('#status').textContent() || error.message);
+        throw new Error(await page.locator('#status').textContent() || error.message, { cause: error });
       }
       cold.push(await page.evaluate(() => ({
         ms: Math.round(window.firstDraw),

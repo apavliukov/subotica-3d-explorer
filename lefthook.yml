@@ -1,0 +1,16 @@
+# https://lefthook.dev/configuration/
+# The JS toolchain lives in site/; root runs each command there and paths
+# in {staged_files} are relative to it.
+pre-commit:
+  parallel: true
+  commands:
+    eslint:
+      root: site/
+      glob: '*.{js,mjs,cjs}'
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+    prettier:
+      root: site/
+      glob: '*.{js,mjs,cjs,css,html,json,yml,yaml}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true

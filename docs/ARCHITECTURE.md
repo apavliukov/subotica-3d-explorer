@@ -92,8 +92,10 @@ view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 ## Build and deployment
 
 The [Dockerfile](../Dockerfile) pins the Python and Node base images.
-Python installs dependencies with hashes and Node uses `npm ci`.
-[CI](../.github/workflows/ci.yml) runs `make deploy-dry-run` on pull requests
+Python installs dependencies with hashes and Node uses
+`pnpm install --frozen-lockfile`.
+[CI](../.github/workflows/ci.yml) runs ESLint on the client, then
+`make deploy-dry-run` on pull requests
 targeting `main` and pushes to `main`.
 
 1. Docker generates the scene, runs Node tests against it and builds the
