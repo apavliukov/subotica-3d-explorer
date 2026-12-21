@@ -1,0 +1,124 @@
+# Subotica 3D Explorer
+
+A first-person walk around City Hall in Subotica, Serbia, in the browser.
+The 300 × 300 m square around City Hall is built from OpenStreetMap data and
+refined from photos taken on field walks in December 2026.
+
+![City Hall at golden hour](docs/p6/time-golden.jpg)
+
+| Noon | Dusk |
+| --- | --- |
+| ![Noon](docs/p6/time-noon.jpg) | ![Dusk](docs/p6/time-dusk.jpg) |
+
+## What is in the walk
+
+- 79 buildings from a pinned OSM extract, with real footprints, City Hall's
+  four courtyards, and heights from OSM or counted floors on site.
+- City Hall with its tower, clock, gallery, spire and patterned roof; the
+  theatre, the library and the surrounding facades modeled from field photos.
+- Streets, sidewalks, squares, gardens, both fountains with moving water,
+  lamps, benches, bollards and the Jovan Nenad monument.
+- An opening camera flight, a procedural soundscape (fountains, clock,
+  birds, footsteps), and three times of day: noon, golden hour and dusk.
+- Collisions with walls, fences and closed gates, a minimap, an overhead
+  view, and a touch layout with a joystick for phones.
+
+The look is stylized on purpose: geographically accurate, not photorealistic.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Mouse | Look around (click **Start walking** to capture the mouse) |
+| `W` `A` `S` `D` | Walk |
+| `Caps Lock` | Walk 4× faster |
+| `Tab` | Open or close the tool menu |
+| `T` | Next time of day |
+| `M` / `V` / `F` | Map / sound / full screen |
+| `R` | Return to the start |
+| `H` | Show or hide the key list |
+| `Esc` | Pause |
+
+On a phone, drag on the left half to walk and on the right half to look.
+
+Links can set the starting state, for example
+[`?time=golden`](https://subotica.pavliukov.com/?time=golden),
+`?time=dusk` or `?mute=1`.
+
+## How it is built
+
+```text
+Pinned OSM extract + field survey register
+  └─ Python import (pyproj, Shapely) ─→ scene.json
+       └─ Three.js client, Node tests, Vite build ─→ static site
+            └─ Cloudflare Workers Static Assets ─→ browser
+```
+
+- **Data.** A filtered OSM snapshot from 2026-12-18 is kept in the repository
+  with its checksum, so every build uses the same input. A survey register
+  adds floor counts and observations from the field walks.
+- **Import.** Python projects coordinates to meters, assembles polygons,
+  keeps courtyard holes, builds street and plaza surfaces without overlaps
+  and writes one `scene.json`. A change in the baseline stops the build.
+- **Client.** Plain JavaScript on Three.js. Facades, roofs and street
+  furniture are generated in code; the walk renders on demand and adapts its
+  resolution to hold 30 FPS on an integrated laptop GPU.
+- **Delivery.** Docker builds the site, GitHub Actions checks and deploys it
+  to Cloudflare, a scheduled job probes the public page every 15 minutes, and
+  client errors go to a small Worker endpoint.
+
+See [Architecture](docs/ARCHITECTURE.md), [Data sources](docs/DATA_SOURCES.md),
+[Performance](docs/PERFORMANCE.md) and [Deployment](docs/DEPLOYMENT.md).
+
+## How AI was used
+
+The project was developed with AI coding agents: OpenAI Codex (GPT-6.3 Astra
+for design decisions) as the main agent, and Claude Code for separate
+modules. The agents wrote most of the code, the import pipeline and the
+documentation under human review, and helped read field photos: window
+rhythm, colors, roof forms and ornament, which were then modeled in code.
+
+- **No AI at runtime.** The walk makes no model requests; everything it
+  shows is generated deterministically from the data and the code.
+- **Facts and assumptions stay apart.** Geometry and positions come from OSM.
+  Every floor count and height records its origin: OSM, observed on site, or
+  estimated with the rule used. Field observations carry their date and source in the
+  [survey register](docs/survey/buildings.csv). Details read from photos are
+  checked against the photos from the same viewpoint before they land.
+- **Cost.** Development ran on an existing subscription; no API calls were
+  made, so the incremental AI cost is $0. The
+  [cost estimate](docs/COST_ESTIMATE.md) sets the caching and spending rules
+  for any future API use.
+
+## Run it locally
+
+Requirements: Docker, GNU Make and Python 3.
+
+```sh
+make run        # build in Docker and serve at http://127.0.0.1:8080/
+make verify     # check the snapshot, rebuild the scene, run tests and HTTP checks
+make help       # all targets
+```
+
+For development with hot reload (Node.js 24):
+
+```sh
+make import                                   # writes build/import/scene.json
+cp build/import/scene.json site/public/
+cd site && npm ci && npm run dev
+```
+
+## Repository
+
+| Path | Contents |
+| --- | --- |
+| `scripts/` | Python import of buildings and surfaces, snapshot and HTTP checks |
+| `site/` | Three.js client, tests and the Cloudflare Worker |
+| `docs/survey/` | OSM snapshot, building register and selection rules |
+| `docs/` | Architecture, data sources, fieldwork, plans and phase records |
+
+## License
+
+Code is under the [MIT License](LICENSE). Map data
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

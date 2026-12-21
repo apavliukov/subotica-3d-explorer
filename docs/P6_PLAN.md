@@ -157,6 +157,9 @@ with ffmpeg at 1920 × 1080, 30 fps. A live demo follows the clip.
 
 ## P6.9 — AI usage accounting · S
 
+Dropped on 2026-12-21: the client did not ask for token totals. The
+README explains how AI was used and keeps the $0 incremental cost.
+
 The brief asks for controlled AI usage and cost tracking. Development ran
 on a subscription, so no API calls were billed. Sum input, cached input
 and output tokens from the local Codex session logs for this repository.
@@ -330,3 +333,5 @@ the continuous window surrounds deferred.
   stay in place. See [field notes](p3/FRONTAGES.md#hotel-yard-lane-gate).
 - [x] Fold the round tools under a menu button. Pause stays above it on
   touch screens. Pressing outside the tools or Escape folds the menu.
+  Tab opens and folds it during a walk, since the folded buttons hide
+  their key badges.

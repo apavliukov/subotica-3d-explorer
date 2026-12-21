@@ -439,6 +439,13 @@ async function initialize() {
       return;
     }
     if (currentView !== 'walk' || !lock.isLocked) return;
+    // The folded menu hides the hotkey badges on the round tools. Tab opens it
+    // during a pointer-locked walk; elsewhere Tab keeps moving the focus.
+    if (event.code === 'Tab' && plain && !event.shiftKey) {
+      event.preventDefault();
+      if (!event.repeat) setMenuOpen(toolMenu.hidden);
+      return;
+    }
     if (event.code === 'CapsLock') {
       // X11 reports the lock state from before each event, so neither event
       // of the press that switches Caps Lock off sees it off. Count presses
