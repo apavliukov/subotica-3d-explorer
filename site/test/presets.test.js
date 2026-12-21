@@ -58,3 +58,13 @@ test('the clock is idle until a feature animates and caps long steps', () => {
   remove();
   assert.equal(clock.active, false);
 });
+
+test('evening presets enable bloom and remember a manual opt-out', () => {
+  for (const time of ['golden', 'dusk']) {
+    const query = '?time=' + time;
+    assert.equal(readPresets(query).lens, true);
+    const settings = readSettings(query + '&lens=0');
+    assert.equal(settings.lens, false);
+    assert.deepEqual(readSettings(settingsSearch(settings)), settings);
+  }
+});

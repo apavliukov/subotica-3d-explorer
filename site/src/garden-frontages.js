@@ -91,7 +91,8 @@ export function gardenFrontage(building) {
       matches(ring, [[89.1, 45.19], [91.25, 53.39], [121.77, 42.86], [117.99, 31.67], [96.31, 39.51]])) {
     return {
       wallHeight: 10.5, palette: [tile, '#eeeae2'],
-      geometry: reliefGeometry([[ring[3], ring[4], villa], [ring[4], ring[0], corner]]),
+      geometry: reliefGeometry([[ring[3], ring[4], villa], [ring[4], ring[0], corner],
+        [[0, 0], [1, 0], villaRoof(ring)]]),
     };
   }
   if (id === 77810159 && version === 8 && height.value === 13.2 && ring.length === 11 &&
@@ -114,10 +115,6 @@ function villa(length, rect, poly) {
     rect(0, y + 0.17, length, 0.26, stone, 0.23);
   }
   const split = length * 0.58;
-  poly([[0, 10.5, 0], [split, 10.5, 0], [split, 13.65, -5.5], [6, 13.65, -5.5]], tile);
-  poly([[0, 10.5, 0], [6, 13.65, -5.5], [0, 10.5, -11.83]], '#68443d');
-  poly([[0, 10.5, -11.83], [6, 13.65, -5.5], [split, 13.65, -5.5], [split, 10.5, -11.83]], tile);
-  poly([[split, 10.5, 0], [length, 10.5, 0], [length, 12.5, -5], [split, 12.5, -5]], tile);
   const center = split / 2;
   poly([[center-2, 10.5], [center+2, 10.5], [center+2, 11.1], [center, 11.79],
     [center-2, 11.1]], stone, 0.16);
@@ -140,17 +137,43 @@ function balcony(x, width, rect, poly) {
   for (let u = 0; u < width; u += 0.22) rect(x + u, 5.24, 0.045, 0.88, glass, 1);
 }
 
+// One continuous ridge, with the projecting corner tied into its west hip.
+// Work in world coordinates so all slopes share the same eaves and ridge.
+function villaRoof(ring) {
+  return (_, rect, poly) => {
+    const [west, back, east, front, turn] = ring.map(([x, z]) => [x, 10.5, z]);
+    const right = [114.2, 13.65, 39];
+    const left = [96.5, 13.65, 45.4];
+    poly([front, turn, left, right], tile);
+    poly([east, front, right], '#68443d');
+    poly([back, east, right, left], tile);
+    poly([west, back, left], tile);
+    const dx = west[0] - turn[0], dz = west[2] - turn[2];
+    const length = Math.hypot(dx, dz);
+    const point = (u, depth, y) => [turn[0] + (dx * u - dz * depth) / length,
+      y, turn[2] + (dz * u + dx * depth) / length];
+    const peak = point(length / 2, -2, 12.8);
+    const edge = cornerProfile(length).map(([u, d]) => point(u, d, 10.5));
+    for (let i = 1; i < edge.length; i++) poly([edge[i - 1], edge[i], peak], tile);
+    poly([turn, peak, left], tile);
+    poly([peak, west, left], tile);
+  };
+}
+
+function cornerProfile(length) {
+  return [[0, 0], [1.55, 0.89], [length - 1.55, 0.89], [length, 0]];
+}
+
 function corner(length, rect, poly) {
   const x = length / 2;
   archedWindow(x, 0.15, 2, 3.75, 0.86, rect, poly);
   for (const u of [x - 2.9, x + 2.9]) archedWindow(u, 1, 1.1, 3.45, 0.58, rect, poly);
-  const profile = [[0, 0], [1.55, 0.89], [length - 1.55, 0.89], [length, 0]];
+  const profile = cornerProfile(length);
   for (let i = 1; i < profile.length; i++) {
     const [a, da] = profile[i - 1], [b, db] = profile[i];
-    for (const [y, top, color] of [[4.8, 5.2, shade], [5.2, 10.2, '#ddd8cd'], [10.2, 10.63, stone]]) {
+    for (const [y, top, color] of [[4.8, 5.2, shade], [5.2, 10.2, '#ddd8cd'], [10.2, 10.5, stone]]) {
       poly([[a, y, da], [b, y, db], [b, top, db], [a, top, da]], color);
     }
-    poly([[a, 10.63, da], [b, 10.63, db], [x, 12.8, -2]], tile);
   }
   for (const u of [x - 1, x + 1]) {
     rect(u - 0.62, 5.85, 1.24, 3.4, stone, 0.92);

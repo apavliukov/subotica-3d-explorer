@@ -11,7 +11,11 @@
 // URL, so a link always reproduces the current view.
 export const TIME_PRESETS = ['noon', 'golden', 'dusk', 'night'];
 // Time presets the scene can already light. The others stay listed but off.
-export const READY_TIMES = ['noon'];
+export const READY_TIMES = ['noon', 'golden', 'dusk'];
+
+export function defaultBloom(time) {
+  return time === 'golden' || time === 'dusk';
+}
 
 // Settings as the URL states them, before cinema turns on its effects.
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -27,7 +31,7 @@ export function readSettings(search) {
     cinema: flag('cinema'),
     mute: flag('mute'),
     gtao: flag('gtao'),
-    lens: flag('lens'),
+    lens: params.has('lens') ? flag('lens') : defaultBloom(time),
     perf: flag('perf'),
   };
 }
@@ -57,8 +61,8 @@ export function settingsSearch(settings, search = '') {
   for (const [name, fallback] of Object.entries(DEFAULT_SETTINGS)) {
     const value = settings[name];
     params.delete(name);
-    if (value === fallback) continue;
-    params.set(name, typeof value === 'boolean' ? '1' : value);
+    if (value === (name === 'lens' ? defaultBloom(settings.time) : fallback)) continue;
+    params.set(name, typeof value === 'boolean' ? String(Number(value)) : value);
   }
   const query = params.toString();
   return query ? `?${query}` : '';

@@ -1,4 +1,4 @@
-import { READY_TIMES, TIME_PRESETS } from './presets.js';
+import { defaultBloom, READY_TIMES, TIME_PRESETS } from './presets.js';
 
 // One control per URL setting. Later presets (night, summer, weather) add a
 // row here and a field in presets.js. A control with `button` is a round
@@ -90,6 +90,9 @@ export function createSettingsPanel(button, panel, initial, onChange) {
   panel.append(form);
 
   function change(name, value) {
+    if (name === 'time' && settings.lens === defaultBloom(settings.time)) {
+      settings.lens = defaultBloom(value);
+    }
     settings = { ...settings, [name]: value };
     sync();
     onChange({ ...settings });

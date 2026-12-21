@@ -66,3 +66,32 @@ test('stone paving shares aligned finishes and wraps its staggered joints', () =
     assert.ok(map.image.data.every(channel => channel >= 110));
   }
 });
+
+test('evening changes reuse the lights and refresh the shadow only when needed', () => {
+  const scene = new Scene();
+  const setTime = addDaylight(scene);
+  const sun = scene.children.find(light => light.isDirectionalLight);
+  const noon = scene.environment;
+  setTime('golden');
+  assert.notEqual(scene.environment, noon);
+  assert.ok(sun.position.y > 0 && sun.position.y < 100);
+  scene.updateMatrixWorld();
+  sun.shadow.updateMatrices(sun);
+  for (const x of [-150, 150]) {
+    for (const z of [-150, 150]) {
+      assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(x, 0, z)));
+    }
+  }
+  assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
+  const sky = scene.environment;
+  sun.shadow.needsUpdate = false;
+  setTime('golden');
+  assert.equal(scene.environment, sky);
+  assert.equal(sun.shadow.needsUpdate, false);
+  setTime('dusk');
+  assert.equal(sun.intensity, 0);
+  assert.equal(sun.castShadow, false);
+  setTime('noon');
+  assert.ok(sun.castShadow && sun.shadow.needsUpdate);
+  assert.equal(scene.children.length, 2);
+});

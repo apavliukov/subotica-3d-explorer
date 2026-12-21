@@ -30,3 +30,20 @@ test('the public toilet keeps its surveyed level below a low planted roof', () =
   before.geometry.coordinates[0][1][0] += 0.1;
   assert.equal(createLandmarkFacade(before), null);
 });
+
+test('the villa roof has no exposed edges above the eaves', () => {
+  const { geometry } = createLandmarkFacade(scene.buildings.find(b => b.ref === 24));
+  const { position } = geometry.attributes;
+  const edges = new Map();
+  for (let i = 0; i < position.count; i += 3) {
+    const triangle = [i, i + 1, i + 2];
+    for (const [j, a] of triangle.entries()) {
+      const b = triangle[(j + 1) % 3];
+      if (Math.max(position.getY(a), position.getY(b)) < 12) continue;
+      const key = [a, b].map(k => [position.getX(k), position.getY(k), position.getZ(k)].join(',')).sort().join('/');
+      edges.set(key, (edges.get(key) ?? 0) + 1);
+    }
+  }
+  assert.ok(edges.size > 0);
+  for (const [key, count] of edges) assert.equal(count, 2, key);
+});

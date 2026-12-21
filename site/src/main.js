@@ -1,3 +1,4 @@
+import { addDaylight } from './daylight.js';
 import { installMonitor } from './monitor.js';
 import './style.css';
 import { ACESFilmicToneMapping, Frustum, Matrix4, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
@@ -99,7 +100,6 @@ async function initialize() {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   // The optional OutputPass reads the same settings as direct rendering.
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
@@ -109,6 +109,7 @@ async function initialize() {
   const perf = createPerfOverlay(worldElement.parentElement);
   perf.setEnabled(presets.perf);
   const scene = createWorld(data);
+  const setTime = addDaylight(scene, presets.time, renderer);
   let composer = null;
   let composerEffects = 'none';
   let composerBuild = 0;
@@ -252,6 +253,8 @@ async function initialize() {
   function applySettings(settings) {
     const previousRatio = presets.maxPixelRatio;
     presets = resolvePresets(settings);
+    setTime(presets.time);
+    requestFrame();
     history.replaceState(history.state, '', `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`);
     document.documentElement.classList.toggle('cinema', presets.cinema);
     if (presets.maxPixelRatio !== previousRatio) {

@@ -1,4 +1,3 @@
-import { addDaylight } from './daylight.js';
 import { arcadeAccess, courtyardGates, hiddenYard } from './street-rows.js';
 import { createTheatre, theatreAccess } from './theatre.js';
 import { createCityHallRoof } from './city-hall-roof.js';
@@ -48,7 +47,6 @@ function buildingGeometry(building, height = building.height_m.value) {
 
 export function createWorld(data) {
   const scene = new Scene();
-  addDaylight(scene);
 
   // Smaller triangles keep the base plane below paving and grass at grazing angles.
   const ground = new Mesh(new PlaneGeometry(1100, 1100, 44, 44), new MeshLambertMaterial({ color: 0xa7a58e }));
