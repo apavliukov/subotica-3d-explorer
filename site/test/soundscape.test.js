@@ -129,11 +129,11 @@ test('the clock strikes the hour on a twelve-hour count', () => {
   assert.equal(audio.count('Panner') - before, 3, 'three strikes at 15:00');
 });
 
-test('fountains are heard close by and silent 15 m away', () => {
+test('fountains are heard close by and silent within 23 m', () => {
   for (const source of FOUNTAIN_SOURCES) {
     assert.equal(fountainGain(source, 1), source.level, source.name);
-    assert.ok(fountainGain(source, 10) < source.level * 0.5, source.name);
-    assert.equal(fountainGain(source, 15), 0, source.name);
+    assert.ok(fountainGain(source, 15) < source.level * 0.5, source.name);
+    assert.equal(fountainGain(source, 23), 0, source.name);
   }
   // The south facade of City Hall hears no fountain.
   for (const source of FOUNTAIN_SOURCES) {

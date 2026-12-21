@@ -16,10 +16,10 @@
 export const FOUNTAIN_SOURCES = [
   // Blue Fountain: its 22 m basin sounds from the two raised end bowls,
   // 8.8 m either side of the centre along the 55° axis.
-  { name: 'Blue Fountain, north bowl', position: [-45.87, 0.8, -66.01], level: 0.5, tone: 1400, refDistance: 3, maxDistance: 15 },
-  { name: 'Blue Fountain, south bowl', position: [-35.77, 0.8, -51.59], level: 0.5, tone: 1400, refDistance: 3, maxDistance: 15 },
+  { name: 'Blue Fountain, north bowl', position: [-45.87, 0.8, -66.01], level: 0.18, tone: 1400, refDistance: 4.5, maxDistance: 22.5 },
+  { name: 'Blue Fountain, south bowl', position: [-35.77, 0.8, -51.59], level: 0.18, tone: 1400, refDistance: 4.5, maxDistance: 22.5 },
   // New Fountain on Republic Square: a smaller, brighter splash.
-  { name: 'New Fountain', position: [96.16, 0.6, -9.37], level: 0.41, tone: 2200, refDistance: 3, maxDistance: 15 },
+  { name: 'New Fountain', position: [96.16, 0.6, -9.37], level: 0.29, tone: 2200, refDistance: 4.5, maxDistance: 22.5 },
   // Ћупови basin in the northwest garden: still water, a faint trickle.
   { name: 'Ћупови basin', position: [-99.06, 0.4, -33.94], level: 0.14, tone: 3200, refDistance: 1.5, maxDistance: 8 },
 ];
