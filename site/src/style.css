@@ -203,6 +203,8 @@ button { transition: background-color .15s, box-shadow .15s, transform .15s, opa
 }
 .welcome {
   position: absolute;
+  /* Above the round tools where a narrow screen makes them meet. */
+  z-index: 3;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

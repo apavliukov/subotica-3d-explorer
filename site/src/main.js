@@ -254,6 +254,7 @@ async function initialize() {
   }
 
   let walked = false;
+  let mapWanted = true;
 
   // The welcome card waits in the centre until the walk starts and returns
   // on pause with a Continue button. The key list stays until H hides it.
@@ -268,6 +269,11 @@ async function initialize() {
     walkHelp.hidden = !isWalk;
     touchButtons.hidden = !isWalk;
     overheadHelp.hidden = isWalk;
+    // The overhead view is a map already: the minimap leaves and returns
+    // with the street view, as the visitor last left it.
+    minimap.hidden = !isWalk || !mapWanted;
+    mapToggle.disabled = !isWalk;
+    mapToggle.setAttribute('aria-pressed', String(mapWanted));
     reticle.hidden = !active;
     pause.hidden = !touchWalking || !isWalk;
     if (!touchWalking) touchHelp.hidden = true;
@@ -350,9 +356,9 @@ async function initialize() {
   }
 
   function toggleMap() {
-    const shown = minimap.hidden;
-    minimap.hidden = !shown;
-    mapToggle.setAttribute('aria-pressed', String(shown));
+    if (currentView !== 'walk') return;
+    mapWanted = !mapWanted;
+    updateControls();
   }
 
   // Keys that work both on the welcome card and while walking.

@@ -223,6 +223,9 @@ Done (first pass, checked in Chromium phone emulation only):
 - Settings open as a bottom sheet. A one-time hint names the two thumbs.
 - Narrow desktop windows hide the key list while the welcome card is
   shown, since it covered the Start button.
+- The overhead view hides the minimap on every screen and disables its
+  button; the street view brings it back as the visitor left it. The
+  welcome card sits above the round tools where they meet.
 
 Still open:
 
