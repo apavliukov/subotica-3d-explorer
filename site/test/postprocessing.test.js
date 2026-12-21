@@ -3,7 +3,7 @@ import test from 'node:test';
 import { PerspectiveCamera, Scene } from 'three';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { createWalkComposer } from '../src/postprocessing.js';
+import { BLOOM_INPUT_LIMIT, clampBloomInput, createWalkComposer } from '../src/postprocessing.js';
 
 // SMAAPass decodes its lookup textures through Image, which Node lacks.
 globalThis.Image ??= class {};
@@ -24,4 +24,16 @@ test('street effects skip the multisampled target and smooth edges with SMAA bef
     for (const pass of composer.passes) pass.dispose();
     composer.dispose();
   }
+});
+
+test('bloom reads finite colour no brighter than the limit', async () => {
+  const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const bloom = new UnrealBloomPass(undefined, 0.035, 0.45, 1.05);
+  clampBloomInput(bloom);
+  const shader = bloom.materialHighPassFilter.fragmentShader;
+  assert.match(shader, /isnan\(texel\.rgb\)/);
+  assert.match(shader, new RegExp(`clamp\\(texel\\.rgb, 0\\.0, ${BLOOM_INPUT_LIMIT}\\.0\\)`));
+  // The clamp follows the texture read it sanitizes.
+  assert.ok(shader.indexOf('clamp(texel.rgb') > shader.indexOf('texture2D( tDiffuse, vUv )'));
+  bloom.dispose();
 });

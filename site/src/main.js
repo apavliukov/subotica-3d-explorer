@@ -15,6 +15,7 @@ import { waterInView, waterTime } from './water.js';
 import { createPerfOverlay } from './perf-overlay.js';
 import { createRenderScale } from './render-scale.js';
 import { createTouchControls, lookAngles } from './touch-controls.js';
+import { drawEverything } from './warm-up.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -122,6 +123,8 @@ async function initialize() {
   let composer = null;
   let composerEffects = 'none';
   let composerBuild = 0;
+  // The next frame draws the whole scene to upload and compile everything.
+  let warmUp = true;
 
   function disposeComposer(target) {
     if (!target) return;
@@ -153,6 +156,8 @@ async function initialize() {
     disposeComposer(composer);
     composer = next;
     if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
+    // Materials compile again for the effect chain's targets.
+    warmUp = true;
     requestFrame();
   }
   const boundary = studyOutline(data.bounds);
@@ -295,8 +300,11 @@ async function initialize() {
 
   function applySettings(settings) {
     const previousRatio = presets.maxPixelRatio;
+    const previousTime = presets.time;
     presets = resolvePresets(settings);
     setTime(presets.time);
+    // Sun shadows and the sky change the material programs.
+    if (presets.time !== previousTime) warmUp = true;
     requestFrame();
     history.replaceState(history.state, '', `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`);
     document.documentElement.classList.toggle('cinema', presets.cinema);
@@ -553,8 +561,16 @@ async function initialize() {
     clearTimeout(settle);
     if (busy) settle = setTimeout(requestFrame, SETTLE);
     renderer.info.reset();
-    if (composer && !isOverhead) composer.render();
-    else renderer.render(scene, isOverhead ? overhead : walking);
+    const draw = () => {
+      if (composer && !isOverhead) composer.render();
+      else renderer.render(scene, isOverhead ? overhead : walking);
+    };
+    if (warmUp && !isOverhead) {
+      warmUp = false;
+      drawEverything(scene, draw);
+    } else {
+      draw();
+    }
     if (perf.enabled) {
       const reason = [moving && 'walking', stopWater && 'water', flight && 'flight'].filter(Boolean).join(', ');
       const { calls, triangles } = renderer.info.render;

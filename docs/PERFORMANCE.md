@@ -611,3 +611,42 @@ rendering at noon. FXAA saved another 1–1.5 ms, but it softened window bars
 and roof tiles. See the [comparison](p6/README.md#edge-smoothing-in-the-effect-chain).
 Cinema with GTAO still costs about 24 ms per frame at 0.31 MP after adaptive
 resolution reduces the scale.
+
+### Bloom flashes and first-view stalls
+
+On a faster laptop, golden and dusk sometimes lightened the right half or
+three quarters of the view for a fraction of a second during the opening
+flight. Noon never did. The same laptop also stalled the first time the
+walk passed along the north facade between Korzo and Strossmayerova, but
+not on later passes.
+
+**Flashes.** An instrumented dev build drew the flight into a float target
+and scanned each fourth frame. At golden, sun glints on glossy surfaces
+reached 27,644 in single pixels near x = 0.6, against about 2 for a lit
+facade. Some noon frames held three NaN pixels. Noon draws directly,
+so a NaN or a glint stays one pixel. Bloom blurs its coarse levels over a
+large part of the view, so a single pixel lights a block for one frame, and
+a value past the half-float limit becomes infinite. On the UHD 620, the
+deployed build lightened the right two quarters by 6–8 levels for single
+frames at 18–19 s in one of two flights. The fixed build showed no jumps over
+5 levels in four flights. The bloom high pass now replaces NaN with black and clamps colour
+to 32 (`clampBloomInput` in `postprocessing.js`). The sun disk in the sky
+stays below 25, and the scene keeps its own values.
+
+**First-view stalls.** three.js uploads a mesh or texture and links a
+program the first time the object is drawn, and frustum culling delays that
+until it enters the view. On a scripted pass along the north facade at
+golden, the turn at x = −70 uploaded 6 textures and 20 buffers mid-walk.
+Effect chains also compile their own program variants. A warm-up frame
+(`site/src/warm-up.js`) now draws the whole scene once with culling off:
+behind the welcome card, after the effect chain changes and after a new
+time. After that change, the pass uploaded nothing mid-walk. The longer
+first frame stays behind the card.
+
+| Build | Noon | Golden | Dusk |
+| --- | ---: | ---: | ---: |
+| Clamp and warm-up, GPU mean | 12.6–14.2 ms | 11.4–14.0 ms | 10.0–10.5 ms |
+| Clamp and warm-up, mean FPS | 51–55 | 53.5–56.1 | 56.1–57.7 |
+
+The noon range comes from five repeats. A sixth run fell to 3 FPS during a
+system stall and did not recur. See the [raw lines](p6/time-of-day-bench.jsonl).

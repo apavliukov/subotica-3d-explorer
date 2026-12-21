@@ -4,6 +4,26 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 
+// The brightest value that feeds bloom. Sun glints on glossy surfaces at
+// golden hour reach 27,000 in single pixels, and some frames hold NaN
+// pixels; the coarse blur levels spread either over half the screen for a
+// frame. The sun disk in the sky stays below 25.
+export const BLOOM_INPUT_LIMIT = 32;
+
+const HIGH_PASS_READ = 'vec4 texel = texture2D( tDiffuse, vUv );';
+
+// Feeds bloom finite colour no brighter than the limit. The scene itself
+// keeps its values, so a glint still shows as one white pixel.
+export function clampBloomInput(bloom) {
+  const material = bloom.materialHighPassFilter;
+  if (!material.fragmentShader.includes(HIGH_PASS_READ)) {
+    throw new Error('UnrealBloomPass high-pass shader changed; update clampBloomInput.');
+  }
+  material.fragmentShader = material.fragmentShader.replace(HIGH_PASS_READ, `${HIGH_PASS_READ}
+    texel.rgb = any(isnan(texel.rgb)) ? vec3(0.0) : clamp(texel.rgb, 0.0, ${BLOOM_INPUT_LIMIT.toFixed(1)});`);
+  material.needsUpdate = true;
+}
+
 // The chain draws into half-float targets without multisampling: a
 // multisampled half-float target cost Intel UHD 620 7–9 ms a frame
 // (docs/PERFORMANCE.md). SMAA smooths the edges instead.
@@ -21,7 +41,9 @@ export async function createWalkComposer(renderer, scene, camera, { gtao, lens }
     const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
     // The fine blur levels bloom around highlights. Coarser levels approximate
     // light scattered across the lens before the exposure and ACES transform.
-    composer.addPass(new UnrealBloomPass(undefined, 0.035, 0.45, 1.05));
+    const bloom = new UnrealBloomPass(undefined, 0.035, 0.45, 1.05);
+    clampBloomInput(bloom);
+    composer.addPass(bloom);
     composer.addPass(new ShaderPass({
       uniforms: { tDiffuse: { value: null } },
       vertexShader: CopyShader.vertexShader,
