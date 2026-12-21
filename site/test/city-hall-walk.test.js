@@ -66,9 +66,15 @@ test('open ground and garden paths are traversable in both directions', () => {
     [[-113.02, -14.32], [-100.14, -30.8]],
     [[-74.96, -42.97], [-72.97, -60.05], [-69.69, -97.74]],
     [[-78.74, -15.16], [-80.12, -8.96], [-86.61, 1.12]],
+    [[7, 148.72], [-19.02, 114], [-67.87, 48.53], [-91.78, 17.73],
+      [-110.71, 0.77], [-125.69, -11.9], [-129.6, -13.46], [-133.3, -11.6], [-149, 0.74]],
+    // School sidewalk between the walls and tree pits, then along the office.
+    [[29, 45.5], [46.4, 68.9], [50, 72], [77, 51]],
+    [[2.19, 101.99], [7.69, 102.31], [9.25, 101.16], [40, 78.5], [53.1, 67.15]],
+    [[60.84, 37.49], [64, 29], [68.5, 18.9]],
     [[-75, 49], [-60, 49]],
     [[0, 41], [0, 62]],
-    [[51, 32], [51, 54]],
+    [[37.4, 39.04], [60.84, 37.49], [89.8, 34.6], [98, 31.92]],
     [[-110, 135], [-90, 135]],
     [[-12, 76], [28.5, 44.6], [31.7, 42], [37, 39], [61, 37.5], [90, 34.5]],
     [[51, 68], [52, 61], [61, 37.5], [68, 19], [76, 3]],
@@ -91,8 +97,30 @@ test('the Blue Fountain and the study boundary remain solid', () => {
 });
 
 test('garden beds, benches, lamps and trunks stop the player', () => {
-  for (const [x, z] of [[-8, 57], [78, 26], [48, 41.4], [42, 42], [31.96, 46.28]]) {
+  for (const [x, z] of [[-8, 57], [78, 26], [48, 39.18], [42, 42], [31.96, 46.28]]) {
     assert.ok(hitsFurniture(x, z));
+  }
+});
+
+test('the south garden seats leave the paths clear and the new lawns are fenced', () => {
+  for (const [x, z] of [[48, 39.18], [66.57, 39.65], [81, 34.62]]) {
+    assert.ok(!outsideWalkable(x, z) && hitsFurniture(x, z));
+  }
+  for (const [x, z] of [[51, 32], [51, 54], [42, 48], [69, 52]]) {
+    assert.ok(outsideWalkable(x, z), 'inside a fenced lawn');
+  }
+  for (const [x, z] of [[48, 38.34], [81, 35.47], [53.1, 67.15], [69, 59]]) {
+    assert.ok(!blocked(x, z), 'clear path, road or office sidewalk');
+  }
+});
+
+test('the south garden circle has four solid busts and a clear inner circuit', () => {
+  for (const [x, z] of [[70.05, 30.85], [52.3, 43.9], [57.49, 32.83], [65.54, 42.73]]) {
+    assert.ok(hitsFurniture(x, z));
+  }
+  for (let i = 0; i < 72; i++) {
+    const angle = i * Math.PI / 36;
+    assert.ok(!blocked(60.84 + 4.8 * Math.cos(angle), 37.49 + 4.8 * Math.sin(angle)));
   }
 });
 
@@ -117,7 +145,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
   const inside = createFurnitureCollisionCheck({ ...scene, player_radius_m: 0.001 });
   const matrix = new Matrix4();
   const point = new Vector3();
-  for (const name of ['City Hall gardens', 'Jovan Nenad monument', 'Square trees',
+  for (const name of ['City Hall gardens', 'South garden busts', 'Jovan Nenad monument', 'Square trees',
     'Square lamps', 'Square benches', 'Street bollards']) {
     const meshes = group.children.filter(mesh => mesh.name === name);
     assert.ok(meshes.length, name);
@@ -171,7 +199,7 @@ test('garden details leave the paths and all four fieldwork viewpoints clear', (
   }
 });
 
-test('black railings follow five lawn edges and leave the basin approaches open', () => {
+test('black railings follow the north and south lawns and leave the basin approaches open', () => {
   const group = new Group();
   addStreetFurniture(group, scene);
   const posts = group.getObjectByName('Garden rail posts');
@@ -184,7 +212,8 @@ test('black railings follow five lawn edges and leave the basin approaches open'
     assert.ok(Math.hypot(x + 99.06, z + 33.94) > 7, 'open flower border');
     positions.push([x, z]);
   }
-  for (const [x, z] of [[-103, -14.3], [-127, -35.5], [-94, -80], [-70, -41], [-5, -76], [-23.3, -58.8], [-58.3, -58.8]]) {
+  for (const [x, z] of [[-103, -14.3], [-127, -35.5], [-94, -80], [-70, -41], [-5, -76], [-23.3, -58.8], [-58.3, -58.8],
+    [48, 36.9], [48, 39.8], [81, 34], [81, 36.9]]) {
     assert.ok(positions.some(([u, v]) => Math.hypot(x - u, z - v) < 1.5),
       `missing railing near ${x}, ${z}`);
   }

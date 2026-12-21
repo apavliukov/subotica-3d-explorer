@@ -18,6 +18,7 @@ BOUNDS = (-150, -150, 150, 150)
 SPAWN = (-30, -61)
 PLAYER_RADIUS = 0.3
 GRID = 0.01
+GARDEN_COURT_RADIUS = 6.8
 AREA_TOLERANCE = 1e-6
 WIDTHS = {"footway": 2, "pedestrian": 2, "cycleway": 2.5,
           "service": 4, "residential": 6, "tertiary": 6}
@@ -100,10 +101,12 @@ def garden_lawns(square, layers):
     if len(plots) != len(seeds):
         raise ValueError("Review garden boundaries against the retained paths")
     crossing = LineString([(-3, 42), (7, 56)]).buffer(1.4)
-    garden = union_all(plots).difference(crossing)
+    school = next(plot for plot in plots if plot.contains(seeds[0]))
+    garden = school.difference(crossing)
+    south = union_all([plot for plot in plots if plot != school])
     yard = Polygon([(-130, 125), (-103, 127), (-100, 149), (-133, 149)])
     # Round sharp tips and remove narrow slivers without growing over paving.
-    return set_precision(garden.union(yard).buffer(-0.55).buffer(0.55, quad_segs=4), GRID)
+    return set_precision(garden.union(yard).buffer(-0.55).buffer(0.55, quad_segs=4), GRID), south
 
 
 def street_layer_factory(square, mapped):
@@ -133,15 +136,25 @@ def west_streets(square, ways):
                        (-146.25, -35.22), (-150.97, -33.22)])
     # A separate street ends level with the end of ref 35 opposite ref 63.
     hotel = LineString([(-59.2, -113.9), (-46.6, -127.1), (-11.47, -163.97)])
-    # Four estimated 3 m lanes past Жетелац. Taper to the mapped
-    # carriageway beyond the music school.
-    avenue = LineString([(-131.69, -21.66), (-126.7, -19.8), (-122.6, -16.95),
+    # Keep four estimated 3 m lanes between the tracks to the south edge.
+    avenue = LineString([(-143.19, -22.82), (-136.28, -22.21), (-132, -21.55),
+                         (-129, -20.75), (-126, -19.35), (-122.6, -16.95),
                          (-87.57, 14.54), (-78.71, 22.68), (-70.09, 30.59),
-                         (-42.44, 63.55), (-37.31, 69.67)])
-    taper = Polygon([(-41.91, 73.52), (-32.71, 65.82), (-23.5, 83.68), (-28.39, 87.16)])
-    roads = union_all([bend.buffer(3.3), hotel.buffer(3.1, cap_style="flat"),
-                       avenue.buffer(6, cap_style="flat"), taper,
-                       *[mapped[f"way/{i}"] for i in (652826622, 75682156, 652826620, 1430702616)]])
+                         (-42.44, 63.55), (-37.31, 69.67),
+                         (-8, 110), (28.5, 160)])
+    # Match both curbs at the north end of the Петра Драпшина correction.
+    approach = Polygon([(-108.08, 35), (-99, 19), (-87.57, 14.54),
+                        (-91, 21), (-95.5, 25), (-101.18, 35)])
+    # Way 75682156 is the short approach into the roundabout. Carry the
+    # avenue width through it and round the two inside corners locally.
+    ring = mapped["way/652826622"]
+    junction = union_all([ring, bend.buffer(3.3), avenue.buffer(6, cap_style="flat")])
+    flares = junction.buffer(4).buffer(-4).intersection(box(-149, -36, -132, -12))
+    roads = union_all([hotel.buffer(3.1, cap_style="flat"), junction, flares, approach])
+    # The centre lies outside the study area. Use the inner curb of the
+    # clipped ring to bound the visible part of the island.
+    island = next(part for part in get_parts(square.difference(ring))
+                  if part.covers(Point(-149, -22)))
 
     # Join the crossing to way 1028186308 on the park side of the road.
     # The far end shares its centre with the next cycleway by the school.
@@ -150,11 +163,34 @@ def west_streets(square, ways):
                         (-81.98, 6.54), (-76.32, 7.42), (-65.63, 12.48),
                         (-64.46, 13.05), (-31.69, 55.27), (-29.78, 57.74),
                         (-26.66, 61.9), (-18.37, 73.5)])
-    # Carry both school-side tracks across intersecting footways. Only
-    # the park-side route continues past the reaper toward the yellow house.
-    opposite = mapped["way/1028186304"].intersection(box(-150, 26, 150, 150))
-    track = union_all([cycle.buffer(1.25), mapped["way/1028186306"], opposite])
+    # Ways 1028186304 and 1028186305 meet on the Петра Драпшина crossing.
+    # At node 9477111218 the field turn follows footway 1028371879.
+    # Ease the bend by the last house, then clip the strip at the map edge.
+    turn = LineString([(-124.5, -10.89), (-125.69, -11.9), (-127.6, -13.02), (-128.6, -13.39),
+                       (-129.6, -13.46), (-130.6, -13.24), (-131.5, -12.74),
+                       (-133.3, -11.6), (-154, 4.67)])
+    # Leave a shoulder along the angled approach up to the crossing.
+    shoulder = turn.buffer(1.9).union(
+        mapped["way/1028186305"].buffer(0.65).intersection(box(-126, -20, -98, 20)))
+    # Ease the convex curb where it meets the cycle shoulder.
+    corner = box(-135, -19, -128, -14)
+    inset = roads.difference(shoulder).buffer(-3).buffer(3)
+    roads = roads.difference(shoulder).difference(corner.difference(inset))
+    track = union_all([cycle.buffer(1.25), mapped["way/1028186306"],
+                       mapped["way/1028186304"],
+                       mapped["way/1028186305"].intersection(box(-127, -20, 0, 30)),
+                       turn.buffer(1.25)])
+    # Follow the frontage on the house side. Stop at the transverse paving
+    # by City Hall and leave the music school service junction untouched.
+    asphalt = Polygon([(-150, -21), (-133, -23), (-83, 5), (-58, 7),
+                       (-24, 51), (-26.41, 53.1), (-31, 56.6), (-17.36, 77.37),
+                       (-10.12, 75.16), (6.75, 97.82), (4, 100),
+                       (9, 106), (14, 106), (49, 152), (-6, 153),
+                       (-91, 32), (-98, 35), (-114, 35), (-109, 20),
+                       (-129.74, -7), (-150, 9)])
     sidewalk = union_all([bend.buffer(11), hotel.buffer(11), avenue.buffer(12),
+                          # The park track ends inside the tile apron at ref 68.
+                          Polygon([(-150, -52), (-142, -56), (-136, -46), (-150, -39)]),
                           cycle.buffer(4), Polygon([(-110, -87), (-66, -125),
                                                     (-46, -103), (-67, -86), (-79, -76)]),
                           Polygon([(-131, -23), (-133, -31), (-146, -41), (-150, -28)]),
@@ -172,13 +208,16 @@ def west_streets(square, ways):
 
     return [
         layer("path", "crossing", [], union_all(stripes)),
-        layer("cycleway", "asphalt", [875457899, 1028186308, 1028186306, 1028186304], track),
+        layer("cycleway", "asphalt", [875457899, 1028186308, 1028186306, 1028186304,
+                                      1028186305, 1028371879], track),
         layer("road", "asphalt", [75683518, 953832743, 75682138, 1087959169,
                                  652826622, 75682156, 652826620, 1430702616], roads),
+        layer("path", "asphalt", [652826624], asphalt),
+        layer("grass", "grass", [652826622], island),
     ], layer("path", "stone", [], sidewalk), cycle.buffer(2.6)
 
 
-def south_streets(square, ways):
+def south_streets(square, ways, plots):
     """Local curb estimates in east/south metres. Preserve the survey frontage mask."""
     mapped = {key: area for key, _, area, _ in ways}
     # Петра Драпшина narrows between refs 30 and 7, then opens out.
@@ -191,14 +230,30 @@ def south_streets(square, ways):
 
     # Штросмајерова 3 faces two service lanes. Keep the cycle junction
     # at the southwest end and follow the two perpendicular walls of ref 3.
-    albe = LineString([(12.5, 98.73), (16.9, 94.87), (50.39, 70.09), (50.79, 68.84)])
-    side = LineString([(28.75, 38.32), (30.93, 43.88), (50.06, 69.58), (50.79, 68.84)])
-    lanes = albe.buffer(1.65).union(side.buffer(1.85))
-    # Carry the paving to the corner without covering the cycle crossing
-    # or the continuation of Трг слободе beyond the opposite junction.
-    corner = LineString([(6.75, 97.82), (15, 91.72)]).buffer(2, cap_style="flat")
-    sidewalks = lanes.buffer(3).intersection(box(12, 40, 55, 105)).union(corner)
-    sidewalks = sidewalks.difference(mapped["way/75683416"])
+    # End the service lane squarely at the crossing. The short cycle spur
+    # reaches the longitudinal footway at node 6119198914.
+    albe = LineString([(9.25, 101.16), (11.59, 99.43), (16.9, 94.87), (47.7, 72.08), (53.1, 67.15)])
+    spur = LineString([(7.69, 102.31), (9.25, 101.16)]).buffer(1.25, cap_style="flat")
+    # Keep the school tree row on the facade side of the curb. Continue
+    # the opposite curb along ref 27 until it meets the mapped street.
+    side = LineString([(28.75, 38.32), (33.45, 41.0), (53.1, 67.15)])
+    office = LineString([(53.1, 67.15), (77.75, 48.19), (86, 42.16)])
+    # Join the unequal lane widths along one straight curb facing ref 27.
+    outer = Polygon([(47.7, 72.08), (48.81, 73.3), (54.32, 68.74), (53.1, 67.15)])
+    lanes = union_all([albe.buffer(1.65, cap_style="flat"), side.buffer(1.85, cap_style="flat"),
+                       office.buffer(2, cap_style="flat"), outer])
+    sidewalks = union_all([
+        albe.buffer(5.8, cap_style="flat"),
+        Polygon([(6.75, 97.82), (15, 91.72), (20, 100), (15, 108), (9, 108), (3, 100)]),
+        side.buffer(4.1, cap_style="flat"),
+        # Close the gap between the north wall and Трг слободе.
+        Polygon([(-13, 71), (28.75, 38.32), (31, 47), (-10, 77)]),
+        Polygon([(25, 41), (30, 38), (54, 68), (44, 72), (27, 47)]),
+        office.buffer(4.2, cap_style="flat"),
+        Polygon([(48, 71), (87, 40), (90, 46), (46, 80)]),
+    ]).difference(mapped["way/75683141"])
+    # Keep the continuation open beyond the end of the corrected lane.
+    sidewalks = sidewalks.difference(mapped["way/75683416"].intersection(box(80, 25, 95, 50)))
 
     # Аге Мамужића runs past refs 28/41/55 opposite 27/54/72/81.
     # Shift the Ернеа Лањиа junction between the staggered corners
@@ -210,15 +265,76 @@ def south_streets(square, ways):
     layer = street_layer_factory(square, mapped)
     return [
         layer("road", "asphalt", [1430702616], petra),
-        layer("road", "asphalt", [75683185, 75682227], lanes),
+        layer("cycleway", "asphalt", [652826618], spur),
+        layer("road", "asphalt", [75683185, 75682227, 75683416], lanes),
         layer("road", "stone", [75682043, 1430699020], age.buffer(2.4, cap_style="flat")),
         layer("road", "asphalt", [75682274], ernea.buffer(1.34)),
         layer("path", "stone", [], union_all([
             petra.buffer(5.2, quad_segs=3).intersection(box(-150, 35, -95, 150)),
             age.buffer(6), ernea.buffer(6),
-            sidewalks,
         ])),
+        *south_garden(layer, mapped, plots, side, office),
+        layer("path", "stone", [], sidewalks),
     ]
+
+
+def south_garden(layer, mapped, plots, side, office):
+    # Frame 103 shows four paths opening onto a paved circle. Match the
+    # Ћупови court radius and centre this one on OSM node 915249995.
+    ids = [77856818, 77856819, 77856820, 77879088]
+    paths = union_all([mapped[f"way/{i}"] for i in ids]).buffer(0.35)
+    court = Point(60.84, 37.49).buffer(GARDEN_COURT_RADIUS, quad_segs=24)
+    # Fill the former garden-side sidewalks up to the two road centrelines.
+    # The carriageways have priority, leaving the opposite sidewalks intact.
+    extension = Polygon([*side.coords, *list(office.coords)[1:], (91, 35),
+                         (72, 32), (52, 42), (39, 33)])
+    streets = mapped["way/75683141"].union(mapped["way/75683416"])
+    lawns = plots.union(extension.difference(streets))
+    # Follow all four arms up to their junctions. Trim only the long edges,
+    # leaving openings at the two paths branching off the northern arm.
+    paving = paths.union(court)
+    trim = paving.boundary.buffer(0.09).difference(
+        mapped["way/1036995812"].union(mapped["way/1028371880"]))
+    limits = Polygon([*side.coords, *list(office.coords)[1:], (101.5, 30.77),
+                      (101.5, -1.1), (28.75, -1.1)]).difference(streets)
+    return [layer("path", "yellow", ids, trim.intersection(limits)),
+            layer("path", "stone", ids, paving.intersection(limits)),
+            layer("grass", "grass", ids, lawns)]
+
+
+
+def check_strosmajerova(surfaces, exported):
+    def finish(role, material):
+        return union_all([area for (kind, name, *_), area in zip(surfaces, exported)
+                          if (kind, name) == (role, material)])
+
+    route = LineString([(-84.41, 27.04), (-91.78, 17.73), (-110.71, 0.77),
+                        (-125.69, -11.9), (-127.6, -13.02), (-129.6, -13.46),
+                        (-131.5, -12.74), (-133.3, -11.6), (-150, 1.53)])
+    track = finish("cycleway", "asphalt")
+    if not track.covers(route.buffer(1.1).intersection(box(*BOUNDS))):
+        raise ValueError("Interrupted cycle crossing or left turn on Штросмајерова")
+    road = finish("road", "asphalt")
+    if not road.covers(LineString([(-33, 75.6), (-8, 110), (18.28, 146)]).buffer(5.8, cap_style="flat")):
+        raise ValueError("Narrow carriageway south of City Hall")
+    # The old 6 m connector left square steps on both sides of the 12 m approach.
+    if not road.covers(LineString([(-143, -22.8), (-136, -22.2), (-131, -21.4)])
+                       .buffer(5.6, cap_style="flat")):
+        raise ValueError("Pinched roundabout entrance on Штросмајерова")
+    island = finish("grass", "grass")
+    if not island.covers(box(-150, -26, -148, -18)):
+        raise ValueError("Interrupted roundabout island")
+    for x, z in [(-118, -37), (-92, -18), (-98, -14), (-13, 57), (-4, 51)]:
+        pit = Point(x, z).buffer(0.57)
+        if road.intersects(pit) or track.intersects(pit):
+            raise ValueError(f"Tree pit in traffic at {(x, z)}")
+    if not finish("path", "stone").covers(box(-150, -47, -147, -43)):
+        raise ValueError("Missing paving at the west edge beside ref 68")
+    sidewalk = finish("path", "asphalt")
+    for start, end in [((-109, 34), (-104.9, 23)), ((-99, 34), (-95, 28)),
+                       ((-86, 30), (0, 149)), ((-9, 79), (4, 97))]:
+        if not sidewalk.covers(LineString([start, end]).buffer(0.35)):
+            raise ValueError(f"Interrupted asphalt sidewalk from {start} to {end}")
 
 
 def check_south_sidewalks(buildings, surfaces, exported):
@@ -227,6 +343,18 @@ def check_south_sidewalks(buildings, surfaces, exported):
     paving = union_all([area for (kind, material, *_), area in zip(surfaces, exported)
                         if (kind, material) == ("path", "stone")])
     houses = {(b["osm_type"], b["osm_id"]): shape(b["geometry"]) for b in buildings}
+    for x, z in [(31.96, 46.28), (34.61, 50.25), (37.73, 54.35),
+                 (40.73, 58.2), (43.45, 61.89), (46.34, 65.86)]:
+        if not paving.covers(Point(x, z).buffer(0.57)):
+            raise ValueError(f"Music school tree pit off paving at {(x, z)}")
+    if not paving.covers(box(11.7, 105.45, 12.9, 106.8)):
+        raise ValueError("Missing pavement at the corner of ref 28")
+    if not paving.covers(Point(60.84, 37.49).buffer(GARDEN_COURT_RADIUS - 0.15)):
+        raise ValueError("Broken south garden circle")
+    spur = union_all([area for (kind, _, ids, _), area in zip(surfaces, exported)
+                      if kind == "cycleway" and "way/652826618" in ids])
+    if spur.geom_type != "Polygon" or not spur.covers(LineString([(7.8, 102.23), (9.15, 101.23)]).buffer(1.15, cap_style="flat")):
+        raise ValueError("Broken Албе Малагурског cycle crossing")
     # OSM key, street-facing edge starts, minimum wall-to-road distance.
     for key, edges, minimum in [
         (("relation", 1180037), (1, 2), 2),  # Штросмајерова 3
@@ -288,7 +416,7 @@ def northwest_garden(ways, cycle_clearance):
     paths = {key: area for key, _, area, _ in ways if key in keys}
     if len(paths) != len(ids):
         raise ValueError("Review northwest garden paths against the snapshot")
-    circle = Point(-99.06, -33.94).buffer(6.8, quad_segs=16)
+    circle = Point(-99.06, -33.94).buffer(GARDEN_COURT_RADIUS, quad_segs=16)
     paving = union_all(list(paths.values())).buffer(0.65).union(circle)
     # The field survey places Holy Trinity in a paved triangle. Keep the
     # plots west of the fork, including the two marble busts.
@@ -425,11 +553,12 @@ def build_surfaces(root, geometry, buildings):
             if sources:
                 area = union_all([area for _, area in sources], grid_size=GRID)
                 layers.append((role, material, sorted(key for key, _ in sources), area))
-    layers.append(("grass", "grass", [], garden_lawns(square, layers)))
+    other_lawns, plots = garden_lawns(square, layers)
+    layers.append(("grass", "grass", [], other_lawns))
     traffic, pavement, cycle_clearance = west_streets(square, ways)
     garden = northwest_garden(ways, cycle_clearance)
-    crossing, track, roads = traffic
-    layers[2:2] = [crossing, track, *south_streets(square, ways), roads, *garden, pavement]
+    crossing, track, roads, asphalt, island = traffic
+    layers[2:2] = [crossing, track, *south_streets(square, ways, plots), roads, island, *garden, asphalt, pavement]
     surfaces = partition_surfaces(layers)
 
     # Keep the street mask for window placement independent of free movement.
@@ -437,13 +566,19 @@ def build_surfaces(root, geometry, buildings):
     frontage = connected_area(streets.difference(obstacles).intersection(square))
     visible = union_all([shape(entry["geometry"]) for entry in buildings
                          if entry["selected"] and not entry.get("hidden_yard")], grid_size=GRID)
-    lawns = garden[0][3]
+    # The fence and collision boundary both follow the finished lawn edges.
+    south = next(area for kind, _, ids, area in surfaces
+                 if kind == "grass" and "way/77856819" in ids)
+    if len(get_parts(south)) != 4:
+        raise ValueError("Review the four fenced south garden lawns")
+    lawns = garden[0][3].union(south)
     connected = connected_area(square.difference(visible.union(water).union(lawns)))
 
     # Re-read the final coordinates without the overlay precision model to detect
     # sub-centimetre overlaps in the actual browser meshes.
     exported = [shape(mapping(area)) for *_, area in surfaces]
     overlap = sum(first.intersection(second).area for first, second in combinations(exported, 2))
+    check_strosmajerova(surfaces, exported)
     check_west_sidewalk(buildings, surfaces, exported)
     check_south_sidewalks(buildings, surfaces, exported)
     exported_walls = shape(mapping(footprints))

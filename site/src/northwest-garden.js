@@ -49,7 +49,8 @@ function addRails(parts, data) {
       // Fence the two whole lawns flanking the Blue Fountain, including
       // the circular edges and both sides of each straight entrance.
       const fountain = indexOf([-71.37, -17.6]) >= 0 || indexOf([-4.7, -76.38]) >= 0;
-      for (const [start, end] of fountain ? [[ring[0], ring[0]]] : railRuns) {
+      const closed = fountain || lawn.sources.includes('way/77856819');
+      for (const [start, end] of closed ? [[ring[0], ring[0]]] : railRuns) {
         let i = indexOf(start);
         const last = indexOf(end);
         if (i < 0 || last < 0) continue;
@@ -63,7 +64,7 @@ function addRails(parts, data) {
           if (length < 0.55 && i !== last) continue;
           const count = Math.max(1, Math.round(length / 1.45));
           for (let j = 1; j <= count; j++) {
-            if (fountain && i === last && j === count) break;
+            if (closed && i === last && j === count) break;
             posts.push([x + (u - x) * j / count, z + (v - z) * j / count, 0]);
           }
           for (const y of [0.18, 0.455]) {

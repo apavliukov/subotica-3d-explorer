@@ -1,6 +1,6 @@
 import { addNorthwestGarden, northwestObstacles, railPostGeometry } from './northwest-garden.js';
 import { addMonument, monumentObstacle } from './jovan-nenad.js';
-import { addGardens, gardenObstacles } from './city-hall-gardens.js';
+import { addGardens, gardenBustGeometry, gardenBusts, gardenObstacles } from './city-hall-gardens.js';
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
 import { cafeTerrace } from './hausbrandt.js';
@@ -62,8 +62,12 @@ const squares = [
   },
   {
     benches: [
+      // Face the four open sectors of the circle between the paths.
+      facing(55.5, 34.53, 60.84, 37.49), facing(65.64, 33.73, 60.84, 37.49),
+      facing(55.84, 40.99, 60.84, 37.49), facing(62.42, 43.38, 60.84, 37.49),
       facing(-5, 53, 0, 60), facing(16, 38, 21, 45),
-      facing(48, 41.4, 48, 37), facing(69, 39.3, 68, 34), facing(81, 32, 82, 37),
+      facing(48, 39.18, 47.94, 38.2), facing(66.57, 39.65, 60.84, 37.49),
+      facing(81, 34.62, 81.1, 35.6),
     ],
     lamps: [[-10, 61, 0.65], [42, 42, 0], [74, 32, 0]],
     trees: [
@@ -221,6 +225,8 @@ function addInstances(scene, name, placements, geometry) {
 export function addStreetFurniture(scene, data) {
   if (data.source_sha256 !== snapshot) return;
   addGardens(scene);
+  addInstances(scene, 'South garden busts',
+    gardenBusts.map(([x, z]) => facing(x, z, 60.84, 37.49)), gardenBustGeometry());
   const posts = addNorthwestGarden(scene, data);
   if (posts.length) addInstances(scene, 'Garden rail posts', posts, railPostGeometry());
   addMonument(scene);
