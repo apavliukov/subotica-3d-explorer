@@ -39,6 +39,8 @@ const legendToggle = document.querySelector('#legend-toggle');
 const touchButtons = document.querySelector('.touch-buttons');
 const minimap = document.querySelector('#minimap');
 const mapToggle = document.querySelector('#map-toggle');
+const fullscreenToggle = document.querySelector('#fullscreen-toggle');
+const viewport = document.querySelector('.viewport');
 const settingsToggle = document.querySelector('#settings-toggle');
 const settingsPanel = document.querySelector('#settings');
 const flightOverlay = document.querySelector('#flight');
@@ -260,8 +262,13 @@ async function initialize() {
     perf.setEnabled(presets.perf);
     sound.setMuted(presets.mute);
     if (!presets.mute) sound.resume();
-    // The walk no longer asks for full screen: on integrated GPUs a full
-    // screen of pixels drops below 30 FPS (docs/PERFORMANCE.md, P6 check).
+  }
+
+  // Full screen shows only the 3D view and its overlays, without effects.
+  // Cinema (?cinema=1) stays a separate link-only preset.
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else viewport.requestFullscreen?.().catch(() => {});
   }
 
   async function beginWalk() {
@@ -306,11 +313,17 @@ async function initialize() {
     KeyM: toggleMap,
     KeyV: () => panel.set('mute', !presets.mute),
     KeyH: toggleLegend,
+    KeyF: toggleFullscreen,
     KeyP: () => panel.set('perf', !presets.perf),
   };
 
   reset.addEventListener('click', resetView);
   mapToggle.addEventListener('click', toggleMap);
+  fullscreenToggle.hidden = !document.fullscreenEnabled;
+  fullscreenToggle.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenToggle.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+  });
   legendToggle.addEventListener('click', toggleLegend);
   walkView.addEventListener('click', () => setView('walk'));
   overheadView.addEventListener('click', () => setView('overhead'));

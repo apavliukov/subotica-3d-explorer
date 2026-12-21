@@ -526,9 +526,12 @@ has 2.9 times the pixels of the default buffer.
 - Performance overlay (`?perf=1`, P or the settings panel): FPS, mean,
   p95 and longest frame over 2 s, calls, triangles, resolution scale,
   stalls over 100 ms and what keeps the walk rendering.
-- The walk no longer requests full screen. The `F` key and button are
-  gone. Cinema left the settings panel and stays a `?cinema=1` link; it
-  fills the window only.
+- Cinema left the settings panel and stays a `?cinema=1` link; it fills
+  the window only. Full screen first left with it, then returned without
+  effects: `F` and the button put only the 3D view in full screen. On a
+  newer mid-range office laptop the deployed `0f2bd1d` held 60 FPS with a
+  16–17 ms p95 in a window, and full screen dipped to about 45 FPS north
+  of City Hall towards the New Fountain and theatre.
 
 | Run, in order | Size | Mean FPS | Walking p95 | Gaps >100 ms | Idle frames |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -549,3 +552,21 @@ than render scale; check full screen on a real desktop. A manual walk in
 a normal window on the Wayland desktop stayed above about 25 FPS with
 the overlay on. Remaining levers: a cheaper material for distant
 surrounding facades and fewer PCF shadow samples. Both change the image.
+
+### Manual walk on the slow laptop and hotspots
+
+After Cinema left the panel and the water stopped idling, the user walked
+the deployed build on the Intel UHD 620 laptop with the overlay on. Most
+of the map ran near 60 FPS both in a window and in full screen. Two
+places dropped. Profile both with the overlay and a fixed camera before
+changing their detail.
+
+1. **North-east of City Hall, at the yellow corner building.** The drop
+   reached about 30 FPS on the way from the New Fountain and theatre
+   square to the park with the Blue Fountain. Here both squares, the
+   fountains and the City Hall tower can enter the view at once.
+2. **Through the park between the green building and the south facade,
+   straight on to Strossmayerova** without turning into Age Mamužića.
+   Frames stuttered down to the low 40s.
+
+The office-laptop check above dipped at the first place as well.

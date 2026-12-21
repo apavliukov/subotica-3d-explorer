@@ -178,11 +178,11 @@ set the initial state of the panel.
   sound. New presets from later steps (night, summer, weather) join the
   same panel. Changing a toggle updates the URL without reloading.
 - Fast walking: Caps Lock toggles 4× speed. Shift was tried and dropped.
-  The speed and reset buttons show on touch screens only. The `F` full
-  screen key and button were removed after the P6 performance check: a
-  full screen of pixels drops integrated GPUs below 30 FPS. Cinema left
-  the panel for the same reason and stays a `?cinema=1` link for
-  presentations; it fills the window without asking for full screen.
+  The speed and reset buttons show on touch screens only. `F` and the
+  full screen button put the 3D view alone in full screen, without
+  effects. Cinema left the panel after the P6 performance check and stays
+  a `?cinema=1` link until it is retested; it fills the window without
+  asking for full screen.
 - Minimap: drop the "Study area" header line. Put a single **N** at the
   top center of the map. Move the City Hall legend and the 50 m scale
   onto the map as a semi-transparent overlay, so the block shrinks to the
@@ -242,6 +242,15 @@ so the idle walk still renders on demand.
 Low-poly walkers following the path network at walking speed, ignoring
 collision with the player. A flock of pigeons on Liberty Square that lifts
 off when the player approaches. Keep the count small and instanced.
+
+## P6.Q — Graphics quality presets (after the demo)
+
+A game-style quality setting, so each device picks what it can carry.
+Low keeps today's default with adaptive resolution. High turns on the
+Cinema effects (GTAO, bloom, DPR up to 2) for strong GPUs. The slow
+laptop is not meant to run High. Cinema stays a `?cinema=1` link until
+this lands. Consider choosing the starting preset from a short frame
+time sample on load.
 
 ## Not planned for the demo
 

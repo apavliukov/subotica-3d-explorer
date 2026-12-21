@@ -73,15 +73,15 @@ main { margin-inline: var(--gutter); }
 }
 .tool svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #settings-toggle svg { fill: var(--surface); }
-.tool[aria-expanded="true"] { background: var(--moss); border-color: var(--moss); }
-.tool[aria-expanded="true"] svg { stroke: #fff8ea; }
+.tool[aria-expanded="true"], #fullscreen-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); }
+.tool[aria-expanded="true"] svg, #fullscreen-toggle[aria-pressed="true"] svg { stroke: #fff8ea; }
 #settings-toggle[aria-expanded="true"] svg { fill: var(--moss); }
 #sound-toggle[aria-pressed="true"] .off { display: none; }
 
 /* Hover: buttons lift slightly; round tools also name themselves. */
 button { transition: background-color .15s, box-shadow .15s, transform .15s, opacity .15s; }
 .tool:not(:disabled):hover { background: #fffdf7; box-shadow: 0 6px 18px #3333; transform: translateY(-1px); }
-.tool[aria-expanded="true"]:hover { background: #435843; }
+.tool[aria-expanded="true"]:hover, #fullscreen-toggle[aria-pressed="true"]:hover { background: #435843; }
 .tool::after {
   content: attr(data-tip);
   position: absolute;
@@ -191,7 +191,7 @@ button { transition: background-color .15s, box-shadow .15s, transform .15s, opa
 .legend output { color: #6b7064; }
 .legend p { max-width: 200px; margin: 0; line-height: 1.5; }
 .controls-row { display: flex; align-items: center; gap: 8px; }
-.tool[aria-pressed="false"]:not(#sound-toggle) svg { opacity: .45; }
+.tool[aria-pressed="false"]:not(#sound-toggle):not(#fullscreen-toggle) svg { opacity: .45; }
 .controls .tool::after { left: calc(100% + 10px); right: auto; transform: translate(-4px, -50%); }
 .controls .tool:hover::after, .controls .tool:focus-visible::after { transform: translate(0, -50%); }
 .controls .secondary, .welcome button { border: 1px solid transparent; border-radius: 7px; padding: 9px 13px; font-size: .87rem; font-weight: 650; }
@@ -248,6 +248,8 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
 .cinema .tools:hover, .cinema .tools:focus-within { opacity: 1; }
 .cinema main { margin: 0; }
 .cinema .viewport { height: 100svh; min-height: 0; border: 0; border-radius: 0; }
+/* F or the full screen button: the 3D view alone fills the screen. */
+.viewport:fullscreen { width: 100vw; height: 100vh; min-height: 0; border: 0; border-radius: 0; }
 
 /* P6.2 opening flight: letterbox bars and a title card over the canvas. The
    interface returns when the flight lands or is skipped. */
