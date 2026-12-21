@@ -77,6 +77,10 @@ main { margin-inline: var(--gutter); }
 .tool[aria-expanded="true"] svg, #fullscreen-toggle[aria-pressed="true"] svg { stroke: #fff8ea; }
 #settings-toggle[aria-expanded="true"] svg { fill: var(--moss); }
 #sound-toggle[aria-pressed="true"] .off { display: none; }
+/* The round tools fold under one menu button; Pause stays above it. */
+.tool-menu { display: grid; gap: inherit; }
+.tool-menu[hidden] { display: none; }
+#menu-toggle[aria-expanded="false"] .cross, #menu-toggle[aria-expanded="true"] .bars { display: none; }
 
 /* Hover: buttons lift slightly; round tools also name themselves. */
 button { transition: background-color .15s, box-shadow .15s, transform .15s, opacity .15s; }

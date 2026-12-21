@@ -49,6 +49,9 @@ const mapToggle = document.querySelector('#map-toggle');
 const fullscreenToggle = document.querySelector('#fullscreen-toggle');
 const viewport = document.querySelector('.viewport');
 const settingsToggle = document.querySelector('#settings-toggle');
+const tools = document.querySelector('.tools');
+const toolMenu = document.querySelector('#tool-menu');
+const menuToggle = document.querySelector('#menu-toggle');
 const settingsPanel = document.querySelector('#settings');
 const flightOverlay = document.querySelector('#flight');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -348,6 +351,25 @@ async function initialize() {
   }
 
   const panel = createSettingsPanel(settingsToggle, settingsPanel, readSettings(location.search), applySettings);
+
+  // The round tools stay folded under the menu button until it opens them.
+  // A press outside the tools and the settings panel folds them again.
+  function setMenuOpen(open) {
+    toolMenu.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    if (!open) panel.close();
+  }
+  menuToggle.addEventListener('click', () => setMenuOpen(toolMenu.hidden));
+  document.addEventListener('pointerdown', event => {
+    if (!toolMenu.hidden && !tools.contains(event.target) && !settingsPanel.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+  tools.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || toolMenu.hidden) return;
+    setMenuOpen(false);
+    menuToggle.focus();
+  });
   speed.addEventListener('click', () => setFast(!fast));
   pause.addEventListener('click', () => setTouchWalking(false));
   start.addEventListener('click', beginWalk);

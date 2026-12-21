@@ -405,6 +405,11 @@ export function courtyardGates(data) {
   const cornerHouse = gateAnchor(77810174,4,8,44.36,93.99);
   if (office && present.has(house)) barrier(office,house.street[0],entranceGate,3.35,'#373431');
   if (cornerHouse && present.has(yellow)) barrier(yellow.street[1],cornerHouse,entranceGate,3.35,'#a88c71');
+  // The lane between 78 and 63 leads only into the closed yard behind the
+  // hotel, whose other side already has the hotel gate.
+  const tucovica = gateAnchor(77685155,3,1,-98.38,-114.08);
+  const green = gateAnchor(77685130,2,0,-95.8,-109.44);
+  if (tucovica && green) barrier(tucovica,green,entranceGate,3.35,'#a88c71');
   if (present.has(house) && present.has(neighbour)) {
     barrier(house.street.at(-1),neighbour.street[0],gardenGate,3.05,mint);
   }

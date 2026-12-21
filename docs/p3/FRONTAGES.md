@@ -580,3 +580,12 @@ The lane beside 86 exposes the returns of 74 and 56 (ways 77810081 and
 77810095). Window spacing and roof depth are schematic. The lighter
 return is a provisional identification. The December 18 snapshot, survey
 observations and walking perimeter remain unchanged.
+
+### Hotel yard lane gate
+
+December 21 walk feedback closes the lane between 78 and 63 (ways
+77685155 v3 and 77685130 v2) at the pavement, from vertex 1 of 78 to
+vertex 0 of 63. The 5.3 m opening reuses the wide wooden gate with
+a masonry infill. Its design is schematic and has not been checked
+against photos. The yard is unchanged in the snapshot and the walking
+polygon. The client gate blocks the only open entrance.

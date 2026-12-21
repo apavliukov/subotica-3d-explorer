@@ -319,3 +319,14 @@ The [13 street walk repairs](p5/roads/README.md) and New Fountain square repairs
 The [rear elevation survey](p5/REAR.md) is complete. Verify openings against photos. See the [field plan](p5/README.md#december-21-walk-priorities)
 for measurements and the separate City Hall window and roof work. Keep
 the continuous window surrounds deferred.
+
+## December 21 walk follow-up
+
+- [x] Close the lane from Димитрија Туцовића between 78 and 63 (ways
+  77685155 and 77685130) with the wide wooden gate. The yard behind it is
+  private. Its other entrance already has the hotel gate between 69 and 71,
+  so the yard is now closed on both sides. This barrier is a local
+  exception to the collision freeze. The rear elevations facing the yard
+  stay in place. See [field notes](p3/FRONTAGES.md#hotel-yard-lane-gate).
+- [x] Fold the round tools under a menu button. Pause stays above it on
+  touch screens. Pressing outside the tools or Escape folds the menu.

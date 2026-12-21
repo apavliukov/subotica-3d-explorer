@@ -39,22 +39,27 @@
           <button id="pause" class="tool touch-only" data-tip="Pause" aria-label="Pause" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
           </button>
-          <button id="settings-toggle" class="tool" data-tip="Settings" aria-label="Settings" aria-controls="settings" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          <button id="menu-toggle" class="tool" data-tip="Menu" aria-label="Menu" aria-controls="tool-menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M5 7h14M5 12h14M5 17h14"/><path class="cross" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
           </button>
-          <button id="time-toggle" class="tool" data-tip="Time of day" data-key="T" aria-label="Time of day" aria-keyshortcuts="T"></button>
-          <button id="sound-toggle" class="tool" data-tip="Sound" data-key="V" aria-label="Sound" aria-keyshortcuts="V" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3L17 5v14l-10-4.5H4z"/><path d="M7 14.5 8.3 19h2.3l-1-4"/><path class="off" d="M3 3l18 18"/></svg>
-          </button>
-          <button id="fullscreen-toggle" class="tool" data-tip="Full screen" data-key="F" aria-label="Full screen" aria-keyshortcuts="F" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          </button>
-          <button id="view-toggle" class="tool touch-only" data-tip="Overhead" aria-label="Overhead view" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
-          </button>
-          <button id="map-toggle" class="tool" data-tip="Map" data-key="M" aria-label="Map" aria-keyshortcuts="M" aria-controls="minimap" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
-          </button>
+          <div id="tool-menu" class="tool-menu" hidden>
+            <button id="settings-toggle" class="tool" data-tip="Settings" aria-label="Settings" aria-controls="settings" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            </button>
+            <button id="time-toggle" class="tool" data-tip="Time of day" data-key="T" aria-label="Time of day" aria-keyshortcuts="T"></button>
+            <button id="sound-toggle" class="tool" data-tip="Sound" data-key="V" aria-label="Sound" aria-keyshortcuts="V" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3L17 5v14l-10-4.5H4z"/><path d="M7 14.5 8.3 19h2.3l-1-4"/><path class="off" d="M3 3l18 18"/></svg>
+            </button>
+            <button id="fullscreen-toggle" class="tool" data-tip="Full screen" data-key="F" aria-label="Full screen" aria-keyshortcuts="F" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+            <button id="view-toggle" class="tool touch-only" data-tip="Overhead" aria-label="Overhead view" aria-pressed="false" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+            </button>
+            <button id="map-toggle" class="tool" data-tip="Map" data-key="M" aria-label="Map" aria-keyshortcuts="M" aria-controls="minimap" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+            </button>
+          </div>
         </div>
         <div id="settings" class="settings" role="region" aria-label="Settings" hidden></div>
         <div id="reticle" aria-hidden="true" hidden></div>

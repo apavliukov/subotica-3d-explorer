@@ -192,6 +192,22 @@ test('both entrance gates close the yards but leave Age Mamužića open', () => 
   for (const point of [[51,94],[54,98],[57,102]]) assert.equal(blocked(...point), false);
 });
 
+test('a gate closes the lane between 78 and 63 into the hotel yard', () => {
+  const blocked = createCollisionCheck(scene);
+  const gate = [-97.09,-111.76];
+  assert.ok(blocked(...gate));
+  for (const ref of [78,63]) {
+    const changed = structuredClone(scene);
+    changed.buildings.find(b => b.ref === ref).osm_version++;
+    assert.equal(createCollisionCheck(changed)(...gate), false);
+  }
+  // The walker stops at the gate instead of entering the yard.
+  const position = { x: -99.5, y: 1.65, z: -108 };
+  for (let i = 0; i < 40; i++) movePlayer(position, 0.25, -0.4, blocked);
+  assert.ok(position.z > -113);
+  assert.equal(blocked(-104,-108), false);
+});
+
 test('grey block rear windows clear the shops and follow the courtyard returns', () => {
   for (const [ref,edge,bays,rows] of [[25,1,2,4],[25,3,2,5],[25,14,4,5],[22,1,1,5],[22,7,4,2],[40,2,1,5]]) {
     const building = structuredClone(byRef(ref));
