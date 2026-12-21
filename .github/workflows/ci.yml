@@ -28,6 +28,10 @@ jobs:
           node-version: '24.18.0'
           package-manager-cache: false
 
+      # The tests import build/import/scene.json, so tsc needs it on a clean checkout.
+      - name: Generate the scene for the type check
+        run: make import
+
       - name: Lint, type-check and format-check the client
         working-directory: site
         run: |
