@@ -492,9 +492,11 @@ def northwest_garden(ways, cycle_clearance):
     border = lawns.buffer(0.19).difference(lawns)
     # Pave the tree row and the strip between the trunks and the fence.
     promenade = Polygon([(-57.23, -91.83), (-4.7, -76.38), (0, -89.68), (-53, -104)])
-    # Leave open paving at the east end around Bíró Károly.
+    # Leave open paving at the east end around Bíró Károly. Fill the notch
+    # in the Liberty Square outline up to its edge at (24.55, -71.4).
     square = Polygon([(-13.65, -43.7), (-4.7, -76.38), (0, -89.68),
-                      (14.56, -85.18), (16.22, -65.07)])
+                      (14.56, -85.18), (15.47, -74.15), (24.55, -71.4),
+                      (16.22, -65.07)])
     stone = union_all([boundary, circle, park, promenade, square, court, entrances])
     return [("grass", "grass", [], lawns), ("path", "yellow", [], border),
             ("path", "stone", sorted(paths), set_precision(stone, GRID))]
