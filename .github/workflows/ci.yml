@@ -41,4 +41,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           wrangler deploy
-          make check-live
+          # Cloudflare keeps serving the previous index.html for a few seconds
+          # after a deploy. Wait for it first; the retries are only a fallback.
+          sleep 30
+          for attempt in 1 2 3; do
+            make check-live && exit 0
+            echo "::warning::check-live attempt $attempt failed after the deploy wait"
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          exit 1
