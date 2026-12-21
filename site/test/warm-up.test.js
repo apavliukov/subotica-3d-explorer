@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Mesh } from 'three';
-import { drawEverything } from '../src/warm-up.js';
+import { drawEverything } from '../src/render/warm-up.js';
 
 test('the warm-up frame draws with culling off and restores it', () => {
     const scene = new Group();

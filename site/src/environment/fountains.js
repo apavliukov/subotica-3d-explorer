@@ -12,8 +12,8 @@ import {
     Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { detailGeometry, detailMaterial } from './detail-mesh.js';
-import { createFountainCeramic, masonry } from './materials.js';
+import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
+import { createFountainCeramic, masonry } from '../kit/materials.js';
 import {
     createJetMaterial,
     createSplashes,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFrameStats, formatSummary, STATS_WINDOW } from '../src/perf-overlay.js';
+import { createFrameStats, formatSummary, STATS_WINDOW } from '../src/ui/perf-overlay.js';
 
 test('frame stats count only intervals between consecutive drawn frames', () => {
     const stats = createFrameStats();

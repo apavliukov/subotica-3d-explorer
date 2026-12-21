@@ -87,7 +87,7 @@ width, sidewalks, nearby tree pits and paving at the shops.
   the opposite wall. Check the connection to the lane along ref 27.
 - [x] [00:27:21](00-27-21.png) · The music school tree row appears in
   the carriageway. Compare the six tree pits from (31.96, 46.28) to
-  (46.34, 65.86) in `site/src/street-furniture.js` with way/75682227.
+  (46.34, 65.86) in `site/src/environment/street-furniture.js` with way/75682227.
   Keep the entire pits on a continuous sidewalk, leave a clear walking
   route and check collisions. Review the curb before moving any trees.
 - [x] [00:28:02](00-28-02.png) · Between City Hall's south facade and
@@ -184,7 +184,7 @@ cycleways, walking mask and street frontage match the previous scene.
 1. In `scripts/osm_surfaces.py`, compare the source strips with the final
    partition in `build/import/scene.json`. Inspect coverage, material and
    priority separately. A visible seam can be uncovered ground or a change
-   of finish even when polygon overlap is zero. Check `site/src/materials.js`
+   of finish even when polygon overlap is zero. Check `site/src/kit/materials.js`
    and the minimap before changing shared colours.
 2. Retain the existing west and south curb checks. Add coverage tests for
    the repaired joins, route continuity and tree pit clearance. Compare

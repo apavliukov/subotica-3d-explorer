@@ -1,7 +1,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
-import { arch, reliefGeometry } from './facade-relief.js';
-import { detailMaterial } from './detail-mesh.js';
-import { masonry } from './materials.js';
+import { arch, reliefGeometry } from '../kit/facade-relief.js';
+import { detailMaterial } from '../kit/detail-mesh.js';
+import { masonry } from '../kit/materials.js';
 
 // Ring indices follow the retained export of relation 21304032 v3.
 export function createCityHallRoof(part, material = detailMaterial) {

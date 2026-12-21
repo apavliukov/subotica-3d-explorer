@@ -1,4 +1,4 @@
-import { balcony } from './balcony.js';
+import { balcony } from '../kit/balcony.js';
 import {
     annex,
     entranceGate,
@@ -12,7 +12,7 @@ import {
     mintHouse,
     yellowHouse,
 } from './age-mamuzica.js';
-import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
+import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 
 // Schematic street elevations from the December walkthrough notes. Street
 // vertices follow the imported direction, which can oppose walking order.

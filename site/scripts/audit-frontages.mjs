@@ -1,10 +1,10 @@
 // P3.3a plan-view visibility screen. Run after the building import.
-import { hiddenYard } from '../src/street-rows.js';
+import { hiddenYard } from '../src/buildings/street-rows.js';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/landmark-facades.js';
-import { theatreZones } from '../src/theatre.js';
-import { streetWindows } from '../src/facade-relief.js';
-import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
+import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
+import { theatreZones } from '../src/buildings/theatre.js';
+import { streetWindows } from '../src/kit/facade-relief.js';
+import { createFurnitureCollisionCheck } from '../src/environment/street-furniture.js';
 import { createCollisionCheck, polygons } from '../src/world.js';
 
 const blocked = createCollisionCheck(scene);

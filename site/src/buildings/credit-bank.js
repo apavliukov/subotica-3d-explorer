@@ -1,5 +1,5 @@
-import { balcony } from './balcony.js';
-import { archedWindow, framedWindow, reliefGeometry } from './facade-relief.js';
+import { balcony } from '../kit/balcony.js';
+import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 
 // Frames 049 and 079–080. The entrance faces the monument between the two wings.
 const street = [

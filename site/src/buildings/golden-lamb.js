@@ -1,4 +1,4 @@
-import { arch, reliefGeometry } from './facade-relief.js';
+import { arch, reliefGeometry } from '../kit/facade-relief.js';
 
 // Корзо 3, frames 061–064. Dimensions are visual estimates relative to Vojnich.
 const plaster = '#a3c68e';

@@ -24,7 +24,7 @@ positions passed the collision check. The photos use different viewpoints.
 
 ### Facade checks
 
-Edges follow [the facade definitions](../../site/src/landmark-facades.js)
+Edges follow [the facade definitions](../../site/src/buildings/landmark-facades.js)
 in east/south meters. The frame numbers refer to the December 19 field
 review. All dimensions below describe the model.
 
@@ -112,7 +112,7 @@ from the reference heights until its dimensions are known.
 
 ## P3.1c — Walk comparison
 
-The [theatre renderer](../../site/src/theatre.js) replaces the generic
+The [theatre renderer](../../site/src/buildings/theatre.js) replaces the generic
 extrusion and old relief with one mesh for the pinned fallback only.
 The upper and lower roofs use 22.43 and 18.30 m above walk ground.
 The historic block keeps 9 m eaves. Its 10.85 m ridge, 12.2 m portico span

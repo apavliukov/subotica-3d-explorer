@@ -1,4 +1,4 @@
-import { balcony } from './balcony.js';
+import { balcony } from '../kit/balcony.js';
 
 const stone = '#dfcba4';
 const shadow = '#88755d';

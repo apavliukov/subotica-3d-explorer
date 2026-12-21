@@ -89,6 +89,23 @@ combine the imported walking polygon with furniture placed by the client.
 Camera movement, view changes, reset and resize request new frames. An idle
 view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
+### Client modules
+
+`site/src/main.js` wires the page, cameras and controls; `world.js` assembles
+the scene and its collision checks. The other modules sit in five folders.
+`main.js` and `world.js` import from all of them; the rest import from their
+own folder and `kit/`, apart from three links: the minimap reads the street
+row passages, and the Hausbrandt facade and the street furniture share the
+café terrace.
+
+| Folder | Contents |
+| --- | --- |
+| `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies. |
+| `buildings/` | One module per modeled building or frontage row; `landmark-facades.js` picks the module for a footprint. |
+| `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
+| `render/` | Daylight, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `ui/` | Settings panel and presets, minimap, performance overlay, touch controls. |
+
 ## Build and deployment
 
 The [Dockerfile](../Dockerfile) pins the Python and Node base images.

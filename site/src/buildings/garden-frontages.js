@@ -1,5 +1,5 @@
-import { balcony as schoolBalcony } from './balcony.js';
-import { archedWindow, framedWindow, reliefGeometry } from './facade-relief.js';
+import { balcony as schoolBalcony } from '../kit/balcony.js';
+import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 
 const stone = '#faf0da';
 const shade = '#a49480';

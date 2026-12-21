@@ -172,7 +172,7 @@ as an estimate where trees obscure the details. The 2.43 m rise above
 the sill, 0.18 m projection and 3 m depth are estimates. The two caps
 and central crest retain their previous profiles.
 
-Regenerate the committed face list in `site/src/korzo-dormer.json` from
+Regenerate the committed face list in `site/src/buildings/korzo-dormer.json` from
 the repository root with Blender 4.5 LTS.
 
 ```sh

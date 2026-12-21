@@ -518,7 +518,7 @@ has 2.9 times the pixels of the default buffer.
 
 - Water animates only while walking with the pointer captured or during
   the intro. The welcome card, a pause and the overhead view stay still.
-- Adaptive resolution (`site/src/render-scale.js`). Continuous frames
+- Adaptive resolution (`site/src/render/render-scale.js`). Continuous frames
   lower the pixel ratio by 15% after each second that averages under
   about 36 FPS, down to 55%, and raise it by 8% above about 52 FPS.
   Intervals over 100 ms are ignored as presentation stalls. A still view
@@ -638,7 +638,7 @@ program the first time the object is drawn, and frustum culling delays that
 until it enters the view. On a scripted pass along the north facade at
 golden, the turn at x = −70 uploaded 6 textures and 20 buffers mid-walk.
 Effect chains also compile their own program variants. A warm-up frame
-(`site/src/warm-up.js`) now draws the whole scene once with culling off:
+(`site/src/render/warm-up.js`) now draws the whole scene once with culling off:
 behind the welcome card, after the effect chain changes and after a new
 time. After that change, the pass uploaded nothing mid-walk. The longer
 first frame stays behind the card.

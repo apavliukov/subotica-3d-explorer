@@ -1,7 +1,7 @@
-import { arcadeAccess, courtyardGates, hiddenYard } from './street-rows.js';
-import { createTheatre, theatreAccess } from './theatre.js';
-import { createCityHallRoof } from './city-hall-roof.js';
-import { streetWindows } from './facade-relief.js';
+import { arcadeAccess, courtyardGates, hiddenYard } from './buildings/street-rows.js';
+import { createTheatre, theatreAccess } from './buildings/theatre.js';
+import { createCityHallRoof } from './buildings/city-hall-roof.js';
+import { streetWindows } from './kit/facade-relief.js';
 import {
     BufferGeometry,
     Color,
@@ -25,18 +25,18 @@ import {
     CITY_HALL_MAIN_BLOCK,
     createCityHallFacade,
     createTowerGeometry,
-} from './city-hall-facade.js';
-import { createLandmarkFacade } from './landmark-facades.js';
-import { squareEdges } from './fountain-square.js';
-import { addFountains } from './fountains.js';
+} from './buildings/city-hall-facade.js';
+import { createLandmarkFacade } from './buildings/landmark-facades.js';
+import { squareEdges } from './environment/fountain-square.js';
+import { addFountains } from './environment/fountains.js';
 import {
     applyFinishes,
     facadeMaterial,
     createCityHallMaterial,
     createSurfaceMaterials,
     masonry,
-} from './materials.js';
-import { addStreetFurniture } from './street-furniture.js';
+} from './kit/materials.js';
+import { addStreetFurniture } from './environment/street-furniture.js';
 
 export const CITY_HALL = 1180039;
 const CITY_HALL_TOWER = 21304031;

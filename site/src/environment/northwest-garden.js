@@ -1,5 +1,5 @@
 import { BoxGeometry, CircleGeometry, CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
+import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { createWaterSurfaceMaterial, followSky, registerWater } from './water.js';
 
 // OSM artwork centres, December 18. Dimensions and poses are estimates.

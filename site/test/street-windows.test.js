@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { streetWindows } from '../src/facade-relief.js';
+import { streetWindows } from '../src/kit/facade-relief.js';
 import { createCollisionCheck } from '../src/world.js';
 
 const blocked = createCollisionCheck(scene, { frontage: true });

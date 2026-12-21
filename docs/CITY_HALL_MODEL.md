@@ -1,6 +1,6 @@
 # City Hall tower and roof
 
-[P2.1–P2.8](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/city-hall-facade.js)
+[P2.1–P2.8](P2_P3_PLAN.md) · December 19, 2026 · [procedural model](../site/src/buildings/city-hall-facade.js)
 
 ## Evidence
 
@@ -106,7 +106,7 @@ snapshot, scene boundaries and collision geometry are unchanged.
 
 ![Blue Fountain, park, oblique and north-up roof views in Chrome](city-hall-roof.png)
 
-The [roof mesh](../site/src/city-hall-roof.js) follows the exported outer
+The [roof mesh](../site/src/buildings/city-hall-roof.js) follows the exported outer
 ring and four court rings. The front and rear ridges connect across the
 wings between courts. The two corner gables reach 20 m. The broad entrance
 gable rises to 24 m and carries its ridge back to the front cross ridge.
@@ -187,7 +187,7 @@ source geometry and survey register.
 
 ### P2.8 implementation
 
-The [roof mesh](../site/src/city-hall-roof.js) keeps the mapped eaves.
+The [roof mesh](../site/src/buildings/city-hall-roof.js) keeps the mapped eaves.
 The first 203 triangles form the continuous surface including the scalloped
 24 m crest and two 22 m hips. The topology test checks this section against
 the outer ring and four courts. The remaining triangles add relief and

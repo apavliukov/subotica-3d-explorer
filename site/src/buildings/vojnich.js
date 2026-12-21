@@ -1,6 +1,6 @@
-import { balcony } from './balcony.js';
-import { arch, archedWindow, createFacadeRelief } from './facade-relief.js';
-import { masonry } from './materials.js';
+import { balcony } from '../kit/balcony.js';
+import { arch, archedWindow, createFacadeRelief } from '../kit/facade-relief.js';
+import { masonry } from '../kit/materials.js';
 
 // Visual estimates from Korzo frames 066, 069, 070 and 081.
 const eaves = 13.2;

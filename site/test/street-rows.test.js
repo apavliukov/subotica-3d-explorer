@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/landmark-facades.js';
-import { hiddenYard, streetRow } from '../src/street-rows.js';
+import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
+import { hiddenYard, streetRow } from '../src/buildings/street-rows.js';
 import { createCollisionCheck, movePlayer } from '../src/world.js';
-import { createFurnitureCollisionCheck } from '../src/street-furniture.js';
+import { createFurnitureCollisionCheck } from '../src/environment/street-furniture.js';
 
 const byRef = (ref) => scene.buildings.find((b) => b.ref === ref);
 

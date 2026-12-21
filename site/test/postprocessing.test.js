@@ -3,7 +3,11 @@ import test from 'node:test';
 import { PerspectiveCamera, Scene } from 'three';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { BLOOM_INPUT_LIMIT, clampBloomInput, createWalkComposer } from '../src/postprocessing.js';
+import {
+    BLOOM_INPUT_LIMIT,
+    clampBloomInput,
+    createWalkComposer,
+} from '../src/render/postprocessing.js';
 
 // SMAAPass decodes its lookup textures through Image, which Node lacks.
 globalThis.Image ??= class {};

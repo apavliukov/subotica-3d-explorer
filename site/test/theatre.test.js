@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createTheatre, theatreZones } from '../src/theatre.js';
+import { createTheatre, theatreZones } from '../src/buildings/theatre.js';
 import { createCollisionCheck } from '../src/world.js';
 
 const theatre = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810121);

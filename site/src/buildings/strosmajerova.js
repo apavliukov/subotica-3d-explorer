@@ -1,5 +1,5 @@
-import { arch, framedWindow, reliefGeometry } from './facade-relief.js';
-import { balcony } from './balcony.js';
+import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { balcony } from '../kit/balcony.js';
 
 const trim = '#f3e2c6',
     iron = '#433b38',

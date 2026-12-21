@@ -1,6 +1,6 @@
-import { hiddenYard, passagePlan } from './street-rows.js';
-import { CITY_HALL, polygons } from './world.js';
-import { surfaceColor } from './materials.js';
+import { hiddenYard, passagePlan } from '../buildings/street-rows.js';
+import { CITY_HALL, polygons } from '../world.js';
+import { surfaceColor } from '../kit/materials.js';
 
 export function createMinimap(canvas, data) {
     const context = canvas.getContext('2d');

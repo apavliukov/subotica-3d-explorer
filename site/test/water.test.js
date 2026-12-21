@@ -16,7 +16,7 @@ import {
     createSplashes,
     jetGeometry,
     waterInView,
-} from '../src/water.js';
+} from '../src/environment/water.js';
 
 function frustumOf(camera) {
     camera.updateMatrixWorld();

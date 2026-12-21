@@ -1,5 +1,5 @@
 import { CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
-import { detailGeometry, detailMaterial } from './detail-mesh.js';
+import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 
 // Approximate shrub groups from frames 035, 037 and 045.
 const beds = [

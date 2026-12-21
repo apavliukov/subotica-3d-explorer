@@ -1,5 +1,5 @@
-import { balcony } from './balcony.js';
-import { framedWindow, reliefGeometry } from './facade-relief.js';
+import { balcony } from '../kit/balcony.js';
+import { framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 
 const cream = '#fff0d2',
     glass = '#566472',

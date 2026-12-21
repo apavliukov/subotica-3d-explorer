@@ -71,5 +71,5 @@ for poly, shade in zip(mesh.polygons, shades, strict=True):
         x, y, z = mesh.vertices[index].co
         points.append([round(v, 3) or 0 for v in (x, z, -y)])
     rows.append(json.dumps(['#' + palette[shade], points], separators=(',', ':')))
-target = Path(__file__).resolve().parents[2] / 'site/src/korzo-dormer.json'
+target = Path(__file__).resolve().parents[2] / 'site/src/buildings/korzo-dormer.json'
 target.write_text('[\n' + ',\n'.join(rows) + '\n]\n')

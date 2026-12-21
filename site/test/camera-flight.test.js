@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, Group, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { CHIME_LEAD, createCameraFlight, createFlightPath, fogAt } from '../src/camera-flight.js';
-import { monumentObstacle } from '../src/jovan-nenad.js';
-import { addStreetFurniture } from '../src/street-furniture.js';
+import {
+    CHIME_LEAD,
+    createCameraFlight,
+    createFlightPath,
+    fogAt,
+} from '../src/render/camera-flight.js';
+import { monumentObstacle } from '../src/environment/jovan-nenad.js';
+import { addStreetFurniture } from '../src/environment/street-furniture.js';
 import { CITY_HALL, EYE_HEIGHT, polygons } from '../src/world.js';
 
 const spawn = [scene.spawn[0], EYE_HEIGHT, scene.spawn[1]];

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { korzoCorner } from '../src/korzo-roof.js';
+import { korzoCorner } from '../src/buildings/korzo-roof.js';
 
 const corner = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810122);
 

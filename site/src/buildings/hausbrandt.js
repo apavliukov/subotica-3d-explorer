@@ -1,5 +1,5 @@
-import { terracePlacements } from './hausbrandt-terrace.js';
-import { arch, reliefGeometry } from './facade-relief.js';
+import { terracePlacements } from '../environment/hausbrandt-terrace.js';
+import { arch, reliefGeometry } from '../kit/facade-relief.js';
 
 // The three short edges between the square and the lane form the café entrance.
 const outline = [

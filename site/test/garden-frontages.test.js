@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/landmark-facades.js';
+import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
 
 for (const [ref, peak] of [
     [3, 14.5],

@@ -8,7 +8,7 @@ import {
     MeshLambertMaterial,
     SRGBColorSpace,
 } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
+import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
 // OSM node 926778154 v11. Bearing inferred from frames 049 and 076.
 const x = 70.77,

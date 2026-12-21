@@ -1,5 +1,5 @@
 import { CylinderGeometry } from 'three';
-import { detailGeometry, taperedRod } from './detail-mesh.js';
+import { detailGeometry, taperedRod } from '../kit/detail-mesh.js';
 
 const iron = '#30292a',
     walnut = '#8d4d32',

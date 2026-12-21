@@ -1,6 +1,6 @@
 import dormer from './korzo-dormer.json' with { type: 'json' };
 import { shoppingWing, turn } from './korzo-shops.js';
-import { arch, reliefGeometry } from './facade-relief.js';
+import { arch, reliefGeometry } from '../kit/facade-relief.js';
 
 // Way 77810122 v8. Frames 070, 072 and 081 constrain the street silhouette.
 const outline = [

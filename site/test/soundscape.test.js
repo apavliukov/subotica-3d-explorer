@@ -9,7 +9,7 @@ import {
     fountainGain,
     msUntilNextHour,
     strikesForHour,
-} from '../src/soundscape.js';
+} from '../src/environment/soundscape.js';
 
 // A Web Audio stand-in that records nodes and context state.
 function fakeAudio() {

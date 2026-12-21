@@ -1,5 +1,5 @@
 import { BoxGeometry, ExtrudeGeometry, IcosahedronGeometry, Mesh, Shape, Vector2 } from 'three';
-import { detailGeometry, detailMaterial } from './detail-mesh.js';
+import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 
 function slab(shape, bottom, top) {
     return new ExtrudeGeometry(shape, { depth: top - bottom, bevelEnabled: false })

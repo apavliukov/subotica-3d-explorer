@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reliefGeometry } from '../src/facade-relief.js';
+import { reliefGeometry } from '../src/kit/facade-relief.js';
 
 test('opaque layers draw from the street inward, preserving ties and winding', () => {
     const { position, color, normal } = reliefGeometry([

@@ -1,4 +1,4 @@
-import { reliefGeometry } from './facade-relief.js';
+import { reliefGeometry } from '../kit/facade-relief.js';
 
 // The west frontage immediately north of the Korzo corner in frames 079–081.
 // The regular spacing behind the trees is inferred. Keep the imported roofline.

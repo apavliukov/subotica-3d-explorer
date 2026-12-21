@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/landmark-facades.js';
+import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
 
 const palace = scene.buildings.find((b) => b.osm_type === 'relation' && b.osm_id === 1180038);
 

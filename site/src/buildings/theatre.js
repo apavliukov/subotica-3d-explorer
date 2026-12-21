@@ -1,8 +1,8 @@
 import { Mesh, Shape, ShapeGeometry, Vector2 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
-import { arch, reliefGeometry } from './facade-relief.js';
-import { masonry } from './materials.js';
+import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { arch, reliefGeometry } from '../kit/facade-relief.js';
+import { masonry } from '../kit/materials.js';
 
 // docs/p3/THEATRE.md records the 2013 envelope, assumed datum and inferred roof breaks.
 const square = 22.43;

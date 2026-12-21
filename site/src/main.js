@@ -1,4 +1,4 @@
-import { addDaylight } from './daylight.js';
+import { addDaylight } from './render/daylight.js';
 import { installMonitor } from './monitor.js';
 import './style.css';
 import {
@@ -20,18 +20,23 @@ import {
     movePlayer,
     studyOutline,
 } from './world.js';
-import { createMinimap } from './minimap.js';
-import { createFurnitureCollisionCheck } from './street-furniture.js';
-import { nextTime, readSettings, resolvePresets, settingsSearch } from './presets.js';
-import { createSettingsPanel } from './settings-panel.js';
-import { createAnimationClock } from './animation-clock.js';
-import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
-import { createSoundscape } from './soundscape.js';
-import { waterInView, waterTime } from './water.js';
-import { createPerfOverlay } from './perf-overlay.js';
-import { createRenderScale } from './render-scale.js';
-import { createTouchControls, lookAngles } from './touch-controls.js';
-import { drawEverything } from './warm-up.js';
+import { createMinimap } from './ui/minimap.js';
+import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
+import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
+import { createSettingsPanel } from './ui/settings-panel.js';
+import { createAnimationClock } from './render/animation-clock.js';
+import {
+    createCameraFlight,
+    createFlightPath,
+    createHorizon,
+    fogAt,
+} from './render/camera-flight.js';
+import { createSoundscape } from './environment/soundscape.js';
+import { waterInView, waterTime } from './environment/water.js';
+import { createPerfOverlay } from './ui/perf-overlay.js';
+import { createRenderScale } from './render/render-scale.js';
+import { createTouchControls, lookAngles } from './ui/touch-controls.js';
+import { drawEverything } from './render/warm-up.js';
 
 const report =
     import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
@@ -167,7 +172,7 @@ async function initialize() {
         let next = null;
         if ((gtao || lens) && renderer.extensions.has('EXT_color_buffer_float')) {
             try {
-                const { createWalkComposer } = await import('./postprocessing.js');
+                const { createWalkComposer } = await import('./render/postprocessing.js');
                 next = await createWalkComposer(renderer, scene, walking, { gtao, lens });
             } catch (error) {
                 console.warn('Postprocessing unavailable, using direct rendering.', error);

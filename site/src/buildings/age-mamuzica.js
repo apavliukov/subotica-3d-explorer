@@ -1,4 +1,4 @@
-import { arch, archedWindow, framedWindow } from './facade-relief.js';
+import { arch, archedWindow, framedWindow } from '../kit/facade-relief.js';
 
 const stone = '#f6e2be';
 const metal = '#364955';

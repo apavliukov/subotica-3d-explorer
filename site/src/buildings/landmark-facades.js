@@ -11,8 +11,8 @@ import { goldenLambFacade } from './golden-lamb.js';
 import { hausbrandtFacade } from './hausbrandt.js';
 import { vojnichFacade } from './vojnich.js';
 import { entrance, roofOrnaments } from './library-ornament.js';
-import { arch, archedWindow, createFacadeRelief, framedWindow } from './facade-relief.js';
-import { masonry } from './materials.js';
+import { arch, archedWindow, createFacadeRelief, framedWindow } from '../kit/facade-relief.js';
+import { masonry } from '../kit/materials.js';
 
 // Visual estimates above pavement. See docs/p3/LIBRARY.md.
 const eaves = 13;

@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Matrix4, Raycaster, Shape, Vector2, Vector3 } from 'three';
 import scene from '../../build/import/scene.json' with { type: 'json' };
-import { addStreetFurniture, createFurnitureCollisionCheck } from '../src/street-furniture.js';
-import { squareEdges } from '../src/fountain-square.js';
+import {
+    addStreetFurniture,
+    createFurnitureCollisionCheck,
+} from '../src/environment/street-furniture.js';
+import { squareEdges } from '../src/environment/fountain-square.js';
 import { createCollisionCheck, movePlayer } from '../src/world.js';
 
 const outsideWalkable = createCollisionCheck(scene);

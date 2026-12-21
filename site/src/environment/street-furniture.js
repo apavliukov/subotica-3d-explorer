@@ -7,10 +7,10 @@ import {
     gardenObstacles,
 } from './city-hall-gardens.js';
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
-import { cafeTerrace } from './hausbrandt.js';
+import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
-import { masonry } from './materials.js';
+import { masonry } from '../kit/materials.js';
 
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
 const benchWidth = 1.85;
