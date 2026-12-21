@@ -28,7 +28,7 @@ The dry run bundles `site/worker.js` alongside the static assets without
 publishing. Matching assets are served directly. The Worker handles error
 reports and returns 404 for unknown paths. The upload directory
 contains the built application, generated scene, and sanitized OSM extract.
-The footer links to both data downloads and their license. Survey review files
+The footer credits OpenStreetMap, links the ODbL and the source repository. Survey review files
 stay outside the upload directory.
 [Deploy a static assets directory](https://developers.cloudflare.com/cf/projects/#deploy-a-static-assets-directory)
 
