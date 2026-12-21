@@ -407,8 +407,10 @@ async function initialize() {
     }
     if (currentView !== 'walk' || !lock.isLocked) return;
     // Read the lock state itself, so the speed matches the keyboard light
-    // even when Caps Lock was switched before the walk started.
-    if (event.getModifierState) setFast(event.getModifierState('CapsLock'));
+    // even when Caps Lock was switched before the walk started. Repeats of a
+    // held key are skipped: Linux repeats them with the Caps Lock state of
+    // the first press, which undid a switch made while walking.
+    if (event.getModifierState && !event.repeat) setFast(event.getModifierState('CapsLock'));
     if (!walkKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);

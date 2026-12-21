@@ -100,10 +100,14 @@ export function createSettingsPanel(button, panel, initial, onChange) {
       continue;
     }
     if (control.choices) {
-      const { group, inputs: radios } = createChoices(control, control.name, settings, true, change);
-      group.classList.add('setting');
-      form.append(group);
-      choiceInputs.push(...radios.map(input => ({ control, input })));
+      // A control with a round cycle button has no row in the panel: the
+      // button and the welcome card already offer the choice.
+      if (!control.cycle) {
+        const { group, inputs: radios } = createChoices(control, control.name, settings, true, change);
+        group.classList.add('setting');
+        form.append(group);
+        choiceInputs.push(...radios.map(input => ({ control, input })));
+      }
       if (control.card) {
         const card = createChoices(control, `${control.name}-card`, settings, false, change);
         document.getElementById(control.card).append(card.group);
