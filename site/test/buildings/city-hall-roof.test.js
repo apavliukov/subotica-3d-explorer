@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
@@ -36,6 +35,9 @@ test('roof meets the shaft and all five eave rings without gaps or folded slopes
     const expected = new Set();
     let footprint = 0;
     for (const ring of rings) {
+        /**
+         * @param {readonly number[]} point0
+         */
         const vertex = ([x, z]) => {
             const meetsShaft = (x === 7 && z === -22.42) || (x === -0.11 && z === -17.2);
             return [x, meetsShaft ? 20 : 13.2, z].map(Math.fround);

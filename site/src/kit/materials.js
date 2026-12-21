@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import {
     CanvasTexture,
     Color,
@@ -58,14 +57,14 @@ finishes.channel = 1;
 finishes.needsUpdate = true;
 
 const finishByColor = new Map(
-    [
+    /** @type {[string, number][]} */ ([
         [masonry.glass, 1],
         [masonry.copper, 2],
         [masonry.towerRoof, 2],
         [masonry.stone, 3],
         [masonry.archStone, 3],
         [masonry.plinth, 3],
-    ].map(([shade, index]) => [new Color(shade).getHex(), index]),
+    ]).map(([shade, index]) => [new Color(shade).getHex(), index]),
 );
 
 // Periodic height differences give the grain a continuous slope across repeats.
@@ -99,6 +98,7 @@ function masonryNormals() {
 
 const normalMap = masonryNormals();
 
+/** @param {import('three').Texture | null} [map] */
 function buildingMaterial(map = null) {
     return new MeshStandardMaterial({
         vertexColors: true,
@@ -112,6 +112,11 @@ function buildingMaterial(map = null) {
 
 export const facadeMaterial = buildingMaterial();
 
+/**
+ * Adds the finish (uv1) and masonry grain (uv2) channels the facade material
+ * reads. Expects position, normal and color attributes.
+ * @param {import('three').BufferGeometry} geometry
+ */
 export function applyFinishes(geometry) {
     const colors = geometry.getAttribute('color');
     const uv = new Float32Array(colors.count * 2);
@@ -161,6 +166,13 @@ const surfaceColors = {
     fountain: { default: '#446f77', stone: '#8f8e86' },
 };
 
+/**
+ * @typedef {object} Surface A scene surface as surfaceColor reads it.
+ * @property {keyof typeof surfaceColors} kind
+ * @property {string} [material]
+ */
+
+/** @param {Surface} surface */
 export function surfaceColor(surface) {
     const palette = surfaceColors[surface.kind];
     return palette[surface.material] ?? palette.default;

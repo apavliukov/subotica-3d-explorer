@@ -1,5 +1,7 @@
 import { balcony } from '../kit/balcony.js';
 
+/** @import { Draw, Polygon, Rectangle } from '../kit/facade-relief.js' */
+
 const stone = '#dfcba4';
 const shadow = '#88755d';
 const cream = '#f5e5bd';
@@ -52,6 +54,10 @@ function courses(length, rect) {
     for (let i = 0; i < count; i++) rect((i * length) / count, 12.47, 0.19, 0.27, cream, 0.26);
 }
 
+/**
+ * @param {boolean} korzo The Korzo wing rather than the square wing.
+ * @returns {Draw}
+ */
 export function shoppingWing(korzo) {
     return function wing(length, rect, poly) {
         const span = length / 6;
@@ -99,6 +105,7 @@ export function shoppingWing(korzo) {
     };
 }
 
+/** @type {Draw} */
 export function turn(length, rect) {
     shop(0, length, '#4373a2', rect);
     for (const y of [6.8, 9.83]) opening(length / 2, y, length * 0.57, 1.94, 0.5, rect);

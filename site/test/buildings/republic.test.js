@@ -21,7 +21,10 @@ for (const [ref, peak] of [
         assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
         assert.deepEqual(building, before);
         assert.equal(createLandmarkFacade({ ...building, osm_type: 'relation' }), null);
-        assert.equal(createLandmarkFacade({ ...building, height_m: { value: 10 } }), null);
+        assert.equal(
+            createLandmarkFacade({ ...building, height_m: { ...building.height_m, value: 10 } }),
+            null,
+        );
         assert.equal(createLandmarkFacade({ ...building, osm_version: 0 }), null);
         before.geometry.coordinates[0][0][0] += 0.1;
         assert.equal(createLandmarkFacade(before), null);

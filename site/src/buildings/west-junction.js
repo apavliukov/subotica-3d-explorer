@@ -1,12 +1,46 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { balcony } from '../kit/balcony.js';
 import { arch, archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing } from '../kit/pinned-footprint.js';
+
+/** @import { Frontage, Polygon, Rectangle } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/**
+ * Draws one street edge of a junction building.
+ * @callback JunctionDraw
+ * @param {number} length
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ * @param {number} bays
+ * @param {number} edge Ring index of the edge start.
+ * @param {Junction} spec
+ * @returns {void}
+ */
+
+/**
+ * @typedef {object} Junction
+ * @property {number} version
+ * @property {number} eaves
+ * @property {number} peak
+ * @property {string} plaster
+ * @property {string} tile
+ * @property {number[][]} outline The ring without its closing vertex.
+ * @property {number} first Ring index of the first street edge.
+ * @property {number[]} bays Window bays per street edge.
+ * @property {JunctionDraw} draw
+ * @property {number[]} roof Outline indices along the eaves.
+ * @property {number[][]} ridge Ridge point above each eave corner.
+ * @property {number} [partyWall] Outline index of the eave edge left unroofed.
+ * @property {string} [base]
+ * @property {boolean} [low]
+ * @property {string} [ochreBase] Ground-floor colour of the arcade continuation.
+ */
 
 const stone = '#fff1d5',
     iron = '#413a38',
     wood = '#573d33';
 
+/** @type {JunctionDraw} */
 function greenFront(length, rect, poly, bays, edge) {
     rect(0, 0, length, 4.45, '#a5b69c', 0.02);
     rect(0, 0, length, 0.48, '#746e67', 0.04);
@@ -54,6 +88,7 @@ function greenFront(length, rect, poly, bays, edge) {
     }
 }
 
+/** @type {JunctionDraw} */
 function arcade(length, rect, poly, bays, edge) {
     const corner = edge === 9;
     rect(0, 0, length, 4.72, '#b68c56', 0.02);
@@ -118,6 +153,7 @@ function arcade(length, rect, poly, bays, edge) {
     }
 }
 
+/** @type {JunctionDraw} */
 function continuation(length, rect, poly, bays, edge, { ochreBase }) {
     rect(0, 0, length, 4.52, ochreBase ?? '#bea581', 0.025);
     // Frame 141 across the garden shows horizontal courses around the arches.
@@ -137,6 +173,7 @@ function continuation(length, rect, poly, bays, edge, { ochreBase }) {
 }
 
 // Frames 090–092. Shop divisions behind the trees are estimates.
+/** @type {JunctionDraw} */
 function shops(length, rect, poly, bays, edge, { base, eaves, low }) {
     const step = length / bays;
     rect(0, 0, length, 4.1, base, 0.02);
@@ -172,6 +209,7 @@ function shops(length, rect, poly, bays, edge, { base, eaves, low }) {
     }
 }
 
+/** @type {Map<number, Junction>} */
 const buildings = new Map([
     [
         77685163,
@@ -444,6 +482,10 @@ const buildings = new Map([
 ]);
 
 // Each eave edge slopes up to a ridge segment or a single hip apex.
+/**
+ * @param {Junction} spec
+ * @param {Polygon} poly
+ */
 function pitchedRoof({ outline, roof, ridge, partyWall, eaves, peak, tile }, poly) {
     const low = roof.map((i) => [outline[i][0], eaves, outline[i][1]]);
     const high = ridge.map(([x, z]) => [x, peak, z]);
@@ -457,6 +499,7 @@ function pitchedRoof({ outline, roof, ridge, partyWall, eaves, peak, tile }, pol
     }
 }
 
+/** @param {SceneBuilding} building */
 export function westJunction(building) {
     const spec = buildings.get(building.osm_id);
     if (!spec) return null;
@@ -474,6 +517,7 @@ export function westJunction(building) {
         })
     )
         return null;
+    /** @type {Frontage[]} */
     const faces = [[[0, 0], [1, 0], (_, rect, poly) => pitchedRoof(spec, poly)]];
     bays.forEach((count, offset) => {
         const i = spec.first + offset;

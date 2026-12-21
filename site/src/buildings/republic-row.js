@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { balcony } from '../kit/balcony.js';
 import { framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
@@ -7,7 +6,25 @@ const cream = '#fff0d2',
     glass = '#566472',
     wood = '#554139';
 
+/** @import { Draw, Polygon, Rectangle } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/**
+ * @typedef {object} Front
+ * @property {number} version
+ * @property {number[]} start First street vertex, ring index 0.
+ * @property {number[]} end
+ * @property {number} bays
+ * @property {string} plaster
+ * @property {number} eaves
+ * @property {number} ridge
+ * @property {string} tile
+ * @property {boolean} [pilasters]
+ * @property {boolean} [gables]
+ */
+
 // West to east from Hausbrandt. The fair hides the individual shop entrances.
+/** @type {Map<number, Front>} */
 const fronts = new Map([
     [
         77765200,
@@ -52,6 +69,11 @@ const fronts = new Map([
     ],
 ]);
 
+/**
+ * @param {number} x
+ * @param {number} width
+ * @param {Rectangle} rect
+ */
 function shop(x, width, rect) {
     rect(x - width / 2, 0.18, width, 3.36, wood, 0.06);
     rect(x - width / 2 + 0.11, 0.34, width - 0.22, 3.09, glass, 0.08);
@@ -60,6 +82,10 @@ function shop(x, width, rect) {
     rect(x - width / 2, 2.68, width, 0.11, wood, 0.11);
 }
 
+/**
+ * @param {number} x
+ * @param {Rectangle} rect
+ */
 function upperWindow(x, rect) {
     framedWindow(x, 5.15, 1.34, 2.51, rect);
     rect(x - 0.67, 5.99, 1.34, 0.07, wood, 0.11);
@@ -68,7 +94,12 @@ function upperWindow(x, rect) {
 }
 
 // Follow the party walls for the first ten metres of each roof.
+/**
+ * @param {Front} front
+ * @param {Polygon} poly
+ */
 function roof({ start, end, eaves, ridge, tile }, poly) {
+    /** @param {readonly number[]} point */
     const section = ([x, z]) => [
         [x, eaves, z],
         [x + 3, ridge, z - 5],
@@ -82,6 +113,12 @@ function roof({ start, end, eaves, ridge, tile }, poly) {
     poly(b.reverse(), tile);
 }
 
+/**
+ * @param {number} length
+ * @param {number} eaves
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ */
 function twinGables(length, eaves, rect, poly) {
     const span = length / 5;
     for (const x of [span, length - span]) {
@@ -109,6 +146,10 @@ function twinGables(length, eaves, rect, poly) {
     balcony(length / 2, 4.92, 2.94, 0.83, cream, wood, rect, poly);
 }
 
+/**
+ * @param {Front} front
+ * @returns {Draw}
+ */
 function elevation({ bays, eaves, pilasters, gables }) {
     return (length, rect, poly) => {
         if (gables) twinGables(length, eaves, rect, poly);
@@ -156,6 +197,7 @@ function elevation({ bays, eaves, pilasters, gables }) {
     };
 }
 
+/** @param {SceneBuilding} building */
 export function republicRow(building) {
     const front = fronts.get(building.osm_id);
     if (!front) return null;

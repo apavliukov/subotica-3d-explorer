@@ -120,8 +120,17 @@ annotations: `pnpm typecheck` runs it, and so do the pre-commit hook and CI.
 `site/src/types.d.ts` describes the scene records. A new file is checked from
 the start. Files written before the check open with
 `// @ts-nocheck: not yet typed`; typing one means removing that line and
-fixing what `pnpm typecheck` reports. Most of those errors come from point
-literals that TypeScript reads as `number[]` instead of `[x, z]` pairs.
+fixing what `pnpm typecheck` reports.
+
+`kit/` and `buildings/` are typed. Point data stays `number[]`, because
+TypeScript reads literals and the scene JSON that way; helpers take
+`readonly number[]` instead of demanding `[x, z]` tuples. Facade code shares
+the `Draw`, `Rectangle`, `Polygon` and `Frontage` types from
+`kit/facade-relief.js`; a builder returns a `Facade` and is listed as a
+`FacadeBuilder` in `landmark-facades.js`. Each module with per-building data
+describes its record (`Row`, `Front`, `Junction`) and types its `Map` with it.
+An arrow that destructures a point, such as `([x, z]) => …`, takes a
+`@param {readonly number[]}` tag.
 
 ## Build and deployment
 

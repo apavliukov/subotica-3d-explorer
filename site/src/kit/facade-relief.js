@@ -1,7 +1,63 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
 import { facadeMaterial, masonry } from './materials.js';
 
+/** @import { ColorRepresentation } from 'three' */
+/** @import { OsmFeature } from '../types' */
+
+// Facade coordinates run along one frontage: u in metres from its start
+// vertex, y up from the pavement, and an optional third value that sets the
+// offset out from the wall for that vertex instead of the face depth.
+
+/**
+ * Plan or facade points; tuples are not required.
+ * @typedef {readonly (readonly number[])[]} Outline
+ */
+
+/**
+ * Draws an axis-aligned panel `depth` metres in front of the wall.
+ * @callback Rectangle
+ * @param {number} left
+ * @param {number} bottom
+ * @param {number} width
+ * @param {number} height
+ * @param {ColorRepresentation} shade
+ * @param {number} [depth]
+ * @returns {void}
+ */
+
+/**
+ * Draws a convex outline, counterclockwise in facade coordinates.
+ * @callback Polygon
+ * @param {Outline} points
+ * @param {ColorRepresentation} shade
+ * @param {number} [depth]
+ * @returns {void}
+ */
+
+/**
+ * Draws one frontage of `length` metres.
+ * @callback Draw
+ * @param {number} length
+ * @param {Rectangle} rectangle
+ * @param {Polygon} polygon
+ * @returns {void}
+ */
+
+/**
+ * A directed outline edge, exterior on its left in scene coordinates, and
+ * what to draw on it.
+ * @typedef {[start: readonly number[], end: readonly number[], draw: Draw]} Frontage
+ */
+
+/**
+ * A round-arched opening from `bottom`, its arch springing at `spring`.
+ * @param {number} x Centre along the frontage.
+ * @param {number} bottom
+ * @param {number} width
+ * @param {number} spring
+ * @param {number} rise
+ * @returns {number[][]}
+ */
 export function arch(x, bottom, width, spring, rise) {
     const half = width / 2;
     const outline = [
@@ -15,6 +71,13 @@ export function arch(x, bottom, width, spring, rise) {
     return outline;
 }
 
+/**
+ * @param {number} x Centre along the frontage.
+ * @param {number} bottom
+ * @param {number} width
+ * @param {number} height
+ * @param {Rectangle} rectangle
+ */
 export function framedWindow(x, bottom, width, height, rectangle) {
     rectangle(
         x - width / 2 - 0.13,
@@ -29,6 +92,15 @@ export function framedWindow(x, bottom, width, height, rectangle) {
     rectangle(x - width / 2, bottom + height * 0.67, width, 0.07, masonry.wood, 0.1);
 }
 
+/**
+ * @param {number} x Centre along the frontage.
+ * @param {number} bottom
+ * @param {number} width
+ * @param {number} spring
+ * @param {number} rise
+ * @param {Rectangle} rectangle
+ * @param {Polygon} polygon
+ */
 export function archedWindow(x, bottom, width, spring, rise, rectangle, polygon) {
     polygon(arch(x, bottom - 0.08, width + 0.27, spring, rise + 0.16), masonry.archStone, 0.065);
     polygon(arch(x, bottom, width, spring, rise), masonry.glass, 0.09);
@@ -36,6 +108,15 @@ export function archedWindow(x, bottom, width, spring, rise, rectangle, polygon)
     rectangle(x - 0.035, bottom, 0.07, spring + rise - bottom, masonry.wood, 0.11);
 }
 
+/**
+ * A named relief mesh for `building`, or null unless its version, height and
+ * every frontage edge still match the snapshot.
+ * @param {OsmFeature} building
+ * @param {number} version
+ * @param {number} height
+ * @param {string} name
+ * @param {readonly Frontage[]} frontages
+ */
 export function createFacadeRelief(building, version, height, name, frontages) {
     if (
         building.osm_version !== version ||
@@ -58,6 +139,10 @@ export function createFacadeRelief(building, version, height, name, frontages) {
     return mesh;
 }
 
+/**
+ * Merges the drawn frontages into one vertex-coloured geometry.
+ * @param {readonly Frontage[]} frontages
+ */
 export function reliefGeometry(frontages) {
     const positions = [];
     const colors = [];
@@ -68,12 +153,15 @@ export function reliefGeometry(frontages) {
         const dx = (ex - x) / length;
         const dz = (ez - z) / length;
 
+        /** @type {{ points: Outline, shade: ColorRepresentation, depth?: number }[]} */
         const faces = [];
+        /** @type {Polygon} */
         function polygon(points, shade, depth) {
             // Some builders reverse the same outline for the back face.
             faces.push({ points: points.slice(), shade, depth });
         }
 
+        /** @type {Rectangle} */
         function rectangle(left, bottom, width, height, shade, depth) {
             polygon(
                 [
@@ -122,7 +210,7 @@ export function reliefGeometry(frontages) {
 
 // Only these reviewed directed street edges face the offset
 // pavement. A longer probe on a return could reach through a neighbour.
-// Way ID -> [version, pavement distance in metres, street polyline]
+/** @type {Map<number, [version: number, distance: number, street: number[][]]>} */
 const offsetFronts = new Map([
     // Штросмајерова 4–16
     [
@@ -372,6 +460,7 @@ const offsetFronts = new Map([
 
 // These short segments continue a street wall and fit one framed window.
 // Keep the standard 3 m minimum on recesses and unreviewed walls.
+/** @type {Map<number, [version: number, street: number[][]]>} */
 const shortFronts = new Map([
     [
         77765211,
@@ -395,9 +484,15 @@ const shortFronts = new Map([
     ],
 ]);
 
+/**
+ * @param {OsmFeature} building
+ * @param {readonly number[]} start
+ * @param {readonly number[]} end
+ * @param {(number | number[][])[] | undefined} front Version first, street polyline last.
+ */
 function matchesFront(building, start, end, front) {
     if (building.osm_type !== 'way' || !front || building.osm_version !== front[0]) return false;
-    const points = front.at(-1);
+    const points = /** @type {number[][]} */ (front.at(-1));
     return points.some(
         ([x, z], i) =>
             i > 0 &&
@@ -408,12 +503,22 @@ function matchesFront(building, start, end, front) {
     );
 }
 
+/**
+ * @param {OsmFeature} building
+ * @param {readonly number[]} start
+ * @param {readonly number[]} end
+ */
 function pavementDistance(building, start, end) {
     const front = offsetFronts.get(building.osm_id);
     return matchesFront(building, start, end, front) ? front[1] : 1;
 }
 
 // Use the imported street frontage mask to skip party walls and inaccessible back yards.
+/**
+ * Window relief on the street-facing edges of a plain footprint.
+ * @param {OsmFeature} building
+ * @param {(x: number, z: number) => boolean} blocked True off the walkable street.
+ */
 export function streetWindows(building, blocked) {
     const [outline] = building.geometry.coordinates;
     const height = building.height_m.value;
@@ -426,6 +531,7 @@ export function streetWindows(building, blocked) {
         building.height_m.rule === '9 m fallback';
     const rows = building.levels?.value ?? (twoRows ? 2 : Math.max(1, Math.round(height / 3.3)));
     const floor = height / rows;
+    /** @type {Frontage[]} */
     const frontages = [];
 
     for (let i = 1; i < outline.length; i++) {

@@ -20,6 +20,10 @@ const layout = [
     [9.2, 3.18, true],
 ];
 
+/**
+ * @param {readonly number[]} start Street edge start [x, z].
+ * @param {readonly number[]} end
+ */
 export function terracePlacements([x, z], [endX, endZ]) {
     const angle = Math.atan2(z - endZ, endX - x);
     const cos = Math.cos(angle),

@@ -1,8 +1,13 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
-import dormer from './korzo-dormer.json' with { type: 'json' };
+import dormerFaces from './korzo-dormer.json' with { type: 'json' };
 import { shoppingWing, turn } from './korzo-shops.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
+
+/** @import { Frontage } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/** Shade and facade points of each dormer face, from assets/korzo/dormer.py. */
+const dormer = /** @type {[string, number[][]][]} */ (dormerFaces);
 
 // Way 77810122 v8. Frames 070, 072 and 081 constrain the street silhouette.
 const outline = [
@@ -116,6 +121,7 @@ function roof(_, rectangle, polygon) {
     tower(74.7, -72.5, polygon);
 }
 
+/** @param {SceneBuilding} building */
 export function korzoCorner(building) {
     const ring = pinnedRing(building, {
         id: 77810122,
@@ -130,7 +136,7 @@ export function korzoCorner(building) {
         [outline[5], outline[6], dormers],
         [outline[0], outline[1], dormers],
         [outline[0], outline[1], shoppingWing(false)],
-        ...[1, 2, 3, 4].map((i) => [outline[i], outline[i + 1], turn]),
+        ...[1, 2, 3, 4].map((i) => /** @type {Frontage} */ ([outline[i], outline[i + 1], turn])),
         [outline[5], outline[6], shoppingWing(true)],
     ]);
     return { geometry, palette: [tile, stone] };

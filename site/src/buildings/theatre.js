@@ -1,10 +1,20 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { Mesh, Shape, ShapeGeometry, Vector2 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
+
+/** @import { BufferGeometry, ColorRepresentation } from 'three' */
+/** @import { Draw } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/**
+ * The theatre mesh, with the paved forecourt for world.js to add as a surface.
+ * @typedef {Mesh & { forecourt?: BufferGeometry }} TheatreMesh
+ */
+
+/** @typedef {(point: readonly number[]) => number[]} PointMap */
 
 // docs/p3/THEATRE.md records the 2013 envelope, assumed datum and inferred roof breaks.
 const square = 22.43;
@@ -41,6 +51,7 @@ function korzoReturn(g, f) {
     return g.map((v, k) => v + 0.55 * (f[k] - v));
 }
 
+/** @param {SceneBuilding} building */
 export function theatreZones(building) {
     const ring = pinnedRing(building, {
         id: 77810121,
@@ -55,6 +66,7 @@ export function theatreZones(building) {
     // Keep the square side on its original plane through the ridge.
     // Only the left roof slope extends back to meet the Korzo return.
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    /** @type {(point: readonly number[]) => number} */
     const along = ([x, z]) => ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / length;
     const t = (porticoWidth / 2 - along(g)) / (along(join) - along(g));
     const peak = g.map((v, n) => v + t * (join[n] - v));
@@ -326,11 +338,13 @@ function cap(ring, height) {
 
 // Extend the stage frontage back to the short front bay. The mapped
 // B–C–D notch lies behind this straight wall in frame 102.
+/** @param {number[][]} historic */
 function porticoBasis([a, b, , d, join]) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dx = (b[0] - a[0]) / length,
         dz = (b[1] - a[1]) / length;
     const inset = (u, depth) => [a[0] + u * dx + depth * dz, a[1] + u * dz - depth * dx];
+    /** @param {readonly number[]} point */
     const inward = ([x, z]) => (x - a[0]) * dz - (z - a[1]) * dx;
     const t = (setback - inward(d)) / (inward(join) - inward(d));
     const corner = d.map((v, k) => v + t * (join[k] - v));
@@ -339,6 +353,10 @@ function porticoBasis([a, b, , d, join]) {
 
 // Override the walk mask at the porch and the filled B–C–D notch.
 // Return null elsewhere to defer to the imported mask.
+/**
+ * @param {{ buildings: SceneBuilding[], player_radius_m: number }} data
+ * @returns {((x: number, z: number) => boolean) | null}
+ */
 export function theatreAccess(data) {
     const building = data.buildings.find((b) => b.osm_id === 77810121);
     const zones = building && theatreZones(building);
@@ -362,6 +380,10 @@ export function theatreAccess(data) {
     };
 }
 
+/**
+ * @param {SceneBuilding} building
+ * @returns {TheatreMesh | null}
+ */
 export function createTheatre(building) {
     if (building.osm_id === 673392490) return theatreKorzo(building);
     const zones = theatreZones(building);
@@ -370,6 +392,7 @@ export function createTheatre(building) {
     const [, e, f, k] = zones.upper;
     const [, , , g, h] = zones.lower;
     const { dx, dz, inset, corner } = porticoBasis(zones.historic);
+    /** @type {[BufferGeometry, ColorRepresentation][]} */
     const parts = [
         [cap(zones.upper, square), masonry.stone],
         [cap(zones.lower, eaves), roof],
@@ -391,6 +414,7 @@ export function createTheatre(building) {
     }
 
     // Clip the pediment slopes to the glazed wall.
+    /** @type {PointMap} */
     const local = ([x, z]) => [
         (x - a[0]) * dx + (z - a[1]) * dz,
         (z - a[1]) * dx - (x - a[0]) * dz,
@@ -404,8 +428,11 @@ export function createTheatre(building) {
     const inner = inset(porticoWidth, setback);
     const hip = inset(porticoWidth, setback + local(corner)[0] - porticoWidth);
     const roofJoin = inset(porticoWidth, -depth(porticoWidth));
+    /** @type {Draw} */
     const wingRoof = (_, rect, polygon) => {
+        /** @param {readonly number[]} point */
         const low = ([x, z]) => [x, wingHeight, z];
+        /** @param {readonly number[]} point */
         const high = ([x, z]) => [x, eaves, z];
         polygon([low(inner), low(corner), high(hip)], roof);
         polygon([high(hip), low(corner), low(join), high(roofJoin)], roof);
@@ -464,6 +491,7 @@ export function createTheatre(building) {
             glazing(eaves, square, '#52727e', 0, Math.hypot(peak[0] - g[0], peak[1] - g[1])),
         ],
     ]);
+    /** @type {TheatreMesh} */
     const mesh = new Mesh(mergeGeometries([detailGeometry(parts), walls]), detailMaterial);
     mesh.name = 'National Theatre';
     mesh.forecourt = cap(
@@ -507,6 +535,7 @@ function theatreKorzo(building) {
 
 // Frames 046, 056 and 057. The stage frontage continues across the OSM seam.
 // Only the street strip rises to the high roof. Its depth is inferred.
+/** @param {SceneBuilding} building */
 export function theatreAnnex(building) {
     const ring = pinnedRing(building, {
         id: 673392489,

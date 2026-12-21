@@ -2,13 +2,13 @@
 // holds the element it was surveyed against. Any upstream edit to the pinned
 // fields returns null, and the walk falls back to the plain extrusion.
 
-/** @import { Ring, SceneBuilding } from '../types' */
+/** @import { OsmFeature, Ring } from '../types' */
 
 /** @typedef {readonly (readonly number[])[]} Points Any run of plan points. */
 
 /**
  * @typedef {object} Pin
- * @property {SceneBuilding['osm_type']} [type] Defaults to 'way'.
+ * @property {string} [type] Defaults to 'way'.
  * @property {number} [id]
  * @property {number} [version]
  * @property {number} [levels] The expected `levels.value`.
@@ -20,7 +20,7 @@
  * The outer ring of `building` if it still matches `pin`, otherwise null.
  * Fields left out of `pin` are not checked; `height` compares each given key
  * of `height_m` (`origin`, `rule`, `value`).
- * @param {SceneBuilding} building
+ * @param {OsmFeature} building
  * @param {Pin} pin
  * @returns {Ring | null}
  */

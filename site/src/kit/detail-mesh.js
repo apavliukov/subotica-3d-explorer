@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import {
     Color,
     CylinderGeometry,
@@ -9,8 +8,14 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+/** @import { BufferGeometry, ColorRepresentation } from 'three' */
+
 export const detailMaterial = new MeshLambertMaterial({ vertexColors: true });
 
+/**
+ * Merges primitives into one geometry, each painted one vertex colour.
+ * @param {readonly (readonly [BufferGeometry, ColorRepresentation])[]} parts
+ */
 export function detailGeometry(parts) {
     const geometries = parts.map(([primitive, shade]) => {
         const geometry = primitive.index ? primitive.toNonIndexed() : primitive;
@@ -25,13 +30,19 @@ export function detailGeometry(parts) {
     return mergeGeometries(geometries);
 }
 
+/**
+ * @param {readonly number[]} from Base point [x, y, z].
+ * @param {readonly number[]} to Tip point [x, y, z].
+ * @param {number} bottomRadius
+ * @param {number} topRadius
+ */
 export function taperedRod(from, to, bottomRadius, topRadius, sides = 6) {
-    const start = new Vector3(...from);
-    const axis = new Vector3(...to).sub(start);
+    const start = new Vector3().fromArray(from);
+    const axis = new Vector3().fromArray(to).sub(start);
     const length = axis.length();
     const rod = new CylinderGeometry(topRadius, bottomRadius, length, sides);
     rod.translate(0, length / 2, 0);
     const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis.normalize());
     rod.applyQuaternion(rotation);
-    return rod.translate(...from);
+    return rod.translate(start.x, start.y, start.z);
 }

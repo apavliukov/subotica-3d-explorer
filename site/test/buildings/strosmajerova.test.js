@@ -24,7 +24,10 @@ for (const [ref, peak] of [
         assert.deepEqual(building, copy);
         assert.equal(createLandmarkFacade({ ...building, osm_version: 0 }), null);
         assert.equal(createLandmarkFacade({ ...building, osm_type: 'relation' }), null);
-        assert.equal(createLandmarkFacade({ ...building, height_m: { value: 10 } }), null);
+        assert.equal(
+            createLandmarkFacade({ ...building, height_m: { ...building.height_m, value: 10 } }),
+            null,
+        );
         for (const point of copy.geometry.coordinates[0]) point[0] += 0.1;
         assert.equal(createLandmarkFacade(copy), null);
     });

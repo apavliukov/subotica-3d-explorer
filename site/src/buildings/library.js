@@ -3,6 +3,8 @@ import { arch, archedWindow, createFacadeRelief, framedWindow } from '../kit/fac
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
 
+/** @import { SceneBuilding } from '../types' */
+
 // The City Library on the square (way 79469503).
 // Visual estimates above pavement. See docs/p3/LIBRARY.md.
 const eaves = 13;
@@ -188,6 +190,7 @@ const outline = [
     [131.92, 26.25],
 ];
 
+/** @param {SceneBuilding} building */
 export function libraryFacade(building) {
     const ring = pinnedRing(building, {
         id: 79469503,

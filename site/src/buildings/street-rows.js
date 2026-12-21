@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { balcony } from '../kit/balcony.js';
 import {
     annex,
@@ -16,8 +15,56 @@ import {
 import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
+/** @import { Frontage, Polygon, Rectangle } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/** @typedef {{ buildings: SceneBuilding[], player_radius_m?: number }} SceneData */
+
+/**
+ * Draws one street edge of a row in place of the default elevation.
+ * @callback RowDraw
+ * @param {number} edge Index of the street edge.
+ * @param {number} top Wall height.
+ * @param {number} count Window bays on the edge.
+ * @param {number} length
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ * @returns {void}
+ */
+
+/**
+ * One reviewed footprint of a street row.
+ * @typedef {object} Row
+ * @property {number} version
+ * @property {number} floors
+ * @property {string} color
+ * @property {number} start Ring index of the first street vertex.
+ * @property {number[][]} street
+ * @property {number} [bays] Bays spread over the whole street run.
+ * @property {number[]} [counts] Bays per street edge, in place of `bays`.
+ * @property {number} [top] Wall height; floors × 3.3 m by default.
+ * @property {string} [base] Ground-floor colour.
+ * @property {boolean} [modern]
+ * @property {boolean} [gate]
+ * @property {boolean} [backdrop]
+ * @property {boolean} [shop]
+ * @property {boolean} [blank]
+ * @property {number} [lift] Height of a raised ground storey.
+ * @property {number} [roofDepth]
+ * @property {number} [roofEnd]
+ * @property {number} [split] Bay where `second` takes over the colour.
+ * @property {string} [second]
+ * @property {number} [portal]
+ * @property {string} [type] OSM type when not 'way'.
+ * @property {number} [rings]
+ * @property {RowDraw} [draw]
+ * @property {[start: number, counts: number[], points: number[][], firstFloor?: number][]} [sides]
+ *   Rear or side runs along consecutive ring vertices.
+ */
+
 // Schematic street elevations from the December walkthrough notes. Street
 // vertices follow the imported direction, which can oppose walking order.
+/** @type {Map<number, Row>} */
 const rows = new Map([
     [
         77810116,
@@ -803,10 +850,16 @@ const stone = '#f7eedb',
 const arcade = rows.get(77765211);
 const shops = rows.get(77691115);
 
+/** @param {SceneBuilding} building */
 export function hiddenYard(building) {
     return building.hidden_yard === true;
 }
 
+/**
+ * The reviewed row for `building`, or null unless its pin still matches.
+ * @param {SceneBuilding} building
+ * @returns {Row | null}
+ */
 function match(building) {
     const spec = rows.get(building.osm_id);
     if (!spec) return null;
@@ -843,6 +896,12 @@ function match(building) {
         : null;
 }
 
+/**
+ * @param {number} length
+ * @param {number} top
+ * @param {Polygon} poly
+ * @param {number} [depth]
+ */
 function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
     const a = [0, top, 0],
         b = [length, top, 0],
@@ -859,6 +918,15 @@ function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
 
 // Frames 094–096. Five residential levels above the double-height shops.
 // The existing arcade has an open ground plane, the other bays are glazed.
+/**
+ * @param {number} edge
+ * @param {number} top
+ * @param {number} count
+ * @param {number} length
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ * @param {number} [firstRearFloor]
+ */
 function squareBlock(edge, top, count, length, rect, poly, firstRearFloor) {
     const base = 7.2;
     const pitch = length / count;
@@ -880,6 +948,10 @@ function squareBlock(edge, top, count, length, rect, poly, firstRearFloor) {
     }
 }
 
+/**
+ * @param {number} length
+ * @param {Rectangle} rect
+ */
 function glazedBase(length, rect) {
     rect(0, 0, length, 7.2, '#334047', 0.02);
     for (let x = 0; x < length; x += 1.38) rect(x, 0, 0.08, 7.2, '#242427', 0.06);
@@ -887,6 +959,15 @@ function glazedBase(length, rect) {
     for (const x of [0, length - 0.38]) rect(x, 0, 0.38, 7.2, '#ebeae4', 0.21);
 }
 
+/**
+ * @param {Pick<Row, 'floors'> & Partial<Row>} spec
+ * @param {number} top
+ * @param {number} count
+ * @param {number} offset Bays already drawn on earlier edges.
+ * @param {number} length
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ */
 function elevation(spec, top, count, offset, length, rect, poly) {
     const step = length / Math.max(1, count);
     const bottom = spec.lift ?? 0;
@@ -950,6 +1031,10 @@ function elevation(spec, top, count, offset, length, rect, poly) {
 // The arcade uses the chord across the stepped street front as its local
 // x axis. Depth increases inward. Use the same pier centres for walking.
 const piers = [0.65, 4.45, 8.85, 12.12];
+/**
+ * Facade frame along the whole street run of `spec`.
+ * @param {Pick<Row, 'street'>} spec
+ */
 function basis(spec) {
     const [x, z] = spec.street[0],
         [a, b] = spec.street.at(-1);
@@ -964,6 +1049,7 @@ function basis(spec) {
 }
 
 // Continue through the rear opening into the gap between 40 and 25.
+/** @param {SceneData} data */
 export function passagePlan(data) {
     if (!data.buildings.some((b) => match(b) === arcade)) return null;
     const { point } = basis(arcade);
@@ -980,6 +1066,10 @@ export function passagePlan(data) {
     ];
 }
 
+/**
+ * @param {SceneData} data
+ * @returns {(x: number, z: number) => boolean}
+ */
 export function arcadeAccess(data) {
     if (!data.buildings.some((b) => match(b) === arcade)) return () => false;
     const { local } = basis(arcade);
@@ -994,6 +1084,11 @@ export function arcadeAccess(data) {
     };
 }
 
+/**
+ * @param {Row} spec
+ * @param {number[][]} ring
+ * @param {Frontage[]} faces Receives the colonnade frontages.
+ */
 function colonnade(spec, ring, faces) {
     const { point, length } = basis(spec);
     const mall = spec === shops;
@@ -1062,6 +1157,7 @@ function colonnade(spec, ring, faces) {
     }
 }
 
+/** @param {SceneBuilding} building */
 export function streetRow(building) {
     const spec = match(building);
     if (!spec) return null;
@@ -1130,6 +1226,10 @@ export function streetRow(building) {
 }
 
 // The hotel parking entrance has two closed iron leaves with open bars.
+/**
+ * @param {number} w
+ * @param {Rectangle} rect
+ */
 function hotelGate(w, rect) {
     const iron = '#222326';
     for (const x of [0, w / 2 - 0.065, w - 0.13]) rect(x, 0, 0.13, 2.48, iron, 0.06);
@@ -1143,6 +1243,7 @@ function hotelGate(w, rect) {
 }
 
 // Both endpoints of each barrier must match the snapshot.
+/** @param {SceneData} data */
 export function courtyardGates(data) {
     const present = new Set(data.buildings.map(match));
     const faces = [],

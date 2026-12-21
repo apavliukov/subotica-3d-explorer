@@ -1,7 +1,9 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { terracePlacements } from '../environment/hausbrandt-terrace.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
+
+/** @import { Draw, Frontage } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
 
 // The three short edges between the square and the lane form the café entrance.
 const outline = [
@@ -260,6 +262,7 @@ function silhouette(_, rect, poly) {
     }
 }
 
+/** @param {SceneBuilding} building */
 function matchesCafe(building) {
     const ring = pinnedRing(building, {
         id: 77765210,
@@ -270,22 +273,24 @@ function matchesCafe(building) {
     return ring !== null && sameRing(ring, outline);
 }
 
+/** @param {{ buildings: SceneBuilding[] }} data */
 export function cafeTerrace(data) {
     return data.buildings.some(matchesCafe) ? terracePlacements(outline[2], outline[3]) : [];
 }
 
+/** @param {SceneBuilding} building */
 export function hausbrandtFacade(building) {
     if (!matchesCafe(building)) return null;
     const ring = outline;
     const geometry = reliefGeometry([
         [[0, 0], [1, 0], silhouette],
-        ...[
+        .../** @type {[number, Draw][]} */ ([
             [7, wing(3)],
             [8, cheek],
             [0, entrance],
             [1, cheek],
             [2, wing(5)],
-        ].map(([i, draw]) => [ring[i], ring[i + 1], draw]),
+        ]).map(([i, draw]) => /** @type {Frontage} */ ([ring[i], ring[i + 1], draw])),
     ]);
     return { geometry, palette: ['#a5563c', plaster], wallHeight: eaves };
 }

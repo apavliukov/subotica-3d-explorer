@@ -2,12 +2,16 @@
 // (scripts/import_buildings.py) is the source of truth; docs/ARCHITECTURE.md
 // describes the fields. Import into JS with:
 //   /** @import { SceneBuilding } from '../types' */
+//
+// The records stay as loose as a JSON import types them (strings, number[]),
+// so `import scene from '…/scene.json'` passes without casts. Comments give
+// the values the importer actually writes.
 
 /** A plan point in metres: x east, z south of the scene centre. */
 export type Point2 = [x: number, z: number];
 
-/** A closed ring: the last point repeats the first. */
-export type Ring = Point2[];
+/** A closed ring of [x, z] points: the last point repeats the first. */
+export type Ring = number[][];
 
 /** A measured or estimated quantity and where it came from. */
 export interface Measure {
@@ -18,13 +22,16 @@ export interface Measure {
 }
 
 export interface PolygonGeometry {
-    type: 'Polygon';
+    /** Always 'Polygon'. */
+    type: string;
     /** The outer ring first, then courtyards. */
     coordinates: Ring[];
 }
 
-export interface SceneBuilding {
-    osm_type: 'way' | 'relation';
+/** Fields common to buildings and building parts. */
+export interface OsmFeature {
+    /** 'way' or 'relation'. */
+    osm_type: string;
     osm_id: number;
     osm_version: number;
     ref: number;
@@ -32,12 +39,15 @@ export interface SceneBuilding {
     /** Null where the walk draws the building from its parts (City Hall). */
     height_m: Measure | null;
     levels: Measure | null;
-    selected: boolean;
-    hidden_yard?: true;
     geometry: PolygonGeometry;
 }
 
-export interface SceneBuildingPart extends Omit<SceneBuilding, 'selected' | 'hidden_yard'> {
+export interface SceneBuilding extends OsmFeature {
+    selected: boolean;
+    hidden_yard?: boolean;
+}
+
+export interface SceneBuildingPart extends OsmFeature {
     /** The parent relation, such as 'relation/1180039'. */
     parent: string;
     observation: unknown;

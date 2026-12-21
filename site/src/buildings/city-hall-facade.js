@@ -1,14 +1,17 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arch, createFacadeRelief, reliefGeometry } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
+/** @import { Draw, Frontage } from '../kit/facade-relief.js' */
+/** @import { SceneBuildingPart } from '../types' */
+
 export const CITY_HALL_MAIN_BLOCK = 21304032;
 
 // Exterior edges of relation/21304032 v3 facing the Blue Fountain.
 // The overlaps in frames 005–007 fix the entrance. Counts in obscured bays are estimates.
+/** @type {[start: number[], end: number[], bays: number, entrance?: boolean][]} */
 const frontage = [
     [[25.12, -53.66], [13.18, -45.21], 3],
     [[16.42, -35.04], [4.26, -26.13], 4],
@@ -185,6 +188,12 @@ function squareDoor(x, rectangle, polygon) {
     rectangle(x - 0.045, 0.05, 0.09, 1.98, masonry.wood, 0.15);
 }
 
+/**
+ * @param {number} bays
+ * @param {{ gable?: number, portal?: number, door?: number, corner?: number, pale?: boolean }} [features]
+ *   Bay indices of the gable, park portal, square door and corner bay.
+ * @returns {Draw}
+ */
 function elevation(bays, { gable, portal, door, corner, pale = false } = {}) {
     return (length, rectangle, polygon) => {
         rectangle(0, 0.03, length, 4.14, masonry.plinth, 0.015);
@@ -211,6 +220,7 @@ function elevation(bays, { gable, portal, door, corner, pale = false } = {}) {
 
 // The long street and square walls each have an intermediate mapped vertex.
 // Continue the arcade across it and place the central gable on the longer run.
+/** @type {Frontage[]} */
 const elevations = [
     // Strossmayerova, frames 018–021.
     [[-59.32, 8.63], [-33.28, 43.81], elevation(8, { gable: 4, corner: 0 })],
@@ -226,7 +236,9 @@ const elevations = [
     [[41.82, -31.29], [25.12, -53.66], elevation(5, { corner: 4 })],
 ];
 
+/** @param {SceneBuildingPart} part */
 export function createCityHallFacade(part) {
+    /** @type {Frontage[]} */
     const north = frontage.map(([start, end, bays, entrance]) => [
         start,
         end,
@@ -313,6 +325,7 @@ function shaftBay(x, spacing, rectangle, polygon) {
     block(polygon, x, 20.84, width + 0.12, 0.16, 0, 0.34, masonry.stone);
 }
 
+/** @type {Draw} */
 function gallery(length, rectangle, polygon) {
     const bays = Math.round(length / 1.6);
     const span = length / bays;
@@ -332,6 +345,7 @@ function gallery(length, rectangle, polygon) {
     block(polygon, length / 2, 40.1, length, 0.14, -0.1, 0.1, masonry.trim);
 }
 
+/** @type {Draw} */
 function galleryWindow(length, rectangle, polygon) {
     const x = length / 2;
     // Red arched wall projects through the lower edge of the copper hood.
@@ -351,6 +365,10 @@ function galleryWindow(length, rectangle, polygon) {
     }
 }
 
+/**
+ * @param {number} count
+ * @returns {Draw}
+ */
 function ventBand(count) {
     return (length, rectangle, polygon) => {
         const span = length / count;
@@ -365,6 +383,7 @@ function ventBand(count) {
     };
 }
 
+/** @type {Draw} */
 function clockFace(length, rectangle, polygon) {
     const x = length / 2;
     const circle = (radius) =>
@@ -405,6 +424,7 @@ function clockFace(length, rectangle, polygon) {
     polygon(circle(0.13), masonry.copper, 0.31);
 }
 
+/** @param {SceneBuildingPart} part */
 export function createTowerGeometry(part) {
     const ring = pinnedRing(part, {
         type: 'relation',
@@ -424,6 +444,7 @@ export function createTowerGeometry(part) {
     // The fourth point subdivides a straight side of the shaft.
     const corners = [ring[0], ring[1], ring[2], ring[4]];
 
+    /** @type {Frontage[]} */
     const faces = corners.map((start, index) => {
         const end = corners[(index + 1) % corners.length];
         return [
@@ -478,6 +499,7 @@ export function createTowerGeometry(part) {
 
     // Each course ends at a height and a fraction of the mapped shaft width.
     // Equal heights form horizontal ledges. See docs/CITY_HALL_MODEL.md.
+    /** @type {[height: number, scale: number, shade: string][]} */
     const courses = [
         [38, 1.05, masonry.stone],
         [38.18, 1.05, masonry.trim],
@@ -565,12 +587,12 @@ export function createTowerGeometry(part) {
         lower = upper;
     }
 
-    for (const [scale, broad, narrow] of [
+    for (const [scale, broad, narrow] of /** @type {[number, Draw, Draw?][]} */ ([
         [1.08, gallery, gallery],
         [0.83, galleryWindow],
         [0.75, ventBand(3), ventBand(2)],
         [0.77, clockFace],
-    ]) {
+    ])) {
         const outline = ringAt(39, scale).map(([x, , z]) => [x, z]);
         outline.forEach((start, i) => {
             const draw = i % 2 === 0 ? broad : narrow;
@@ -582,7 +604,8 @@ export function createTowerGeometry(part) {
         (z + corners[2 - i][1]) / 2,
     ]);
     faces.push([
-        ...axis,
+        axis[0],
+        axis[1],
         (length, rectangle, polygon) => {
             const half = length / 2;
             block(polygon, half, 71.9, 0.23, 4.1, -0.135, 0.135, masonry.shadow);

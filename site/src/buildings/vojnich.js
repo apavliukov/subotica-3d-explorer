@@ -3,6 +3,8 @@ import { arch, archedWindow, createFacadeRelief } from '../kit/facade-relief.js'
 import { masonry } from '../kit/materials.js';
 import { pinnedRing } from '../kit/pinned-footprint.js';
 
+/** @import { SceneBuilding } from '../types' */
+
 // Visual estimates from Korzo frames 066, 069, 070 and 081.
 const eaves = 13.2;
 const red = '#b85949';
@@ -156,6 +158,7 @@ function stoneBalcony(x, rect, poly) {
     }
 }
 
+/** @param {SceneBuilding} building */
 export function vojnichFacade(building) {
     if (
         !pinnedRing(building, {

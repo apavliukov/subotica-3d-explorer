@@ -1,7 +1,9 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { balcony } from '../kit/balcony.js';
 import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
+
+/** @import { Draw, Frontage } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
 
 // Frames 049 and 079–080. The entrance faces the monument between the two wings.
 const street = [
@@ -24,9 +26,11 @@ const ochre = '#ffd05a',
     iron = '#493a35';
 const eaves = 15;
 
+/** @type {Draw} */
 function roof(length, rect, poly) {
     // Work in scene coordinates. The raised drum spans both near-collinear edges.
     const base = [street[3], street[4], street[5], [32.54, -93.65], [26, -88.25]];
+    /** @type {(point: readonly number[], y: number) => number[]} */
     const at = ([x, z], y) => [x, y, z];
     for (let i = 0; i < base.length; i++) {
         const a = base[i],
@@ -43,10 +47,10 @@ function roof(length, rect, poly) {
     for (let i = 0; i < 4; i++) {
         poly([at(tip[i], 21.45), at(tip[(i + 1) % 4], 21.45), [31.5, 23.9, -88.25]], iron);
     }
-    for (const [start, end, ridge] of [
+    for (const [start, end, ridge] of /** @type {[number, number, number[]][]} */ ([
         [0, 3, [24, 18.5, -87]],
         [5, 11, [36, 18.5, -100]],
-    ]) {
+    ])) {
         for (let i = start; i < end; i++) {
             poly([at(street[i], eaves), at(street[i + 1], eaves), ridge], tile);
         }
@@ -62,6 +66,10 @@ function roof(length, rect, poly) {
     }
 }
 
+/**
+ * @param {number} i Index of the street edge.
+ * @returns {Draw}
+ */
 function face(i) {
     return (length, rect, poly) => {
         const portal = i === 3 || i === 4;
@@ -132,6 +140,7 @@ function face(i) {
     };
 }
 
+/** @param {SceneBuilding} building */
 export function creditBank(building) {
     const ring = pinnedRing(building, {
         id: 77765203,
@@ -142,7 +151,7 @@ export function creditBank(building) {
     if (!ring || !runsAlong(ring, street)) return null;
     const geometry = reliefGeometry([
         [[0, 0], [1, 0], roof],
-        ...street.slice(1).map((end, i) => [street[i], end, face(i)]),
+        ...street.slice(1).map((end, i) => /** @type {Frontage} */ ([street[i], end, face(i)])),
     ]);
     return { geometry, palette: [tile, ochre], wallHeight: eaves };
 }

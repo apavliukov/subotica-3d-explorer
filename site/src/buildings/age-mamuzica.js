@@ -1,5 +1,8 @@
 import { arch, archedWindow, framedWindow } from '../kit/facade-relief.js';
 
+/** @import { RowDraw } from './street-rows.js' */
+/** @import { Draw, Polygon, Rectangle } from '../kit/facade-relief.js' */
+
 const stone = '#f6e2be';
 const metal = '#364955';
 
@@ -33,6 +36,7 @@ function glazing(left, width, bottom, top, rect, poly) {
 
 // The three long edges run from Maksima Gorkog toward the centre.
 // Continue the sand finish around the short return at the junction.
+/** @type {RowDraw} */
 export function sandWings(edge, top, count, length, rect, poly) {
     if (edge === 1) {
         glazing(0, length, 0, top, rect, poly);
@@ -109,6 +113,7 @@ export function sandWings(edge, top, count, length, rect, poly) {
     poly([d, a, l], tile);
 }
 
+/** @type {RowDraw} */
 export function glassStorey(edge, top, count, length, rect, poly) {
     const split = length * 0.76;
     rect(0, 0, split, 4.6, '#f3f2ea', 0.02);
@@ -127,6 +132,7 @@ export function glassStorey(edge, top, count, length, rect, poly) {
     glazing(split, length - split, 0, top, rect, poly);
 }
 
+/** @type {RowDraw} */
 export function sandBlock(edge, top, count, length, rect, poly) {
     const step = length / count;
     glazing(0, step, 0, top, rect, poly);
@@ -147,6 +153,7 @@ const coral = '#bb6557';
 const pine = '#244039';
 const ivory = '#fff8ea';
 
+/** @type {RowDraw} */
 export function mintHouse(edge, top, count, length, rect, poly) {
     const middle = length / 2;
     const profile = [[0, top]];
@@ -210,6 +217,7 @@ export function mintHouse(edge, top, count, length, rect, poly) {
 }
 
 // The gate spans the gap between two independent footprints.
+/** @type {Draw} */
 export function gardenGate(length, rect, poly) {
     rect(0, 0, length, 3.05, mint, 0);
     rect(0, 0, length, 0.58, coral, 0.03);
@@ -228,6 +236,7 @@ export function gardenGate(length, rect, poly) {
 }
 
 // Frames 114–115 and 119 show a plain and an ornamented single-storey house.
+/** @type {RowDraw} */
 export function yellowHouse(edge, top, count, length, rect, poly) {
     const ornate = count === 3;
     const door = length - 1.72;
@@ -272,6 +281,7 @@ export function yellowHouse(edge, top, count, length, rect, poly) {
 }
 
 // Frames 107 and 112–113. The former openings are plastered over.
+/** @type {RowDraw} */
 export function greyHouse(edge, top, count, length, rect) {
     const gate = length - 3.7;
     rect(0, 0, length, 0.68, '#858584', 0.04);
@@ -291,6 +301,7 @@ export function greyHouse(edge, top, count, length, rect) {
 // Frames 116–117. The short tiled end and brick wall enclose the yard.
 export const annex = { fraction: 0.39, depth: 4 };
 
+/** @type {Draw} */
 export function yardFront(w, rect, poly) {
     const width = w * annex.fraction;
     const left = w - width;
@@ -326,6 +337,7 @@ export function yardFront(w, rect, poly) {
 }
 
 // Frames 106–107. The wider opening includes a short masonry infill.
+/** @type {Draw} */
 export function entranceGate(w, rect) {
     const wide = w > 4;
     const span = wide ? 3.25 : w;

@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
@@ -19,7 +18,7 @@ test('the demo keeps the survey intact and hides three yard buildings', () => {
     );
     assert.equal(scene.buildings.length, 79);
     assert.equal(scene.buildings.filter(streetRow).length, 38);
-    for (const [height, refs] of [
+    for (const [height, refs] of /** @type {[number, number[]][]} */ ([
         [4.55, [89, 77, 58, 33, 71, 41, 43, 45, 54, 55, 57, 72, 73, 80, 81, 85, 97]],
         [7.85, [83, 30, 62, 93, 95, 38, 48, 92, 96]],
         [9.7, [88]],
@@ -31,7 +30,7 @@ test('the demo keeps the survey intact and hides three yard buildings', () => {
         [13, [52, 70]],
         [17.75, [17]],
         [24.35, [40, 25, 22]],
-    ]) {
+    ])) {
         for (const ref of refs) {
             const building = byRef(ref);
             const copy = structuredClone(building);
@@ -96,7 +95,7 @@ test('the high row and the two-storey gate meet the adjoining eaves', () => {
     assert.equal(streetRow(byRef(70)).wallHeight, createLandmarkFacade(byRef(44)).wallHeight);
 });
 
-for (const [ref, exposed, shared] of [
+for (const [ref, exposed, shared] of /** @type {[number, number[], number[]][]} */ ([
     [27, [0, 1], []],
     [28, [5, 6, 7, 8, 9], [2, 4]],
     [41, [0, 2, 5], [1, 3]],
@@ -105,7 +104,7 @@ for (const [ref, exposed, shared] of [
     [72, [7], [1, 6]],
     [80, [1], [0]],
     [81, [2, 3, 5, 6], [1, 7]],
-]) {
+])) {
     test(`Age Mamužića and school approach ${ref} keeps windows off party walls`, () => {
         const building = byRef(ref);
         const [ring] = building.geometry.coordinates;

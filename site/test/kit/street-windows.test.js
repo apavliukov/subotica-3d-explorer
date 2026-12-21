@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
@@ -7,6 +6,7 @@ import { createCollisionCheck } from '../../src/world.js';
 
 const blocked = createCollisionCheck(scene, { frontage: true });
 // First directed edge in the retained ring and visible bay counts along the street.
+/** @type {[id: number, first: number, bays: number[], defaultBays?: number, rows?: number][]} */
 const fronts = [
     // Штросмајерова (batch E)
     [77894266, 2, [2]],

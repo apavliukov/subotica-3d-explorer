@@ -1,4 +1,3 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { balcony } from '../kit/balcony.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
@@ -8,8 +7,45 @@ const trim = '#f3e2c6',
     glass = '#39434a',
     wood = '#674634';
 
+/** @import { Frontage, Polygon, Rectangle } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
+
+/**
+ * One reviewed house of the row.
+ * @typedef {object} Front
+ * @property {number} version
+ * @property {number} first Ring index of the first street vertex.
+ * @property {number[]} bays Window bays per street edge.
+ * @property {number} eaves
+ * @property {number} rise Roof rise above the eaves.
+ * @property {string} plaster
+ * @property {string} base
+ * @property {string} tile
+ * @property {number[][]} street
+ * @property {number[][]} back Inner edge of the roof apron.
+ * @property {number[][]} ridge
+ * @property {number[]} hips High point for each low corner.
+ * @property {number} [rows]
+ * @property {number} [levels] Set where the import estimates the height from levels.
+ * @property {boolean} [openStart]
+ * @property {boolean} [openEnd]
+ * @property {boolean} [arches]
+ * @property {boolean} [brick]
+ * @property {boolean} [rusticated]
+ * @property {boolean} [shutters]
+ * @property {number[]} [balconies] Street edges with a balcony on the middle bay.
+ * @property {boolean} [balusters]
+ * @property {number} [portal]
+ * @property {number} [portalBay]
+ * @property {number[]} [door] Edge and bay of the door.
+ * @property {number[][]} [side] Street vertices of a side frontage.
+ * @property {number[]} [sideBays]
+ * @property {number} [sideStart] Ring index of the first side vertex; 5 by default.
+ */
+
 // Directed street vertices, followed by the inner edge of the roof apron.
 // Ridge indices pair each low corner with its high point, including hips.
+/** @type {Map<number, Front>} */
 const fronts = new Map([
     [
         77691071,
@@ -302,6 +338,10 @@ terrace(
     '#705347',
 );
 
+/**
+ * @param {Front} spec
+ * @param {Polygon} poly
+ */
 function roof(spec, poly) {
     const { street, back, ridge, hips, eaves, rise, tile } = spec;
     const low = street.concat(back).map(([x, z]) => [x, eaves, z]);
@@ -317,6 +357,11 @@ function roof(spec, poly) {
     });
 }
 
+/**
+ * @param {number} x
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ */
 function entrance(x, rect, poly) {
     poly(arch(x, 0, 3.22, 2.82, 1.35), trim, 0.12);
     poly(arch(x, 0, 2.96, 2.81, 1.18), '#332821', 0.14);
@@ -332,6 +377,13 @@ function entrance(x, rect, poly) {
     balcony(x, 4.73, 4.18, 0.95, trim, iron, rect, poly);
 }
 
+/**
+ * @param {Front} spec
+ * @param {number} edge
+ * @param {number} length
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ */
 function elevation(spec, edge, length, rect, poly) {
     const { eaves, base, rows = 1, brick, arches } = spec;
     rect(0, 0, length, 4.5, base, 0.02);
@@ -425,6 +477,7 @@ function elevation(spec, edge, length, rect, poly) {
     }
 }
 
+/** @param {SceneBuilding} building */
 export function strosmajerova(building) {
     const spec = fronts.get(building.osm_id);
     if (!spec) return null;
@@ -438,6 +491,7 @@ export function strosmajerova(building) {
     });
     if (!ring || !runsAlong(ring, spec.street, spec.first)) return null;
 
+    /** @type {Frontage[]} */
     const faces = [[[0, 0], [1, 0], (_, rect, poly) => roof(spec, poly)]];
     spec.bays.forEach((_, i) =>
         faces.push([
@@ -448,8 +502,7 @@ export function strosmajerova(building) {
     );
     if (spec.side) {
         const start = spec.sideStart ?? 5;
-        if (spec.side.some(([x, z], i) => ring[start + i]?.[0] !== x || ring[start + i][1] !== z))
-            return null;
+        if (!runsAlong(ring, spec.side, start)) return null;
         const side = { ...spec, bays: spec.sideBays, portal: undefined, door: undefined };
         side.bays.forEach((_, i) =>
             faces.push([

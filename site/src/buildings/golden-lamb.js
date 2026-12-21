@@ -1,6 +1,8 @@
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
+/** @import { SceneBuilding } from '../types' */
+
 // Корзо 3, frames 061–064. Dimensions are visual estimates relative to Vojnich.
 const plaster = '#a3c68e';
 const cream = '#f5ead3';
@@ -152,6 +154,7 @@ function front(length, rect, poly) {
     rect(14.55, eaves, 1.86, 1.02, cream, 0.18);
 }
 
+/** @param {SceneBuilding} building */
 export function goldenLambFacade(building) {
     const ring = pinnedRing(building, {
         id: 77810099,

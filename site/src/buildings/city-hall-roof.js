@@ -1,10 +1,15 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { detailMaterial } from '../kit/detail-mesh.js';
 import { masonry } from '../kit/materials.js';
 
+/** @import { SceneBuildingPart } from '../types' */
+
 // Ring indices follow the retained export of relation 21304032 v3.
+/**
+ * @param {SceneBuildingPart} part
+ * @param {import('three').Material} [material]
+ */
 export function createCityHallRoof(part, material = detailMaterial) {
     const rings = part.geometry.coordinates;
     if (
@@ -146,6 +151,10 @@ export function createCityHallRoof(part, material = detailMaterial) {
     fan(m, [wall[12], wall[13], e]);
 
     // Valley lines run from each courtyard corner to a ridge junction.
+    /**
+     * @param {number} k
+     * @param {number[][]} corners Courtyard corners: north-west, north-east, south-east, south-west.
+     */
     function court(k, [nw, ne, se, sw]) {
         const l = front[k],
             r = front[k + 1],
@@ -166,6 +175,14 @@ export function createCityHallRoof(part, material = detailMaterial) {
     const surfaceVertices = positions.length / 3;
     // Profiles use height and circumradius in metres. Half-step rotation puts
     // a flat face toward the fountain. Decreasing angles keep normals outward.
+    /**
+     * A turned profile of `sides` faces around a centre point.
+     * @param {readonly number[]} center [x, y, z]
+     * @param {number} sides
+     * @param {readonly (readonly [number, number, string?])[]} courses Height, radius and
+     *   shade of each ring; a band without a shade gets the roof ceramic and ribs.
+     * @param {number} [depthRatio]
+     */
     function profile([x, , z], sides, courses, depthRatio = 1) {
         let previous;
         for (const [height, radius, shade] of courses) {

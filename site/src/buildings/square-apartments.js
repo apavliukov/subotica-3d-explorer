@@ -1,6 +1,8 @@
 import { reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
+/** @import { SceneBuilding } from '../types' */
+
 // The west frontage immediately north of the Korzo corner in frames 079–081.
 // The regular spacing behind the trees is inferred. Keep the imported roofline.
 const street = [
@@ -121,6 +123,7 @@ function frontage(bays, last) {
     };
 }
 
+/** @param {SceneBuilding} building */
 export function squareApartments(building) {
     const ring = pinnedRing(building, {
         id: 77810148,

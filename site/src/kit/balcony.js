@@ -1,4 +1,17 @@
-// A rectangular slab with returns and an open railing on three sides.
+/** @import { ColorRepresentation } from 'three' */
+/** @import { Polygon, Rectangle } from './facade-relief.js' */
+
+/**
+ * A rectangular slab with returns and an open railing on three sides.
+ * @param {number} x Centre along the frontage.
+ * @param {number} y Slab top.
+ * @param {number} width
+ * @param {number} depth
+ * @param {ColorRepresentation} stone
+ * @param {ColorRepresentation} rail
+ * @param {Rectangle} rect
+ * @param {Polygon} poly
+ */
 export function balcony(x, y, width, depth, stone, rail, rect, poly) {
     const left = x - width / 2,
         right = x + width / 2;

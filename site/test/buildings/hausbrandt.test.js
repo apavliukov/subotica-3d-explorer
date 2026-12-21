@@ -18,8 +18,8 @@ test('Hausbrandt targets the clipped corner and leaves number 9 alone', () => {
         { geometry },
         { osm_version: 4 },
         { osm_type: 'relation' },
-        { height_m: { value: 8 } },
-        { levels: { value: 3 } },
+        { height_m: { ...cafe.height_m, value: 8 } },
+        { levels: { ...cafe.levels, value: 3 } },
     ]) {
         assert.equal(createLandmarkFacade({ ...cafe, ...change }), null);
     }

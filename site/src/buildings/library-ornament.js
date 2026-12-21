@@ -1,3 +1,4 @@
+/** @import { Draw, Polygon, Rectangle } from '../kit/facade-relief.js' */
 const marble = '#e3dfd5';
 const recess = '#a59c8c';
 const bronze = '#a77835';
@@ -114,6 +115,11 @@ function atlas(x, sign, polygon) {
     }
 }
 
+/**
+ * @param {number} center
+ * @param {Rectangle} rectangle
+ * @param {Polygon} polygon
+ */
 export function entrance(center, rectangle, polygon) {
     for (const sign of [-1, 1]) {
         atlas(center + sign * 1.41, sign, polygon);
@@ -147,6 +153,11 @@ export function entrance(center, rectangle, polygon) {
 }
 
 // Frames 047 and 052. Follow the front roof plane as it recedes.
+/**
+ * @param {number} center
+ * @param {Rectangle} rectangle
+ * @param {Polygon} polygon
+ */
 export function roofOrnaments(center, rectangle, polygon) {
     for (const sign of [-1, 1]) {
         const x = center + sign * 4.05;

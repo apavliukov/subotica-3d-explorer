@@ -1,7 +1,9 @@
-// @ts-nocheck: not yet typed; see docs/ARCHITECTURE.md#types
 import { balcony as schoolBalcony } from '../kit/balcony.js';
 import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
+
+/** @import { Frontage } from '../kit/facade-relief.js' */
+/** @import { SceneBuilding } from '../types' */
 
 const stone = '#faf0da';
 const shade = '#a49480';
@@ -87,6 +89,10 @@ function schoolFace(start, end, innerStart, innerEnd, long, entrance) {
         }
         const c = local(innerEnd),
             d = local(innerStart);
+        /**
+         * @param {readonly number[]} point0
+         * @param {readonly number[]} point1
+         */
         const peak = ([x], [u, , depth]) => [(x + u) / 2, 14.2, depth / 2];
         const left = peak(a, d),
             right = peak(b, c);
@@ -95,6 +101,7 @@ function schoolFace(start, end, innerStart, innerEnd, long, entrance) {
     };
 }
 
+/** @param {SceneBuilding} building */
 export function gardenFrontage(building) {
     const {
         osm_id: id,
@@ -344,6 +351,7 @@ function officeGrid(wing, length, count, rect) {
 
 // Frame 027 shows the above-ground portion of the sunken public toilet.
 // The one observed level includes the space below the pavement.
+/** @param {SceneBuilding} building */
 export function gardenToilet(building) {
     const ring = pinnedRing(building, { id: 79584687, version: 4, height: { value: 3.3 } });
     if (!ring) return null;
@@ -359,6 +367,7 @@ export function gardenToilet(building) {
     ];
     if (ring.length !== outline.length + 1 || !runsAlong(ring, outline)) return null;
 
+    /** @type {Frontage[]} */
     const edges = outline.map((a, i) => [
         a,
         ring[i + 1],
