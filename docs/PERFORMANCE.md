@@ -469,3 +469,83 @@ controls still reach City Hall twice. At 60 Hz the two reverse legs end
 near (−33.4, −74.3) and (−34.3, −74.7) m. Earlier measurements include
 a longer walk through what is now fenced grass. Record this difference
 when comparing hardware runs across P5.3.
+
+## P6 sound, water and adaptive resolution
+
+On 21 December 2026 the P0.6 route ran in Chrome 159.0.8154.112 on the
+same Core i7-8550U laptop with Intel UHD 620, ANGLE/Vulkan on Xvfb,
+1280 × 720 and DPR 1. Each build ran once with the same scene JSON.
+Counts include instances. Firefox was not run: the earlier binary is
+gone.
+
+| Build | Mean FPS | Walking p95 | Gaps >100 ms | Frames in 2 s idle | Peak walking triangles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| P4, 20 December (above) | 42.2 | 33.4 ms | — | 0 | 117,695 |
+| `65658dd`, before sound | 27.3 | 50.0 ms | 1 | 0 | 237,593 |
+| `ffef1b2`, P6.3 sound | 26.3 | 50.0 ms | 2 | 0 | 237,593 |
+| `132359b`, P6.4 water | 25.9 | 50.1 ms | 9 | 35 | 240,005 |
+| `132359b` + overlay, overlay off | 26.2 | 50.1 ms | 2 | 36 | 240,005 |
+
+**Sound and water cost little while walking.** The drop from P4 came
+before them, when walking triangles doubled with the theatre, library,
+street rows, fences and monuments. **Water broke idle rendering.** A
+fountain is in view from the spawn point, so the welcome card drew about
+17 frames a second. Gaps over 100 ms vary between runs of the same code.
+
+### GPU profile at the default size
+
+An instrumented copy timed `renderer.render` with
+`EXT_disjoint_timer_query_webgl2` at ten poses along the route, heading
+170°, median of four renders per pose. The drawing buffer was
+1201 × 588. The sun's shadow map is cached; the shadow cost below is
+sampling while shading.
+
+| Case | Mean GPU |
+| --- | ---: |
+| Default | 20.1 ms |
+| Render scale 0.75 | 13.9 ms |
+| Render scale 0.5 | 11.9 ms |
+| Surrounding buildings hidden (one mesh, 37k triangles) | 12.6 ms |
+| Shadows off | 16.1 ms |
+| Any other single group hidden | 14.8–21.2 ms |
+| Camera far plane 120 m or 80 m | 19.2–20.4 ms |
+
+Shading close walls dominates again, as in P4. Pixel count is the
+largest lever, which also explains the drop in full screen: 1920 × 1080
+has 2.9 times the pixels of the default buffer.
+
+### Changes
+
+- Water animates only while walking with the pointer captured or during
+  the intro. The welcome card, a pause and the overhead view stay still.
+- Adaptive resolution (`site/src/render-scale.js`). Continuous frames
+  lower the pixel ratio by 15% after each second that averages under
+  about 36 FPS, down to 55%, and raise it by 8% above about 52 FPS.
+  Intervals over 100 ms are ignored as presentation stalls. A still view
+  draws one full-resolution frame 0.3 s after the last movement.
+- Performance overlay (`?perf=1`, P or the settings panel): FPS, mean,
+  p95 and longest frame over 2 s, calls, triangles, resolution scale,
+  stalls over 100 ms and what keeps the walk rendering.
+- The walk no longer requests full screen. The `F` key and button are
+  gone. Cinema left the settings panel and stays a `?cinema=1` link; it
+  fills the window only.
+
+| Run, in order | Size | Mean FPS | Walking p95 | Gaps >100 ms | Idle frames |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Adaptive | 1280 × 720 | 28.6 | 50.0 ms | 5 | 0 |
+| Adaptive | 1920 × 1080 | 14.9 | 83.4 ms | 9 | 0 |
+| `132359b` | 1920 × 1080 | 10.4 | 150.1 ms | 183 | 30 |
+| Adaptive, repeat | 1280 × 720 | 21.9 | 83.4 ms | 27 | 0 |
+| Final, load average 9 | 1280 × 720 | 39.3 | 33.4 ms | 1 | 0 |
+
+The machine was under other load during these runs: load average 15 and
+cores at 1 GHz. The last run loaded in over 7 s against about 4 s in
+the first. Compare adjacent rows only. The final build, with water gated, ran
+after the load eased: median cold load 1,771 ms, and pointer release,
+reset, overhead, resize and return to street view passed. At full HD the adaptive build ran
+43% faster than `132359b` with far fewer long gaps. Xvfb composites the
+page in software, so its full-screen cost grows with window size rather
+than render scale; check full screen on a real desktop. A manual walk in
+a normal window on the Wayland desktop stayed above about 25 FPS with
+the overlay on. Remaining levers: a cheaper material for distant
+surrounding facades and fewer PCF shadow samples. Both change the image.

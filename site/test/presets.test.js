@@ -6,8 +6,13 @@ import { SETTING_CONTROLS } from '../src/settings-panel.js';
 
 test('the default walk keeps noon light and no extra effects', () => {
   assert.deepEqual(readPresets(''), {
-    time: 'noon', cinema: false, mute: false, gtao: false, lens: false, maxPixelRatio: 1.5,
+    time: 'noon', cinema: false, mute: false, perf: false, gtao: false, lens: false, maxPixelRatio: 1.5,
   });
+});
+
+test('the performance overlay is off unless ?perf=1 asks for it', () => {
+  assert.equal(readPresets('?perf=1').perf, true);
+  assert.equal(readPresets('?cinema=1').perf, false);
 });
 
 test('presets read time, cinema and mute from the URL', () => {

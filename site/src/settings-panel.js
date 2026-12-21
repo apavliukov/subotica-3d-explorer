@@ -15,8 +15,11 @@ export const SETTING_CONTROLS = [
   },
   { name: 'gtao', label: 'Ambient occlusion', impliedBy: 'cinema' },
   { name: 'lens', label: 'Bloom', impliedBy: 'cinema' },
+  { name: 'perf', label: 'Performance overlay', hint: 'FPS and frame times, top left · P' },
   { name: 'mute', label: 'Sound', inverted: true, button: 'sound-toggle' },
-  { name: 'cinema', label: 'Cinema', button: 'cinema-toggle' },
+  // Cinema is a link-only preset for presentations (?cinema=1): it fills
+  // the window with both effects at DPR 2, too heavy to offer in the panel.
+  { name: 'cinema', label: 'Cinema', linkOnly: true },
 ];
 
 // A gear button opens a panel of SETTING_CONTROLS. `onChange` receives a
@@ -29,6 +32,7 @@ export function createSettingsPanel(button, panel, initial, onChange) {
   form.addEventListener('submit', event => event.preventDefault());
 
   for (const control of SETTING_CONTROLS) {
+    if (control.linkOnly) continue;
     if (control.button) {
       const toggle = document.getElementById(control.button);
       toggle.addEventListener('click', () => {
@@ -93,6 +97,7 @@ export function createSettingsPanel(button, panel, initial, onChange) {
 
   function sync() {
     for (const control of SETTING_CONTROLS) {
+      if (control.linkOnly) continue;
       if (control.choices) {
         for (const input of form.elements[control.name]) {
           input.checked = input.value === settings[control.name];

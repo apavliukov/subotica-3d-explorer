@@ -5,6 +5,7 @@
 //   ?mute=1                       start with sound off
 //   ?gtao=1, ?lens=1              single effects, as before
 //   ?intro=1                      play the opening flight on load
+//   ?perf=1                       performance overlay: FPS and frame times
 //
 // The settings panel edits the same settings and writes them back to the
 // URL, so a link always reproduces the current view.
@@ -14,7 +15,7 @@ export const READY_TIMES = ['noon'];
 
 // Settings as the URL states them, before cinema turns on its effects.
 export const DEFAULT_SETTINGS = Object.freeze({
-  time: 'noon', cinema: false, mute: false, gtao: false, lens: false,
+  time: 'noon', cinema: false, mute: false, gtao: false, lens: false, perf: false,
 });
 
 export function readSettings(search) {
@@ -27,16 +28,18 @@ export function readSettings(search) {
     mute: flag('mute'),
     gtao: flag('gtao'),
     lens: flag('lens'),
+    perf: flag('perf'),
   };
 }
 
 // What the walk renders for a set of settings.
 export function resolvePresets(settings) {
-  const { time, cinema, mute } = settings;
+  const { time, cinema, mute, perf } = settings;
   return {
     time,
     cinema,
     mute,
+    perf,
     gtao: cinema || settings.gtao,
     lens: cinema || settings.lens,
     maxPixelRatio: cinema ? 2 : 1.5,

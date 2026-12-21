@@ -178,7 +178,11 @@ set the initial state of the panel.
   sound. New presets from later steps (night, summer, weather) join the
   same panel. Changing a toggle updates the URL without reloading.
 - Fast walking: Caps Lock toggles 4× speed. Shift was tried and dropped.
-  `F` is full screen. The speed and reset buttons show on touch screens only.
+  The speed and reset buttons show on touch screens only. The `F` full
+  screen key and button were removed after the P6 performance check: a
+  full screen of pixels drops integrated GPUs below 30 FPS. Cinema left
+  the panel for the same reason and stays a `?cinema=1` link for
+  presentations; it fills the window without asking for full screen.
 - Minimap: drop the "Study area" header line. Put a single **N** at the
   top center of the map. Move the City Hall legend and the 50 m scale
   onto the map as a semi-transparent overlay, so the block shrinks to the

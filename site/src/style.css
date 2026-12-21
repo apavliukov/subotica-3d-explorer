@@ -73,15 +73,15 @@ main { margin-inline: var(--gutter); }
 }
 .tool svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #settings-toggle svg { fill: var(--surface); }
-.tool[aria-expanded="true"], #cinema-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); }
-.tool[aria-expanded="true"] svg, #cinema-toggle[aria-pressed="true"] svg { stroke: #fff8ea; }
+.tool[aria-expanded="true"] { background: var(--moss); border-color: var(--moss); }
+.tool[aria-expanded="true"] svg { stroke: #fff8ea; }
 #settings-toggle[aria-expanded="true"] svg { fill: var(--moss); }
 #sound-toggle[aria-pressed="true"] .off { display: none; }
 
 /* Hover: buttons lift slightly; round tools also name themselves. */
 button { transition: background-color .15s, box-shadow .15s, transform .15s, opacity .15s; }
 .tool:not(:disabled):hover { background: #fffdf7; box-shadow: 0 6px 18px #3333; transform: translateY(-1px); }
-.tool[aria-expanded="true"]:hover, #cinema-toggle[aria-pressed="true"]:hover { background: #435843; }
+.tool[aria-expanded="true"]:hover { background: #435843; }
 .tool::after {
   content: attr(data-tip);
   position: absolute;
@@ -191,7 +191,7 @@ button { transition: background-color .15s, box-shadow .15s, transform .15s, opa
 .legend output { color: #6b7064; }
 .legend p { max-width: 200px; margin: 0; line-height: 1.5; }
 .controls-row { display: flex; align-items: center; gap: 8px; }
-.tool[aria-pressed="false"]:not(#sound-toggle):not(#cinema-toggle) svg { opacity: .45; }
+.tool[aria-pressed="false"]:not(#sound-toggle) svg { opacity: .45; }
 .controls .tool::after { left: calc(100% + 10px); right: auto; transform: translate(-4px, -50%); }
 .controls .tool:hover::after, .controls .tool:focus-visible::after { transform: translate(0, -50%); }
 .controls .secondary, .welcome button { border: 1px solid transparent; border-radius: 7px; padding: 9px 13px; font-size: .87rem; font-weight: 650; }
@@ -280,3 +280,9 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
 @media (prefers-reduced-motion: reduce) {
   .letterbox { transition: none; }
 }
+
+/* Performance overlay (?perf=1 or P): a game-style FPS counter. */
+.perf { position: absolute; z-index: 3; top: var(--inset); left: var(--inset); padding: 6px 8px; border-radius: 6px; background: #000a; pointer-events: none; }
+.perf strong, .perf pre { display: block; margin: 0 0 4px; font: 600 12px/1.35 ui-monospace, "DejaVu Sans Mono", monospace; color: #5cff5c; text-shadow: 0 1px 0 #000; }
+.perf strong { margin: 0; font-size: 18px; }
+.perf canvas { display: block; }

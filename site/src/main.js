@@ -11,6 +11,8 @@ import { createAnimationClock } from './animation-clock.js';
 import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
 import { createSoundscape } from './soundscape.js';
 import { waterInView, waterTime } from './water.js';
+import { createPerfOverlay } from './perf-overlay.js';
+import { createRenderScale } from './render-scale.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -99,7 +101,11 @@ async function initialize() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
+  // Count every pass of a frame, postprocessing included; render() resets.
+  renderer.info.autoReset = false;
   worldElement.append(canvas);
+  const perf = createPerfOverlay(worldElement.parentElement);
+  perf.setEnabled(presets.perf);
   const scene = createWorld(data);
   let composer = null;
   let composerEffects = 'none';
@@ -164,8 +170,9 @@ async function initialize() {
   for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(type, () => sound.resume(), { capture: true });
   }
-  // Water moves only while a fountain is near and in view, so the walk
-  // still renders on demand everywhere else.
+  // Water moves only while the player walks or the intro flies, and a
+  // fountain is near and in view. The welcome card, a pause and the overhead
+  // view keep a still frame, so the walk renders on demand everywhere else.
   const water = { update: elapsed => { waterTime.value = elapsed; } };
   const view = new Frustum();
   const viewMatrix = new Matrix4();
@@ -174,7 +181,8 @@ async function initialize() {
   function watchWater() {
     walking.updateMatrixWorld();
     view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse));
-    const shown = currentView === 'walk' && !document.hidden && waterInView(walking, view);
+    const playing = lock.isLocked || Boolean(flight);
+    const shown = currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
     if (shown && !stopWater) stopWater = clock.add(water);
     else if (!shown && stopWater) {
       stopWater();
@@ -243,19 +251,15 @@ async function initialize() {
     history.replaceState(history.state, '', `${location.pathname}${settingsSearch(settings, location.search)}${location.hash}`);
     document.documentElement.classList.toggle('cinema', presets.cinema);
     if (presets.maxPixelRatio !== previousRatio) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
+      useRatio(fullRatio());
       resize();
     }
     applyEffects();
+    perf.setEnabled(presets.perf);
     sound.setMuted(presets.mute);
     if (!presets.mute) sound.resume();
-    // Cinema from a click fills the screen, like F11. A cinema link cannot
-    // ask for full screen before a gesture, so it opens in the window.
-    if (presets.cinema && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else if (!presets.cinema && document.fullscreenElement) {
-      document.exitFullscreen();
-    }
+    // The walk no longer asks for full screen: on integrated GPUs a full
+    // screen of pixels drops below 30 FPS (docs/PERFORMANCE.md, P6 check).
   }
 
   async function beginWalk() {
@@ -299,16 +303,13 @@ async function initialize() {
     KeyR: resetView,
     KeyM: toggleMap,
     KeyV: () => panel.set('mute', !presets.mute),
-    KeyF: () => panel.set('cinema', !presets.cinema),
     KeyH: toggleLegend,
+    KeyP: () => panel.set('perf', !presets.perf),
   };
 
   reset.addEventListener('click', resetView);
   mapToggle.addEventListener('click', toggleMap);
   legendToggle.addEventListener('click', toggleLegend);
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) panel.set('cinema', false);
-  });
   walkView.addEventListener('click', () => setView('walk'));
   overheadView.addEventListener('click', () => setView('overhead'));
   lock.addEventListener('change', requestFrame);
@@ -415,12 +416,32 @@ async function initialize() {
   updateControls();
   for (const button of [start, intro, reset, speed, walkView, overheadView]) button.disabled = false;
 
+  // Adaptive resolution while frames follow each other; a frame drawn this
+  // long after the last one counts as a new run.
+  const RUN_GAP = 250;
+  // A still view gets one sharp frame this long after the last busy one.
+  const SETTLE = 300;
+  const scaler = createRenderScale();
+  let lastDrawn = null;
+  let settle = null;
+
+  function fullRatio() {
+    return Math.min(window.devicePixelRatio, presets.maxPixelRatio);
+  }
+
+  function useRatio(ratio) {
+    if (ratio === renderer.getPixelRatio()) return;
+    renderer.setPixelRatio(ratio);
+    composer?.setPixelRatio(ratio);
+  }
+
   function render(time) {
     frame = null;
     const moving = currentView === 'walk' && lock.isLocked && keys.size > 0;
     watchWater();
     // Continuous frames only while something animates on a visible tab.
     const animating = clock.active && !document.hidden;
+    const continuous = previous !== null;
     const seconds = previous === null ? 0 : (time - previous) / 1000;
     const delta = Math.min(seconds, 0.05);
     previous = moving || animating ? time : null;
@@ -442,8 +463,24 @@ async function initialize() {
     const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
     scene.fog.near = fog.near;
     scene.fog.far = fog.far;
+    // Mouse look and walking draw at the adaptive scale; the settle frame
+    // after them draws at full resolution.
+    const recent = lastDrawn !== null && time - lastDrawn < RUN_GAP;
+    if (recent) scaler.frame((time - lastDrawn) / 1000);
+    else scaler.restart();
+    const busy = moving || animating || recent;
+    useRatio(busy ? fullRatio() * scaler.scale : fullRatio());
+    lastDrawn = time;
+    clearTimeout(settle);
+    if (busy) settle = setTimeout(requestFrame, SETTLE);
+    renderer.info.reset();
     if (composer && !isOverhead) composer.render();
     else renderer.render(scene, isOverhead ? overhead : walking);
+    if (perf.enabled) {
+      const reason = [moving && 'walking', stopWater && 'water', flight && 'flight'].filter(Boolean).join(', ');
+      const { calls, triangles } = renderer.info.render;
+      perf.frame(time / 1000, continuous, { calls, triangles, reason, scale: renderer.getPixelRatio() / fullRatio() });
+    }
     if (moving || animating) requestFrame();
   }
 }
