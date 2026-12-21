@@ -278,6 +278,30 @@ def south_streets(square, ways, plots):
     ]
 
 
+def east_streets(square, ways):
+    """Finish the service lane at the square and wrap both library frontages."""
+    mapped = {key: area for key, _, area, _ in ways}
+    layer = street_layer_factory(square, mapped)
+    # End Трг слободе squarely at the garden exit, before the bollards.
+    # Keep the mapped curb against the fenced lawn and the office lane.
+    service = mapped["way/75683416"].intersection(
+        Polygon([(84.81, 40.53), (100.32, 29.16), (101.5, 30.77), (102.68, 32.38), (87.18, 43.77)]))
+    # Keep the three mapped carriageways continuous across the footways.
+    # The square meets the outside curb and Цара Душана exits at east 150.
+    streets = [75683291, 77409610, 75682727]
+    roads = union_all([mapped[f"way/{i}"] for i in streets])
+    # Extend behind the facade lines. The shared wall mask trims the apron
+    # along refs 24/34/45/57 and the opposite library and shop fronts.
+    apron = Polygon([(83, 44), (101.5, 30.77), (123.09, 20.19), (146.19, 8.21),
+                     (151, 7), (151, 125), (146, 125), (131, 75),
+                     (116, 34), (97, 41), (88, 48)])
+    return [
+        layer("road", "asphalt", [75683416], service),
+        layer("road", "asphalt", streets, roads),
+        layer("path", "stone", [1028186314, 1028186324, 1028186325, 1028186326], apron),
+    ]
+
+
 def south_garden(layer, mapped, plots, side, office):
     # Frame 103 shows four paths opening onto a paved circle. Match the
     # Ћупови court radius and centre this one on OSM node 915249995.
@@ -377,6 +401,33 @@ def check_south_sidewalks(buildings, surfaces, exported):
             strip = wall.offset_curve(0.8).buffer(0.6, cap_style="flat")
             if not paving.covers(strip):
                 raise ValueError(f"Interrupted sidewalk at {key}, edge {index}")
+
+
+def check_east_streets(buildings, surfaces, exported):
+    roads = union_all([area for (kind, *_), area in zip(surfaces, exported) if kind == "road"])
+    paving = union_all([area for (kind, material, *_), area in zip(surfaces, exported)
+                        if (kind, material) == ("path", "stone")])
+    for points, radius in [
+        ([(86, 42.16), (101.3, 30.92)], 1.9),
+        ([(149.9, 10.65), (146.19, 8.21), (123.09, 20.19), (124.52, 29.4), (145, 86.56)], 2.8),
+    ]:
+        strip = LineString(points).buffer(radius, cap_style="flat").intersection(box(*BOUNDS))
+        if not roads.covers(strip):
+            raise ValueError(f"Interrupted eastern carriageway near {strip.difference(roads).bounds}")
+    houses = {b["osm_id"]: shape(b["geometry"]) for b in buildings if b["osm_type"] == "way"}
+    for key, edges in [(79401086, (2, 3, 4)), (79469503, (8, 0))]:
+        for index in edges:
+            wall = LineString(houses[key].exterior.coords[index:index + 2])
+            if not paving.covers(wall.offset_curve(0.8).buffer(0.6, cap_style="flat")):
+                raise ValueError(f"Interrupted eastern sidewalk at way/{key}, edge {index}")
+    for x, z in [(103.21, 32), (103.61, 34.33)]:
+        if not paving.covers(Point(x, z).buffer(0.5)):
+            raise ValueError(f"Missing paving at bollard {(x, z)}")
+    if not paving.covers(box(149, 14.5, 150, 18)):
+        raise ValueError("Missing sidewalk at the east boundary")
+    if not any(kind == "grass" and area.covers(Point(89, 30).buffer(0.57))
+               for (kind, *_), area in zip(surfaces, exported)):
+        raise ValueError("Garden tree pit outside lawn by the service lane")
 
 
 def check_west_sidewalk(buildings, surfaces, exported):
@@ -558,7 +609,8 @@ def build_surfaces(root, geometry, buildings):
     traffic, pavement, cycle_clearance = west_streets(square, ways)
     garden = northwest_garden(ways, cycle_clearance)
     crossing, track, roads, asphalt, island = traffic
-    layers[2:2] = [crossing, track, *south_streets(square, ways, plots), roads, island, *garden, asphalt, pavement]
+    layers[2:2] = [crossing, track, *south_streets(square, ways, plots),
+                   *east_streets(square, ways), roads, island, *garden, asphalt, pavement]
     surfaces = partition_surfaces(layers)
 
     # Keep the street mask for window placement independent of free movement.
@@ -581,6 +633,7 @@ def build_surfaces(root, geometry, buildings):
     check_strosmajerova(surfaces, exported)
     check_west_sidewalk(buildings, surfaces, exported)
     check_south_sidewalks(buildings, surfaces, exported)
+    check_east_streets(buildings, surfaces, exported)
     exported_walls = shape(mapping(footprints))
     exported_square = box(*BOUNDS)
     building_overlap = sum(area.intersection(exported_walls).area for area in exported)

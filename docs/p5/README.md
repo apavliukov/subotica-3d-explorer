@@ -137,7 +137,8 @@ partitioning. The original street frontage mask still drives window selection.
 
 ## December 21 walk priorities
 
-Next session: [Street walk and 13 open screenshot references](roads/README.md).
+All [13 street walk captures](roads/README.md) have matching after views.
+Continue with New Fountain square.
 The curb corrections below predate that review.
 
 1. **West turn corrected.** The straight curb on Димитрија Туцовића follows

@@ -1,4 +1,4 @@
-# December 21 street walk · open repairs
+# December 21 street walk · completed repairs
 
 Start at the south edge of Штросмајерова and walk toward City Hall. Follow
 the street past the park, then return by the music school and continue
@@ -139,17 +139,45 @@ placements and planting are approximate. The figures use a common silhouette.
 
 ## 3. Eastern junctions
 
-- [ ] [00:32:45](00-32-45.png) · Start at the two bollards near
+- [x] [00:32:45](00-32-45.png) · Start at the two bollards near
   (103.21, 32) and (103.61, 34.33). Follow the wall toward the garden.
   Resolve the greenish gap, asphalt sliver and diagonal path across the
   road. Verify access past both posts.
-- [ ] [00:32:57](00-32-57.png) · At the City Library entrance with the
+- [x] [00:32:57](00-32-57.png) · At the City Library entrance with the
   two figures (ref 44), trace the corner toward Браће Радића and Цара Душана.
   Resolve the crossing strips and carry the sidewalk around both walls.
-- [ ] [00:33:14](00-33-14.png) · Relocate the pale blank wall and dark
+- [x] [00:33:14](00-33-14.png) · Relocate the pale blank wall and dark
   door near the study boundary before editing. Check the cut-off road,
   rounded tile ends and bare triangles from above. Confirm which edges
   meet the boundary. The capture alone does not establish a building ID.
+
+### December 21 results
+
+[Eastern junctions from above](after-east.jpg) · [Toward the garden](after-posts.jpg) ·
+[Between the posts](after-outward.jpg)
+
+The 4 m service lane on way 75683416 ends at the square by the two
+bollards. The garden path meets the curb and stone paving fills the space
+between the lane and ref 24. Both posts remain in their original positions.
+
+[Library entrance](after-library.jpg) · [Back along Браће Радића](after-radica.jpg)
+
+The 6 m road strips on ways 75683291, 77409610 and 75682727 now take
+priority over crossing footways. A continuous stone sidewalk follows both
+walls of the library (way 79469503) and turns toward Цара Душана. Widths
+and sidewalk finishes are model estimates.
+
+[East boundary from above](after-east-end.jpg) · [Toward the dark door](after-dusan.jpg) ·
+[Back to the square](after-inward.jpg)
+
+The wall in 00:33:14 belongs to ref 29 (way 673392489). Цара Душана
+and the paving on both sides reach the east 150 m cut. Браће Радића
+leaves the same boundary farther south.
+
+Import checks cover road continuity, facade paving, the bollards, the
+garden tree pit and the eastern cut. The movement test passes between
+the posts, rounds the library and returns from the boundary. The exported
+cycleways, walking mask and street frontage match the previous scene.
 
 ## Verification for each section
 

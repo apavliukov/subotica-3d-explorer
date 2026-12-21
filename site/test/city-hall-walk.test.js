@@ -268,3 +268,16 @@ test('the west turn has no bollards and the park-side sidewalk stays clear', () 
   assert.ok(hitsFurniture(-102.71, -21.43));
   assert.ok(hitsFurniture(-98, -14));
 });
+
+test('walk between the garden bollards and around the library to the east boundary', () => {
+  for (const [x, z] of [[103.21, 32], [103.61, 34.33], [89, 30], [132, 27], [142, -5], [149.8, 14.5]]) {
+    assert.ok(blocked(x, z), `missing obstacle at ${x}, ${z}`);
+  }
+  const route = [[91, 41], [96, 37.5], [103.4, 33.15], [117, 28], [129, 24],
+    [130, 27], [140, 56], [130, 27], [130, 25], [144, 14], [149.6, 15]];
+  const player = { x: route[0][0], z: route[0][1] };
+  for (const [x, z] of [...route, ...route.toReversed()]) {
+    movePlayer(player, x - player.x, z - player.z, blocked);
+    assert.ok(Math.hypot(player.x - x, player.z - z) < 0.01, `blocked near ${x}, ${z}`);
+  }
+});
