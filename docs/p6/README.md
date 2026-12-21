@@ -55,6 +55,8 @@ P0.6 route run in the P6 table, without the route positions. Rows by `run`:
 | `132359b-1920` | `132359b`, 1920 × 1080 |
 | `new-1280` | Adaptive, repeat, 1280 × 720 |
 | `final` | Final, load average 9 |
+| `refactor-dcf4f9b` | Client refactor, before |
+| `refactor-434b6ed` | Client refactor, after |
 
 The first adaptive run at 1280 × 720 was overwritten by its repeat. Its
 values exist only in the table. Rerun with

@@ -48,3 +48,9 @@
 {"build": "clamp-warm-up", "variant": "SMAA + bloom input clamp + warm-up frame", "run": 1, "config": "noon", "frames": 891, "fps": 52.3, "p95": 24.6, "gpuMean": 14.23, "gpuP95": 19.97, "mpx": 0.706, "draws": 64, "cpu": 3.97}
 {"build": "clamp-warm-up", "variant": "SMAA + bloom input clamp + warm-up frame", "run": 1, "config": "golden", "frames": 955, "fps": 56.1, "p95": 16.8, "gpuMean": 14.01, "gpuP95": 18.5, "mpx": 0.706, "draws": 82, "cpu": 4.54}
 {"build": "clamp-warm-up", "variant": "SMAA + bloom input clamp + warm-up frame", "run": 1, "config": "dusk", "frames": 954, "fps": 56.1, "p95": 16.8, "gpuMean": 10.49, "gpuP95": 14.61, "mpx": 0.706, "draws": 82, "cpu": 3.88}
+{"build": "dcf4f9b", "variant": "client refactor before", "run": 0, "config": "noon", "frames": 882, "fps": 51.8, "p95": 22.4, "gpuMean": 17.23, "gpuP95": 24.28, "mpx": 0.706, "draws": 65, "cpu": 4.89}
+{"build": "434b6ed", "variant": "client refactor after", "run": 0, "config": "noon", "frames": 948, "fps": 55.7, "p95": 20, "gpuMean": 12.86, "gpuP95": 18, "mpx": 0.706, "draws": 65, "cpu": 3.72}
+{"build": "dcf4f9b", "variant": "client refactor before", "run": 0, "config": "golden", "frames": 764, "fps": 47.9, "p95": 33.4, "gpuMean": 14.52, "gpuP95": 20.93, "mpx": 0.634, "draws": 81, "cpu": 8.4}
+{"build": "434b6ed", "variant": "client refactor after", "run": 0, "config": "golden", "frames": 875, "fps": 51.4, "p95": 21.9, "gpuMean": 14.57, "gpuP95": 20.36, "mpx": 0.706, "draws": 83, "cpu": 5.26}
+{"build": "dcf4f9b", "variant": "client refactor before", "run": 0, "config": "dusk", "frames": 949, "fps": 55.8, "p95": 16.8, "gpuMean": 10.6, "gpuP95": 15.11, "mpx": 0.706, "draws": 82, "cpu": 4.24}
+{"build": "434b6ed", "variant": "client refactor after", "run": 0, "config": "dusk", "frames": 954, "fps": 56.1, "p95": 16.7, "gpuMean": 10.41, "gpuP95": 15.33, "mpx": 0.706, "draws": 82, "cpu": 4.08}

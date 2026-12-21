@@ -650,3 +650,39 @@ first frame stays behind the card.
 
 The noon range comes from five repeats. A sixth run fell to 3 FPS during a
 system stall and did not recur. See the [raw lines](p6/time-of-day-bench.jsonl).
+
+## Client refactor check
+
+On 21 December 2026 `dcf4f9b` (before the refactor) and `434b6ed` (after)
+ran in turn on the Intel UHD 620 laptop. Both were production builds with the
+same `scene.json`, in Chrome 159 under Xvfb at 1280 × 720 and DPR 1, with
+ANGLE on Mesa EGL and a load average of 5–7. Each cell is one run.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Walking, mean FPS | 42.3 | 42.4 |
+| Walking p95 | 33.4 ms | 33.4 ms |
+| Gaps >100 ms | 1 | 1 |
+| Cold load, median of three | 2,627 ms | 1,968 ms |
+| Peak walking draw calls | 60 | 60 |
+| Peak walking triangles | 240,082 | 240,082 |
+| Opening flight at noon, GPU mean | 17.2 ms | 12.9 ms |
+| Opening flight at golden, GPU mean | 14.5 ms | 14.6 ms |
+| Opening flight at dusk, GPU mean | 10.6 ms | 10.4 ms |
+
+The runs show no regression. One run per cell does not support reading the
+noon or cold-load difference as a gain. Loads used gzip without the 10 Mbps
+cap. See the raw lines for the [walk](p6/walk-bench.jsonl) and the
+[flight](p6/time-of-day-bench.jsonl).
+
+The laptop also has an NVIDIA MX150, and a shell started from the IDE may
+select it. To run on the Intel GPU without sound, unset
+`__GLX_VENDOR_LIBRARY_NAME`, `__NV_PRIME_RENDER_OFFLOAD` and
+`__VK_LAYER_NV_optimus`, then set:
+
+```sh
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+export CHROME_ARGS="--mute-audio --ignore-gpu-blocklist --use-angle=gl-egl"
+```
+
+Check the renderer name in the output before comparing results.
