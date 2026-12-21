@@ -91,12 +91,27 @@ const rows = new Map([
   [77765206, { counts: [2,5,1,1], version: 4, floors: 2, color: '#eadbc3', base: '#f4f1e9', portal: 6,
     start: 10, street: [[-9.04,-155.11],[-13.24,-150.95],[-25.56,-137.58],[-27.85,-135.12],[-29.43,-133.41]] }],
   [77765207, { version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, bays: 2, modern: true,
+    sides: [
+      // The rear abuts the low shops. Start one residential floor higher there.
+      [1, [2,1], [[-11.2,-114.45],[-5.34,-111.8],[-1.83,-110.04]], 1],
+      [3, [2,3], [[-1.83,-110.04],[1.27,-113.76],[7.1,-120.46]]],
+      [14, [4,2], [[0.84,-130.68],[-7.43,-121.21],[-11.99,-114.74]]],
+    ],
     start: 11, street: [[15.02,-134.49],[10.69,-138.16]] }],
   [77765212, { counts: [1,3], version: 5, floors: 7, color: '#bebbb5', draw: squareBlock, modern: true,
+    sides: [
+      [1, [1,1,1,1,1], [[7.1,-120.46],[10.74,-120.86],[14,-118.49],
+        [15.93,-116.91],[13.31,-113.68],[15.14,-112.17]]],
+      // Only the top two rows clear the 17.75 m roof of ref 17.
+      [7, [4], [[15.29,-112.35],[24.38,-122.65]], 3],
+    ],
     start: 8, street: [[24.38,-122.65],[20.81,-125.73],[13.5,-132.81]] }],
   [77765204, { counts: [1,2], version: 1, floors: 5, color: '#e4c36b', modern: true,
     start: 7, street: [[32.19,-116.69],[28.11,-119.72],[24.38,-122.65]] }],
   [77765211, { counts: [1,1,0,2], version: 4, floors: 7, color: '#bebbb5', draw: squareBlock, modern: true, lift: 7.2,
+    sides: [
+      [0, [1,1,1], [[-5.01,-138.04],[-2.44,-136.09],[-3.87,-134.25],[-0.76,-131.89]]],
+    ],
     start: 7, street: [[11.48,-139.05],[7.89,-142.08],[5.86,-143.78],[4.62,-142.5],[0.7,-145.92]] }],
   [77691115, { version: 5, floors: 3, color: '#eeeae1', bays: 6, lift: 4.4, blank: true,
     start: 13, street: [[-160.22,14.98],[-190.23,36.78]] }],
@@ -143,16 +158,17 @@ function roof(length, top, poly, depth = Math.min(6, length * 0.8)) {
 
 // Frames 094–096. Five residential levels above the double-height shops.
 // The existing arcade has an open ground plane, the other bays are glazed.
-function squareBlock(edge, top, count, length, rect, poly) {
+function squareBlock(edge, top, count, length, rect, poly, firstRearFloor) {
   const base = 7.2;
   const pitch = length / count;
   const floor = (top-base-0.45)/5;
-  rect(0,base,length,0.22,'#efebe4',0.08);
+  const rear = firstRearFloor !== undefined;
+  if (!rear) rect(0,base,length,0.22,'#efebe4',0.08);
   rect(0,top-0.45,length,0.45,'#76534b',0.1);
   for (let i = 0; i < count; i++) {
     const x = (i+0.5)*pitch;
-    const projecting = pitch > 3.2 && (i === 1 || count === 1);
-    for (let j = 0; j < 5; j++) {
+    const projecting = !rear && pitch > 3.2 && (i === 1 || count === 1);
+    for (let j = firstRearFloor ?? 0; j < 5; j++) {
       const y = base+0.27+j*floor;
       if (projecting) {
         rect(x-1.12,y,2.24,2.65,'#554c49',0.02);
@@ -330,9 +346,12 @@ export function streetRow(building) {
       (w,rect,poly) => spec.draw ? spec.draw(i,top,count,w,rect,poly) : elevation(spec,top,count,first,w,rect,poly)]);
     offset += count;
   });
-  for (const [, counts, points] of spec.sides ?? []) {
+  for (const [, counts, points, firstFloor = 0] of spec.sides ?? []) {
     counts.forEach((count, i) => {
-      faces.push([points[i], points[i+1], (w,rect,poly) => elevation(spec,top,count,offset,w,rect,poly)]);
+      // Infer the rear spacing from the street windows, without balconies.
+      faces.push([points[i], points[i+1], (w,rect,poly) => spec.draw === squareBlock
+        ? squareBlock(i,top,count,w,rect,poly,firstFloor)
+        : elevation(spec,top,count,offset,w,rect,poly)]);
     });
   }
   return { geometry: reliefGeometry(faces), wallHeight: top, lift, palette: ['#786258',spec.color] };

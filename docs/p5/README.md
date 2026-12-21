@@ -175,7 +175,7 @@ The curb corrections below predate that review.
    | --- | --- | --- | --- |
    | (90, −10), 55 m up | (96, −17) | (92, −3) | (110, 19) |
 3. **Rear elevations.** Walk the public approaches for blank rear and
-   side walls, starting with the grey block in item 2 below. Record a
+   side walls. The grey block in item 2 below is complete. Record a
    view and building ID for each visible gap before adding openings.
 
 ## Remaining field corrections
@@ -188,8 +188,15 @@ P6 interface work. Reference images are local under
    Project it forward. Join the lower two-storey right wing directly to it,
    with a short front parallel to the columns before turning the corner.
    Remove the empty connecting strip. Check oblique views and collisions.
-2. Use `fountain.png` to identify the grey block visible above the shops.
-   Add rear windows. Verify height before changing it.
+2. **Grey block complete.** The paired gables of ref 5 and the shops
+   of 18 and 11 in `fountain.png` place the view at the Blue Fountain.
+   [Before and after](grey-block.jpg) shows cropped eye-level views from
+   (−9, −45), (−30, −64) and (22, −57), looking toward the rear of
+   ref 25 (way/77765207 v5), with 40 (way/77765211 v4) to the left
+   and 22 (way/77765212 v5) to the right. The [December 20 notes](../p3/FRONTAGES.md#photographer-follow-up--december-20)
+   support keeping the estimated seven levels (24.35 m). Rear bay counts
+   are inferred. The windows follow the five residential rows on the
+   street, omitting rows obstructed by the shops and yellow ref 17.
 3. Check City Hall frames 002, 005–007 and 010. Add missing windows on the
    north facade returns, curved corners, tower sides and central projections
    at both ends. Fit the openings to the roofline and check

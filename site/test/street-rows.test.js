@@ -191,3 +191,25 @@ test('both entrance gates close the yards but leave Age Mamužića open', () => 
   }
   for (const point of [[51,94],[54,98],[57,102]]) assert.equal(blocked(...point), false);
 });
+
+test('grey block rear windows clear the shops and follow the courtyard returns', () => {
+  for (const [ref,edge,bays,rows] of [[25,1,2,4],[25,3,2,5],[25,14,4,5],[22,1,1,5],[22,7,4,2],[40,2,1,5]]) {
+    const building = structuredClone(byRef(ref));
+    const [ring] = building.geometry.coordinates;
+    const [x,z] = ring[edge], [a,b] = ring[edge+1];
+    const length = Math.hypot(a-x,b-z);
+    const { position } = streetRow(building).geometry.attributes;
+    let panes = 0;
+    for (let i = 0; i < position.count; i += 6) {
+      const u = position.getX(i)-x, v = position.getZ(i)-z;
+      const along = (u*(a-x)+v*(b-z))/length;
+      const depth = (v*(a-x)-u*(b-z))/length;
+      if (along <= 0 || along >= length || Math.abs(depth-0.08) > 0.001) continue;
+      assert.ok(position.getY(i) > (rows === 2 ? 17.75 : rows === 4 ? 9 : 7.2));
+      panes++;
+    }
+    assert.equal(panes, bays*rows);
+    ring[edge][0] += 0.1;
+    assert.equal(streetRow(building), null);
+  }
+});
