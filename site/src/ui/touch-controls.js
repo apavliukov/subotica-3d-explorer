@@ -50,12 +50,13 @@ export function createTouchControls(element, layer, { onLook, onChange }) {
 
     const stick = { x: 0, y: 0 };
     let enabled = false;
+    /** @type {{ id: number, x: number, y: number } | null} */
     let walker = null;
     const lookers = new Map();
 
-    function moveStick(event) {
-        const dx = event.clientX - walker.x;
-        const dy = event.clientY - walker.y;
+    function moveStick(centre, event) {
+        const dx = event.clientX - centre.x;
+        const dy = event.clientY - centre.y;
         Object.assign(stick, stickVector(dx, dy));
         const reach = Math.min(Math.hypot(dx, dy), STICK_RADIUS);
         const angle = Math.atan2(dy, dx);
@@ -90,7 +91,7 @@ export function createTouchControls(element, layer, { onLook, onChange }) {
     });
     element.addEventListener('pointermove', (event) => {
         if (walker?.id === event.pointerId) {
-            moveStick(event);
+            moveStick(walker, event);
             return;
         }
         const last = lookers.get(event.pointerId);

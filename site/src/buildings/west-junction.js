@@ -174,7 +174,7 @@ function continuation(length, rect, poly, bays, edge, { ochreBase }) {
 
 // Frames 090–092. Shop divisions behind the trees are estimates.
 /** @type {JunctionDraw} */
-function shops(length, rect, poly, bays, edge, { base, eaves, low }) {
+function shops(length, rect, poly, bays, edge, { plaster, base = plaster, eaves, low }) {
     const step = length / bays;
     rect(0, 0, length, 4.1, base, 0.02);
     rect(0, 0, length, 0.4, '#79675b', 0.04);

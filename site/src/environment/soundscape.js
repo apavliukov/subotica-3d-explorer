@@ -142,6 +142,16 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @property {boolean} [active]
  */
 
+/** @typedef {{ x: number, y: number, z: number }} Triple */
+
+/**
+ * What every sound source needs once the audio context exists.
+ * @typedef {object} AudioGraph
+ * @property {AudioContext} context
+ * @property {GainNode} master
+ * @property {AudioBuffer} noise
+ */
+
 /** @param {SoundscapeOptions} [options] */
 export function createSoundscape({
     createContext = () =>
@@ -156,38 +166,40 @@ export function createSoundscape({
     muted: initiallyMuted = false,
     active: initiallyActive = true,
 } = {}) {
-    let context = null;
-    let master = null;
-    let noise = null;
+    /** @type {AudioGraph | null} Null until the first gesture with sound on. */
+    let graph = null;
     let muted = initiallyMuted;
     let hidden = false;
     let active = initiallyActive;
+    /** @type {unknown} */
     let hourTimer = null;
+    /** @type {unknown} */
     let birdTimer = null;
     let stepClock = 0;
     // The last camera pose, so a context built while standing still hears
     // the scene from the camera rather than from the origin.
+    /** @type {[position: Triple, heading: Triple] | null} */
     let pose = null;
 
     function build() {
-        context = createContext();
-        master = context.createGain();
+        const context = createContext();
+        const master = context.createGain();
         master.gain.value = 0.8;
         // A gentle limiter keeps a bell strike beside a fountain from clipping.
         const limiter = context.createDynamicsCompressor();
         limiter.threshold.value = -10;
         limiter.ratio.value = 6;
         master.connect(limiter).connect(context.destination);
-        noise = noiseBuffer(context, 2);
+        graph = { context, master, noise: noiseBuffer(context, 2) };
 
-        for (const source of FOUNTAIN_SOURCES) addFountain(source);
-        addCityBed();
+        for (const source of FOUNTAIN_SOURCES) addFountain(graph, source);
+        addCityBed(graph);
         scheduleHour();
         scheduleBird();
-        if (pose) listen(...pose);
+        if (pose) listen(context, ...pose);
     }
 
-    function listen(position, heading) {
+    function listen(context, position, heading) {
         const listener = context.listener;
         const time = context.currentTime;
         if (listener.positionX) {
@@ -201,7 +213,7 @@ export function createSoundscape({
         }
     }
 
-    function loop(buffer) {
+    function loop(context, buffer) {
         const node = context.createBufferSource();
         node.buffer = buffer;
         node.loop = true;
@@ -212,7 +224,7 @@ export function createSoundscape({
 
     // The bell carries across the whole walk on an inverse curve; fountains
     // pass a `maxDistance` and fall silent there on a linear one.
-    function panner(position, refDistance, rolloff = 1.4, maxDistance = null) {
+    function panner(context, position, refDistance, rolloff = 1.4, maxDistance = null) {
         const node = context.createPanner();
         node.panningModel = 'equalpower';
         node.distanceModel = maxDistance ? 'linear' : 'inverse';
@@ -223,7 +235,7 @@ export function createSoundscape({
         return node;
     }
 
-    function addFountain(source) {
+    function addFountain({ context, master, noise }, source) {
         const band = context.createBiquadFilter();
         band.type = 'bandpass';
         band.frequency.value = source.tone;
@@ -240,29 +252,29 @@ export function createSoundscape({
         depth.gain.value = source.level * 0.15;
         wobble.connect(depth).connect(gain.gain);
         wobble.start();
-        loop(noise)
+        loop(context, noise)
             .connect(band)
             .connect(air)
             .connect(gain)
-            .connect(panner(source.position, source.refDistance, 1, source.maxDistance))
+            .connect(panner(context, source.position, source.refDistance, 1, source.maxDistance))
             .connect(master);
     }
 
-    function addCityBed() {
+    function addCityBed({ context, master }) {
         const low = context.createBiquadFilter();
         low.type = 'lowpass';
         low.frequency.value = 320;
         const gain = context.createGain();
         gain.gain.value = 0.12;
-        loop(noiseBuffer(context, 4, true))
+        loop(context, noiseBuffer(context, 4, true))
             .connect(low)
             .connect(gain)
             .connect(master);
     }
 
     // One bell stroke at `time`, from the tower or (for the chime) a smaller bell.
-    function bell(time, note = BELL_NOTE, level = 1) {
-        const out = panner(CLOCK_POSITION, 40, 0.6);
+    function bell({ context, master }, time, note = BELL_NOTE, level = 1) {
+        const out = panner(context, CLOCK_POSITION, 40, 0.6);
         out.connect(master);
         for (const [ratio, partial, decay] of BELL_PARTIALS) {
             const tone = context.createOscillator();
@@ -278,9 +290,10 @@ export function createSoundscape({
     }
 
     function strike(count) {
-        if (!audible()) return;
-        const start = context.currentTime + 0.1;
-        for (let i = 0; i < count; i++) bell(start + i * STRIKE_SPACING);
+        const playing = audible();
+        if (!playing) return;
+        const start = playing.context.currentTime + 0.1;
+        for (let i = 0; i < count; i++) bell(playing, start + i * STRIKE_SPACING);
     }
 
     function scheduleHour() {
@@ -294,7 +307,7 @@ export function createSoundscape({
         );
     }
 
-    function chirp(time, pan) {
+    function chirp({ context, master }, time, pan) {
         const stereo = context.createStereoPanner();
         stereo.pan.value = pan;
         stereo.connect(master);
@@ -319,14 +332,18 @@ export function createSoundscape({
         clearTimer(birdTimer);
         birdTimer = setTimer(
             () => {
-                if (audible()) chirp(context.currentTime + 0.05, random() * 1.6 - 0.8);
+                const playing = audible();
+                if (playing) {
+                    const time = playing.context.currentTime + 0.05;
+                    chirp(playing, time, random() * 1.6 - 0.8);
+                }
                 scheduleBird();
             },
             4000 + random() * 9000,
         );
     }
 
-    function footstep(time, fast) {
+    function footstep({ context, master, noise }, time, fast) {
         const source = context.createBufferSource();
         source.buffer = noise;
         source.playbackRate.value = 0.8 + random() * 0.3;
@@ -343,24 +360,25 @@ export function createSoundscape({
         source.stop(time + 0.12);
     }
 
+    // The graph while it should be heard, otherwise null.
     function audible() {
-        return context !== null && !muted && !hidden && active;
+        return !muted && !hidden && active ? graph : null;
     }
 
     function applyState() {
-        if (!context) return;
-        if (audible()) context.resume();
-        else context.suspend();
+        if (!graph) return;
+        if (audible()) graph.context.resume();
+        else graph.context.suspend();
     }
 
     return {
         get started() {
-            return context !== null;
+            return graph !== null;
         },
         // Call from a user gesture. Builds the graph the first time sound is on.
         resume() {
             if (muted) return;
-            if (!context) build();
+            if (!graph) build();
             applyState();
         },
         setMuted(value) {
@@ -384,9 +402,10 @@ export function createSoundscape({
                 { x: position.x, y: position.y, z: position.z },
                 { x: heading.x, y: heading.y, z: heading.z },
             ];
-            if (!audible()) return;
-            listen(position, heading);
-            const time = context.currentTime;
+            const playing = audible();
+            if (!playing) return;
+            listen(playing.context, position, heading);
+            const time = playing.context.currentTime;
             if (!walking) {
                 stepClock = 0;
                 return;
@@ -394,25 +413,26 @@ export function createSoundscape({
             // The first step lands at once, then one per cadence period.
             stepClock -= delta;
             if (stepClock <= 0) {
-                footstep(time + 0.01, walking > 1);
+                footstep(playing, time + 0.01, walking > 1);
                 stepClock += 1 / footstepCadence(walking);
                 if (stepClock <= 0) stepClock = 1 / footstepCadence(walking);
             }
         },
         // The landing chime of the opening flight.
         chime() {
-            if (!audible()) return;
-            const start = context.currentTime + 0.05;
+            const playing = audible();
+            if (!playing) return;
+            const start = playing.context.currentTime + 0.05;
             LANDING_CHIME.forEach((ratio, i) =>
-                bell(start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
+                bell(playing, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
             );
         },
         strike,
         dispose() {
             clearTimer(hourTimer);
             clearTimer(birdTimer);
-            context?.close();
-            context = null;
+            graph?.context.close();
+            graph = null;
         },
     };
 }

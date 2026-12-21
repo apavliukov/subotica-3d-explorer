@@ -104,6 +104,7 @@ test('the flight keeps clear of buildings, trees and the paving', () => {
 
 test('the flight moves smoothly, without jumps or stops on the way', () => {
     const points = samples();
+    /** @type {number | null} */
     let previous = null;
     for (let i = 1; i < points.length; i++) {
         const speed = points[i].distanceTo(points[i - 1]) / STEP;

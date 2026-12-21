@@ -500,14 +500,15 @@ export function strosmajerova(building) {
             (length, rect, poly) => elevation(spec, i, length, rect, poly),
         ]),
     );
-    if (spec.side) {
+    const { side: sideStreet, sideBays } = spec;
+    if (sideStreet && sideBays) {
         const start = spec.sideStart ?? 5;
-        if (!runsAlong(ring, spec.side, start)) return null;
-        const side = { ...spec, bays: spec.sideBays, portal: undefined, door: undefined };
-        side.bays.forEach((_, i) =>
+        if (!runsAlong(ring, sideStreet, start)) return null;
+        const side = { ...spec, bays: sideBays, portal: undefined, door: undefined };
+        sideBays.forEach((_, i) =>
             faces.push([
-                spec.side[i],
-                spec.side[i + 1],
+                sideStreet[i],
+                sideStreet[i + 1],
                 (length, rect, poly) => elevation(side, i, length, rect, poly),
             ]),
         );

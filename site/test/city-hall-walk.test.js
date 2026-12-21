@@ -10,6 +10,7 @@ import {
 } from '../src/environment/street-furniture.js';
 import { squareEdges } from '../src/environment/fountain-square.js';
 import { createCollisionCheck, movePlayer } from '../src/world.js';
+import { must } from './must.js';
 
 const outsideWalkable = createCollisionCheck(scene);
 const hitsFurniture = createFurnitureCollisionCheck(scene);
@@ -42,10 +43,10 @@ test('P0 walk reaches the north facade twice and can back away', () => {
 });
 
 test('a long southward step stops short of the mapped tower storefront', () => {
-    const tower = scene.building_parts.find((part) => part.osm_id === 21304031);
+    const tower = must(scene.building_parts.find((part) => part.osm_id === 21304031));
     const ring = tower.geometry.coordinates[0];
     const [ax, az] = ring[0],
-        [bx, bz] = ring.at(-2);
+        [bx, bz] = ring[ring.length - 2];
     const player = { x: (ax + bx) / 2, z: -35 };
     assert.ok(!blocked(player.x, player.z));
     movePlayer(player, 0, 40, blocked);
@@ -501,7 +502,7 @@ test('walk between the garden bollards and around the library to the east bounda
 });
 
 test('New Fountain has one continuous bench and clear paved approaches', () => {
-    const seat = scene.surfaces.find((surface) => surface.kind === 'seat');
+    const seat = must(scene.surfaces.find((surface) => surface.kind === 'seat'));
     assert.equal(seat.geometry.type, 'Polygon');
     assert.equal(seat.material, 'stone');
     assert.deepEqual(seat.sources, ['way/1088742032', 'way/1088742033', 'way/1088742034']);
@@ -540,7 +541,7 @@ test('New Fountain has one continuous bench and clear paved approaches', () => {
 });
 
 test('the middle bench section has a dry floor below the stone rim', () => {
-    const seat = scene.surfaces.find((surface) => surface.kind === 'seat');
+    const seat = must(scene.surfaces.find((surface) => surface.kind === 'seat'));
     const ring = seat.geometry.coordinates[0].slice(0, -1);
     const mesh = squareEdges('seat', [new Shape(ring.map(([x, z]) => new Vector2(x, -z)))]);
     const height = (x, z) => {

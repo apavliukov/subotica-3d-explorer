@@ -4,7 +4,7 @@
  * @param {string} bundleUrl URL of the running bundle.
  */
 export function installMonitor(browser, bundleUrl) {
-    const bundle = new URL(bundleUrl).pathname.split('/').pop();
+    const bundle = new URL(bundleUrl).pathname.split('/').pop() ?? '';
     const seen = new Set();
 
     /**

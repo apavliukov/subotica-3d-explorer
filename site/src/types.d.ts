@@ -34,8 +34,7 @@ export interface OsmFeature {
     osm_type: string;
     osm_id: number;
     osm_version: number;
-    ref: number;
-    tags: Record<string, string>;
+    tags: Record<string, string | undefined>;
     /** Null where the walk draws the building from its parts (City Hall). */
     height_m: Measure | null;
     levels: Measure | null;
@@ -43,11 +42,14 @@ export interface OsmFeature {
 }
 
 export interface SceneBuilding extends OsmFeature {
+    ref: number;
     selected: boolean;
     hidden_yard?: boolean;
 }
 
 export interface SceneBuildingPart extends OsmFeature {
+    /** Parts carry no survey reference. */
+    ref: null;
     /** The parent relation, such as 'relation/1180039'. */
     parent: string;
     observation: unknown;

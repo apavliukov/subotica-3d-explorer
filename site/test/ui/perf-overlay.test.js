@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFrameStats, formatSummary, STATS_WINDOW } from '../../src/ui/perf-overlay.js';
+import { must } from '../must.js';
 
 test('frame stats count only intervals between consecutive drawn frames', () => {
     const stats = createFrameStats();
@@ -22,7 +23,7 @@ test('frame stats keep a rolling window and report idle when nothing draws', () 
     stats.frame(0, false);
     for (let i = 1; i <= 300; i++) stats.frame(i / 50, true);
     const summary = stats.summary(6);
-    assert.ok(Math.abs(summary.fps - 50) < 1e-6);
+    assert.ok(Math.abs(must(summary.fps) - 50) < 1e-6);
     assert.ok(stats.intervals().length <= STATS_WINDOW * 50 + 1);
     assert.equal(stats.summary(7).idle, true);
     assert.deepEqual(

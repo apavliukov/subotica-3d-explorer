@@ -1,3 +1,4 @@
+import { element } from './element.js';
 import { defaultBloom, nextTime, READY_TIMES, TIME_PRESETS } from './presets.js';
 
 const TIME_LABELS = { noon: 'Noon', golden: 'Golden', dusk: 'Dusk', night: 'Night' };
@@ -15,9 +16,24 @@ function timeIcon(time) {
     return `<svg viewBox="0 0 24 24" aria-hidden="true">${TIME_ICONS[time]}</svg>`;
 }
 
+/**
+ * @typedef {object} SettingControl
+ * @property {string} name The field in presets.js.
+ * @property {string} label
+ * @property {string} [hint]
+ * @property {{ value: string, label: string, ready: boolean }[]} [choices]
+ * @property {{ button: string, next: (value: string) => string }} [cycle]
+ * @property {string} [card]
+ * @property {string} [impliedBy] A setting that turns this one on.
+ * @property {boolean} [inverted]
+ * @property {string} [button]
+ * @property {boolean} [linkOnly]
+ */
+
 // One control per URL setting. Later presets (night, summer, weather) add a
 // row here and a field in presets.js. A control with `button` is a round
 // toggle button beside the panel instead of a row inside it.
+/** @type {SettingControl[]} */
 export const SETTING_CONTROLS = [
     {
         name: 'time',
@@ -91,7 +107,7 @@ export function createSettingsPanel(button, panel, initial, onChange) {
     for (const control of SETTING_CONTROLS) {
         if (control.linkOnly) continue;
         if (control.button) {
-            const toggle = document.getElementById(control.button);
+            const toggle = element(`#${control.button}`);
             toggle.addEventListener('click', () => {
                 const pressed = toggle.getAttribute('aria-pressed') !== 'true';
                 change(control.name, control.inverted ? !pressed : pressed);
@@ -122,13 +138,14 @@ export function createSettingsPanel(button, panel, initial, onChange) {
                     false,
                     change,
                 );
-                document.getElementById(control.card).append(card.group);
+                element(`#${control.card}`).append(card.group);
                 choiceInputs.push(...card.inputs.map((input) => ({ control, input })));
             }
             if (control.cycle) {
-                const cycle = document.getElementById(control.cycle.button);
+                const { button: id, next } = control.cycle;
+                const cycle = element(`#${id}`);
                 cycle.addEventListener('click', () =>
-                    change(control.name, control.cycle.next(settings[control.name])),
+                    change(control.name, next(settings[control.name])),
                 );
                 cycleButtons.push({ control, button: cycle });
             }

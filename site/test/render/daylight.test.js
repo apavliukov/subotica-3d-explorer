@@ -18,12 +18,13 @@ import {
     facadeMaterial,
     masonry,
 } from '../../src/kit/materials.js';
+import { must } from '../must.js';
 
 test('the sun covers the study square and tower with one cached shadow pass', () => {
     const scene = new Scene();
     addDaylight(scene);
     scene.updateMatrixWorld();
-    const sun = scene.children.find((light) => light instanceof DirectionalLight);
+    const sun = must(scene.children.find((light) => light instanceof DirectionalLight));
     assert.ok(sun.castShadow && sun.shadow.needsUpdate && !sun.shadow.autoUpdate);
     sun.shadow.updateMatrices(sun);
     for (const x of [-150, 150]) {
@@ -34,7 +35,7 @@ test('the sun covers the study square and tower with one cached shadow pass', ()
     assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
     assert.equal(scene.background, scene.environment);
     assert.ok(
-        /** @type {DataTexture} */ (scene.environment).image.data.some(
+        /** @type {DataTexture} */ (scene.environment).image.data?.some(
             (value) => DataUtils.fromHalfFloat(value) > 1,
         ),
     );
@@ -68,14 +69,15 @@ test('batched finishes distinguish glass, metal and tile without changing roof U
         ),
     );
     applyFinishes(geometry);
-    const grain = geometry.getAttribute('uv' + facadeMaterial.normalMap.channel);
+    const grain = geometry.getAttribute('uv' + must(facadeMaterial.normalMap).channel);
     assert.deepEqual([...grain.array], [0, 0, 0, 0, 0, 0, 1, 0.5, 2, 1]);
     assert.equal(geometry.getAttribute('uv'), uv);
     const map = /** @type {DataTexture} */ (facadeMaterial.roughnessMap);
     const coords = geometry.getAttribute('uv' + map.channel);
+    const texels = must(map.image.data);
     const [tile, glass, copper, stone, plaster] = colors.map((_, i) => {
         const offset = Math.floor(coords.getX(i) * map.image.width) * 4;
-        return { roughness: map.image.data[offset + 1], metalness: map.image.data[offset + 2] };
+        return { roughness: texels[offset + 1], metalness: texels[offset + 2] };
     });
     assert.ok(glass.roughness < tile.roughness && tile.roughness < stone.roughness);
     assert.ok(stone.roughness < plaster.roughness);
@@ -110,7 +112,7 @@ test('stone paving shares aligned finishes and wraps its staggered joints', () =
 test('evening changes reuse the lights and refresh the shadow only when needed', () => {
     const scene = new Scene();
     const setTime = addDaylight(scene);
-    const sun = scene.children.find((light) => light instanceof DirectionalLight);
+    const sun = must(scene.children.find((light) => light instanceof DirectionalLight));
     const noon = scene.environment;
     setTime('golden');
     assert.notEqual(scene.environment, noon);

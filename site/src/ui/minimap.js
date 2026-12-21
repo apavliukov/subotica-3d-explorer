@@ -1,9 +1,10 @@
 import { hiddenYard, passagePlan } from '../buildings/street-rows.js';
 import { CITY_HALL, polygons } from '../world.js';
+import { context2d } from '../kit/canvas-context.js';
 import { surfaceColor } from '../kit/materials.js';
 
 export function createMinimap(canvas, data) {
-    const context = canvas.getContext('2d');
+    const context = context2d(canvas);
     const [west, north, east, south] = data.bounds;
     const scale = Math.min(canvas.width / (east - west), canvas.height / (south - north));
     const x = (eastMetres) => (eastMetres - west) * scale;
@@ -11,7 +12,7 @@ export function createMinimap(canvas, data) {
     const background = document.createElement('canvas');
     background.width = canvas.width;
     background.height = canvas.height;
-    const pencil = background.getContext('2d');
+    const pencil = context2d(background);
     pencil.fillStyle = '#e9e9dd';
     pencil.fillRect(0, 0, canvas.width, canvas.height);
 

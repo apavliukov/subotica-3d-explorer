@@ -13,7 +13,9 @@ import {
 
 // A Web Audio stand-in that records nodes and context state.
 function fakeAudio() {
-    const log = { created: 0, nodes: [], state: 'running', resumes: 0, suspends: 0 };
+    /** @type {{ kind: string, starts: number[] }[]} */
+    const nodes = [];
+    const log = { created: 0, nodes, state: 'running', resumes: 0, suspends: 0 };
     const param = () => ({
         value: 0,
         setValueAtTime() {},
@@ -22,6 +24,7 @@ function fakeAudio() {
         exponentialRampToValueAtTime() {},
     });
     function node(kind) {
+        /** @type {typeof nodes[number]} */
         const target = { kind, starts: [] };
         log.nodes.push(target);
         return new Proxy(target, {
@@ -138,24 +141,22 @@ test('the clock strikes the hour on a twelve-hour count', () => {
     assert.equal(msUntilNextHour(new Date(2026, 11, 21, 23, 0, 0)), 3600000);
 
     const audio = fakeAudio();
-    let fire = null;
-    let delay = null;
+    /** @type {{ callback: () => void, ms: number }[]} */
+    const hours = [];
     const sound = createSoundscape({
         createContext: audio.createContext,
         now: () => new Date(2026, 11, 21, 15, 0, 0),
         setTimer: (callback, ms) => {
-            if (ms > 60000) {
-                fire = callback;
-                delay = ms;
-            }
+            if (ms > 60000) hours.push({ callback, ms });
             return 0;
         },
         clearTimer: () => {},
     });
     sound.resume();
-    assert.ok(delay >= 3600000);
+    const [hour] = hours;
+    assert.ok(hour.ms >= 3600000);
     const before = audio.count('Panner');
-    fire();
+    hour.callback();
     assert.equal(audio.count('Panner') - before, 3, 'three strikes at 15:00');
 });
 

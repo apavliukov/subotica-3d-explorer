@@ -14,7 +14,7 @@ export function createCityHallRoof(part, material = detailMaterial) {
     const rings = part.geometry.coordinates;
     if (
         part.osm_version !== 3 ||
-        part.height_m.value !== 13.2 ||
+        part.height_m?.value !== 13.2 ||
         part.geometry.type !== 'Polygon' ||
         rings.length !== 5 ||
         [
@@ -50,6 +50,12 @@ export function createCityHallRoof(part, material = detailMaterial) {
     const positions = [];
     const colors = [];
     const uv = [];
+    /**
+     * @param {number[]} origin
+     * @param {number[][]} chain
+     * @param {import('three').ColorRepresentation} [shade]
+     * @param {((point: number[]) => number[]) | null} [gableUV]
+     */
     function fan(origin, chain, shade, gableUV = null, cap = false) {
         const color = new Color(shade ?? (gableUV ? '#fff4d6' : 0xffffff));
         for (let k = 1; k < chain.length; k++) {

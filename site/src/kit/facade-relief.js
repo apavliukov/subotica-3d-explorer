@@ -120,7 +120,7 @@ export function archedWindow(x, bottom, width, spring, rise, rectangle, polygon)
 export function createFacadeRelief(building, version, height, name, frontages) {
     if (
         building.osm_version !== version ||
-        building.height_m.value !== height ||
+        building.height_m?.value !== height ||
         building.geometry.type !== 'Polygon'
     )
         return null;
@@ -185,12 +185,12 @@ export function reliefGeometry(frontages) {
                     depth !== undefined && points.every((p) => p[2] === undefined),
             )
         ) {
-            faces.sort((a, b) => b.depth - a.depth);
+            faces.sort((a, b) => (b.depth ?? 0) - (a.depth ?? 0));
         }
 
         // The anchored edges have the exterior on their left in scene coordinates.
         // Relief polygons must be convex and ordered counterclockwise in facade coordinates.
-        for (const { points, shade, depth } of faces) {
+        for (const { points, shade, depth = 0 } of faces) {
             color.set(shade);
             for (let i = 1; i < points.length - 1; i++) {
                 for (const [u, y, offset = depth] of [points[0], points[i], points[i + 1]]) {
@@ -510,7 +510,7 @@ function matchesFront(building, start, end, front) {
  */
 function pavementDistance(building, start, end) {
     const front = offsetFronts.get(building.osm_id);
-    return matchesFront(building, start, end, front) ? front[1] : 1;
+    return front && matchesFront(building, start, end, front) ? front[1] : 1;
 }
 
 // Use the imported street frontage mask to skip party walls and inaccessible back yards.
@@ -520,6 +520,7 @@ function pavementDistance(building, start, end) {
  * @param {(x: number, z: number) => boolean} blocked True off the walkable street.
  */
 export function streetWindows(building, blocked) {
+    if (!building.height_m) return null;
     const [outline] = building.geometry.coordinates;
     const height = building.height_m.value;
     // Трг цара Јована Ненада 9 has two confirmed levels but no observation

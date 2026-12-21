@@ -5,8 +5,10 @@ import { masonry } from '../../src/kit/materials.js';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
 import { createCollisionCheck } from '../../src/world.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
-const library = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 79469503);
+const library = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 79469503));
 
 test('only the pinned library with its original fallback receives the height override', () => {
     assert.deepEqual(
@@ -21,8 +23,8 @@ test('only the pinned library with its original fallback receives the height ove
         { geometry },
         { osm_version: 9 },
         { osm_type: 'relation' },
-        { height_m: { ...library.height_m, value: 12 } },
-        { height_m: { ...library.height_m, origin: 'observed' } },
+        { height_m: { ...must(library.height_m), value: 12 } },
+        { height_m: { ...must(library.height_m), origin: 'observed' } },
     ]) {
         assert.equal(createLandmarkFacade({ ...library, ...change }), null);
     }
@@ -30,11 +32,11 @@ test('only the pinned library with its original fallback receives the height ove
 
 test('library roof faces up, crest clears the ridge and relief leaves the walk intact', () => {
     const before = structuredClone(library);
-    const { mesh, wallHeight } = createLandmarkFacade(library);
+    const { geometry, wallHeight } = modelledFacade(library);
     assert.deepEqual(library, before);
     assert.equal(wallHeight, 13);
     const blocked = createCollisionCheck(scene);
-    const { position, normal } = mesh.geometry.attributes;
+    const { position, normal } = geometry.attributes;
     const heights = [],
         ridge = [];
     for (let i = 0; i < position.count; i++) {
@@ -74,7 +76,7 @@ test('library roof faces up, crest clears the ridge and relief leaves the walk i
 });
 
 test('library return has three ground-floor windows and no inferred upper glazing', () => {
-    const { position, color } = createLandmarkFacade(library).mesh.geometry.attributes;
+    const { position, color } = modelledFacade(library).geometry.attributes;
     const [a, b] = library.geometry.coordinates[0].slice(7, 9);
     const dx = b[0] - a[0],
         dz = b[1] - a[1];

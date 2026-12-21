@@ -21,6 +21,7 @@ import {
     movePlayer,
     studyOutline,
 } from './world.js';
+import { element } from './ui/element.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
@@ -39,23 +40,13 @@ import { createRenderScale } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { drawEverything } from './render/warm-up.js';
 
+/** @import { createWalkComposer } from './render/postprocessing.js' */
+
 const report =
     import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
         ? installMonitor(window, import.meta.url)
         : () => {};
 let startupStage = 'scene';
-
-/**
- * The page element for `selector`; index.html holds every one main.js uses.
- * @template {Element} [T=HTMLElement]
- * @param {string} selector
- * @returns {T}
- */
-function element(selector) {
-    const found = document.querySelector(selector);
-    if (!found) throw new Error(`index.html has no ${selector}`);
-    return /** @type {T} */ (found);
-}
 
 const worldElement = element('#world');
 const map = element('#map');
@@ -171,6 +162,7 @@ async function initialize() {
     perf.setEnabled(presets.perf);
     const scene = createWorld(data);
     const setTime = addDaylight(scene, presets.time, renderer);
+    /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
     let composerBuild = 0;
@@ -191,6 +183,7 @@ async function initialize() {
         if (effects === composerEffects) return;
         composerEffects = effects;
         const build = ++composerBuild;
+        /** @type {typeof composer} */
         let next = null;
         if ((gtao || lens) && renderer.extensions.has('EXT_color_buffer_float')) {
             try {
@@ -276,6 +269,7 @@ async function initialize() {
     };
     const view = new Frustum();
     const viewMatrix = new Matrix4();
+    /** @type {(() => void) | null} */
     let stopWater = null;
 
     function watchWater() {
@@ -293,8 +287,11 @@ async function initialize() {
         }
     }
     let currentView = 'walk';
+    /** @type {ReturnType<typeof createCameraFlight> | null} */
     let flight = null;
+    /** @type {number | null} */
     let previous = null;
+    /** @type {number | null} */
     let frame = null;
     let contextLost = false;
     await applyEffects();
@@ -562,7 +559,7 @@ async function initialize() {
     canvas.addEventListener('webglcontextlost', (event) => {
         event.preventDefault();
         contextLost = true;
-        cancelAnimationFrame(frame);
+        if (frame !== null) cancelAnimationFrame(frame);
         if (lock.isLocked) lock.unlock();
         touchControls.setEnabled(false);
         pause.hidden = true;
@@ -580,6 +577,7 @@ async function initialize() {
         if (currentView !== 'walk') setView('walk');
         panel.close();
         const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
+        /** @type {(() => void) | null} */
         let removeFeature = null;
         const horizon = createHorizon(scene.fog);
         scene.add(horizon);
@@ -630,8 +628,10 @@ async function initialize() {
     // A still view gets one sharp frame this long after the last busy one.
     const SETTLE = 300;
     const scaler = createRenderScale();
+    /** @type {number | null} */
     let lastDrawn = null;
-    let settle = null;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let settle;
 
     function fullRatio() {
         return Math.min(window.devicePixelRatio, presets.maxPixelRatio);
@@ -681,8 +681,9 @@ async function initialize() {
         sceneFog.far = fog.far;
         // Mouse look and walking draw at the adaptive scale; the settle frame
         // after them draws at full resolution.
-        const recent = lastDrawn !== null && time - lastDrawn < RUN_GAP;
-        if (recent) scaler.frame((time - lastDrawn) / 1000);
+        const sinceDrawn = lastDrawn === null ? Infinity : time - lastDrawn;
+        const recent = sinceDrawn < RUN_GAP;
+        if (recent) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
         const busy = moving || animating || recent;
         useRatio(busy ? fullRatio() * scaler.scale : fullRatio());

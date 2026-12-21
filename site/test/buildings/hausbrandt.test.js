@@ -8,8 +8,10 @@ import {
     createFurnitureCollisionCheck,
 } from '../../src/environment/street-furniture.js';
 import { createCollisionCheck } from '../../src/world.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
-const cafe = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77765210);
+const cafe = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77765210));
 
 test('Hausbrandt targets the clipped corner and leaves number 9 alone', () => {
     const geometry = structuredClone(cafe.geometry);
@@ -18,22 +20,22 @@ test('Hausbrandt targets the clipped corner and leaves number 9 alone', () => {
         { geometry },
         { osm_version: 4 },
         { osm_type: 'relation' },
-        { height_m: { ...cafe.height_m, value: 8 } },
-        { levels: { ...cafe.levels, value: 3 } },
+        { height_m: { ...must(cafe.height_m), value: 8 } },
+        { levels: { ...must(cafe.levels), value: 3 } },
     ]) {
         assert.equal(createLandmarkFacade({ ...cafe, ...change }), null);
     }
-    assert.equal(hausbrandtFacade(scene.buildings.find((b) => b.ref === 38)), null);
+    assert.equal(hausbrandtFacade(must(scene.buildings.find((b) => b.ref === 38))), null);
 });
 
 test('Hausbrandt roof rises over the corner without changing the survey footprint', () => {
     const before = structuredClone(cafe);
-    const { geometry, wallHeight } = createLandmarkFacade(cafe);
+    const { geometry, wallHeight } = modelledFacade(cafe);
     assert.deepEqual(cafe, before);
     assert.equal(wallHeight, 8.6);
     const { position, normal } = geometry.attributes;
     geometry.computeBoundingBox();
-    assert.ok(Math.abs(geometry.boundingBox.max.y - 13.45) < 0.001);
+    assert.ok(Math.abs(must(geometry.boundingBox).max.y - 13.45) < 0.001);
     for (let i = 0; i < position.count; i++) {
         assert.ok(Math.abs(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) - 1) < 0.001);
         if (position.getY(i) > wallHeight + 0.01) assert.ok(normal.getY(i) > 0);

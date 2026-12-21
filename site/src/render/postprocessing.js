@@ -1,3 +1,4 @@
+import { Vector2 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -44,7 +45,7 @@ export async function createWalkComposer(renderer, scene, camera, { gtao, lens }
         const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
         // The fine blur levels bloom around highlights. Coarser levels approximate
         // light scattered across the lens before the exposure and ACES transform.
-        const bloom = new UnrealBloomPass(undefined, 0.035, 0.45, 1.05);
+        const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.035, 0.45, 1.05);
         clampBloomInput(bloom);
         composer.addPass(bloom);
         composer.addPass(

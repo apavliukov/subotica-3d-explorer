@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { korzoCorner } from '../../src/buildings/korzo-roof.js';
+import { must } from '../must.js';
 
-const corner = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810122);
+const corner = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810122));
 
 test('Korzo roof requires the reviewed footprint and estimated eaves', () => {
     const geometry = structuredClone(corner.geometry);
@@ -22,7 +23,7 @@ test('Korzo roof requires the reviewed footprint and estimated eaves', () => {
 
 test('two upward-facing caps flank the turn without changing the survey', () => {
     const before = structuredClone(corner);
-    const { position, normal } = korzoCorner(corner).geometry.attributes;
+    const { position, normal } = must(korzoCorner(corner)).geometry.attributes;
     assert.deepEqual(corner, before);
     const peaks = new Set();
     for (let i = 0; i < position.count; i++) {
@@ -43,7 +44,7 @@ test('two upward-facing caps flank the turn without changing the survey', () => 
 });
 
 test('shop glazing stays behind the collision margin and three balconies project over Korzo', () => {
-    const { position } = korzoCorner(corner).geometry.attributes;
+    const { position } = must(korzoCorner(corner)).geometry.attributes;
     const length = Math.hypot(26.6, 4.42);
     const bays = new Set();
     for (let i = 0; i < position.count; i++) {
@@ -59,7 +60,7 @@ test('shop glazing stays behind the collision margin and three balconies project
 });
 
 test('each street wing has three projecting dormer crowns above the eaves', () => {
-    const { position } = korzoCorner(corner).geometry.attributes;
+    const { position } = must(korzoCorner(corner)).geometry.attributes;
     const [ring] = corner.geometry.coordinates;
     for (const edge of [0, 5]) {
         const [x, z] = ring[edge],

@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export function readSettings(search) {
     const params = new URLSearchParams(search);
     const flag = (name) => params.get(name) === '1';
-    const time = params.get('time');
+    const time = params.get('time') ?? '';
     return {
         time: TIME_PRESETS.includes(time) ? time : DEFAULT_SETTINGS.time,
         cinema: flag('cinema'),

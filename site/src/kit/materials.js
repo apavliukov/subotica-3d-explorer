@@ -10,6 +10,7 @@ import {
     RepeatWrapping,
     SRGBColorSpace,
 } from 'three';
+import { context2d } from './canvas-context.js';
 
 export const masonry = {
     civicWall: '#98574f',
@@ -277,7 +278,7 @@ export function createFountainCeramic() {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 64;
-    const context = canvas.getContext('2d');
+    const context = context2d(canvas);
     context.fillStyle = '#c2bfc1';
     context.fillRect(0, 0, 128, 64);
     for (const [i, shade] of ['#f2f0ef', '#dad8d8', '#e9e6e6', '#e4e2e2'].entries()) {
@@ -297,7 +298,7 @@ export function createFountainCeramic() {
 export function createCityHallMaterial() {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 128;
-    const context = canvas.getContext('2d');
+    const context = context2d(canvas);
     context.fillStyle = masonry.shadow;
     context.fillRect(0, 0, 128, 128);
     for (let row = 0; row < 16; row++) {

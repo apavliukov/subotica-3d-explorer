@@ -80,7 +80,7 @@ function monotoneCubic(xs, ys) {
 
 // The path from the first key to `spawn`, looking at `spawnTarget` on arrival.
 export function createFlightPath(spawn, spawnTarget, keys = FLIGHT_KEYS) {
-    const duration = keys.at(-1).time + LANDING_SECONDS;
+    const duration = keys[keys.length - 1].time + LANDING_SECONDS;
     const all = [...keys, { time: duration, position: spawn, target: spawnTarget }];
     const curve = (points) =>
         new CatmullRomCurve3(
@@ -199,6 +199,7 @@ export function fogAt(height) {
 export function createCameraFlight(camera, path, { onEnd = () => {}, onChime = () => {} } = {}) {
     const position = new Vector3();
     const target = new Vector3();
+    /** @type {number | null} */
     let start = null;
     let done = false;
     let chimed = false;
@@ -230,8 +231,8 @@ export function createCameraFlight(camera, path, { onEnd = () => {}, onChime = (
         },
         update(elapsed) {
             if (done) return;
-            start ??= elapsed;
-            const seconds = elapsed - start;
+            const from = (start ??= elapsed);
+            const seconds = elapsed - from;
             if (!chimed && seconds >= path.duration - CHIME_LEAD) {
                 chimed = true;
                 onChime();

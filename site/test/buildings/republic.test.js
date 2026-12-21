@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
 for (const [ref, peak] of [
     [4, 23.9],
@@ -13,16 +15,19 @@ for (const [ref, peak] of [
     [64, 13.7],
 ]) {
     test(`Republic Square frontage ${ref} follows the reviewed snapshot`, () => {
-        const building = scene.buildings.find((b) => b.ref === ref);
+        const building = must(scene.buildings.find((b) => b.ref === ref));
         const before = structuredClone(building);
-        const { geometry } = createLandmarkFacade(building);
+        const { geometry } = modelledFacade(building);
         geometry.computeBoundingBox();
-        assert.ok(Math.abs(geometry.boundingBox.max.y - peak) < 0.01);
+        assert.ok(Math.abs(must(geometry.boundingBox).max.y - peak) < 0.01);
         assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
         assert.deepEqual(building, before);
         assert.equal(createLandmarkFacade({ ...building, osm_type: 'relation' }), null);
         assert.equal(
-            createLandmarkFacade({ ...building, height_m: { ...building.height_m, value: 10 } }),
+            createLandmarkFacade({
+                ...building,
+                height_m: { ...must(building.height_m), value: 10 },
+            }),
             null,
         );
         assert.equal(createLandmarkFacade({ ...building, osm_version: 0 }), null);
@@ -33,8 +38,8 @@ for (const [ref, peak] of [
 
 test('the arcade roofs meet along the party wall at Trg republike 16', () => {
     for (const ref of [64, 65]) {
-        const { wallHeight, geometry } = createLandmarkFacade(
-            scene.buildings.find((b) => b.ref === ref),
+        const { wallHeight, geometry } = modelledFacade(
+            must(scene.buildings.find((b) => b.ref === ref)),
         );
         assert.equal(wallHeight, 10.4);
         const { position, normal } = geometry.attributes;

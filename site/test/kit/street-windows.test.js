@@ -3,6 +3,7 @@ import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { streetWindows } from '../../src/kit/facade-relief.js';
 import { createCollisionCheck } from '../../src/world.js';
+import { must } from '../must.js';
 
 const blocked = createCollisionCheck(scene, { frontage: true });
 // First directed edge in the retained ring and visible bay counts along the street.
@@ -45,10 +46,10 @@ const fronts = [
 ];
 
 for (const [id, first, bays, defaultBays = 0, rows = 3] of fronts) {
-    const building = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === id);
+    const building = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === id));
     test(`way/${id} has windows only on its reviewed street segments`, () => {
         const [ring] = building.geometry.coordinates;
-        const { position } = streetWindows(building, blocked).attributes;
+        const { position } = must(streetWindows(building, blocked)).attributes;
         const counts = bays.map(() => 0);
         for (let i = 0; i < position.count; i++) {
             const edge = bays.findIndex((_, j) => {
@@ -87,7 +88,7 @@ for (const [id, first, bays, defaultBays = 0, rows = 3] of fronts) {
 
 for (const id of [77810078, 77810140, 79130420, 1015962587]) {
     test(`way/${id} has no frontage facing mapped pavement`, () => {
-        const building = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === id);
+        const building = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === id));
         assert.equal(streetWindows(building, blocked), null);
     });
 }

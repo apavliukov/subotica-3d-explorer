@@ -355,7 +355,7 @@ function porticoBasis([a, b, , d, join]) {
 // Return null elsewhere to defer to the imported mask.
 /**
  * @param {{ buildings: SceneBuilding[], player_radius_m: number }} data
- * @returns {((x: number, z: number) => boolean) | null}
+ * @returns {((x: number, z: number) => boolean | null) | null}
  */
 export function theatreAccess(data) {
     const building = data.buildings.find((b) => b.osm_id === 77810121);

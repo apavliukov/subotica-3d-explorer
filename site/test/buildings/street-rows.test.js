@@ -5,8 +5,10 @@ import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
 import { hiddenYard, streetRow } from '../../src/buildings/street-rows.js';
 import { createCollisionCheck, movePlayer } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
-const byRef = (ref) => scene.buildings.find((b) => b.ref === ref);
+const byRef = (ref) => must(scene.buildings.find((b) => b.ref === ref));
 
 test('the demo keeps the survey intact and hides three yard buildings', () => {
     assert.deepEqual(
@@ -34,8 +36,8 @@ test('the demo keeps the survey intact and hides three yard buildings', () => {
         for (const ref of refs) {
             const building = byRef(ref);
             const copy = structuredClone(building);
-            const { geometry, wallHeight } = createLandmarkFacade(building);
-            assert.ok(Math.abs(wallHeight - height) < 0.001);
+            const { geometry, wallHeight } = modelledFacade(building);
+            assert.ok(Math.abs(must(wallHeight) - height) < 0.001);
             assert.ok(geometry.attributes.position.array.every(Number.isFinite));
             assert.deepEqual(building, copy);
             assert.equal(streetRow({ ...building, osm_version: 0 }), null);
@@ -65,14 +67,14 @@ test('the arcade leads to the courtyard and back while the piers and shop stay s
     assert.ok(blocked(6, -136));
     assert.ok(blocked(-179, 6));
     const changed = structuredClone(scene);
-    changed.buildings.find((b) => b.ref === 40).osm_version++;
+    must(changed.buildings.find((b) => b.ref === 40)).osm_version++;
     assert.ok(createCollisionCheck(changed)(1, -137));
 });
 
 test('only the outer wings of ref 86 have projecting roofs above the glass', () => {
     const block = byRef(86);
     assert.equal(block.geometry.coordinates.length, 3);
-    const { geometry, wallHeight } = streetRow(block);
+    const { geometry, wallHeight } = must(streetRow(block));
     const { position, normal } = geometry.attributes;
     const wings = new Set();
     for (let i = 0; i < position.count; i++) {
@@ -90,9 +92,9 @@ test('only the outer wings of ref 86 have projecting roofs above the glass', () 
 });
 
 test('the high row and the two-storey gate meet the adjoining eaves', () => {
-    assert.equal(streetRow(byRef(51)).wallHeight, byRef(31).height_m.value);
-    assert.equal(streetRow(byRef(34)).wallHeight, createLandmarkFacade(byRef(24)).wallHeight);
-    assert.equal(streetRow(byRef(70)).wallHeight, createLandmarkFacade(byRef(44)).wallHeight);
+    assert.equal(must(streetRow(byRef(51))).wallHeight, must(byRef(31).height_m).value);
+    assert.equal(must(streetRow(byRef(34))).wallHeight, modelledFacade(byRef(24)).wallHeight);
+    assert.equal(must(streetRow(byRef(70))).wallHeight, modelledFacade(byRef(44)).wallHeight);
 });
 
 for (const [ref, exposed, shared] of /** @type {[number, number[], number[]][]} */ ([
@@ -108,7 +110,7 @@ for (const [ref, exposed, shared] of /** @type {[number, number[], number[]][]} 
     test(`Age Mamužića and school approach ${ref} keeps windows off party walls`, () => {
         const building = byRef(ref);
         const [ring] = building.geometry.coordinates;
-        const { position, normal } = createLandmarkFacade(building).geometry.attributes;
+        const { position, normal } = modelledFacade(building).geometry.attributes;
         // Check the glazing plane along each directed wall, excluding corner trim.
         function hasGlass(edge) {
             const [x, z] = ring[edge],
@@ -140,7 +142,7 @@ for (const [ref, exposed, shared] of /** @type {[number, number[], number[]][]} 
 }
 
 test('the scalloped gable rises above the roof without raising the wall', () => {
-    const { geometry, wallHeight } = streetRow(byRef(54));
+    const { geometry, wallHeight } = must(streetRow(byRef(54)));
     const { position } = geometry.attributes;
     const peaks = new Set();
     for (let i = 0; i < position.count; i++) {
@@ -160,7 +162,7 @@ test('the closed garden gate leaves the pavement free and requires both snapshot
     assert.ok(player.x < x);
     for (const ref of [54, 72]) {
         const changed = structuredClone(scene);
-        changed.buildings.find((b) => b.ref === ref).osm_version++;
+        must(changed.buildings.find((b) => b.ref === ref)).osm_version++;
         assert.ok(!createCollisionCheck(changed)(x, z));
     }
 });
@@ -185,7 +187,7 @@ test('the second yard closes at the lane without blocking the turn', () => {
     }
     for (const ref of [55, 80]) {
         const changed = structuredClone(scene);
-        changed.buildings.find((b) => b.ref === ref).osm_version++;
+        must(changed.buildings.find((b) => b.ref === ref)).osm_version++;
         const stale = createCollisionCheck(changed);
         for (const [x, z] of obstacles) assert.ok(!stale(x, z));
     }
@@ -211,7 +213,7 @@ test('the black gate closes the hotel driveway between refs 69 and 71', () => {
     }
     for (const ref of [69, 71]) {
         const changed = structuredClone(scene);
-        changed.buildings.find((b) => b.ref === ref).osm_version++;
+        must(changed.buildings.find((b) => b.ref === ref)).osm_version++;
         assert.ok(!createCollisionCheck(changed)(x, z));
     }
 });
@@ -225,7 +227,7 @@ test('both entrance gates close the yards but leave Age Mamužića open', () => 
         assert.ok(blocked(x, z));
         for (const ref of [a, b]) {
             const changed = structuredClone(scene);
-            changed.buildings.find((b) => b.ref === ref).osm_version++;
+            must(changed.buildings.find((b) => b.ref === ref)).osm_version++;
             assert.equal(createCollisionCheck(changed)(x, z), false);
         }
     }
@@ -243,7 +245,7 @@ test('a gate closes the lane between 78 and 63 into the hotel yard', () => {
     assert.ok(blocked(...gate));
     for (const ref of [78, 63]) {
         const changed = structuredClone(scene);
-        changed.buildings.find((b) => b.ref === ref).osm_version++;
+        must(changed.buildings.find((b) => b.ref === ref)).osm_version++;
         assert.equal(createCollisionCheck(changed)(...gate), false);
     }
     // The walker stops at the gate instead of entering the yard.
@@ -267,7 +269,7 @@ test('grey block rear windows clear the shops and follow the courtyard returns',
         const [x, z] = ring[edge],
             [a, b] = ring[edge + 1];
         const length = Math.hypot(a - x, b - z);
-        const { position } = streetRow(building).geometry.attributes;
+        const { position } = must(streetRow(building)).geometry.attributes;
         let panes = 0;
         for (let i = 0; i < position.count; i += 6) {
             const u = position.getX(i) - x,

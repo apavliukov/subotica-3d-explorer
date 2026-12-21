@@ -1,3 +1,5 @@
+import { context2d } from '../kit/canvas-context.js';
+
 // Performance overlay: frame rate and frame times in the top-left corner,
 // like a game's FPS counter. Turned on with ?perf=1, the settings panel or P.
 //
@@ -86,11 +88,12 @@ export function createPerfOverlay(parent, { now = () => performance.now() / 1000
     graph.height = GRAPH_HEIGHT;
     element.append(head, text, graph);
     parent.append(element);
-    const pen = graph.getContext('2d');
+    const pen = context2d(graph);
 
     let stats = createFrameStats();
     let counts = { calls: 0, triangles: 0, reason: '', scale: 1 };
-    let timer = null;
+    /** @type {ReturnType<typeof setInterval> | undefined} */
+    let timer;
 
     function draw() {
         const [first, ...rest] = formatSummary(stats.summary(now()), counts);
@@ -121,7 +124,7 @@ export function createPerfOverlay(parent, { now = () => performance.now() / 1000
             if (value === this.enabled) return;
             element.hidden = !value;
             clearInterval(timer);
-            timer = null;
+            timer = undefined;
             if (value) {
                 stats = createFrameStats();
                 draw();

@@ -121,6 +121,10 @@ annotations: `pnpm typecheck` runs it, and so do the pre-commit hook and CI.
 except the two Playwright benchmarks in `site/scripts/`, whose page code
 TypeScript cannot see.
 
+`strictNullChecks` is on; full `strict` is not. Client code handles a missing
+value where it can occur, such as City Hall's null `height_m`. Tests unwrap
+lookups with `must()` from `site/test/must.js`, which fails the test on null.
+
 Point data stays `number[]`, because
 TypeScript reads literals and the scene JSON that way; helpers take
 `readonly number[]` instead of demanding `[x, z]` tuples. Facade code shares

@@ -3,9 +3,10 @@ import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createTheatre, theatreZones } from '../../src/buildings/theatre.js';
 import { createCollisionCheck } from '../../src/world.js';
+import { must } from '../must.js';
 
-const theatre = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810121);
-const korzo = scene.buildings.find((b) => b.ref === 50);
+const theatre = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810121));
+const korzo = must(scene.buildings.find((b) => b.ref === 50));
 const blocked = createCollisionCheck(scene);
 
 function area(ring) {
@@ -20,7 +21,7 @@ function area(ring) {
 }
 
 test('the three roof zones share a junction and cover the rounded parent', () => {
-    const { historic, lower, upper } = theatreZones(theatre);
+    const { historic, lower, upper } = must(theatreZones(theatre));
     const [, , , , join, peak, j] = historic;
     assert.deepEqual(j, lower[1]);
     assert.deepEqual(j, upper[4]);
@@ -41,7 +42,7 @@ test('only the pinned theatre fallback can receive the model', () => {
         { osm_type: 'relation' },
         { osm_id: 673392489 },
         { osm_version: 16 },
-        { height_m: { ...theatre.height_m, value: 12 } },
+        { height_m: { ...must(theatre.height_m), value: 12 } },
         { height_m: { value: 9, origin: 'observed' } },
         { geometry },
     ]) {
@@ -51,11 +52,11 @@ test('only the pinned theatre fallback can receive the model', () => {
 
 test('the visible mesh has the two flat roofs, entrance ridge and grounded columns', () => {
     const before = structuredClone(theatre);
-    const { position, normal } = createTheatre(theatre).geometry.attributes;
+    const { position, normal } = must(createTheatre(theatre)).geometry.attributes;
     assert.deepEqual(theatre, before);
     assert.ok(position.array.every(Number.isFinite));
     assert.ok(normal.array.every(Number.isFinite));
-    const { lower, upper } = theatreZones(theatre);
+    const { lower, upper } = must(theatreZones(theatre));
     const heights = [];
     const bases = [];
     const roofs = new Map([
@@ -83,20 +84,20 @@ test('the visible mesh has the two flat roofs, entrance ridge and grounded colum
             }
         }
     }
-    assert.ok(Math.abs(roofs.get(9) - area(lower)) < 0.001);
-    assert.ok(Math.abs(roofs.get(22.43) - area(upper)) < 0.001);
+    assert.ok(Math.abs(must(roofs.get(9)) - area(lower)) < 0.001);
+    assert.ok(Math.abs(must(roofs.get(22.43)) - area(upper)) < 0.001);
     assert.ok(heights.some((y) => Math.abs(y - 10.85) < 1e-4));
     assert.ok(Math.abs(Math.max(...heights) - 22.43) < 1e-4);
     assert.equal(Math.min(...heights), 0);
     // Disjoint ground contacts along the western frontage, independent of tessellation.
-    const [a, b] = theatreZones(theatre).historic;
+    const [a, b] = must(theatreZones(theatre)).historic;
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const along = bases.map(
         ([x, z]) => ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / length,
     );
     along.sort((x, y) => x - y);
     assert.equal(along.filter((u, k) => k === 0 || u - along[k - 1] > 0.8).length, 6);
-    assert.ok(along[0] > 0 && along.at(-1) < length);
+    assert.ok(along[0] > 0 && along[along.length - 1] < length);
     for (const [x, z] of [
         [70, -55],
         [83.19, -2.22],
@@ -108,10 +109,10 @@ test('the visible mesh has the two flat roofs, entrance ridge and grounded colum
 });
 
 test('Korzo has nine aligned recessed windows per row after the glazed strip', () => {
-    const { position } = createTheatre(korzo).geometry.attributes;
+    const { position } = must(createTheatre(korzo)).geometry.attributes;
     assert.ok(position.array.every(Number.isFinite));
     const [h, , , , g] = korzo.geometry.coordinates[0];
-    assert.deepEqual(h, theatreZones(theatre).lower[3]);
+    assert.deepEqual(h, must(theatreZones(theatre)).lower[3]);
     assert.equal(blocked(145, -60), true);
     assert.equal(blocked(145, -73), false);
     assert.equal(createTheatre({ ...korzo, osm_version: 7 }), null);
@@ -135,7 +136,7 @@ test('Korzo has nine aligned recessed windows per row after the glazed strip', (
 });
 
 test('the porch and stepped right wing leave a paved route around the corner', () => {
-    const [a, b] = theatreZones(theatre).historic;
+    const [a, b] = must(theatreZones(theatre)).historic;
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dx = (b[0] - a[0]) / length,
         dz = (b[1] - a[1]) / length;
@@ -160,7 +161,7 @@ test('the porch and stepped right wing leave a paved route around the corner', (
     ]) {
         assert.ok(blocked(...point(u, v)));
     }
-    const { position } = createTheatre(theatre).forecourt.attributes;
+    const { position } = must(must(createTheatre(theatre)).forecourt).attributes;
     const corners = new Set();
     for (let k = 0; k < position.count; k++) {
         const x = position.getX(k) - a[0],
@@ -171,13 +172,13 @@ test('the porch and stepped right wing leave a paved route around the corner', (
 });
 
 test('the right corner, colour break and stage follow one straight frontage', () => {
-    const { forecourt, geometry } = createTheatre(theatre);
-    const [join, end] = theatreZones(theatre).upper;
+    const { forecourt, geometry } = must(createTheatre(theatre));
+    const [join, end] = must(theatreZones(theatre)).upper;
     const dx = end[0] - join[0],
         dz = end[1] - join[1];
     const length = Math.hypot(dx, dz);
     const onLine = (x, z) => Math.abs((x - join[0]) * dz - (z - join[1]) * dx) < 0.001;
-    const paving = forecourt.attributes.position;
+    const paving = must(forecourt).attributes.position;
     const corner = Array.from({ length: paving.count }, (_, k) => [
         paving.getX(k),
         paving.getZ(k),
@@ -205,7 +206,7 @@ test('the right corner, colour break and stage follow one straight frontage', ()
 
 test('Korzo glazing turns into the block above the seam without the high roof overhanging it', () => {
     const [g, f, , , end] = korzo.geometry.coordinates[0];
-    const { upper } = theatreZones(theatre);
+    const { upper } = must(theatreZones(theatre));
     const turn = upper[3];
     assert.ok(area([g, turn, f]) < 1e-8);
     const depth = Math.hypot(turn[0] - g[0], turn[1] - g[1]);
@@ -213,7 +214,7 @@ test('Korzo glazing turns into the block above the seam without the high roof ov
     assert.ok(depth > 12 && depth < 14);
     const dot = (end[0] - g[0]) * (turn[0] - g[0]) + (end[1] - g[1]) * (turn[1] - g[1]);
     assert.ok(Math.abs(dot / (depth * width)) < 0.04);
-    const { position } = createTheatre(korzo).geometry.attributes;
+    const { position } = must(createTheatre(korzo)).geometry.attributes;
     for (const [x, z] of [g, turn]) {
         const heights = new Set();
         for (let i = 0; i < position.count; i++) {
@@ -224,7 +225,7 @@ test('Korzo glazing turns into the block above the seam without the high roof ov
         assert.ok(heights.has('9.0') && heights.has('18.3'));
     }
     // Allow the projecting 5 cm mullions at the high roof edge.
-    const stage = createTheatre(theatre).geometry.attributes.position;
+    const stage = must(createTheatre(theatre)).geometry.attributes.position;
     for (let i = 0; i < stage.count; i++) {
         if (stage.getY(i) > 18.31) assert.ok(stage.getZ(i) >= turn[1] - 0.051);
     }

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
 for (const [ref, peak] of [
     [19, 15.8],
@@ -11,21 +13,24 @@ for (const [ref, peak] of [
     ...[28, 56, 74].map((ref) => [ref, 13.7]),
 ]) {
     test(`Štrosmajerova approach ${ref} keeps its anchors and upward roof slopes`, () => {
-        const building = scene.buildings.find((b) => b.ref === ref);
+        const building = must(scene.buildings.find((b) => b.ref === ref));
         const copy = structuredClone(building);
-        const { geometry, wallHeight } = createLandmarkFacade(building);
+        const { geometry, wallHeight } = modelledFacade(building);
         geometry.computeBoundingBox();
-        assert.ok(Math.abs(geometry.boundingBox.max.y - peak) < 0.001);
+        assert.ok(Math.abs(must(geometry.boundingBox).max.y - peak) < 0.001);
         const { position, normal } = geometry.attributes;
         for (let i = 0; i < position.count; i++) {
             assert.ok(normal.getX(i) ** 2 + normal.getY(i) ** 2 + normal.getZ(i) ** 2 > 0.99);
-            if (position.getY(i) > wallHeight + 0.001) assert.ok(normal.getY(i) > 0);
+            if (position.getY(i) > must(wallHeight) + 0.001) assert.ok(normal.getY(i) > 0);
         }
         assert.deepEqual(building, copy);
         assert.equal(createLandmarkFacade({ ...building, osm_version: 0 }), null);
         assert.equal(createLandmarkFacade({ ...building, osm_type: 'relation' }), null);
         assert.equal(
-            createLandmarkFacade({ ...building, height_m: { ...building.height_m, value: 10 } }),
+            createLandmarkFacade({
+                ...building,
+                height_m: { ...must(building.height_m), value: 10 },
+            }),
             null,
         );
         for (const point of copy.geometry.coordinates[0]) point[0] += 0.1;
@@ -36,13 +41,13 @@ for (const [ref, peak] of [
 function checkRidges(refs) {
     let previous;
     for (const ref of refs) {
-        const { geometry, wallHeight } = createLandmarkFacade(
-            scene.buildings.find((b) => b.ref === ref),
+        const { geometry, wallHeight } = modelledFacade(
+            must(scene.buildings.find((b) => b.ref === ref)),
         );
         const { position } = geometry.attributes;
         const peaks = new Set();
         for (let i = 0; i < position.count; i++) {
-            if (position.getY(i) > wallHeight + 0.001)
+            if (position.getY(i) > must(wallHeight) + 0.001)
                 peaks.add([position.getX(i), position.getZ(i)].join());
         }
         assert.equal(peaks.size, 2);

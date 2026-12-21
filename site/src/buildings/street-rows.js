@@ -33,15 +33,12 @@ import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
  */
 
 /**
- * One reviewed footprint of a street row.
- * @typedef {object} Row
+ * @typedef {object} RowShape
  * @property {number} version
  * @property {number} floors
  * @property {string} color
  * @property {number} start Ring index of the first street vertex.
  * @property {number[][]} street
- * @property {number} [bays] Bays spread over the whole street run.
- * @property {number[]} [counts] Bays per street edge, in place of `bays`.
  * @property {number} [top] Wall height; floors × 3.3 m by default.
  * @property {string} [base] Ground-floor colour.
  * @property {boolean} [modern]
@@ -61,6 +58,13 @@ import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
  * @property {[start: number, counts: number[], points: number[][], firstFloor?: number][]} [sides]
  *   Rear or side runs along consecutive ring vertices.
  */
+
+/**
+ * Window bays: one count for the whole street run, or one per street edge.
+ * @typedef {{ bays: number, counts?: undefined } | { counts: number[], bays?: undefined }} RowBays
+ */
+
+/** @typedef {RowShape & RowBays} Row One reviewed footprint of a street row. */
 
 // Schematic street elevations from the December walkthrough notes. Street
 // vertices follow the imported direction, which can oppose walking order.
@@ -847,8 +851,8 @@ const rows = new Map([
 const stone = '#f7eedb',
     frame = '#604c40',
     glass = '#41545c';
-const arcade = rows.get(77765211);
-const shops = rows.get(77691115);
+const arcade = /** @type {Row} */ (rows.get(77765211));
+const shops = /** @type {Row} */ (rows.get(77691115));
 
 /** @param {SceneBuilding} building */
 export function hiddenYard(building) {
@@ -960,7 +964,7 @@ function glazedBase(length, rect) {
 }
 
 /**
- * @param {Pick<Row, 'floors'> & Partial<Row>} spec
+ * @param {Pick<RowShape, 'floors'> & Partial<RowShape>} spec
  * @param {number} top
  * @param {number} count
  * @param {number} offset Bays already drawn on earlier edges.
@@ -977,7 +981,7 @@ function elevation(spec, top, count, offset, length, rect, poly) {
         if (spec.base) rect(0, 0, length, belt, spec.base, 0.01);
         rect(0, 0, length, 0.5, '#938677', 0.035);
     }
-    if (spec.split && offset + count > spec.split) {
+    if (spec.split && spec.second && offset + count > spec.split) {
         const seam = step * Math.max(0, spec.split - offset);
         rect(seam, 0.5, length - seam, top - 0.5, spec.second, 0.02);
         rect(seam - 0.12, 0, 0.24, top, stone, 0.12);
@@ -1037,7 +1041,7 @@ const piers = [0.65, 4.45, 8.85, 12.12];
  */
 function basis(spec) {
     const [x, z] = spec.street[0],
-        [a, b] = spec.street.at(-1);
+        [a, b] = spec.street[spec.street.length - 1];
     const length = Math.hypot(a - x, b - z);
     const dx = (a - x) / length,
         dz = (b - z) / length;
@@ -1086,18 +1090,18 @@ export function arcadeAccess(data) {
 
 /**
  * @param {Row} spec
+ * @param {number} lift Height of the open storey.
  * @param {number[][]} ring
  * @param {Frontage[]} faces Receives the colonnade frontages.
  */
-function colonnade(spec, ring, faces) {
+function colonnade(spec, lift, ring, faces) {
     const { point, length } = basis(spec);
     const mall = spec === shops;
     const depth = mall ? 3 : 3.9;
     const columns = mall
         ? Array.from({ length: 6 }, (_, i) => 0.5 + (i * (length - 1)) / 5)
         : piers;
-    const wall = (a, b, color) =>
-        faces.push([a, b, (w, rect) => rect(0, 0, w, spec.lift, color, 0)]);
+    const wall = (a, b, color) => faces.push([a, b, (w, rect) => rect(0, 0, w, lift, color, 0)]);
     for (const u of columns) {
         const d = mall ? 0.5 : 2;
         const corners = [
@@ -1113,9 +1117,9 @@ function colonnade(spec, ring, faces) {
             point(a, depth),
             point(b, depth),
             (w, rect) => {
-                rect(0, 0, w, spec.lift, '#595753', 0);
-                rect(0, 0.12, w, spec.lift - 0.3, glass, 0.04);
-                for (let x = 0; x < w; x += 1.5) rect(x, 0, 0.08, spec.lift, stone, 0.08);
+                rect(0, 0, w, lift, '#595753', 0);
+                rect(0, 0.12, w, lift - 0.3, glass, 0.04);
+                for (let x = 0; x < w; x += 1.5) rect(x, 0, 0.08, lift, stone, 0.08);
                 rect(0, 2.9, w, 0.09, stone, 0.08);
                 if (!mall) rect(0, 3.65, w, 0.2, frame, 0.08);
             },
@@ -1161,7 +1165,7 @@ function colonnade(spec, ring, faces) {
 export function streetRow(building) {
     const spec = match(building);
     if (!spec) return null;
-    const { street, bays, floors, lift } = spec;
+    const { street, floors, lift } = spec;
     const top = spec.top ?? (spec === shops ? 13 : 4.55 + (floors - 1) * 3.3);
     const faces = [];
     if (!spec.modern && !lift && (!spec.draw || floors === 1)) {
@@ -1188,8 +1192,8 @@ export function streetRow(building) {
             [end, [165, 101.5], (w, rect) => rect(0, 0, w, 4.55, '#efb829', 0)],
         );
     }
-    if (lift) colonnade(spec, building.geometry.coordinates[0], faces);
-    const counts = spec.counts ?? [bays];
+    if (lift) colonnade(spec, lift, building.geometry.coordinates[0], faces);
+    const counts = spec.counts ? spec.counts : [spec.bays];
     let offset = 0;
     counts.forEach((count, i) => {
         const first = offset;
@@ -1243,9 +1247,14 @@ function hotelGate(w, rect) {
 }
 
 // Both endpoints of each barrier must match the snapshot.
-/** @param {SceneData} data */
+/** @param {Required<SceneData>} data */
 export function courtyardGates(data) {
     const present = new Set(data.buildings.map(match));
+    /** @param {number} id */
+    function presentRow(id) {
+        const row = rows.get(id);
+        return row && present.has(row) ? row : null;
+    }
     const faces = [],
         obstacles = [];
     function barrier(a, b, draw, height, color) {
@@ -1282,13 +1291,13 @@ export function courtyardGates(data) {
             b.geometry.type === 'Polygon',
     );
     const anchor = hotel?.geometry.coordinates[0][2];
-    const shop = rows.get(77685235);
-    if (anchor?.[0] === -53.27 && anchor[1] === -130.77 && present.has(shop)) {
+    const shop = presentRow(77685235);
+    if (anchor?.[0] === -53.27 && anchor[1] === -130.77 && shop) {
         barrier(anchor, shop.street[0], hotelGate);
     }
-    const house = rows.get(77810070),
-        neighbour = rows.get(77810092);
-    const yellow = rows.get(77810112);
+    const house = presentRow(77810070),
+        neighbour = presentRow(77810092);
+    const yellow = presentRow(77810112);
     function gateAnchor(id, version, index, x, z) {
         const building = data.buildings.find(
             (b) =>
@@ -1298,25 +1307,24 @@ export function courtyardGates(data) {
                 b.geometry.type === 'Polygon',
         );
         const point = building?.geometry.coordinates[0][index];
-        return point?.[0] === x && point[1] === z ? point : null;
+        return point && point[0] === x && point[1] === z ? point : null;
     }
     const office = gateAnchor(77810159, 8, 1, 58.62, 96.32);
     const cornerHouse = gateAnchor(77810174, 4, 8, 44.36, 93.99);
-    if (office && present.has(house))
-        barrier(office, house.street[0], entranceGate, 3.35, '#373431');
-    if (cornerHouse && present.has(yellow))
+    if (office && house) barrier(office, house.street[0], entranceGate, 3.35, '#373431');
+    if (cornerHouse && yellow)
         barrier(yellow.street[1], cornerHouse, entranceGate, 3.35, '#a88c71');
     // The lane between 78 and 63 leads only into the closed yard behind the
     // hotel, whose other side already has the hotel gate.
     const tucovica = gateAnchor(77685155, 3, 1, -98.38, -114.08);
     const green = gateAnchor(77685130, 2, 0, -95.8, -109.44);
     if (tucovica && green) barrier(tucovica, green, entranceGate, 3.35, '#a88c71');
-    if (present.has(house) && present.has(neighbour)) {
+    if (house && neighbour) {
         barrier(house.street.at(-1), neighbour.street[0], gardenGate, 3.05, mint);
     }
-    const grey = rows.get(77810072),
-        corner = rows.get(77810192);
-    if (present.has(grey) && present.has(corner)) {
+    const grey = presentRow(77810072),
+        corner = presentRow(77810192);
+    if (grey && corner) {
         const turn = [74.8, 138.2];
         const end = grey.street[0];
         barrier(turn, end, yardFront, 2.63, '#8c826e');

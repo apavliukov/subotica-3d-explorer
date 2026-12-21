@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { must } from '../must.js';
+import { modelledFacade } from './modelled-facade.js';
 
-const block = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810148);
+const block = must(scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77810148));
 
 test('square apartments require all three reviewed street edges', () => {
     const geometry = structuredClone(block.geometry);
@@ -21,7 +23,7 @@ test('square apartments require all three reviewed street edges', () => {
 
 test('the projecting apartments leave the pavement clear and retain the six-level envelope', () => {
     const before = structuredClone(block);
-    const { geometry, wallHeight } = createLandmarkFacade(block);
+    const { geometry, wallHeight } = modelledFacade(block);
     assert.deepEqual(block, before);
     assert.equal(wallHeight, undefined);
     const { position } = geometry.attributes;
@@ -31,7 +33,7 @@ test('the projecting apartments leave the pavement clear and retain the six-leve
         const x = position.getX(i),
             y = position.getY(i),
             z = position.getZ(i);
-        assert.ok(y >= 0 && y <= block.height_m.value + 0.001);
+        assert.ok(y >= 0 && y <= must(block.height_m).value + 0.001);
         const depth = Math.min(
             ...street.slice(1).map(([c, d], j) => {
                 const [a, b] = street[j];

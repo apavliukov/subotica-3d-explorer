@@ -9,7 +9,8 @@ test('the warm-up frame draws with culling off and restores it', () => {
     const always = new Mesh();
     always.frustumCulled = false;
     scene.add(culled, always);
-    let during = null;
+    /** @type {boolean[]} */
+    let during = [];
     drawEverything(scene, () => {
         during = [culled.frustumCulled, always.frustumCulled];
     });

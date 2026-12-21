@@ -151,7 +151,7 @@ export function createWorld(data) {
         delete geometry.attributes.uv;
         const colors = new Float32Array(geometry.getAttribute('position').count * 3);
         for (const { start, count, materialIndex } of geometry.groups) {
-            const color = buildingColors[materialIndex];
+            const color = buildingColors[materialIndex ?? 0];
             for (let vertex = start; vertex < start + count; vertex++) {
                 color.toArray(colors, vertex * 3);
             }

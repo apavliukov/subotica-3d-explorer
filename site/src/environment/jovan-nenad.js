@@ -8,6 +8,7 @@ import {
     MeshLambertMaterial,
     SRGBColorSpace,
 } from 'three';
+import { context2d } from '../kit/canvas-context.js';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -98,7 +99,7 @@ function monumentMaterial(geometry, blocks) {
     if (typeof document === 'undefined') return detailMaterial;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 512;
-    const ctx = canvas.getContext('2d');
+    const ctx = context2d(canvas);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 85; i++) {

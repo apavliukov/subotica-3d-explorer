@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera, Scene } from 'three';
+import { PerspectiveCamera, Scene, Vector2 } from 'three';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import {
@@ -41,7 +41,7 @@ test('street effects skip the multisampled target and smooth edges with SMAA bef
 
 test('bloom reads finite colour no brighter than the limit', async () => {
     const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
-    const bloom = new UnrealBloomPass(undefined, 0.035, 0.45, 1.05);
+    const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.035, 0.45, 1.05);
     clampBloomInput(bloom);
     const shader = bloom.materialHighPassFilter.fragmentShader;
     assert.match(shader, /isnan\(texel\.rgb\)/);

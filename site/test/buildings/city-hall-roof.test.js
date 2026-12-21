@@ -3,11 +3,12 @@ import test from 'node:test';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createTowerGeometry } from '../../src/buildings/city-hall-facade.js';
 import { createCityHallRoof } from '../../src/buildings/city-hall-roof.js';
+import { must } from '../must.js';
 
 test('roof meets the shaft and all five eave rings without gaps or folded slopes', () => {
-    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
+    const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
     const rings = structuredClone(part.geometry.coordinates);
-    const { attributes, userData } = createCityHallRoof(part).geometry;
+    const { attributes, userData } = must(createCityHallRoof(part)).geometry;
     const positions = attributes.position.array.subarray(0, userData.surfaceVertices * 3);
     assert.ok(attributes.position.count / 3 <= 12000);
     const edges = new Set();
@@ -64,18 +65,20 @@ function pointsAt(position, height) {
 }
 
 test('the gallery roof, copper hood and clock housing have eight sides', () => {
-    const tower = createTowerGeometry(scene.building_parts.find((p) => p.osm_id === 21304031));
+    const tower = must(
+        createTowerGeometry(must(scene.building_parts.find((p) => p.osm_id === 21304031))),
+    );
     for (const height of [43.27, 46.43, 52.75]) {
         assert.equal(pointsAt(tower.attributes.position, height), 8);
     }
 });
 
 test('the entrance turret stands right of the crest and below the clock gallery', () => {
-    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
+    const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
     const {
         attributes: { position },
         userData,
-    } = createCityHallRoof(part).geometry;
+    } = must(createCityHallRoof(part)).geometry;
     // Four wall corners and four hips above the flared skirt.
     assert.equal(pointsAt(position, 13.1), 4);
     assert.equal(pointsAt(position, 20.5), 4);
@@ -89,8 +92,12 @@ test('the entrance turret stands right of the crest and below the clock gallery'
 });
 
 test('ceramic mapping stays on the roof and leaves the copper clock housing plain', () => {
-    const tower = createTowerGeometry(scene.building_parts.find((p) => p.osm_id === 21304031));
-    const roof = createCityHallRoof(scene.building_parts.find((p) => p.osm_id === 21304032));
+    const tower = must(
+        createTowerGeometry(must(scene.building_parts.find((p) => p.osm_id === 21304031))),
+    );
+    const roof = must(
+        createCityHallRoof(must(scene.building_parts.find((p) => p.osm_id === 21304032))),
+    );
     for (const geometry of [tower, roof.geometry]) {
         const { position, uv } = geometry.attributes;
         assert.equal(uv.count, position.count);
@@ -107,13 +114,13 @@ test('ceramic mapping stays on the roof and leaves the copper clock housing plai
         else assert.ok(tiled > 0 && tiled < position.count / 3);
     }
     tower.computeBoundingBox();
-    assert.equal(tower.boundingBox.max.y, 76);
+    assert.equal(must(tower.boundingBox).max.y, 76);
     assert.ok(tower.attributes.position.count / 3 <= 776 + 20000);
 });
 
 test('entrance tiles follow the ridge and descend on both sides', () => {
-    const part = scene.building_parts.find((p) => p.osm_id === 21304032);
-    const { position, uv } = createCityHallRoof(part).geometry.attributes;
+    const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
+    const { position, uv } = must(createCityHallRoof(part)).geometry.attributes;
     const ring = part.geometry.coordinates[0];
     const [a, b] = ring.slice(24, 26);
     const crest = a.map((v, i) => (v + b[i]) / 2);
