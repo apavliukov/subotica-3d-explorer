@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  CLOCK_POSITION, FOUNTAIN_SOURCES, FAST_CADENCE, WALK_CADENCE,
+  createSoundscape, fountainGain, msUntilNextHour, strikesForHour,
+} from '../src/soundscape.js';
+
+// A Web Audio stand-in that records nodes and context state.
+function fakeAudio() {
+  const log = { created: 0, nodes: [], state: 'running', resumes: 0, suspends: 0 };
+  const param = () => ({
+    value: 0,
+    setValueAtTime() {}, setTargetAtTime() {},
+    linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {},
+  });
+  function node(kind) {
+    const target = { kind, starts: [] };
+    log.nodes.push(target);
+    return new Proxy(target, {
+      get(object, key) {
+        if (key in object) return object[key];
+        if (key === 'connect') return next => next;
+        if (key === 'start') return time => object.starts.push(time);
+        if (key === 'stop' || key === 'disconnect') return () => {};
+        object[key] = param();
+        return object[key];
+      },
+    });
+  }
+  const context = {
+    sampleRate: 8000,
+    currentTime: 10,
+    destination: {},
+    listener: node('listener'),
+    createBuffer: (channels, length) => {
+      const data = new Float32Array(length);
+      return { duration: length / 8000, getChannelData: () => data };
+    },
+    resume() { log.resumes++; log.state = 'running'; },
+    suspend() { log.suspends++; log.state = 'suspended'; },
+    close() {},
+  };
+  for (const name of ['Gain', 'DynamicsCompressor', 'BufferSource', 'BiquadFilter',
+    'Oscillator', 'Panner', 'StereoPanner']) {
+    context[`create${name}`] = () => node(name);
+  }
+  return {
+    log,
+    createContext: () => { log.created++; return context; },
+    count: kind => log.nodes.filter(item => item.kind === kind).length,
+  };
+}
+
+const quiet = { setTimer: () => 0, clearTimer: () => {} };
+const origin = { x: -30, y: 1.65, z: -61 };
+const north = { x: 0, y: 0, z: -1 };
+
+test('no audio context exists before a gesture or while muted', () => {
+  const audio = fakeAudio();
+  const sound = createSoundscape({ ...quiet, createContext: audio.createContext, muted: true });
+  sound.update(origin, north, 0.016, 1);
+  sound.chime();
+  assert.equal(audio.log.created, 0);
+  sound.resume();
+  assert.equal(audio.log.created, 0, 'a muted gesture keeps audio off');
+  sound.setMuted(false);
+  sound.resume();
+  assert.equal(audio.log.created, 1);
+  sound.resume();
+  assert.equal(audio.log.created, 1, 'the graph is built once');
+});
+
+test('one positioned source per fountain', () => {
+  const audio = fakeAudio();
+  createSoundscape({ ...quiet, createContext: audio.createContext }).resume();
+  assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length);
+});
+
+test('mute and hidden tabs suspend the context', () => {
+  const audio = fakeAudio();
+  const sound = createSoundscape({ ...quiet, createContext: audio.createContext });
+  sound.resume();
+  sound.setMuted(true);
+  assert.equal(audio.log.state, 'suspended');
+  sound.setMuted(false);
+  assert.equal(audio.log.state, 'running');
+  sound.setHidden(true);
+  assert.equal(audio.log.state, 'suspended');
+  sound.setHidden(false);
+  assert.equal(audio.log.state, 'running');
+});
+
+test('footsteps follow the walking cadence and stop when standing', () => {
+  for (const [factor, cadence] of [[1, WALK_CADENCE], [4, FAST_CADENCE]]) {
+    const audio = fakeAudio();
+    const sound = createSoundscape({ ...quiet, createContext: audio.createContext });
+    sound.resume();
+    const before = audio.count('BufferSource');
+    for (let i = 0; i < 300; i++) sound.update(origin, north, 1 / 60, factor);
+    const steps = audio.count('BufferSource') - before;
+    assert.ok(Math.abs(steps - 5 * cadence) <= 1, `${steps} steps in 5 s at ${factor}×`);
+    const walked = audio.count('BufferSource');
+    for (let i = 0; i < 60; i++) sound.update(origin, north, 1 / 60, 0);
+    assert.equal(audio.count('BufferSource'), walked);
+  }
+});
+
+test('the clock strikes the hour on a twelve-hour count', () => {
+  assert.deepEqual([0, 1, 11, 12, 13, 23].map(strikesForHour), [12, 1, 11, 12, 1, 11]);
+  assert.equal(msUntilNextHour(new Date(2026, 11, 21, 14, 59, 30)), 30000);
+  assert.equal(msUntilNextHour(new Date(2026, 11, 21, 23, 0, 0)), 3600000);
+
+  const audio = fakeAudio();
+  let fire = null;
+  let delay = null;
+  const sound = createSoundscape({
+    createContext: audio.createContext,
+    now: () => new Date(2026, 11, 21, 15, 0, 0),
+    setTimer: (callback, ms) => {
+      if (ms > 60000) { fire = callback; delay = ms; }
+      return 0;
+    },
+    clearTimer: () => {},
+  });
+  sound.resume();
+  assert.ok(delay >= 3600000);
+  const before = audio.count('Panner');
+  fire();
+  assert.equal(audio.count('Panner') - before, 3, 'three strikes at 15:00');
+});
+
+test('fountains are heard close by and silent 15 m away', () => {
+  for (const source of FOUNTAIN_SOURCES) {
+    assert.equal(fountainGain(source, 1), source.level, source.name);
+    assert.ok(fountainGain(source, 10) < source.level * 0.5, source.name);
+    assert.equal(fountainGain(source, 15), 0, source.name);
+  }
+  // The south facade of City Hall hears no fountain.
+  for (const source of FOUNTAIN_SOURCES) {
+    const [x, , z] = source.position;
+    assert.equal(fountainGain(source, Math.hypot(x - 10, z - 30)), 0, source.name);
+  }
+  assert.ok(CLOCK_POSITION[1] > 40, 'the bell sounds from the clock stage');
+});
+
+test('a context built while standing still hears from the camera', () => {
+  const audio = fakeAudio();
+  const placed = [];
+  const sound = createSoundscape({ ...quiet, createContext: () => {
+    const context = audio.createContext();
+    context.listener.positionX.setTargetAtTime = value => placed.push(value);
+    return context;
+  } });
+  sound.update(origin, north, 0, 0);
+  sound.resume();
+  assert.deepEqual(placed, [origin.x]);
+});

@@ -9,6 +9,7 @@ import { readSettings, resolvePresets, settingsSearch } from './presets.js';
 import { createSettingsPanel } from './settings-panel.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
+import { createSoundscape } from './soundscape.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -156,6 +157,12 @@ async function initialize() {
   // Animated features register here; P6.1+ read presets.time and presets.mute,
   // which the settings panel can change at any time.
   const clock = createAnimationClock();
+  // Browsers allow audio only after a gesture, so the context is built on
+  // the first click or key press with sound on.
+  const sound = createSoundscape({ muted: presets.mute });
+  for (const type of ['pointerdown', 'keydown']) {
+    window.addEventListener(type, () => sound.resume(), { capture: true });
+  }
   let currentView = 'walk';
   let flight = null;
   let previous = null;
@@ -222,6 +229,8 @@ async function initialize() {
       resize();
     }
     applyEffects();
+    sound.setMuted(presets.mute);
+    if (!presets.mute) sound.resume();
     // Cinema from a click fills the screen, like F11. A cinema link cannot
     // ask for full screen before a gesture, so it opens in the window.
     if (presets.cinema && !document.fullscreenElement) {
@@ -326,6 +335,7 @@ async function initialize() {
   document.addEventListener('visibilitychange', () => {
     keys.clear();
     previous = null;
+    sound.setHidden(document.hidden);
     if (!document.hidden) requestFrame();
   });
 
@@ -351,6 +361,7 @@ async function initialize() {
     const horizon = createHorizon(scene.fog);
     scene.add(horizon);
     flight = createCameraFlight(walking, path, {
+      onChime: () => sound.chime(),
       onEnd() {
         removeFeature?.();
         scene.remove(horizon);
@@ -405,6 +416,7 @@ async function initialize() {
       const distance = 4 * (fast ? FAST : 1) * delta;
       movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
     }
+    sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) : 0);
     drawMap(walking.position, heading);
     const isOverhead = currentView === 'overhead';
     boundary.visible = isOverhead;

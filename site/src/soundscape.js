@@ -1,0 +1,341 @@
+// Procedural sound for the walk (P6.3). Every source is synthesized with the
+// Web Audio API: no audio files, licences or downloads.
+//
+// - Fountains: filtered noise placed at each basin, fading with distance.
+// - City Hall clock: bell strikes on the hour and a short chime as the
+//   opening flight lands.
+// - Ambience: a low city bed and occasional birds.
+// - Footsteps while walking, faster when walking fast.
+//
+// No AudioContext exists until `resume()` runs inside a user gesture, and
+// none is made while muted. Hidden tabs and mute suspend the context.
+
+// Coordinates are scene metres: x east, z south, y up.
+// Each source plays at `level` within `refDistance` and fades linearly to
+// silence at `maxDistance`: water is heard close by, not across a square.
+export const FOUNTAIN_SOURCES = [
+  // Blue Fountain: its 22 m basin sounds from the two raised end bowls,
+  // 8.8 m either side of the centre along the 55° axis.
+  { name: 'Blue Fountain, north bowl', position: [-45.87, 0.8, -66.01], level: 0.5, tone: 1400, refDistance: 3, maxDistance: 15 },
+  { name: 'Blue Fountain, south bowl', position: [-35.77, 0.8, -51.59], level: 0.5, tone: 1400, refDistance: 3, maxDistance: 15 },
+  // New Fountain on Republic Square: a smaller, brighter splash.
+  { name: 'New Fountain', position: [96.16, 0.6, -9.37], level: 0.41, tone: 2200, refDistance: 3, maxDistance: 15 },
+  // Ћупови basin in the northwest garden: still water, a faint trickle.
+  { name: 'Ћупови basin', position: [-99.06, 0.4, -33.94], level: 0.14, tone: 3200, refDistance: 1.5, maxDistance: 8 },
+];
+
+// The clock stage of the City Hall tower, above the tower footprint centroid.
+export const CLOCK_POSITION = [1.3, 48, -24.2];
+
+// Strike note and partials of a tuned bell (hum, prime, tierce, quint,
+// nominal and two upper partials) as frequency ratio, level and decay time.
+export const BELL_NOTE = 196;
+export const BELL_PARTIALS = [
+  [0.5, 0.55, 9], [1, 0.8, 6], [1.2, 0.45, 4.5], [1.5, 0.3, 3.5],
+  [2, 0.6, 3], [2.5, 0.22, 2], [3, 0.16, 1.4],
+];
+export const STRIKE_SPACING = 2.4;
+// A short rising phrase on a smaller bell as the flight lands.
+export const LANDING_CHIME = [1, 1.25, 1.5, 2];
+export const CHIME_NOTE = 392;
+export const CHIME_SPACING = 0.42;
+
+export const WALK_CADENCE = 2.4;
+export const FAST_CADENCE = 3.2;
+
+// Strikes on the hour: 1 to 12, as a twelve-hour clock tower counts.
+export function strikesForHour(hour) {
+  return hour % 12 || 12;
+}
+
+export function msUntilNextHour(date) {
+  const next = new Date(date);
+  next.setHours(date.getHours() + 1, 0, 0, 0);
+  return next - date;
+}
+
+// Steps per second for the walking speed factor (1 or the fast multiplier).
+export function footstepCadence(speedFactor) {
+  return speedFactor > 1 ? FAST_CADENCE : WALK_CADENCE;
+}
+
+// Gain of a fountain at `distance`, matching the panner's linear model,
+// so tests and the mix notes can reason about balance without a context.
+export function fountainGain(source, distance) {
+  const { refDistance: near, maxDistance: far } = source;
+  const d = Math.min(Math.max(distance, near), far);
+  return source.level * (1 - (d - near) / (far - near));
+}
+
+function noiseBuffer(context, seconds, brown = false) {
+  const length = Math.floor(context.sampleRate * seconds);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    if (brown) {
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.5;
+    } else {
+      data[i] = white;
+    }
+  }
+  return buffer;
+}
+
+function setPosition(node, prefix, [x, y, z], time) {
+  if (node[`${prefix}X`]) {
+    node[`${prefix}X`].setTargetAtTime(x, time, 0.05);
+    node[`${prefix}Y`].setTargetAtTime(y, time, 0.05);
+    node[`${prefix}Z`].setTargetAtTime(z, time, 0.05);
+  } else if (prefix === 'position') {
+    node.setPosition(x, y, z);
+  }
+}
+
+// `createContext` is injectable for tests. `random` too, for repeatable birds.
+export function createSoundscape({
+  createContext = () => new (window.AudioContext || window.webkitAudioContext)(),
+  random = Math.random,
+  now = () => new Date(),
+  setTimer = (callback, ms) => setTimeout(callback, ms),
+  clearTimer = id => clearTimeout(id),
+  muted: initiallyMuted = false,
+} = {}) {
+  let context = null;
+  let master = null;
+  let noise = null;
+  let muted = initiallyMuted;
+  let hidden = false;
+  let hourTimer = null;
+  let birdTimer = null;
+  let stepClock = 0;
+  // The last camera pose, so a context built while standing still hears
+  // the scene from the camera rather than from the origin.
+  let pose = null;
+
+  function build() {
+    context = createContext();
+    master = context.createGain();
+    master.gain.value = 0.8;
+    // A gentle limiter keeps a bell strike beside a fountain from clipping.
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -10;
+    limiter.ratio.value = 6;
+    master.connect(limiter).connect(context.destination);
+    noise = noiseBuffer(context, 2);
+
+    for (const source of FOUNTAIN_SOURCES) addFountain(source);
+    addCityBed();
+    scheduleHour();
+    scheduleBird();
+    if (pose) listen(...pose);
+  }
+
+  function listen(position, heading) {
+    const listener = context.listener;
+    const time = context.currentTime;
+    if (listener.positionX) {
+      setPosition(listener, 'position', [position.x, position.y, position.z], time);
+      listener.forwardX.setTargetAtTime(heading.x, time, 0.05);
+      listener.forwardY.setTargetAtTime(heading.y, time, 0.05);
+      listener.forwardZ.setTargetAtTime(heading.z, time, 0.05);
+    } else {
+      listener.setPosition(position.x, position.y, position.z);
+      listener.setOrientation(heading.x, heading.y, heading.z, 0, 1, 0);
+    }
+  }
+
+  function loop(buffer) {
+    const node = context.createBufferSource();
+    node.buffer = buffer;
+    node.loop = true;
+    // Start each loop at a different offset so sources do not phase.
+    node.start(0, random() * buffer.duration);
+    return node;
+  }
+
+  // The bell carries across the whole walk on an inverse curve; fountains
+  // pass a `maxDistance` and fall silent there on a linear one.
+  function panner(position, refDistance, rolloff = 1.4, maxDistance = null) {
+    const node = context.createPanner();
+    node.panningModel = 'equalpower';
+    node.distanceModel = maxDistance ? 'linear' : 'inverse';
+    node.refDistance = refDistance;
+    node.rolloffFactor = maxDistance ? 1 : rolloff;
+    node.maxDistance = maxDistance ?? 400;
+    setPosition(node, 'position', position, context.currentTime);
+    return node;
+  }
+
+  function addFountain(source) {
+    const band = context.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = source.tone;
+    band.Q.value = 0.45;
+    const air = context.createBiquadFilter();
+    air.type = 'highpass';
+    air.frequency.value = 250;
+    const gain = context.createGain();
+    gain.gain.value = source.level;
+    // A slow wobble in level reads as falling water rather than hiss.
+    const wobble = context.createOscillator();
+    wobble.frequency.value = 0.3 + random() * 0.4;
+    const depth = context.createGain();
+    depth.gain.value = source.level * 0.15;
+    wobble.connect(depth).connect(gain.gain);
+    wobble.start();
+    loop(noise).connect(band).connect(air).connect(gain)
+      .connect(panner(source.position, source.refDistance, 1, source.maxDistance)).connect(master);
+  }
+
+  function addCityBed() {
+    const low = context.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 320;
+    const gain = context.createGain();
+    gain.gain.value = 0.12;
+    loop(noiseBuffer(context, 4, true)).connect(low).connect(gain).connect(master);
+  }
+
+  // One bell stroke at `time`, from the tower or (for the chime) a smaller bell.
+  function bell(time, note = BELL_NOTE, level = 1) {
+    const out = panner(CLOCK_POSITION, 40, 0.6);
+    out.connect(master);
+    for (const [ratio, partial, decay] of BELL_PARTIALS) {
+      const tone = context.createOscillator();
+      tone.frequency.value = note * ratio;
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(0, time);
+      envelope.gain.linearRampToValueAtTime(partial * level * 0.35, time + 0.004);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+      tone.connect(envelope).connect(out);
+      tone.start(time);
+      tone.stop(time + decay + 0.05);
+    }
+  }
+
+  function strike(count) {
+    if (!audible()) return;
+    const start = context.currentTime + 0.1;
+    for (let i = 0; i < count; i++) bell(start + i * STRIKE_SPACING);
+  }
+
+  function scheduleHour() {
+    clearTimer(hourTimer);
+    hourTimer = setTimer(() => {
+      strike(strikesForHour(now().getHours()));
+      scheduleHour();
+    }, msUntilNextHour(now()) + 50);
+  }
+
+  function chirp(time, pan) {
+    const stereo = context.createStereoPanner();
+    stereo.pan.value = pan;
+    stereo.connect(master);
+    const notes = 2 + Math.floor(random() * 4);
+    const base = 2600 + random() * 1800;
+    for (let i = 0; i < notes; i++) {
+      const at = time + i * (0.09 + random() * 0.08);
+      const tone = context.createOscillator();
+      tone.frequency.setValueAtTime(base * (1 + random() * 0.3), at);
+      tone.frequency.exponentialRampToValueAtTime(base * (0.7 + random() * 0.6), at + 0.07);
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(0.035, at + 0.01);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, at + 0.08);
+      tone.connect(envelope).connect(stereo);
+      tone.start(at);
+      tone.stop(at + 0.1);
+    }
+  }
+
+  function scheduleBird() {
+    clearTimer(birdTimer);
+    birdTimer = setTimer(() => {
+      if (audible()) chirp(context.currentTime + 0.05, random() * 1.6 - 0.8);
+      scheduleBird();
+    }, 4000 + random() * 9000);
+  }
+
+  function footstep(time, fast) {
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    source.playbackRate.value = 0.8 + random() * 0.3;
+    const band = context.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = (fast ? 900 : 700) + random() * 200;
+    band.Q.value = 1.2;
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(0, time);
+    envelope.gain.linearRampToValueAtTime(fast ? 0.32 : 0.26, time + 0.006);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+    source.connect(band).connect(envelope).connect(master);
+    source.start(time, random() * 1.5);
+    source.stop(time + 0.12);
+  }
+
+  function audible() {
+    return context !== null && !muted && !hidden;
+  }
+
+  function applyState() {
+    if (!context) return;
+    if (audible()) context.resume();
+    else context.suspend();
+  }
+
+  return {
+    get started() {
+      return context !== null;
+    },
+    // Call from a user gesture. Builds the graph the first time sound is on.
+    resume() {
+      if (muted) return;
+      if (!context) build();
+      applyState();
+    },
+    setMuted(value) {
+      muted = value;
+      applyState();
+    },
+    setHidden(value) {
+      hidden = value;
+      applyState();
+    },
+    // Called every rendered frame with the camera, its heading and whether
+    // the player is walking. Idle frames do not render, which is fine: the
+    // listener does not move then and the sources play on by themselves.
+    update(position, heading, delta, walking = 0) {
+      pose = [{ x: position.x, y: position.y, z: position.z }, { x: heading.x, y: heading.y, z: heading.z }];
+      if (!audible()) return;
+      listen(position, heading);
+      const time = context.currentTime;
+      if (!walking) {
+        stepClock = 0;
+        return;
+      }
+      // The first step lands at once, then one per cadence period.
+      stepClock -= delta;
+      if (stepClock <= 0) {
+        footstep(time + 0.01, walking > 1);
+        stepClock += 1 / footstepCadence(walking);
+        if (stepClock <= 0) stepClock = 1 / footstepCadence(walking);
+      }
+    },
+    // The landing chime of the opening flight.
+    chime() {
+      if (!audible()) return;
+      const start = context.currentTime + 0.05;
+      LANDING_CHIME.forEach((ratio, i) => bell(start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45));
+    },
+    strike,
+    dispose() {
+      clearTimer(hourTimer);
+      clearTimer(birdTimer);
+      context?.close();
+      context = null;
+    },
+  };
+}
