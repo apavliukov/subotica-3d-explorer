@@ -1,5 +1,6 @@
 import { balcony } from '../kit/balcony.js';
 import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 // Frames 049 and 079–080. The entrance faces the monument between the two wings.
 const street = [
@@ -131,17 +132,13 @@ function face(i) {
 }
 
 export function creditBank(building) {
-    const [ring] = building.geometry.coordinates;
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_version !== 3 ||
-        building.levels?.value !== 4 ||
-        building.height_m.value !== 13.2 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1 ||
-        street.some(([x, z], i) => ring[i]?.[0] !== x || ring[i]?.[1] !== z)
-    )
-        return null;
+    const ring = pinnedRing(building, {
+        id: 77765203,
+        version: 3,
+        levels: 4,
+        height: { value: 13.2 },
+    });
+    if (!ring || !runsAlong(ring, street)) return null;
     const geometry = reliefGeometry([
         [[0, 0], [1, 0], roof],
         ...street.slice(1).map((end, i) => [street[i], end, face(i)]),

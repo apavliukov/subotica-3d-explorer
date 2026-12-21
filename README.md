@@ -119,6 +119,8 @@ cd site && pnpm install && pnpm dev
 `pnpm install` also installs the lefthook pre-commit hook, which runs ESLint
 and Prettier on staged files. `pnpm lint`, `pnpm format:check` and `pnpm test`
 check the whole client; the tests read `build/import/scene.json`.
+`pnpm scene-hash` prints a hash of every mesh the client builds; compare it
+before and after a refactor that should leave the walk unchanged.
 
 ## Repository
 

@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arch, createFacadeRelief, reliefGeometry } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 export const CITY_HALL_MAIN_BLOCK = 21304032;
 
@@ -404,15 +405,13 @@ function clockFace(length, rectangle, polygon) {
 }
 
 export function createTowerGeometry(part) {
-    if (
-        part.osm_type !== 'relation' ||
-        part.osm_id !== 21304031 ||
-        part.osm_version !== 1 ||
-        part.height_m.value !== 76 ||
-        part.geometry.type !== 'Polygon'
-    )
-        return null;
-    const [ring] = part.geometry.coordinates;
+    const ring = pinnedRing(part, {
+        type: 'relation',
+        id: 21304031,
+        version: 1,
+        height: { value: 76 },
+    });
+    if (!ring) return null;
     const anchors = [
         [-5.85, -24.97],
         [-0.11, -17.2],
@@ -420,11 +419,7 @@ export function createTowerGeometry(part) {
         [4.26, -26.13],
         [1.27, -30.18],
     ];
-    if (
-        ring.length !== anchors.length + 1 ||
-        anchors.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
-    )
-        return null;
+    if (ring.length !== anchors.length + 1 || !runsAlong(ring, anchors)) return null;
     // The fourth point subdivides a straight side of the shaft.
     const corners = [ring[0], ring[1], ring[2], ring[4]];
 

@@ -124,7 +124,7 @@ shaft edge. There the roof meets the wall at 20 m, a meter below the strips.
 
 The roof adds one mesh and 101 triangles against a 12,000 triangle target.
 After `make import` and installing site dependencies, run
-`node --test site/test/city-hall-roof.test.js`. The projected area matches
+`node --test site/test/buildings/city-hall-roof.test.js`. The projected area matches
 the rounded scene footprint (4,465.145 m²) within 0.001 m². All internal
 edges pair in opposite directions. The 59 remaining edges follow the wall,
 shaft and court boundaries. The scene data and collision checks are unchanged.

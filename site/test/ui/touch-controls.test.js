@@ -6,7 +6,7 @@ import {
     MAX_PITCH,
     STICK_RADIUS,
     stickVector,
-} from '../src/ui/touch-controls.js';
+} from '../../src/ui/touch-controls.js';
 
 test('a resting thumb inside the dead zone does not walk', () => {
     assert.deepEqual(stickVector(0, 0), { x: 0, y: 0 });

@@ -1,5 +1,6 @@
 import { balcony as schoolBalcony } from '../kit/balcony.js';
 import { archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 const stone = '#faf0da';
 const shade = '#a49480';
@@ -93,10 +94,6 @@ function schoolFace(start, end, innerStart, innerEnd, long, entrance) {
     };
 }
 
-function matches(ring, points) {
-    return points.every(([x, z], i) => ring[i]?.[0] === x && ring[i][1] === z);
-}
-
 export function gardenFrontage(building) {
     const {
         osm_id: id,
@@ -115,13 +112,13 @@ export function gardenFrontage(building) {
         geometry.coordinates.length === 2 &&
         court.length === 5 &&
         ring.length === 5 &&
-        matches(ring, [
+        runsAlong(ring, [
             [-10.12, 75.16],
             [6.75, 97.82],
             [44.9, 69.59],
             [28.02, 46.93],
         ]) &&
-        matches(court, [
+        runsAlong(court, [
             [10.03, 71.55],
             [21.36, 63.04],
             [24.93, 67.77],
@@ -148,7 +145,7 @@ export function gardenFrontage(building) {
         version === 3 &&
         height.value === 9 &&
         ring.length === 6 &&
-        matches(ring, [
+        runsAlong(ring, [
             [89.1, 45.19],
             [91.25, 53.39],
             [121.77, 42.86],
@@ -171,12 +168,12 @@ export function gardenFrontage(building) {
         version === 8 &&
         height.value === 13.2 &&
         ring.length === 11 &&
-        matches(ring, [
+        runsAlong(ring, [
             [45.93, 78.17],
             [58.62, 96.32],
             [68.67, 88.47],
         ]) &&
-        matches(ring.slice(9), [[89.1, 45.19]])
+        runsAlong(ring.slice(9), [[89.1, 45.19]])
     ) {
         return {
             palette: ['#655f55', '#aba693'],
@@ -347,14 +344,8 @@ function officeGrid(wing, length, count, rect) {
 // Frame 027 shows the above-ground portion of the sunken public toilet.
 // The one observed level includes the space below the pavement.
 export function gardenToilet(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_version !== 4 ||
-        building.geometry.type !== 'Polygon' ||
-        building.height_m.value !== 3.3
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    const ring = pinnedRing(building, { id: 79584687, version: 4, height: { value: 3.3 } });
+    if (!ring) return null;
     const outline = [
         [-18.84, 60.67],
         [-14.83, 66.22],
@@ -365,11 +356,7 @@ export function gardenToilet(building) {
         [-14.24, 59.31],
         [-15.17, 58.03],
     ];
-    if (
-        ring.length !== outline.length + 1 ||
-        outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
-    )
-        return null;
+    if (ring.length !== outline.length + 1 || !runsAlong(ring, outline)) return null;
 
     const edges = outline.map((a, i) => [
         a,

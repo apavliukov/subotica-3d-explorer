@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferGeometry, Color, DataUtils, Float32BufferAttribute, Scene, Vector3 } from 'three';
-import { addDaylight } from '../src/render/daylight.js';
+import { addDaylight } from '../../src/render/daylight.js';
 import {
     applyFinishes,
     createSurfaceMaterials,
     facadeMaterial,
     masonry,
-} from '../src/kit/materials.js';
+} from '../../src/kit/materials.js';
 
 test('the sun covers the study square and tower with one cached shadow pass', () => {
     const scene = new Scene();

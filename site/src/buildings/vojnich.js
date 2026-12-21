@@ -1,6 +1,7 @@
 import { balcony } from '../kit/balcony.js';
 import { arch, archedWindow, createFacadeRelief } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
+import { pinnedRing } from '../kit/pinned-footprint.js';
 
 // Visual estimates from Korzo frames 066, 069, 070 and 081.
 const eaves = 13.2;
@@ -157,10 +158,12 @@ function stoneBalcony(x, rect, poly) {
 
 export function vojnichFacade(building) {
     if (
-        building.osm_type !== 'relation' ||
-        building.osm_id !== 1180038 ||
-        building.height_m.origin !== 'estimated' ||
-        building.geometry.coordinates.length !== 2
+        !pinnedRing(building, {
+            type: 'relation',
+            id: 1180038,
+            rings: 2,
+            height: { origin: 'estimated' },
+        })
     )
         return null;
 

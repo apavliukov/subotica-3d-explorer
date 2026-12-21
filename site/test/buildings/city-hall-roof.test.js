@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createTowerGeometry } from '../src/buildings/city-hall-facade.js';
-import { createCityHallRoof } from '../src/buildings/city-hall-roof.js';
+import scene from '../../../build/import/scene.json' with { type: 'json' };
+import { createTowerGeometry } from '../../src/buildings/city-hall-facade.js';
+import { createCityHallRoof } from '../../src/buildings/city-hall-roof.js';
 
 test('roof meets the shaft and all five eave rings without gaps or folded slopes', () => {
     const part = scene.building_parts.find((p) => p.osm_id === 21304032);

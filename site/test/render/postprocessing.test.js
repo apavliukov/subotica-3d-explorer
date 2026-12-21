@@ -7,7 +7,7 @@ import {
     BLOOM_INPUT_LIMIT,
     clampBloomInput,
     createWalkComposer,
-} from '../src/render/postprocessing.js';
+} from '../../src/render/postprocessing.js';
 
 // SMAAPass decodes its lookup textures through Image, which Node lacks.
 globalThis.Image ??= class {};

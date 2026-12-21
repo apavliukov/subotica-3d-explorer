@@ -1,4 +1,5 @@
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 // Корзо 3, frames 061–064. Dimensions are visual estimates relative to Vojnich.
 const plaster = '#a3c68e';
@@ -152,19 +153,14 @@ function front(length, rect, poly) {
 }
 
 export function goldenLambFacade(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 77810099 ||
-        building.osm_version !== 5 ||
-        building.height_m.origin !== 'estimated' ||
-        building.height_m.value !== 6.6 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    const ring = pinnedRing(building, {
+        id: 77810099,
+        version: 5,
+        height: { origin: 'estimated', value: 6.6 },
+    });
+    if (!ring) return null;
     const index = ring.findIndex(([x, z]) => x === 128.84 && z === -80.47);
-    if (index < 0 || ring[index + 1]?.[0] !== 152.14 || ring[index + 1][1] !== -84.73) return null;
+    if (index < 0 || !runsAlong(ring, [[152.14, -84.73]], index + 1)) return null;
     const geometry = reliefGeometry([[ring[index], ring[index + 1], front]]);
     return { geometry, palette: ['#766960', plaster], wallHeight: eaves };
 }

@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
+import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
 
 // docs/p3/THEATRE.md records the 2013 envelope, assumed datum and inferred roof breaks.
 const square = 22.43;
@@ -40,23 +41,12 @@ function korzoReturn(g, f) {
 }
 
 export function theatreZones(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 77810121 ||
-        building.osm_version !== 15 ||
-        building.height_m.value !== eaves ||
-        building.height_m.origin !== 'estimated' ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
-    if (
-        ring.length !== snapshot.length ||
-        snapshot.some(([x, z], k) => ring[k][0] !== x || ring[k][1] !== z)
-    )
-        return null;
+    const ring = pinnedRing(building, {
+        id: 77810121,
+        version: 15,
+        height: { value: eaves, origin: 'estimated', rule: '9 m fallback' },
+    });
+    if (!ring || !sameRing(ring, snapshot)) return null;
 
     // The colour break is estimated. Both facades follow the same D–E line.
     const [b, c, d, e, f, g, h, i, a] = ring;
@@ -484,18 +474,12 @@ export function createTheatre(building) {
 
 // The Korzo glass wing occupies ref 50. G–F is shared with the stage.
 function theatreKorzo(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 673392490 ||
-        building.osm_version !== 6 ||
-        building.height_m.origin !== 'estimated' ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.height_m.value !== 9 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    const ring = pinnedRing(building, {
+        id: 673392490,
+        version: 6,
+        height: { origin: 'estimated', rule: '9 m fallback', value: 9 },
+    });
+    if (!ring) return null;
     const outline = [
         snapshot[5],
         snapshot[4],
@@ -504,11 +488,7 @@ function theatreKorzo(building) {
         [171.04, -72.6],
         snapshot[5],
     ];
-    if (
-        ring.length !== outline.length ||
-        outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
-    )
-        return null;
+    if (!sameRing(ring, outline)) return null;
     const [g, f, , lane, end] = ring;
     const geometry = reliefGeometry([
         [end, g, korzoFront],
@@ -527,17 +507,12 @@ function theatreKorzo(building) {
 // Frames 046, 056 and 057. The stage frontage continues across the OSM seam.
 // Only the street strip rises to the high roof. Its depth is inferred.
 export function theatreAnnex(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 673392489 ||
-        building.osm_version !== 4 ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.height_m.value !== 9 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    const ring = pinnedRing(building, {
+        id: 673392489,
+        version: 4,
+        height: { rule: '9 m fallback', value: 9 },
+    });
+    if (!ring) return null;
     const outline = [
         snapshot[3],
         [140.8, -3.05],
@@ -549,11 +524,7 @@ export function theatreAnnex(building) {
         snapshot[4],
         snapshot[3],
     ];
-    if (
-        ring.length !== outline.length ||
-        outline.some(([x, z], i) => ring[i][0] !== x || ring[i][1] !== z)
-    )
-        return null;
+    if (!sameRing(ring, outline)) return null;
     const [a, b, c, d, e] = ring;
     const back = a.map((v, i) => v + (snapshot[4][i] - v) * 0.54);
     const geometry = reliefGeometry([

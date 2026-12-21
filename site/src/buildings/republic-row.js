@@ -1,5 +1,6 @@
 import { balcony } from '../kit/balcony.js';
 import { framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 const cream = '#fff0d2',
     glass = '#566472',
@@ -156,19 +157,12 @@ function elevation({ bays, eaves, pilasters, gables }) {
 
 export function republicRow(building) {
     const front = fronts.get(building.osm_id);
-    if (
-        !front ||
-        building.osm_type !== 'way' ||
-        building.osm_version !== front.version ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.height_m.value !== 9 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
-    if (![front.start, front.end].every(([x, z], i) => ring[i]?.[0] === x && ring[i]?.[1] === z))
-        return null;
+    if (!front) return null;
+    const ring = pinnedRing(building, {
+        version: front.version,
+        height: { rule: '9 m fallback', value: 9 },
+    });
+    if (!ring || !runsAlong(ring, [front.start, front.end])) return null;
     const geometry = reliefGeometry([
         [[0, 0], [1, 0], (length, rect, poly) => roof(front, poly)],
         [front.start, front.end, elevation(front)],

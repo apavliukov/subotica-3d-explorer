@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
+import scene from '../../../build/import/scene.json' with { type: 'json' };
+import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
 
 for (const [ref, eaves, peak] of [
     [29, 18.3, 22.43],

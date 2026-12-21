@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Color } from 'three';
-import { masonry } from '../src/kit/materials.js';
-import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
-import { createCollisionCheck } from '../src/world.js';
+import { masonry } from '../../src/kit/materials.js';
+import scene from '../../../build/import/scene.json' with { type: 'json' };
+import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { createCollisionCheck } from '../../src/world.js';
 
 const library = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 79469503);
 

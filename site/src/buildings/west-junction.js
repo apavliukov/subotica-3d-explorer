@@ -1,5 +1,6 @@
 import { balcony } from '../kit/balcony.js';
 import { arch, archedWindow, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing } from '../kit/pinned-footprint.js';
 
 const stone = '#fff1d5',
     iron = '#413a38',
@@ -457,17 +458,12 @@ function pitchedRoof({ outline, roof, ridge, partyWall, eaves, peak, tile }, pol
 
 export function westJunction(building) {
     const spec = buildings.get(building.osm_id);
-    if (
-        !spec ||
-        building.osm_type !== 'way' ||
-        building.osm_version !== spec.version ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.height_m.value !== 9 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    if (!spec) return null;
+    const ring = pinnedRing(building, {
+        version: spec.version,
+        height: { rule: '9 m fallback', value: 9 },
+    });
+    if (!ring) return null;
     const { outline, bays, draw, eaves, tile, plaster } = spec;
     if (
         ring.length !== outline.length + 1 ||

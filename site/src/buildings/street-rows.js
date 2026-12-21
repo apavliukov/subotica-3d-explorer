@@ -13,6 +13,7 @@ import {
     yellowHouse,
 } from './age-mamuzica.js';
 import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 // Schematic street elevations from the December walkthrough notes. Street
 // vertices follow the imported direction, which can oppose walking order.
@@ -807,32 +808,29 @@ export function hiddenYard(building) {
 
 function match(building) {
     const spec = rows.get(building.osm_id);
-    if (
-        !spec ||
-        building.osm_type !== (spec.type ?? 'way') ||
-        building.osm_version !== spec.version ||
-        building.height_m.rule !== '9 m fallback' ||
-        building.height_m.value !== 9 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== (spec.rings ?? 1)
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
+    if (!spec) return null;
+    const ring = pinnedRing(building, {
+        type: spec.type,
+        version: spec.version,
+        rings: spec.rings,
+        height: { rule: '9 m fallback', value: 9 },
+    });
+    if (!ring) return null;
     if (
         spec === arcade &&
-        (ring[2]?.[0] !== -3.87 ||
-            ring[2][1] !== -134.25 ||
-            ring[3]?.[0] !== -0.76 ||
-            ring[3][1] !== -131.89)
+        !runsAlong(
+            ring,
+            [
+                [-3.87, -134.25],
+                [-0.76, -131.89],
+            ],
+            2,
+        )
     )
         return null;
     // Each side run follows consecutive OSM edges, skipping shared walls.
     for (const [start, counts, points] of spec.sides ?? []) {
-        if (
-            points.length !== counts.length + 1 ||
-            points.some(([x, z], i) => ring[start + i]?.[0] !== x || ring[start + i][1] !== z)
-        )
-            return null;
+        if (points.length !== counts.length + 1 || !runsAlong(ring, points, start)) return null;
     }
     // The school frontage continues across the closing vertex of the outer ring.
     if (spec.draw === sandWings && ring.length !== 18) return null;

@@ -147,7 +147,7 @@ at 18 calls. Korzo changed from 36,625 to 37,833 at 23 calls. These counts
 do not measure hardware frame times. Repeat the hardware route in P3.3c.
 
 From `site/`, run `node --test --test-isolation=none` with the imported
-scene present, then `npm run build`. The [tests](../../site/test/theatre.test.js)
+scene present, then `pnpm build`. The [tests](../../site/test/buildings/theatre.test.js)
 check the split, roof areas and heights, column contacts, camera access
 and fallback on changed input. The built scene JSON matches the import.
 

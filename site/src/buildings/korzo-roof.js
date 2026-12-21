@@ -1,6 +1,7 @@
 import dormer from './korzo-dormer.json' with { type: 'json' };
 import { shoppingWing, turn } from './korzo-shops.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
 
 // Way 77810122 v8. Frames 070, 072 and 081 constrain the street silhouette.
 const outline = [
@@ -115,22 +116,12 @@ function roof(_, rectangle, polygon) {
 }
 
 export function korzoCorner(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 77810122 ||
-        building.osm_version !== 8 ||
-        building.height_m.origin !== 'estimated' ||
-        building.height_m.value !== eaves ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
-    if (
-        ring.length !== outline.length ||
-        outline.some(([x, z], i) => x !== ring[i][0] || z !== ring[i][1])
-    )
-        return null;
+    const ring = pinnedRing(building, {
+        id: 77810122,
+        version: 8,
+        height: { origin: 'estimated', value: eaves },
+    });
+    if (!ring || !sameRing(ring, outline)) return null;
     // Identity frame for the two wings and the rounded turn.
     const geometry = reliefGeometry([
         [[0, 0], [1, 0], roof],

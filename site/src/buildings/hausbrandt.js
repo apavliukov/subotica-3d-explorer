@@ -1,5 +1,6 @@
 import { terracePlacements } from '../environment/hausbrandt-terrace.js';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
+import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
 
 // The three short edges between the square and the lane form the café entrance.
 const outline = [
@@ -259,21 +260,13 @@ function silhouette(_, rect, poly) {
 }
 
 function matchesCafe(building) {
-    if (
-        building.osm_type !== 'way' ||
-        building.osm_id !== 77765210 ||
-        building.osm_version !== 3 ||
-        building.height_m.value !== 6.6 ||
-        building.levels?.value !== 2 ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return false;
-    const [ring] = building.geometry.coordinates;
-    return (
-        ring.length === outline.length &&
-        outline.every(([x, z], i) => x === ring[i][0] && z === ring[i][1])
-    );
+    const ring = pinnedRing(building, {
+        id: 77765210,
+        version: 3,
+        levels: 2,
+        height: { value: 6.6 },
+    });
+    return ring !== null && sameRing(ring, outline);
 }
 
 export function cafeTerrace(data) {

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MAX_STEP, createAnimationClock } from '../src/render/animation-clock.js';
+import { MAX_STEP, createAnimationClock } from '../../src/render/animation-clock.js';
 import {
     DEFAULT_SETTINGS,
     nextTime,
     readPresets,
     readSettings,
     settingsSearch,
-} from '../src/ui/presets.js';
-import { SETTING_CONTROLS } from '../src/ui/settings-panel.js';
+} from '../../src/ui/presets.js';
+import { SETTING_CONTROLS } from '../../src/ui/settings-panel.js';
 
 test('the default walk keeps noon light and no extra effects', () => {
     assert.deepEqual(readPresets(''), {

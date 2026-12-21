@@ -96,12 +96,19 @@ the scene and its collision checks. The other modules sit in five folders.
 `main.js` and `world.js` import from all of them; the rest import from their
 own folder and `kit/`, apart from three links: the minimap reads the street
 row passages, and the Hausbrandt facade and the street furniture share the
-café terrace.
+café terrace. Tests in `site/test/` follow the same folders.
+
+A building module models one surveyed OSM footprint. Its builder takes a scene
+building and returns null unless `pinnedRing` from `kit/pinned-footprint.js`
+confirms the id, version, height and outline it was surveyed against, so an
+upstream OSM edit falls back to the plain extrusion instead of a misplaced
+facade. At most one builder accepts a building. To add a building, write its
+module and add its builder to `landmark-facades.js`.
 
 | Folder | Contents |
 | --- | --- |
-| `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies. |
-| `buildings/` | One module per modeled building or frontage row; `landmark-facades.js` picks the module for a footprint. |
+| `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
+| `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
 | `render/` | Daylight, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch controls. |

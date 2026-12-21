@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import scene from '../../build/import/scene.json' with { type: 'json' };
-import { createLandmarkFacade } from '../src/buildings/landmark-facades.js';
-import { cafeTerrace, hausbrandtFacade } from '../src/buildings/hausbrandt.js';
+import scene from '../../../build/import/scene.json' with { type: 'json' };
+import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { cafeTerrace, hausbrandtFacade } from '../../src/buildings/hausbrandt.js';
 import {
     addStreetFurniture,
     createFurnitureCollisionCheck,
-} from '../src/environment/street-furniture.js';
-import { createCollisionCheck } from '../src/world.js';
+} from '../../src/environment/street-furniture.js';
+import { createCollisionCheck } from '../../src/world.js';
 
 const cafe = scene.buildings.find((b) => b.osm_type === 'way' && b.osm_id === 77765210);
 

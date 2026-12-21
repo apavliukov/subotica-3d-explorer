@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createRenderScale, MIN_SCALE } from '../src/render/render-scale.js';
+import { createRenderScale, MIN_SCALE } from '../../src/render/render-scale.js';
 
 const run = (scaler, interval, seconds) => {
     let changed = 0;

@@ -1,5 +1,6 @@
 import { arch, framedWindow, reliefGeometry } from '../kit/facade-relief.js';
 import { balcony } from '../kit/balcony.js';
+import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
 
 const trim = '#f3e2c6',
     iron = '#433b38',
@@ -425,25 +426,16 @@ function elevation(spec, edge, length, rect, poly) {
 
 export function strosmajerova(building) {
     const spec = fronts.get(building.osm_id);
-    if (
-        !spec ||
-        building.osm_type !== 'way' ||
-        building.osm_version !== spec.version ||
-        building.height_m.origin !== 'estimated' ||
-        building.height_m.rule !== (spec.levels ? 'levels × 3.3 m' : '9 m fallback') ||
-        building.height_m.value !== (spec.levels ? spec.levels * 3.3 : 9) ||
-        building.geometry.type !== 'Polygon' ||
-        building.geometry.coordinates.length !== 1
-    )
-        return null;
-    const [ring] = building.geometry.coordinates;
-    if (
-        spec.street.some(([x, z], i) => {
-            const point = ring[spec.first + i];
-            return !point || point[0] !== x || point[1] !== z;
-        })
-    )
-        return null;
+    if (!spec) return null;
+    const ring = pinnedRing(building, {
+        version: spec.version,
+        height: {
+            origin: 'estimated',
+            rule: spec.levels ? 'levels × 3.3 m' : '9 m fallback',
+            value: spec.levels ? spec.levels * 3.3 : 9,
+        },
+    });
+    if (!ring || !runsAlong(ring, spec.street, spec.first)) return null;
 
     const faces = [[[0, 0], [1, 0], (_, rect, poly) => roof(spec, poly)]];
     spec.bays.forEach((_, i) =>
