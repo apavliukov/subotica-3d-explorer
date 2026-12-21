@@ -63,6 +63,14 @@ Pinned OSM extract + field survey register
 - **Client.** Plain JavaScript on Three.js. Facades, roofs and street
   furniture are generated in code; the walk renders on demand and adapts its
   resolution to hold 30 FPS on an integrated laptop GPU.
+- **Blender.** Tried and measured, not shipped. A pilot rebuilt the Korzo
+  corner roof caps as a Blender mesh exported to GLB and compared it with the
+  procedural version from the same street cameras. The difference was barely
+  visible at street scale, so the procedural caps stayed and the walk needs no
+  model loader. The City Hall tower is procedural for the same reason. The
+  [pilot scripts](assets/korzo/) and the
+  [comparison](docs/p3/FRONTAGES.md#korzo-corner-roof) are kept for unique
+  ornament that rules cannot describe.
 - **Delivery.** Docker builds the site, GitHub Actions checks and deploys it
   to Cloudflare, a scheduled job probes the public page every 15 minutes, and
   client errors go to a small Worker endpoint.
