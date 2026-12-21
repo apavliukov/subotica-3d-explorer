@@ -104,6 +104,8 @@ const surfaceColors = {
   cycleway: { default: '#84474e' },
   grass: { default: '#95ac60' },
   road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },
+  seat: { default: '#997c60' },
+  planter: { default: '#758450' },
   fountain: { default: '#446f77', stone: '#8f8e86' },
 };
 

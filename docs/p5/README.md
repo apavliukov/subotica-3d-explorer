@@ -138,7 +138,7 @@ partitioning. The original street frontage mask still drives window selection.
 ## December 21 walk priorities
 
 All [13 street walk captures](roads/README.md) have matching after views.
-Continue with New Fountain square.
+Continue with rear elevations.
 The curb corrections below predate that review.
 
 1. **West turn corrected.** The straight curb on Димитрија Туцовића follows
@@ -158,12 +158,22 @@ The curb corrections below predate that review.
    and 4.9 m by ref 67. These are model estimates, not field measurements.
    The importer checks curb alignment, adjacent corners and continuous
    paving. Both exported cycleway layers match the previous scene.
-2. **New Fountain square.** Trace gaps in paving near the Jovan Nenad
-   monument and the fountain separately from the fountain pad. Check the
-   surface polygons, materials and collision mask together. Locate blue
-   no-entry patches reported as long seats. Model their raised edges and
-   leave the surrounding paving walkable. Check bench positions against
-   adjacent low barriers and add missing details using field photos.
+2. **New Fountain square corrected.** Liberty Square (relation/1371017)
+   uses stone slabs through the cutout around the Jovan Nenad planter.
+   The importer checks the paved circuit and the approach to the fountain.
+   The flush jet pad (way/1088742036) remains a separate no-entry surface.
+   The December 21 reference shows a [recess](sq-recess.jpg) in the middle section
+   (way/1088742033). Local observation confirms it is dry. The model
+   estimates a 30 cm drop inside the stone rim. Timber panels on the
+   two wings follow frames 048, 049 and 073.
+   The five source fountain tags remain in the survey report.
+   Six grass islands (1088742035 and 1088742037–041) have low stone rims.
+   The four benches sit on paving beside the rims. The 0.43 m coping,
+   0.47 m seat height, planting and bench offsets are visual estimates.
+
+   | [Overhead](sq-square.jpg) | [Long bench](sq-wings.jpg) | [West beds](sq-beds.jpg) | [South pair](sq-south.jpg) |
+   | --- | --- | --- | --- |
+   | (90, −10), 55 m up | (96, −17) | (92, −3) | (110, 19) |
 3. **Rear elevations.** Walk the public approaches for blank rear and
    side walls, starting with the grey block in item 2 below. Record a
    view and building ID for each visible gap before adding openings.

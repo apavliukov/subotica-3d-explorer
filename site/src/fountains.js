@@ -6,16 +6,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial } from './detail-mesh.js';
 import { createFountainCeramic, masonry } from './materials.js';
 
-// The importer unions the fountains. These vertices identify the two separate
-// outlines in the retained scene, after checking their OSM source keys.
-const blue = { source: 'way/470321158', vertex: [-51.10, -67.75], center: [-40.82, -58.80] };
-const modern = { source: 'way/1088742036', vertex: [89.67, -8.74], center: [96.16, -9.37] };
+const blue = { center: [-40.82, -58.80] };
+const modern = { center: [96.16, -9.37] };
 const waterJet = '#a2c5cf';
 const brightJet = '#cfdedb';
-
-function matches(surface, points, { source, vertex: [x, z] }) {
-  return surface.sources.includes(source) && points.some(point => point.x === x && point.y === -z);
-}
 
 function flatSurface(shape, material, height = 0) {
   const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), material);
@@ -147,17 +141,10 @@ function newFountain(scene, shape, paving) {
 }
 
 export function addFountains(scene, surface, shapes, surfaceMaterial) {
-  const water = surfaceMaterial(surface);
-  const plain = [];
+  const material = surfaceMaterial(surface);
   for (const shape of shapes) {
-    const outline = shape.getPoints();
-    if (matches(surface, outline, blue)) {
-      blueFountain(scene, outline, water);
-    } else if (matches(surface, outline, modern)) {
-      newFountain(scene, shape, surfaceMaterial({ kind: 'fountain', material: 'stone' }));
-    } else {
-      plain.push(shape);
-    }
+    if (surface.sources.includes('way/470321158')) blueFountain(scene, shape.getPoints(), material);
+    else if (surface.sources.includes('way/1088742036')) newFountain(scene, shape, material);
+    else scene.add(flatSurface(shape, material));
   }
-  if (plain.length) scene.add(flatSurface(plain, water));
 }

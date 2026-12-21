@@ -18,6 +18,7 @@ BOUNDS = (-150, -150, 150, 150)
 SPAWN = (-30, -61)
 PLAYER_RADIUS = 0.3
 GRID = 0.01
+SQUARE_BEDS = {"1088742035", "1088742037", "1088742038", "1088742039", "1088742040", "1088742041"}
 GARDEN_COURT_RADIUS = 6.8
 AREA_TOLERANCE = 1e-6
 WIDTHS = {"footway": 2, "pedestrian": 2, "cycleway": 2.5,
@@ -517,6 +518,7 @@ def build_surfaces(root, geometry, buildings):
     ways = []
     plazas = []
     fountains = []
+    beds = {}
     excluded_passages = []
     repairs = {}
     counts = Counter()
@@ -553,6 +555,9 @@ def build_surfaces(root, geometry, buildings):
                 water = polygonal(set_precision(affine_transform(footprint, transform), GRID).intersection(square))
                 if not water.is_empty:
                     fountains.append((key, water))
+            elif kind == "way" and osm_id in SQUARE_BEDS:
+                footprint, _ = geometry.footprint(element, attributes)
+                beds[key] = set_precision(affine_transform(footprint, transform), GRID)
             elif is_plaza:
                 check = validate_plaza if key == "relation/1371017" else validate
                 footprint, _ = geometry.footprint(element, attributes, validate_relation=check)
@@ -582,10 +587,23 @@ def build_surfaces(root, geometry, buildings):
     water = union_all([area for _, area in fountains], grid_size=GRID).difference(walls)
     obstacles = union_all([walls, water], grid_size=GRID)
     mapped_plazas = union_all([area for _, _, area, _ in plazas], grid_size=GRID)
+    # Local observation: the three northern outlines form one continuous bench.
+    # Keep all five original fountain tags in the source report and frontage mask.
+    mapped = dict(fountains)
+    seats = ["way/1088742032", "way/1088742033", "way/1088742034"]
+    planters = union_all(list(beds.values()), grid_size=GRID)
+    if len(get_parts(planters)) != 6:
+        raise ValueError("Review the six Liberty Square planting beds")
     groups = defaultdict(list)
     conflicts = {}
     for key, layer, area, _ in plazas + ways:
-        groups[layer].append((key, area))
+        if key == "relation/1371017":
+            # Pave through the monument cutout. The planter mesh covers its centre.
+            # The other inner rings get dedicated layers above this paving.
+            groups["plaza", "stone"].append((key, union_all(
+                [Polygon(part.exterior) for part in get_parts(area)], grid_size=GRID)))
+        else:
+            groups[layer].append((key, area))
         conflict = {
             "building_overlap_m2": round(area.intersection(footprints).area, 4),
             "mapped_plaza_overlap_m2": (
@@ -597,7 +615,11 @@ def build_surfaces(root, geometry, buildings):
             conflicts[key] = conflict
 
     layers = [("wall", None, [], walls),
-              ("fountain", "water", sorted(key for key, _ in fountains), polygonal(water))]
+              ("fountain", "water", ["way/470321158"], mapped["way/470321158"]),
+              ("fountain", "stone", ["way/1088742036"], mapped["way/1088742036"]),
+              ("seat", "stone", seats, union_all([mapped[key] for key in seats], grid_size=GRID)),
+              ("planter", "grass", sorted(beds), planters)]
+    street_index = len(layers)
     for role in SURFACE_PRIORITY:
         for material in FINISH_PRIORITY:
             sources = groups[role, material]
@@ -609,7 +631,7 @@ def build_surfaces(root, geometry, buildings):
     traffic, pavement, cycle_clearance = west_streets(square, ways)
     garden = northwest_garden(ways, cycle_clearance)
     crossing, track, roads, asphalt, island = traffic
-    layers[2:2] = [crossing, track, *south_streets(square, ways, plots),
+    layers[street_index:street_index] = [crossing, track, *south_streets(square, ways, plots),
                    *east_streets(square, ways), roads, island, *garden, asphalt, pavement]
     surfaces = partition_surfaces(layers)
 
@@ -623,13 +645,20 @@ def build_surfaces(root, geometry, buildings):
                  if kind == "grass" and "way/77856819" in ids)
     if len(get_parts(south)) != 4:
         raise ValueError("Review the four fenced south garden lawns")
-    lawns = garden[0][3].union(south)
+    lawns = garden[0][3].union(south).union(planters)
     connected = connected_area(square.difference(visible.union(water).union(lawns)))
 
     # Re-read the final coordinates without the overlay precision model to detect
     # sub-centimetre overlaps in the actual browser meshes.
     exported = [shape(mapping(area)) for *_, area in surfaces]
     overlap = sum(first.intersection(second).area for first, second in combinations(exported, 2))
+    paving = union_all([area for (role, material, *_), area in zip(surfaces, exported)
+                        if role in ("path", "plaza") and material == "stone"])
+    monument = Point(70.77, -36.41)
+    circuit = monument.buffer(7.5).difference(monument.buffer(6.2))
+    approach = LineString([(78, -30), (86, -18), (104, -17)]).buffer(0.6)
+    if not paving.covers(circuit.union(approach)):
+        raise ValueError("Interrupted paving between Jovan Nenad and the New Fountain")
     check_strosmajerova(surfaces, exported)
     check_west_sidewalk(buildings, surfaces, exported)
     check_south_sidewalks(buildings, surfaces, exported)
@@ -642,7 +671,8 @@ def build_surfaces(root, geometry, buildings):
         raise ValueError(f"Surface geometry conflicts in m²: layers={overlap:.8f}, "
                          f"buildings={building_overlap:.8f}, outside={outside:.8f}")
     exported_route = shape(mapping(validate(connected)))
-    exported_water = next(area for (role, *_), area in zip(surfaces, exported) if role == "fountain")
+    exported_water = union_all([area for (role, *_), area in zip(surfaces, exported)
+                                if role in ("fountain", "seat")])
     wall_clearance = exported_route.distance(shape(mapping(visible)))
     water_clearance = exported_route.distance(exported_water)
     inside_bounds = exported_square.buffer(-PLAYER_RADIUS).covers(exported_route)

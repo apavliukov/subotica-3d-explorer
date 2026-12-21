@@ -11,6 +11,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY_HALL_MAIN_BLOCK, createCityHallFacade, createTowerGeometry } from './city-hall-facade.js';
 import { createLandmarkFacade } from './landmark-facades.js';
+import { squareEdges } from './fountain-square.js';
 import { addFountains } from './fountains.js';
 import { applyFinishes, facadeMaterial, createCityHallMaterial, createSurfaceMaterials, masonry } from './materials.js';
 import { addStreetFurniture } from './street-furniture.js';
@@ -59,6 +60,10 @@ export function createWorld(data) {
   const surfaceMaterial = createSurfaceMaterials();
   for (const surface of data.surfaces) {
     const shapes = makeShapes(surface.geometry);
+    if (['seat', 'planter'].includes(surface.kind)) {
+      scene.add(squareEdges(surface.kind, shapes));
+      continue;
+    }
     if (surface.kind === 'fountain') {
       addFountains(scene, surface, shapes, surfaceMaterial);
       continue;

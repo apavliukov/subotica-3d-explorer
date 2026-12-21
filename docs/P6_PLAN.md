@@ -261,7 +261,7 @@ reference pairs on the portfolio page instead.
 
 ## December 21 priorities
 
-The [13 street walk repairs](p5/roads/README.md) are complete. Review New Fountain
-paving, seating, barriers and blank rear elevations. See the [field plan](p5/README.md#december-21-walk-priorities)
+The [13 street walk repairs](p5/roads/README.md) and New Fountain square repairs are complete.
+Review blank rear elevations. See the [field plan](p5/README.md#december-21-walk-priorities)
 for measurements and the separate City Hall window and roof work. Keep
 the continuous window surrounds deferred.

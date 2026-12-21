@@ -240,7 +240,8 @@ def overhead_svg(buildings, parts, surfaces):
     xs = [-150, 150]
     zs = [-150, 150]
     surface_colors = {"plaza": "#ded2af", "path": "#cfb88d", "cycleway": "#84474e", "grass": "#879e55",
-                      "road": "#a6a79f", "fountain": "#608e99"}
+                      "road": "#a6a79f", "fountain": "#608e99", "seat": "#a89780",
+                      "planter": "#879e55"}
     for entry in surfaces + buildings + parts:
         geometry = entry["geometry"]
         polygons = geometry["coordinates"]

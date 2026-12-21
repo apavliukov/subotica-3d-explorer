@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Group, Matrix4, Vector3 } from 'three';
+import { Group, Matrix4, Raycaster, Shape, Vector2, Vector3 } from 'three';
 import scene from '../../build/import/scene.json' with { type: 'json' };
 import { addStreetFurniture, createFurnitureCollisionCheck } from '../src/street-furniture.js';
+import { squareEdges } from '../src/fountain-square.js';
 import { createCollisionCheck, movePlayer } from '../src/world.js';
 
 const outsideWalkable = createCollisionCheck(scene);
@@ -279,5 +280,38 @@ test('walk between the garden bollards and around the library to the east bounda
   for (const [x, z] of [...route, ...route.toReversed()]) {
     movePlayer(player, x - player.x, z - player.z, blocked);
     assert.ok(Math.hypot(player.x - x, player.z - z) < 0.01, `blocked near ${x}, ${z}`);
+  }
+});
+
+test('New Fountain has one continuous bench and clear paved approaches', () => {
+  const seat = scene.surfaces.find(surface => surface.kind === 'seat');
+  assert.equal(seat.geometry.type, 'Polygon');
+  assert.equal(seat.material, 'stone');
+  assert.deepEqual(seat.sources, ['way/1088742032', 'way/1088742033', 'way/1088742034']);
+  for (const [x, z] of [[92, -24], [98, -25], [104, -21], [96, -9],
+    [79, -12], [81, -5], [85, 1], [92, 6], [103, 9], [115, 6]]) {
+    assert.ok(outsideWalkable(x, z), `solid at ${x}, ${z}`);
+  }
+  for (const [x, z] of [[82.76, -11.49], [87.32, -0.52], [103.91, 14.67], [107.38, 13.57]]) {
+    assert.ok(!outsideWalkable(x, z) && hitsFurniture(x, z), 'bench on paving');
+  }
+  for (let x = 86; x <= 106; x += 0.1) assert.ok(!blocked(x, -17));
+  for (let z = -18; z <= -3; z += 0.1) assert.ok(!blocked(85, z));
+  for (const [x, z] of [[84, -11.5], [88.3, -1.5], [104, 16], [108, 15]]) {
+    assert.ok(!blocked(x, z), 'clear in front of seat');
+  }
+});
+
+test('the middle bench section has a dry floor below the stone rim', () => {
+  const seat = scene.surfaces.find(surface => surface.kind === 'seat');
+  const ring = seat.geometry.coordinates[0].slice(0, -1);
+  const mesh = squareEdges('seat', [new Shape(ring.map(([x, z]) => new Vector2(x, -z)))]);
+  const height = (x, z) => {
+    const ray = new Raycaster(new Vector3(x, 1, z), new Vector3(0, -1, 0));
+    return ray.intersectObject(mesh)[0].point.y;
+  };
+  assert.ok(Math.abs(height(98, -25) - 0.075) < 0.001);
+  for (const z of [-26.86, -23.65]) {
+    assert.ok(Math.abs(height(98, z) - 0.38) < 0.001);
   }
 });
