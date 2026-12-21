@@ -1,0 +1,229 @@
+// P0.6 walk benchmark (docs/PERFORMANCE.md), as run for P6 on 21 December 2026.
+// Three cold loads, two seconds of idle street view, then W/S along the route
+// at a 170° heading with the pointer captured, the overhead view and a resize.
+// Prints one JSON line per browser and writes street and overhead screenshots.
+//
+//   PLAYWRIGHT_PACKAGE=$(npm root -g)/@playwright/cli/node_modules/playwright \
+//   WALK_URL=http://127.0.0.1:8080/ WALK_RESULT=build/bench/run WALK_BROWSER=chrome \
+//   xvfb-run -a -s "-screen 0 1920x1080x24" env XVFB_SESSION=1 node site/scripts/walk-bench.cjs
+//
+// Options: VW/VH viewport, WALK_STEP_MS per key, CHROME_ARGS, CHROME_HEADLESS=1,
+// FIREFOX_PATH for WALK_BROWSER=firefox or both. On a real X session the script
+// finds the window with xdotool; POINTER_ACTIVATE=1 and NATIVE_KEYS=1 use it.
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+
+function xdotool(...args) {
+  return execFileSync('xdotool', args, { encoding: 'utf8', timeout: 3000 }).trim();
+}
+
+async function testWindow(page) {
+  const title = 'Subotica P12 bench ' + process.pid;
+  await page.evaluate(title => { document.title = title; }, title);
+  try {
+    return xdotool('search', '--sync', '--onlyvisible', '--name', title).split('\n').at(-1);
+  } catch {
+    return xdotool('search', '--onlyvisible', '--class', 'SuboticaP12Bench' + process.pid).split('\n').at(-1);
+  }
+}
+
+async function activation(page, id, step) {
+  console.log(JSON.stringify({
+    step,
+    id,
+    active: xdotool('getactivewindow'),
+    focused: await page.evaluate(() => document.hasFocus()),
+  }));
+}
+const { chromium, firefox } = require(process.env.PLAYWRIGHT_PACKAGE);
+const url = process.env.WALK_URL ?? 'http://127.0.0.1:18086/';
+const viewport = { width: +(process.env.VW ?? 1280), height: +(process.env.VH ?? 720) };
+const stepMs = Number(process.env.WALK_STEP_MS ?? 15000);
+const round = x => Math.round(x * 10) / 10;
+
+async function benchmark(engine, options) {
+  const browser = await engine.launch({ headless: process.env.CHROME_HEADLESS === '1', ...options });
+  try {
+    const cold = [];
+    for (let i = 0; i < 3; i++) {
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+      await context.addInitScript(() => {
+        window.frames = [];
+        window.mapPosition = null;
+        window.glName = null;
+        window.focusEvents = [];
+        const nativeExit = document.exitPointerLock.bind(document);
+        document.exitPointerLock = () => {
+          window.focusEvents.push(['exitPointerLock called']);
+          return nativeExit();
+        };
+        for (const name of ['blur', 'focus', 'visibilitychange', 'pointerlockchange', 'pointerlockerror']) {
+          window.addEventListener(name, event => window.focusEvents.push([name, performance.now(), document.visibilityState, !!document.pointerLockElement, event.target.id || event.target.tagName || (event.target === window ? 'window' : 'document'), document.hasFocus()]), true);
+        }
+        window.addEventListener('mousemove', event => {
+          if (event.isTrusted && document.pointerLockElement) event.stopImmediatePropagation();
+        }, true);
+        let draws = 0;
+        let triangles = 0;
+        let lastDraw = null;
+        let frame;
+        const gl = WebGL2RenderingContext.prototype;
+        for (const [name, countIndex, instances] of [['drawArrays', 2], ['drawElements', 1], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
+          const original = gl[name];
+          gl[name] = function (...args) {
+            if (!window.glName) {
+              const info = this.getExtension('WEBGL_debug_renderer_info');
+              window.glName = info ? this.getParameter(info.UNMASKED_RENDERER_WEBGL) : this.getParameter(this.RENDERER);
+            }
+            draws++;
+            if (args[0] === this.TRIANGLES) triangles += args[countIndex] / 3 * (instances === undefined ? 1 : args[instances]);
+            return original.apply(this, args);
+          };
+        }
+        const pencil = CanvasRenderingContext2D.prototype;
+        const rotate = pencil.rotate;
+        pencil.rotate = function (angle) {
+          if (this.canvas.id === 'map') window.mapHeading = angle;
+          return rotate.call(this, angle);
+        };
+        const translate = pencil.translate;
+        pencil.translate = function (x, y) {
+          if (this.canvas.id === 'map') window.mapPosition = [x / 1.2 - 150, y / 1.2 - 150];
+          return translate.call(this, x, y);
+        };
+        const render = time => {
+          if (draws && frame !== undefined) {
+            const dt = lastDraw === null ? null : frame - lastDraw;
+            window.frames.push({ dt, draws, triangles });
+            lastDraw = frame;
+            window.firstDraw ??= time;
+          }
+          frame = time;
+          draws = triangles = 0;
+          requestAnimationFrame(render);
+        };
+        requestAnimationFrame(render);
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(url);
+      try {
+        await page.waitForFunction(() => window.firstDraw && !document.querySelector('#start').disabled, { timeout: 10000 });
+      } catch (error) {
+        throw new Error(await page.locator('#status').textContent() || error.message);
+      }
+      cold.push(await page.evaluate(() => ({
+        ms: Math.round(window.firstDraw),
+        bytes: ['navigation', 'resource'].flatMap(type => performance.getEntriesByType(type))
+          .filter(entry => /\/$|\.(css|js|json)$/.test(entry.name))
+          .reduce((sum, entry) => sum + entry.encodedBodySize, 0),
+      })));
+      if (i === 2) {
+        const summarize = frames => {
+          const times = frames.map(item => item.dt).filter(time => time !== null).sort((a, b) => a - b);
+          return { frames: frames.length, p95: times.length ? round(times[Math.ceil(times.length * .95) - 1]) : null,
+            avgFps: times.length ? round(1000 * times.length / times.reduce((a,b) => a+b, 0)) : null,
+            maxGap: times.length ? round(times.at(-1)) : null, gaps100: times.filter(t => t > 100).length,
+            peakCalls: Math.max(0, ...frames.map(item => item.draws)),
+            peakTriangles: Math.max(0, ...frames.map(item => item.triangles)) };
+        };
+        const takeFrames = () => page.evaluate(() => window.frames.splice(0));
+        const position = () => page.evaluate(() => window.mapPosition.map(x => Math.round(x * 100) / 100));
+        const spawn = await position();
+        console.log(cold, spawn, await page.evaluate(() => [window.glName,window.mapHeading]));
+        const windowId = (process.env.POINTER_OZONE === 'wayland' || process.env.CHROME_HEADLESS === '1' || process.env.XVFB_SESSION === '1') ? null : await testWindow(page);
+        if (windowId) await activation(page, windowId, 'third cold context');
+        await page.screenshot({ path: process.env.WALK_RESULT + '-' + engine.name() + '-street.png' });
+        await takeFrames();
+        await page.waitForTimeout(2000);
+        const idle = summarize(await takeFrames());
+        if (process.env.REAL_FOCUS === '1') {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+        }
+        if (windowId) await activation(page, windowId, 'before capture');
+        if (windowId && process.env.POINTER_ACTIVATE === '1') {
+          xdotool('windowactivate', '--sync', windowId);
+          await page.waitForFunction(() => document.hasFocus(), undefined, { timeout: 3000 });
+          await activation(page, windowId, 'activated');
+        }
+        const target = process.env.POINTER_TARGET ?? '#start';
+        await page.locator(target).click();
+        try {
+          await page.waitForFunction(() => document.pointerLockElement?.matches('#world canvas'), undefined, { timeout: 2500 });
+        } catch (error) {
+          if (windowId) await activation(page, windowId, 'capture failed');
+          console.log(JSON.stringify(await page.evaluate(() => ({ status: document.querySelector('#status').textContent, events: window.focusEvents }))));
+          throw error;
+        }
+        const heading = 170 * Math.PI / 180;
+        await page.evaluate(heading => {
+          const event = new MouseEvent('mousemove', { bubbles: true });
+          const angle = heading - window.mapHeading;
+          const delta = Math.atan2(Math.sin(angle), Math.cos(angle));
+          Object.defineProperty(event, 'movementX', { value: delta / 0.002 });
+          document.pointerLockElement.dispatchEvent(event);
+        }, heading);
+        await page.waitForFunction(heading => Math.abs(window.mapHeading - heading) < 0.005, heading, { timeout: 3000 });
+        await takeFrames();
+        const route = [spawn];
+        for (const key of ['w', 's', 'w', 's']) {
+          if (process.env.NATIVE_KEYS === '1') xdotool('keydown', key);
+          else await page.keyboard.down(key);
+          const interrupted = await page.evaluate(duration => new Promise(resolve => {
+            const timer = setTimeout(() => finish(false), duration);
+            function finish(lost) {
+              document.removeEventListener('pointerlockchange', changed);
+              clearTimeout(timer);
+              resolve(lost);
+            }
+            function changed() {
+              if (!document.pointerLockElement) finish(true);
+            }
+            document.addEventListener('pointerlockchange', changed);
+            changed();
+          }), stepMs);
+          if (process.env.NATIVE_KEYS === '1') xdotool('keyup', key);
+          else await page.keyboard.up(key);
+          if (interrupted && windowId) await activation(page, windowId, 'lost capture');
+          assert(!interrupted, JSON.stringify({ key, route, events: await page.evaluate(() => window.focusEvents) }));
+          route.push(await position());
+        }
+        const walk = summarize(await takeFrames());
+        console.log('WALK ' + JSON.stringify({ cold, idle, walk, route }));
+        const focusEvents = await page.evaluate(() => window.focusEvents);
+        assert(walk.frames > 0 && route.slice(1).every(([x, z], i) => Math.hypot(x - route[i][0], z - route[i][1]) > 10),
+          JSON.stringify({walk, route, focusEvents}));
+        await page.evaluate(() => document.exitPointerLock());
+        await page.waitForFunction(() => !document.pointerLockElement);
+        await page.keyboard.press('r');
+        await page.waitForFunction(spawn => window.mapPosition?.every((value, index) => Math.abs(value - spawn[index]) < 0.02), spawn);
+        await takeFrames();
+        await page.locator('#overhead-view').click();
+        await page.waitForTimeout(600);
+        const overhead = summarize(await takeFrames());
+        await page.screenshot({ path: process.env.WALK_RESULT + '-' + engine.name() + '-overhead.png' });
+        assert.equal(await page.locator('#overhead-view').getAttribute('aria-pressed'), 'true');
+        await page.setViewportSize({ width: 1024, height: 640 });
+        await page.waitForFunction(() => {
+          const canvas = document.querySelector('#world canvas');
+          return canvas.width === document.querySelector('#world').clientWidth;
+        });
+        await page.locator('#walk-view').click();
+        await page.waitForFunction(() => document.querySelector('#walk-view').getAttribute('aria-pressed') === 'true');
+        assert.equal(errors.length, 0, errors.join('; '));
+        console.log(JSON.stringify({ browser: browser.version(), gpu: await page.evaluate(() => window.glName), cold, idle, walk, overhead, route }));
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+(async () => {
+  const engines = process.env.WALK_BROWSER ?? 'chrome';
+  if (engines !== 'firefox') await benchmark(chromium, { channel: 'chrome', args: ['--ozone-platform=' + (process.env.POINTER_OZONE ?? 'x11'), '--class=SuboticaP12Bench' + process.pid, ...(process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)] });
+  if (engines !== 'chrome') await benchmark(firefox, { executablePath: process.env.FIREFOX_PATH, firefoxUserPrefs: { 'webgl.force-enabled': true } });
+})().catch(error => { console.error(error); process.exitCode = 1; });

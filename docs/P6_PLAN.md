@@ -230,7 +230,9 @@ Done (first pass, checked in Chromium phone emulation only):
 Still open:
 
 - Lower default DPR and effects on small screens. Golden and dusk turn
-  bloom on by default, which may be too heavy for a phone. Keep cinema
+  bloom on by default. Its main cost, a multisampled half-float target, was
+  removed on 2026-12-21 (see [PERFORMANCE.md](PERFORMANCE.md#time-of-day-and-the-effect-chain)).
+  Measure golden on a phone before dropping bloom there. Keep cinema
   available.
 - Tap-to-walk toward a point was not built; compare it after phone tests.
 

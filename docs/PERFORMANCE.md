@@ -570,3 +570,44 @@ changing their detail.
    Frames stuttered down to the low 40s.
 
 The office-laptop check above dipped at the first place as well.
+
+## Time of day and the effect chain
+
+On the Intel UHD 620 laptop, the user saw lower frame rates at golden hour
+and dusk than at noon. Golden and dusk turn on bloom and the vignette by
+default (`defaultBloom` in `presets.js`), so they draw through the effect
+chain in `postprocessing.js`. Noon renders directly to the canvas.
+
+On 21 December, [`time-of-day-bench.mjs`](../site/scripts/time-of-day-bench.mjs)
+ran the 20-second opening flight in Chrome 159 under Xvfb. The run used
+ANGLE/OpenGL on the Intel GPU at 1280 × 720 and DPR 1. ANGLE/Vulkan gave no
+WebGL 2 in this session. The flight draws every frame at full resolution
+(0.71 MP), so GPU time from `EXT_disjoint_timer_query_webgl2` compares
+builds directly. Xvfb composites in software, so its FPS is a weaker signal.
+The load average was between 4 and 11. Each cell gives the range of two or
+three flights. [Raw lines](p6/time-of-day-bench.jsonl).
+
+| Build and effect chain | Noon | Golden | Dusk |
+| --- | ---: | ---: | ---: |
+| `7de15d9`: bloom on a 4× MSAA half-float target | 12.0–15.1 ms | 19.7–22.8 ms | 17.5–19.9 ms |
+| `7de15d9`, bloom off (`lens=0`) | — | 12.8–12.9 ms | 9.7–11.6 ms |
+| 2× MSAA | — | 16.5–18.5 ms | 16.3–17.2 ms |
+| No multisampling, no smoothing | — | 11.1–11.9 ms | 9.3–9.8 ms |
+| No multisampling + FXAA | 13.6–13.7 ms | 13.5–14.7 ms | 10.4–10.6 ms |
+| No multisampling + SMAA, committed | 14.0–15.4 ms | 14.5–16.9 ms | 12.6 ms |
+
+Mean frame rate fell from 54–56 FPS at noon to 39–42 at golden and 47–49 at
+dusk. With SMAA, all three times ran at 48–55 FPS.
+
+**The multisampled half-float target cost the most.** The cost of bloom, the vignette
+and the output pass was within run-to-run noise. With 4× MSAA, the scene
+pass rendered into an RGBA16F multisample buffer that was resolved every
+frame. On this GPU, that took about 7–9 ms. 2× MSAA saved only 2–3 ms.
+Dusk is cheaper than noon because the sun does not cast a shadow there.
+
+**Change.** The effect chain no longer uses multisampling. Instead, SMAA runs
+before the output transform. The canvas keeps its own MSAA for direct
+rendering at noon. FXAA saved another 1–1.5 ms, but it softened window bars
+and roof tiles. See the [comparison](p6/README.md#edge-smoothing-in-the-effect-chain).
+Cinema with GTAO still costs about 24 ms per frame at 0.31 MP after adaptive
+resolution reduces the scale.

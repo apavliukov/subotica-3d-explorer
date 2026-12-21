@@ -4,9 +4,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 
+// The chain draws into half-float targets without multisampling: a
+// multisampled half-float target cost Intel UHD 620 7–9 ms a frame
+// (docs/PERFORMANCE.md). SMAA smooths the edges instead.
 export async function createWalkComposer(renderer, scene, camera, { gtao, lens }) {
   const composer = new EffectComposer(renderer);
-  composer.readBuffer.samples = Math.min(4, renderer.capabilities.maxSamples);
   composer.addPass(new RenderPass(scene, camera));
   if (gtao) {
     const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
@@ -35,10 +37,9 @@ export async function createWalkComposer(renderer, scene, camera, { gtao, lens }
       `,
     }));
   }
-  const output = new OutputPass();
-  // Start every frame on the multisampled target. GTAO and vignette
-  // each swap buffers once, while bloom blends in place.
-  output.needsSwap = gtao !== lens;
-  composer.addPass(output);
+  // SMAA works on linear colour, so it runs before the output transform.
+  const { SMAAPass } = await import('three/addons/postprocessing/SMAAPass.js');
+  composer.addPass(new SMAAPass());
+  composer.addPass(new OutputPass());
   return composer;
 }
