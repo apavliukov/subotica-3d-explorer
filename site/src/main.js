@@ -1,6 +1,6 @@
 import { installMonitor } from './monitor.js';
 import './style.css';
-import { ACESFilmicToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Frustum, Matrix4, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
@@ -10,6 +10,7 @@ import { createSettingsPanel } from './settings-panel.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
 import { createSoundscape } from './soundscape.js';
+import { waterInView, waterTime } from './water.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -162,6 +163,23 @@ async function initialize() {
   const sound = createSoundscape({ muted: presets.mute });
   for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(type, () => sound.resume(), { capture: true });
+  }
+  // Water moves only while a fountain is near and in view, so the walk
+  // still renders on demand everywhere else.
+  const water = { update: elapsed => { waterTime.value = elapsed; } };
+  const view = new Frustum();
+  const viewMatrix = new Matrix4();
+  let stopWater = null;
+
+  function watchWater() {
+    walking.updateMatrixWorld();
+    view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse));
+    const shown = currentView === 'walk' && !document.hidden && waterInView(walking, view);
+    if (shown && !stopWater) stopWater = clock.add(water);
+    else if (!shown && stopWater) {
+      stopWater();
+      stopWater = null;
+    }
   }
   let currentView = 'walk';
   let flight = null;
@@ -400,6 +418,7 @@ async function initialize() {
   function render(time) {
     frame = null;
     const moving = currentView === 'walk' && lock.isLocked && keys.size > 0;
+    watchWater();
     // Continuous frames only while something animates on a visible tab.
     const animating = clock.active && !document.hidden;
     const seconds = previous === null ? 0 : (time - previous) / 1000;

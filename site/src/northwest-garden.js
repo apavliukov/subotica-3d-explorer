@@ -1,5 +1,6 @@
-import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
+import { BoxGeometry, CircleGeometry, CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from './detail-mesh.js';
+import { createWaterSurfaceMaterial, followSky, registerWater } from './water.js';
 
 // OSM artwork centres, December 18. Dimensions and poses are estimates.
 const basin = [-99.06, -33.94, 1.96];
@@ -92,7 +93,14 @@ export function addNorthwestGarden(scene, data) {
   // Frame 140 shows breaks in the dark coping and a cluster of small vessels.
   const [cx, cz, radius] = basin;
   drum(cx, cz, 0, radius, 0.14, stone, 48);
-  drum(cx, cz, 0.14, radius - 0.16, 0.02, '#788785', 48);
+  // Still water: faint ripples only.
+  const surface = createWaterSurfaceMaterial({ color: '#4a6763', strength: 0.3 });
+  const water = new Mesh(new CircleGeometry(radius - 0.16, 48).rotateX(-Math.PI / 2)
+    .translate(cx, 0.16, cz), surface);
+  water.name = 'Ћупови basin water';
+  water.onBeforeRender = (renderer, scene) => followSky(surface, scene);
+  scene.add(water);
+  registerWater([cx, 0.2, cz], radius);
   for (let i = 0; i < 48; i++) {
     if (i % 12 < 3) continue;
     const a = i * Math.PI / 24;

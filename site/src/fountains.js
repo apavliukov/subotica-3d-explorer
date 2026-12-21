@@ -5,6 +5,9 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial } from './detail-mesh.js';
 import { createFountainCeramic, masonry } from './materials.js';
+import {
+  createJetMaterial, createSplashes, createWaterSurfaceMaterial, followSky, jetGeometry, registerWater,
+} from './water.js';
 
 const blue = { center: [-40.82, -58.80] };
 const modern = { center: [96.16, -9.37] };
@@ -22,7 +25,18 @@ function jet(from, control, to, width, segments) {
   return new TubeGeometry(path, segments, width, 5);
 }
 
-function blueFountain(scene, outline, waterMaterial) {
+const isStream = ([, shade]) => shade === waterJet || shade === brightJet;
+
+// Jets and their splash rings as animated meshes.
+function addStreams(scene, name, parts, splashes, splashRadius) {
+  const streams = new Mesh(jetGeometry(parts.filter(isStream)), createJetMaterial());
+  streams.name = `${name} jets`;
+  const rings = createSplashes(splashes, { radius: splashRadius });
+  rings.name = `${name} splashes`;
+  scene.add(streams, rings);
+}
+
+function blueFountain(scene, outline) {
   const [x, z] = blue.center;
   const inset = outline.map(point => point.clone().set(
     x + (point.x - x) * 0.947, -z + (point.y + z) * 0.947,
@@ -101,10 +115,28 @@ function blueFountain(scene, outline, waterMaterial) {
   }
   const basin = new Mesh(mergeGeometries(walls), ceramic);
   basin.name = 'Blue Fountain basin';
-  scene.add(basin, new Mesh(mergeGeometries(pools), waterMaterial));
-  const waterworks = new Mesh(detailGeometry(parts), detailMaterial);
-  waterworks.name = 'Blue Fountain cascades and jets';
+  const surface = createWaterSurfaceMaterial();
+  const water = new Mesh(mergeGeometries(pools), surface);
+  water.name = 'Blue Fountain water';
+  water.onBeforeRender = (renderer, scene) => followSky(surface, scene);
+  scene.add(basin, water);
+  const waterworks = new Mesh(detailGeometry(parts.filter(part => !isStream(part))), detailMaterial);
+  waterworks.name = 'Blue Fountain cascades';
   scene.add(waterworks);
+
+  // Splashes where jets land: the ten radial jets and four side arcs in the
+  // central pool, and the end jets in the raised bowls.
+  const splashes = [];
+  for (let i = 0; i < 10; i++) {
+    const turn = i * Math.PI / 5;
+    splashes.push([x + 1.53 * Math.cos(turn), 0.24, z + 1.53 * Math.sin(turn)]);
+  }
+  for (const side of [-1, 1]) {
+    for (const distance of [-0.61, 0.61]) splashes.push(along(distance, 0.24, side * 3.45));
+    splashes.push(along(side * 7.65, 1.085));
+  }
+  addStreams(scene, 'Blue Fountain', parts, splashes, 0.14);
+  registerWater([x, 1, z], 12);
 }
 
 function newFountain(scene, shape, paving) {
@@ -120,6 +152,7 @@ function newFountain(scene, shape, paving) {
   ];
   const plates = [];
   const jets = [];
+  const splashes = [];
   for (const [ring, [count, radius, height]] of rings.entries()) {
     const arcs = ring === rings.length - 1;
     for (let i = 0; i < count; i++) {
@@ -131,19 +164,21 @@ function newFountain(scene, shape, paving) {
         ? jet(point(radius, 0.022), point(radius - 0.66, height * 2), point(radius - 1.34, 0.025), 0.022, 10)
         : new CylinderGeometry(0.011, 0.022, height, 5).translate(...point(radius, height / 2 + 0.02));
       jets.push([stream, i % 3 ? waterJet : brightJet]);
+      // Upright jets fall back on their plate; the outer arcs land inside.
+      splashes.push(point(arcs ? radius - 1.34 : radius, 0.03));
     }
   }
   const nozzles = new Mesh(detailGeometry(plates), detailMaterial);
   nozzles.name = 'New Fountain nozzles';
-  const waterworks = new Mesh(detailGeometry(jets), detailMaterial);
-  waterworks.name = 'New Fountain jets';
-  scene.add(nozzles, waterworks);
+  scene.add(nozzles);
+  addStreams(scene, 'New Fountain', jets, splashes, 0.1);
+  registerWater([x, 1, z], 7);
 }
 
 export function addFountains(scene, surface, shapes, surfaceMaterial) {
   const material = surfaceMaterial(surface);
   for (const shape of shapes) {
-    if (surface.sources.includes('way/470321158')) blueFountain(scene, shape.getPoints(), material);
+    if (surface.sources.includes('way/470321158')) blueFountain(scene, shape.getPoints());
     else if (surface.sources.includes('way/1088742036')) newFountain(scene, shape, material);
     else scene.add(flatSurface(shape, material));
   }
