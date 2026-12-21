@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f4ed">
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -28,7 +28,7 @@
         <div id="world"></div>
         <div id="flight" class="flight" hidden>
           <div class="letterbox top"></div>
-          <div class="letterbox bottom"><span class="skip">Any key or click skips</span></div>
+          <div class="letterbox bottom"><span class="skip pointer-only">Any key or click skips</span><span class="skip touch-only">Tap to skip</span></div>
           <div class="title-card" aria-hidden="true">
             <p class="eyebrow">Subotica, Serbia</p>
             <p class="title">City Hall</p>
@@ -36,6 +36,9 @@
           </div>
         </div>
         <div class="tools">
+          <button id="pause" class="tool touch-only" data-tip="Pause" aria-label="Pause" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          </button>
           <button id="settings-toggle" class="tool" data-tip="Settings" aria-label="Settings" aria-controls="settings" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
           </button>
@@ -44,6 +47,9 @@
           </button>
           <button id="fullscreen-toggle" class="tool" data-tip="Full screen" data-key="F" aria-label="Full screen" aria-keyshortcuts="F" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+          <button id="view-toggle" class="tool touch-only" data-tip="Overhead" aria-label="Overhead view" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
           </button>
           <button id="map-toggle" class="tool" data-tip="Map" data-key="M" aria-label="Map" aria-keyshortcuts="M" aria-controls="minimap" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
@@ -66,6 +72,7 @@
             <button id="intro" class="secondary" disabled>Play intro</button>
           </div>
           <a class="official" href="https://subotica.ls.gov.rs/" target="_blank" rel="noopener">Official city website <span aria-hidden="true">↗</span></a>
+          <p class="attribution touch-only"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a></p>
         </div>
         <div class="controls">
           <div id="legend" class="legend">
@@ -92,6 +99,7 @@
             </div>
           </div>
         </div>
+        <p id="touch-help" class="touch-help" hidden>Drag on the left to walk, on the right to look around</p>
         <p id="status" class="status" role="status" hidden></p>
       </section>
     </main>

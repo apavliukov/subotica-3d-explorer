@@ -1,7 +1,7 @@
 import { addDaylight } from './daylight.js';
 import { installMonitor } from './monitor.js';
 import './style.css';
-import { ACESFilmicToneMapping, Frustum, Matrix4, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Euler, Frustum, Matrix4, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
@@ -14,6 +14,7 @@ import { createSoundscape } from './soundscape.js';
 import { waterInView, waterTime } from './water.js';
 import { createPerfOverlay } from './perf-overlay.js';
 import { createRenderScale } from './render-scale.js';
+import { createTouchControls, lookAngles } from './touch-controls.js';
 
 const report = import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
   ? installMonitor(window, import.meta.url)
@@ -29,6 +30,8 @@ const speed = document.querySelector('#speed');
 const pace = document.querySelector('#pace');
 const walkView = document.querySelector('#walk-view');
 const overheadView = document.querySelector('#overhead-view');
+// Touch screens switch views with one round button instead of the header.
+const viewToggle = document.querySelector('#view-toggle');
 const walkHelp = document.querySelector('#walk-help');
 const overheadHelp = document.querySelector('#overhead-help');
 const reticle = document.querySelector('#reticle');
@@ -38,6 +41,8 @@ const controls = document.querySelector('.controls');
 const legend = document.querySelector('#legend');
 const legendToggle = document.querySelector('#legend-toggle');
 const touchButtons = document.querySelector('.touch-buttons');
+const pause = document.querySelector('#pause');
+const touchHelp = document.querySelector('#touch-help');
 const minimap = document.querySelector('#minimap');
 const mapToggle = document.querySelector('#map-toggle');
 const fullscreenToggle = document.querySelector('#fullscreen-toggle');
@@ -48,6 +53,10 @@ const flightOverlay = document.querySelector('#flight');
 const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 // Caps Lock walks fast, as a toggle rather than a held key.
 const FAST = 4;
+// Phones and tablets have no pointer lock: their walk runs on touch
+// controls and a pause button, and the page becomes a full-window app.
+const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+document.documentElement.classList.toggle('touch', touch);
 let presets = resolvePresets(readSettings(location.search));
 document.documentElement.classList.toggle('cinema', presets.cinema);
 
@@ -153,6 +162,30 @@ async function initialize() {
   const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
   if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
   const lock = new PointerLockControls(walking, canvas);
+  // A touch walk is active from Start walking until the pause button.
+  let touchWalking = false;
+  const isPlaying = () => lock.isLocked || touchWalking;
+  const look = new Euler(0, 0, 0, 'YXZ');
+  const touchControls = createTouchControls(canvas, viewport, {
+    onLook(dx, dy, width) {
+      look.setFromQuaternion(walking.quaternion);
+      const angles = lookAngles(look.y, look.x, dx, dy, width);
+      look.set(angles.pitch, angles.yaw, 0);
+      walking.quaternion.setFromEuler(look);
+      requestFrame();
+    },
+    onChange() {
+      if (touchControls.stick.x || touchControls.stick.y) touchHelp.hidden = true;
+      requestFrame();
+    },
+  });
+
+  function setTouchWalking(value) {
+    touchWalking = value;
+    touchControls.setEnabled(value);
+    updateControls();
+    requestFrame();
+  }
   const keys = new Set();
   const stride = new Vector3();
   const right = new Vector3();
@@ -185,7 +218,7 @@ async function initialize() {
   function watchWater() {
     walking.updateMatrixWorld();
     view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse));
-    const playing = lock.isLocked || Boolean(flight);
+    const playing = isPlaying() || Boolean(flight);
     const shown = currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
     if (shown && !stopWater) stopWater = clock.add(water);
     else if (!shown && stopWater) {
@@ -227,7 +260,7 @@ async function initialize() {
   function updateControls() {
     if (contextLost) return;
     const isWalk = currentView === 'walk';
-    const active = isWalk && lock.isLocked;
+    const active = isWalk && isPlaying();
     if (active) walked = true;
     sound.setActive(active || Boolean(flight));
     welcome.hidden = !isWalk || active || Boolean(flight);
@@ -235,15 +268,19 @@ async function initialize() {
     walkHelp.hidden = !isWalk;
     touchButtons.hidden = !isWalk;
     overheadHelp.hidden = isWalk;
-    reticle.hidden = !lock.isLocked || !isWalk;
+    reticle.hidden = !active;
+    pause.hidden = !touchWalking || !isWalk;
+    if (!touchWalking) touchHelp.hidden = true;
     walkView.setAttribute('aria-pressed', String(isWalk));
     overheadView.setAttribute('aria-pressed', String(!isWalk));
+    viewToggle.setAttribute('aria-pressed', String(!isWalk));
   }
 
   function setView(view) {
     flight?.skip();
     currentView = view;
     if (view === 'overhead' && lock.isLocked) lock.unlock();
+    if (view === 'overhead' && touchWalking) setTouchWalking(false);
     keys.clear();
     showStatus();
     updateControls();
@@ -271,7 +308,9 @@ async function initialize() {
   // Cinema (?cinema=1) stays a separate link-only preset.
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
-    else viewport.requestFullscreen?.().catch(() => {});
+    // A touch screen fills it with the whole page, so the view switch
+    // above the canvas stays reachable.
+    else (touch ? document.documentElement : viewport).requestFullscreen?.().catch(() => {});
   }
 
   async function beginWalk() {
@@ -279,9 +318,14 @@ async function initialize() {
       flight.skip();
       return;
     }
-    if (currentView !== 'walk' || lock.isLocked) return;
+    if (currentView !== 'walk' || isPlaying()) return;
     panel.close();
     showStatus();
+    if (touch) {
+      if (!walked) touchHelp.hidden = false;
+      setTouchWalking(true);
+      return;
+    }
     try {
       await canvas.requestPointerLock();
     } catch {
@@ -291,6 +335,7 @@ async function initialize() {
 
   const panel = createSettingsPanel(settingsToggle, settingsPanel, readSettings(location.search), applySettings);
   speed.addEventListener('click', () => setFast(!fast));
+  pause.addEventListener('click', () => setTouchWalking(false));
   start.addEventListener('click', beginWalk);
   canvas.addEventListener('click', beginWalk);
   function resetView() {
@@ -330,6 +375,7 @@ async function initialize() {
   legendToggle.addEventListener('click', toggleLegend);
   walkView.addEventListener('click', () => setView('walk'));
   overheadView.addEventListener('click', () => setView('overhead'));
+  viewToggle.addEventListener('click', () => setView(currentView === 'walk' ? 'overhead' : 'walk'));
   lock.addEventListener('change', requestFrame);
 
   // PointerLockControls dispatches its events around the native state change.
@@ -381,10 +427,12 @@ async function initialize() {
     contextLost = true;
     cancelAnimationFrame(frame);
     if (lock.isLocked) lock.unlock();
+    touchControls.setEnabled(false);
+    pause.hidden = true;
     welcome.hidden = true;
     controls.hidden = true;
     showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
-    for (const button of [start, intro, reset, speed, walkView, overheadView]) button.disabled = true;
+    for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle]) button.disabled = true;
   });
 
   // The opening flight plays from Play intro on the welcome card, or on load
@@ -432,7 +480,7 @@ async function initialize() {
   resize();
   showStatus();
   updateControls();
-  for (const button of [start, intro, reset, speed, walkView, overheadView]) button.disabled = false;
+  for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle]) button.disabled = false;
 
   // Adaptive resolution while frames follow each other; a frame drawn this
   // long after the last one counts as a new run.
@@ -455,7 +503,8 @@ async function initialize() {
 
   function render(time) {
     frame = null;
-    const moving = currentView === 'walk' && lock.isLocked && keys.size > 0;
+    const { stick } = touchControls;
+    const moving = currentView === 'walk' && isPlaying() && (keys.size > 0 || stick.x !== 0 || stick.y !== 0);
     watchWater();
     // Continuous frames only while something animates on a visible tab.
     const animating = clock.active && !document.hidden;
@@ -465,16 +514,19 @@ async function initialize() {
     previous = moving || animating ? time : null;
     if (animating) clock.advance(seconds);
     walking.getWorldDirection(heading);
+    let step = 0;
     if (moving) {
-      const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
-      const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+      // Keys walk at a full step; the touch stick sets a pace up to one.
+      const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y;
+      const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x;
+      step = Math.min(Math.hypot(forward, sideways), 1);
       stride.set(heading.x, 0, heading.z).normalize();
       right.set(-stride.z, 0, stride.x);
       stride.multiplyScalar(forward).addScaledVector(right, sideways).normalize();
-      const distance = 4 * (fast ? FAST : 1) * delta;
+      const distance = 4 * (fast ? FAST : 1) * step * delta;
       movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
     }
-    sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) : 0);
+    sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
     drawMap(walking.position, heading);
     const isOverhead = currentView === 'overhead';
     boundary.visible = isOverhead;

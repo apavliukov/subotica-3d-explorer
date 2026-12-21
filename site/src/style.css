@@ -191,7 +191,7 @@ button { transition: background-color .15s, box-shadow .15s, transform .15s, opa
 .legend output { color: #6b7064; }
 .legend p { max-width: 200px; margin: 0; line-height: 1.5; }
 .controls-row { display: flex; align-items: center; gap: 8px; }
-.tool[aria-pressed="false"]:not(#sound-toggle):not(#fullscreen-toggle) svg { opacity: .45; }
+.tool[aria-pressed="false"]:not(#sound-toggle):not(#fullscreen-toggle):not(#view-toggle) svg { opacity: .45; }
 .controls .tool::after { left: calc(100% + 10px); right: auto; transform: translate(-4px, -50%); }
 .controls .tool:hover::after, .controls .tool:focus-visible::after { transform: translate(0, -50%); }
 .controls .secondary, .welcome button { border: 1px solid transparent; border-radius: 7px; padding: 9px 13px; font-size: .87rem; font-weight: 650; }
@@ -240,6 +240,8 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
   .map { top: var(--inset); right: calc(var(--inset) + 48px); bottom: auto; }
   .welcome { padding: 20px; }
   .credits { flex-wrap: wrap; }
+  /* The key list would cover the welcome card's buttons. */
+  .viewport:has(.welcome:not([hidden])) .legend { display: none; }
 }
 
 /* ?cinema=1: the canvas fills the window. Only the settings button stays, faded. */
@@ -289,3 +291,81 @@ kbd { font-family: inherit; font-size: .68rem; font-weight: 600; background: #eb
 .perf strong, .perf pre { display: block; margin: 0 0 4px; font: 600 12px/1.35 ui-monospace, "DejaVu Sans Mono", monospace; color: #5cff5c; text-shadow: 0 1px 0 #000; }
 .perf strong { margin: 0; font-size: 18px; }
 .perf canvas { display: block; }
+
+/* P6.M touch screens (html.touch, set in main.js): the page becomes a
+   full-window app. Header and footer give way to the canvas; the view switch
+   becomes a round tool, the data credits move onto the welcome card. */
+html:not(.touch) .touch-only, .touch .pointer-only { display: none !important; }
+.touch {
+  --safe-top: max(12px, env(safe-area-inset-top));
+  --safe-right: max(12px, env(safe-area-inset-right));
+  --safe-bottom: max(12px, env(safe-area-inset-bottom));
+  --safe-left: max(12px, env(safe-area-inset-left));
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.touch body { max-width: none; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.touch button, .touch a { touch-action: manipulation; }
+.touch .masthead, .touch .credits, .touch #legend-toggle, .touch .legend { display: none; }
+.touch main { margin: 0; }
+.touch .viewport { position: fixed; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+.touch #world canvas { touch-action: none; }
+.touch .tools { top: var(--safe-top); right: var(--safe-right); gap: 10px; }
+.touch .tool { width: 44px; height: 44px; }
+/* No hover on touch: no tooltips, and no key badges without a keyboard. */
+.touch .tool::before, .touch .tool::after { display: none; }
+.touch .map { --map-width: 104px; top: var(--safe-top); right: calc(var(--safe-right) + 54px); bottom: auto; }
+.touch .map-legend { display: none; }
+.touch .controls { top: var(--safe-top); left: var(--safe-left); bottom: auto; }
+#view-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); }
+#view-toggle[aria-pressed="true"] svg { stroke: #fff8ea; opacity: 1; }
+/* The performance overlay sits bottom left, clear of the buttons on top. */
+.touch .perf { top: auto; left: var(--safe-left); bottom: var(--safe-bottom); }
+.touch .touch-buttons { margin-top: 0; }
+.touch .controls .secondary { background: #f7f4ede6; padding: 8px 12px; font-size: .8rem; box-shadow: 0 4px 16px #3332; }
+.touch .welcome { max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 56px); margin-top: 24px; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+.touch .welcome .attribution { margin: 12px 0 0; font-size: .68rem; color: #6b7064; }
+.touch .welcome .attribution a { text-underline-offset: 2px; }
+/* Settings open as a sheet from the bottom edge. */
+.touch .settings { position: fixed; z-index: 5; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 70%; padding: 18px 18px calc(var(--safe-bottom) + 8px); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 32px #2223; font-size: .9rem; }
+.touch .choice label { padding: 9px 0; font-size: .82rem; }
+.touch .setting input[type="checkbox"] { width: 22px; height: 22px; }
+.touch-help {
+  position: absolute;
+  left: 50%;
+  /* Above the performance overlay in the bottom corner. */
+  bottom: 30%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--safe-left));
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #262820cc;
+  color: #fff8ea;
+  font-size: .8rem;
+  text-align: center;
+  pointer-events: none;
+}
+.stick {
+  position: absolute;
+  z-index: 4;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 2px solid #fff8ea99;
+  border-radius: 50%;
+  background: #26282026;
+  pointer-events: none;
+}
+.stick-knob { position: absolute; left: 34px; top: 34px; width: 40px; height: 40px; border-radius: 50%; background: #fff8eacc; box-shadow: 0 2px 8px #0004; }
+/* A phone on its side: a shorter welcome card without the coat of arms. */
+@media (max-height: 500px) {
+  .touch .welcome { width: min(520px, calc(100% - 2 * 150px)); padding: 14px 18px; }
+  .touch .welcome .arms { display: none; }
+  .touch .welcome h2 { font-size: 1.35rem; margin-bottom: 6px; }
+  .touch .welcome .intro { margin-bottom: 12px; font-size: .82rem; }
+  .touch .welcome .official { margin-top: 8px; }
+}
+.flying .touch-help, .flying .stick { display: none; }

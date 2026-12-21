@@ -30,6 +30,7 @@ files under active edit.
 | P6.9 AI usage accounting | S | `COST_ESTIMATE.md` | None |
 | P6.U Interface and settings panel | M | `index.html`, `style.css`, `main.js`, `minimap.js`, new `settings-panel.js` | None |
 | P6.M Mobile layout and touch controls | M–L | `style.css`, new `touch-controls.js`, `main.js` | None. After P6.U |
+| P6.T Time of day switch | S | `index.html`, `style.css`, `main.js`, `settings-panel.js` | None. After P6.1 |
 | P6.G Gamepad (optional) | S | new `gamepad-controls.js`, `main.js` | None. After P6.M |
 | P6.W Winter and weather (optional) | M–L | shader chunk, new `weather.js` | After P6.6 |
 | P6.P People and birds (optional) | M | new module | After P6.6 |
@@ -206,19 +207,57 @@ and pick the language from the URL and the browser.
 
 The walk must open and be usable on a phone.
 
-- Study how comparable browser walks handle touch before building.
-  The common pattern is a virtual joystick under the left thumb (the
-  touch point sets the center, the drag vector sets direction and speed)
-  and drag-to-look on the rest of the screen. Compare it with tap-to-walk
-  toward a point.
-- Mobile layout: fullscreen canvas, compact minimap, settings panel as a
-  bottom sheet, no hover-only hints.
-- Lower default DPR and effects on small screens. Keep cinema available.
-- Show touch hints instead of keyboard hints when no keyboard is
-  detected.
+Done (first pass, checked in Chromium phone emulation only):
+
+- Touch screens (`hover: none` and `pointer: coarse`) get `html.touch`
+  and a full-window layout: header and footer give way to the canvas, the
+  street and overhead views share one round tool button, and the OSM
+  credits move onto the welcome card. The performance overlay moves to
+  the bottom left, clear of the buttons on top. iPhone Safari has no element full screen, so this layout is the
+  full screen there; the full screen button stays on Android only.
+- Controls: a floating joystick under the left thumb (the touch point
+  sets the centre, the drag sets direction and pace) and drag to look on
+  the right half, both at once. Start walking replaces pointer lock with
+  a touch walk; a pause button returns the welcome card. Reset and Speed
+  stay as buttons; there is no key legend and no key badge.
+- Settings open as a bottom sheet. A one-time hint names the two thumbs.
+- Narrow desktop windows hide the key list while the welcome card is
+  shown, since it covered the Start button.
+
+Still open:
+
+- Lower default DPR and effects on small screens. Golden and dusk turn
+  bloom on by default, which may be too heavy for a phone. Keep cinema
+  available.
+- Tap-to-walk toward a point was not built; compare it after phone tests.
+
+Checked on the user's Android phone on 2026-12-21: the layout fits.
 
 Check: walking and looking on a mid-range Android phone and an iPhone in
 portrait and landscape. The page never scrolls or zooms during a drag.
+Measure the frame rate with `?perf=1` at noon and golden.
+
+## P6.T — Time of day switch · S
+
+Noon, golden hour and dusk work since P6.1, but they hide in the settings
+panel. Make them a visible feature. Night stays out until P6.5.
+
+- A round button in the tool column under the settings button. Each
+  press cycles noon → golden → dusk → noon. Its icon shows the current
+  time: sun for noon, low sun for golden hour, sunset over the horizon
+  for dusk, drawn as SVG in the style of the other tool icons. Emoji are
+  not used, since they look different on every system.
+- Hotkey `T`, shown on the button like the other keys and in the key
+  list.
+- The same segmented control as in the settings panel, with the icons,
+  also on the welcome card above the Start and Play intro buttons, so a
+  visitor sees the modes before walking. Switching there relights the
+  scene behind the card at once.
+- All three controls (button, card, panel) edit the one `time` setting
+  and stay in sync with the URL.
+
+Check: each control and `T` change the light and the URL, and the other
+controls follow. The welcome card still fits a phone in landscape.
 
 ## P6.G — Gamepad (optional) · S
 

@@ -119,3 +119,20 @@ entry script cannot report its own failure.
 From a clean checkout of a known good revision with the Worker, run
 `make deploy` and `make check-live`. For older static releases, restore the
 corresponding Cloudflare version and check whether logging is still active.
+
+## Test on a phone
+
+Run the Vite dev server on the local network and open the Network address
+it prints on a phone in the same Wi-Fi network (not a guest network):
+
+```sh
+cd site && node_modules/.bin/vite --port 5199 --strictPort --host 0.0.0.0
+```
+
+A machine with ufw drops the connection. Open the port to the home network
+for the test, and close it again afterwards:
+
+```sh
+sudo ufw allow from 192.168.1.0/24 to any port 5199 proto tcp
+sudo ufw delete allow from 192.168.1.0/24 to any port 5199 proto tcp
+```
