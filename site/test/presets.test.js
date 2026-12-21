@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MAX_STEP, createAnimationClock } from '../src/animation-clock.js';
-import { DEFAULT_SETTINGS, readPresets, readSettings, settingsSearch } from '../src/presets.js';
+import { DEFAULT_SETTINGS, nextTime, readPresets, readSettings, settingsSearch } from '../src/presets.js';
 import { SETTING_CONTROLS } from '../src/settings-panel.js';
 
 test('the default walk keeps noon light and no extra effects', () => {
@@ -67,4 +67,11 @@ test('evening presets enable bloom and remember a manual opt-out', () => {
     assert.equal(settings.lens, false);
     assert.deepEqual(readSettings(settingsSearch(settings)), settings);
   }
+});
+
+test('the time button cycles noon, golden and dusk, and leaves night for noon', () => {
+  assert.equal(nextTime('noon'), 'golden');
+  assert.equal(nextTime('golden'), 'dusk');
+  assert.equal(nextTime('dusk'), 'noon');
+  assert.equal(nextTime('night'), 'noon');
 });

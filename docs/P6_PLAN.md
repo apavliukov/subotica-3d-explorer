@@ -242,25 +242,22 @@ Measure the frame rate with `?perf=1` at noon and golden.
 
 ## P6.T — Time of day switch · S
 
-Noon, golden hour and dusk work since P6.1, but they hide in the settings
-panel. Make them a visible feature. Night stays out until P6.5.
+Done (checked in Chromium on a desktop window and a 844×390 touch layout):
 
-- A round button in the tool column under the settings button. Each
-  press cycles noon → golden → dusk → noon. Its icon shows the current
-  time: sun for noon, low sun for golden hour, sunset over the horizon
-  for dusk, drawn as SVG in the style of the other tool icons. Emoji are
-  not used, since they look different on every system.
-- Hotkey `T`, shown on the button like the other keys and in the key
-  list.
-- The same segmented control as in the settings panel, with the icons,
-  also on the welcome card above the Start and Play intro buttons, so a
-  visitor sees the modes before walking. Switching there relights the
-  scene behind the card at once.
-- All three controls (button, card, panel) edit the one `time` setting
-  and stay in sync with the URL.
+- A round button under the settings button cycles noon → golden → dusk
+  → noon (`nextTime` in `presets.js`). Its line icon shows the current
+  time: sun, low sun over the horizon, setting half sun, and a moon for
+  night when a link chose it. An unready time from a link moves on to
+  noon.
+- Hotkey `T`, shown on the button and in the key list.
+- The settings panel shows the icons in its segmented control. The
+  welcome card has the same control with the ready times only, above
+  Start walking and Play intro; a choice there relights the scene behind
+  the card at once.
+- All three controls edit the one `time` setting in `settings-panel.js`,
+  stay in sync, and write the URL.
 
-Check: each control and `T` change the light and the URL, and the other
-controls follow. The welcome card still fits a phone in landscape.
+Still open: check the card on a real phone in landscape.
 
 ## P6.G — Gamepad (optional) · S
 

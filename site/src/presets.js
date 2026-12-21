@@ -13,6 +13,13 @@ export const TIME_PRESETS = ['noon', 'golden', 'dusk', 'night'];
 // Time presets the scene can already light. The others stay listed but off.
 export const READY_TIMES = ['noon', 'golden', 'dusk'];
 
+// The time after `time` for the T key and the time button: the ready times
+// in a loop. An unready time from a link moves on to the first one.
+export function nextTime(time) {
+  const index = READY_TIMES.indexOf(time);
+  return READY_TIMES[(index + 1) % READY_TIMES.length];
+}
+
 export function defaultBloom(time) {
   return time === 'golden' || time === 'dusk';
 }

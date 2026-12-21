@@ -42,6 +42,7 @@
           <button id="settings-toggle" class="tool" data-tip="Settings" aria-label="Settings" aria-controls="settings" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
           </button>
+          <button id="time-toggle" class="tool" data-tip="Time of day" data-key="T" aria-label="Time of day" aria-keyshortcuts="T"></button>
           <button id="sound-toggle" class="tool" data-tip="Sound" data-key="V" aria-label="Sound" aria-keyshortcuts="V" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3L17 5v14l-10-4.5H4z"/><path d="M7 14.5 8.3 19h2.3l-1-4"/><path class="off" d="M3 3l18 18"/></svg>
           </button>
@@ -67,6 +68,7 @@
           <p class="eyebrow"><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><path fill="#c6363c" d="M0 0h3v.67H0z"/><path fill="#0c4076" d="M0 .67h3v.66H0z"/><path fill="#fff" d="M0 1.33h3V2H0z"/></svg>Subotica, Serbia</p>
           <h2>A walk around City Hall</h2>
           <p class="intro">Subotica is a city of Art Nouveau facades in the north of Serbia. Step onto the square in front of its City Hall and walk among the fountains, gardens and buildings around it.</p>
+          <div id="welcome-time" class="welcome-time"></div>
           <div class="actions">
             <button id="start" class="primary" disabled>Loading the walk…</button>
             <button id="intro" class="secondary" disabled>Play intro</button>
@@ -80,6 +82,7 @@
               <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd>
               <dt><kbd>Caps</kbd></dt><dd>Fast <output id="pace">1×</output></dd>
               <dt><kbd>R</kbd></dt><dd>Reset view</dd>
+              <dt><kbd>T</kbd></dt><dd>Time of day</dd>
               <dt><kbd>M</kbd></dt><dd>Map</dd>
               <dt><kbd>V</kbd></dt><dd>Sound</dd>
               <dt><kbd>F</kbd></dt><dd>Full screen</dd>

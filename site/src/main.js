@@ -6,7 +6,7 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { createCollisionCheck, createWorld, EYE_HEIGHT, movePlayer, studyOutline } from './world.js';
 import { createMinimap } from './minimap.js';
 import { createFurnitureCollisionCheck } from './street-furniture.js';
-import { readSettings, resolvePresets, settingsSearch } from './presets.js';
+import { nextTime, readSettings, resolvePresets, settingsSearch } from './presets.js';
 import { createSettingsPanel } from './settings-panel.js';
 import { createAnimationClock } from './animation-clock.js';
 import { createCameraFlight, createFlightPath, createHorizon, fogAt } from './camera-flight.js';
@@ -365,6 +365,7 @@ async function initialize() {
   const toggleKeys = {
     KeyR: resetView,
     KeyM: toggleMap,
+    KeyT: () => panel.set('time', nextTime(presets.time)),
     KeyV: () => panel.set('mute', !presets.mute),
     KeyH: toggleLegend,
     KeyF: toggleFullscreen,

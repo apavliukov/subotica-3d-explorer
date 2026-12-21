@@ -1,4 +1,19 @@
-import { defaultBloom, READY_TIMES, TIME_PRESETS } from './presets.js';
+import { defaultBloom, nextTime, READY_TIMES, TIME_PRESETS } from './presets.js';
+
+const TIME_LABELS = { noon: 'Noon', golden: 'Golden', dusk: 'Dusk', night: 'Night' };
+
+// Line icons for the times, in the 24-unit grid and stroke of the round
+// tools. Emoji would look different on every system.
+export const TIME_ICONS = {
+  noon: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  golden: '<circle cx="12" cy="13" r="3.5"/><path d="M3 19h18M12 5.5v2M5.5 13h-2M20.5 13h-2M7 8l1.2 1.2M17 8l-1.2 1.2"/>',
+  dusk: '<path d="M7 16a5 5 0 0 1 10 0M3 16h18M7 20h10M12 7v2M6 10.5l1.2 1M18 10.5l-1.2 1"/>',
+  night: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+};
+
+function timeIcon(time) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${TIME_ICONS[time]}</svg>`;
+}
 
 // One control per URL setting. Later presets (night, summer, weather) add a
 // row here and a field in presets.js. A control with `button` is a round
@@ -9,9 +24,13 @@ export const SETTING_CONTROLS = [
     label: 'Time of day',
     choices: TIME_PRESETS.map(value => ({
       value,
-      label: { noon: 'Noon', golden: 'Golden', dusk: 'Dusk', night: 'Night' }[value],
+      label: TIME_LABELS[value],
       ready: READY_TIMES.includes(value),
     })),
+    // A round button that cycles the ready times, and the same choice on
+    // the welcome card, so visitors see the light before they walk.
+    cycle: { button: 'time-toggle', next: nextTime },
+    card: 'welcome-time',
   },
   { name: 'gtao', label: 'Ambient occlusion', impliedBy: 'cinema' },
   { name: 'lens', label: 'Bloom', impliedBy: 'cinema' },
@@ -22,12 +41,50 @@ export const SETTING_CONTROLS = [
   { name: 'cinema', label: 'Cinema', linkOnly: true },
 ];
 
+// A segmented radio group for a control with choices. An unready choice
+// shows only when `showUnready` or when a link already chose it.
+function createChoices(control, name, settings, showUnready, change) {
+  const group = document.createElement('fieldset');
+  group.className = 'choice';
+  // The times explain themselves; the legend is for screen readers.
+  const legend = document.createElement('legend');
+  legend.className = 'visually-hidden';
+  legend.textContent = control.label;
+  group.append(legend);
+  const options = document.createElement('div');
+  const inputs = [];
+  for (const choice of control.choices) {
+    const selected = settings[control.name] === choice.value;
+    if (!choice.ready && !showUnready && !selected) continue;
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = choice.value;
+    // An unready preset stays selectable when a link already chose it.
+    input.disabled = !choice.ready && !selected;
+    if (!choice.ready) label.title = 'Not lit yet';
+    input.addEventListener('change', () => change(control.name, choice.value));
+    const text = document.createElement('span');
+    text.textContent = choice.label;
+    label.append(input);
+    if (control.name === 'time') label.insertAdjacentHTML('beforeend', timeIcon(choice.value));
+    label.append(text);
+    options.append(label);
+    inputs.push(input);
+  }
+  group.append(options);
+  return { group, inputs };
+}
+
 // A gear button opens a panel of SETTING_CONTROLS. `onChange` receives a
 // new settings object each time a control changes, synchronously inside the
 // click, so it may request full screen.
 export function createSettingsPanel(button, panel, initial, onChange) {
   let settings = { ...initial };
   const inputs = new Map();
+  const choiceInputs = [];
+  const cycleButtons = [];
   const form = document.createElement('form');
   form.addEventListener('submit', event => event.preventDefault());
 
@@ -43,29 +100,20 @@ export function createSettingsPanel(button, panel, initial, onChange) {
       continue;
     }
     if (control.choices) {
-      const group = document.createElement('fieldset');
-      group.className = 'setting choice';
-      // The four times explain themselves; the legend is for screen readers.
-      const legend = document.createElement('legend');
-      legend.className = 'visually-hidden';
-      legend.textContent = control.label;
-      group.append(legend);
-      const options = document.createElement('div');
-      for (const choice of control.choices) {
-        const label = document.createElement('label');
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = control.name;
-        input.value = choice.value;
-        // An unready preset stays selectable when a link already chose it.
-        input.disabled = !choice.ready && settings[control.name] !== choice.value;
-        if (!choice.ready) label.title = 'Not lit yet';
-        input.addEventListener('change', () => change(control.name, choice.value));
-        label.append(input, document.createTextNode(choice.label));
-        options.append(label);
-      }
-      group.append(options);
+      const { group, inputs: radios } = createChoices(control, control.name, settings, true, change);
+      group.classList.add('setting');
       form.append(group);
+      choiceInputs.push(...radios.map(input => ({ control, input })));
+      if (control.card) {
+        const card = createChoices(control, `${control.name}-card`, settings, false, change);
+        document.getElementById(control.card).append(card.group);
+        choiceInputs.push(...card.inputs.map(input => ({ control, input })));
+      }
+      if (control.cycle) {
+        const cycle = document.getElementById(control.cycle.button);
+        cycle.addEventListener('click', () => change(control.name, control.cycle.next(settings[control.name])));
+        cycleButtons.push({ control, button: cycle });
+      }
       continue;
     }
     const label = document.createElement('label');
@@ -99,14 +147,18 @@ export function createSettingsPanel(button, panel, initial, onChange) {
   }
 
   function sync() {
+    for (const { control, input } of choiceInputs) {
+      input.checked = input.value === settings[control.name];
+    }
+    for (const { control, button: cycle } of cycleButtons) {
+      const value = settings[control.name];
+      const label = control.choices.find(choice => choice.value === value).label;
+      cycle.innerHTML = timeIcon(value);
+      cycle.dataset.tip = `${control.label}: ${label}`;
+      cycle.setAttribute('aria-label', `${control.label}: ${label}`);
+    }
     for (const control of SETTING_CONTROLS) {
-      if (control.linkOnly) continue;
-      if (control.choices) {
-        for (const input of form.elements[control.name]) {
-          input.checked = input.value === settings[control.name];
-        }
-        continue;
-      }
+      if (control.linkOnly || control.choices) continue;
       const input = inputs.get(control.name);
       if (control.button) {
         const value = settings[control.name];
