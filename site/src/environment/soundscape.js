@@ -16,11 +16,11 @@
 // Each source plays at `level` within `refDistance` and fades linearly to
 // silence at `maxDistance`: water is heard close by, not across a square.
 export const FOUNTAIN_SOURCES = [
-    // Blue Fountain: its 22 m basin sounds from the two raised end bowls,
-    // 8.8 m either side of the centre along the 55° axis.
+    // Blue Fountain: its 29 m basin sounds from the two raised end bowls,
+    // 11 m either side of the centre along the 55° axis.
     {
         name: 'Blue Fountain, north bowl',
-        position: [-45.87, 0.8, -66.01],
+        position: [-47.13, 0.8, -67.81],
         level: 0.18,
         tone: 1400,
         refDistance: 4.5,
@@ -28,7 +28,7 @@ export const FOUNTAIN_SOURCES = [
     },
     {
         name: 'Blue Fountain, south bowl',
-        position: [-35.77, 0.8, -51.59],
+        position: [-34.51, 0.8, -49.79],
         level: 0.18,
         tone: 1400,
         refDistance: 4.5,

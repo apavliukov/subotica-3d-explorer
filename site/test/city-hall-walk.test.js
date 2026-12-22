@@ -82,6 +82,7 @@ test('open ground and garden paths are traversable in both directions', () => {
             [-54, -56],
             [-49, -49],
             [-41, -45],
+            [-36, -45],
             [-32.2, -46.5],
             [-25, -36.2],
         ],
@@ -227,6 +228,36 @@ test('open ground and garden paths are traversable in both directions', () => {
 test('the Blue Fountain and the study boundary remain solid', () => {
     assert.ok(blocked(-41, -59));
     assert.ok(blocked(-149.9, 0));
+});
+
+test('the Blue Fountain basin is symmetric about both axes', () => {
+    const basin = must(scene.surfaces.find(({ sources }) => sources.includes('way/470321158')));
+    const angle = (55 * Math.PI) / 180;
+    const points = basin.geometry.coordinates[0].map(([x, z]) => {
+        const [east, south] = [x + 40.82, z + 58.8];
+        return [
+            east * Math.cos(angle) + south * Math.sin(angle),
+            south * Math.cos(angle) - east * Math.sin(angle),
+        ];
+    });
+    for (const [along, across] of points) {
+        for (const [u, v] of [
+            [-along, across],
+            [along, -across],
+        ]) {
+            // The distance to the outline: rounding may drop a vertex on one side.
+            const nearest = Math.min(
+                ...points.slice(1).map(([a, b], i) => {
+                    const [fromA, fromB] = points[i];
+                    const [da, db] = [a - fromA, b - fromB];
+                    const t = ((u - fromA) * da + (v - fromB) * db) / (da * da + db * db);
+                    const at = Math.min(1, Math.max(0, t));
+                    return Math.hypot(u - fromA - at * da, v - fromB - at * db);
+                }),
+            );
+            assert.ok(nearest < 0.04, `${nearest} m to the mirror of ${along}, ${across}`);
+        }
+    }
 });
 
 test('garden beds, benches, lamps and trunks stop the player', () => {

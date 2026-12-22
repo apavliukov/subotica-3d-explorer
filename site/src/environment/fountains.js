@@ -7,6 +7,7 @@ import {
     QuadraticBezierCurve3,
     Shape,
     ShapeGeometry,
+    ShapeUtils,
     TubeGeometry,
     Vector2,
     Vector3,
@@ -66,11 +67,27 @@ function addStreams(scene, name, parts, splashes, splashRadius) {
     scene.add(streams, rings);
 }
 
+/**
+ * Moves every edge of a closed outline inward by `width`, so the rim between
+ * the two outlines is equally wide all the way round.
+ * @param {Vector2[]} outline
+ * @param {number} width
+ */
+function insetOutline(outline, width) {
+    const previous = (list, i) => list[(i + list.length - 1) % list.length];
+    const points = outline.filter((point, i) => !point.equals(previous(outline, i)));
+    const inward = ShapeUtils.isClockWise(points) ? -width : width;
+    return points.map((point, i) => {
+        const before = point.clone().sub(previous(points, i)).normalize();
+        const after = points[(i + 1) % points.length].clone().sub(point).normalize();
+        const miter = new Vector2(-before.y - after.y, before.x + after.x);
+        return miter.multiplyScalar(inward / (1 + before.dot(after))).add(point);
+    });
+}
+
 function blueFountain(scene, outline) {
     const [x, z] = blue.center;
-    const inset = outline.map((point) =>
-        point.clone().set(x + (point.x - x) * 0.947, -z + (point.y + z) * 0.947),
-    );
+    const inset = insetOutline(outline, 0.4);
     const angle = (55 * Math.PI) / 180;
     /** @type {(distance: number, y: number, offset?: number) => Vec3} */
     const along = (distance, y, offset = 0) => [
@@ -91,8 +108,8 @@ function blueFountain(scene, outline) {
         );
     }
     function oval(distance, length, width) {
-        return Array.from({ length: 32 }, (_, i) => {
-            const turn = (i * Math.PI) / 16;
+        return Array.from({ length: 48 }, (_, i) => {
+            const turn = (i * Math.PI) / 24;
             const [east, , south] = along(
                 distance + length * Math.cos(turn),
                 0,
@@ -108,11 +125,13 @@ function blueFountain(scene, outline) {
 
     const parts = [];
     // Raised end bowls feed a chain of smaller spill basins toward the centre.
+    // Each bowl is a circle sharing its centre with the round end of the basin.
+    const bowl = 11;
     const tiers = [
-        [8.8, 2.49, 2.52, 1.15],
-        [5.83, 1.53, 1.35, 0.9],
-        [3.8, 1.22, 1.16, 0.67],
-        [2.12, 0.92, 0.9, 0.45],
+        [bowl, 2.35, 2.35, 1.15],
+        [7.35, 1.9, 1.35, 0.9],
+        [4.65, 1.5, 1.16, 0.67],
+        [2.45, 1.15, 0.9, 0.45],
     ];
     for (const side of [-1, 1]) {
         for (const [i, [distance, length, width, crest]] of tiers.entries()) {
@@ -146,7 +165,7 @@ function blueFountain(scene, outline) {
                 }
             }
         }
-        const end = side * 8.9;
+        const end = side * bowl;
         parts.push([
             new CylinderGeometry(0.22, 0.28, 0.25, 10).translate(...along(end, 1.12)),
             '#425794',
@@ -155,8 +174,8 @@ function blueFountain(scene, outline) {
             parts.push([
                 jet(
                     along(end, 1.25, offset),
-                    along(side * 8.2, 2.38, offset * 2.1),
-                    along(side * 7.65, 1.07, offset * 3.1),
+                    along(side * (bowl - 0.7), 2.38, offset * 2.1),
+                    along(side * (bowl - 1.25), 1.07, offset * 3.1),
                     0.046,
                     10,
                 ),
@@ -211,7 +230,7 @@ function blueFountain(scene, outline) {
     }
     for (const side of [-1, 1]) {
         for (const distance of [-0.61, 0.61]) splashes.push(along(distance, 0.24, side * 3.45));
-        splashes.push(along(side * 7.65, 1.085));
+        splashes.push(along(side * (bowl - 1.25), 1.085));
     }
     addStreams(scene, 'Blue Fountain', parts, splashes, 0.14);
     registerWater([x, 1, z], 12);

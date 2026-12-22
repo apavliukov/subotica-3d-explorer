@@ -8,7 +8,7 @@ from shapely import (
     LineString, Point, Polygon, box, get_parts, is_valid_reason, make_valid, polygonize,
     set_precision, union_all,
 )
-from shapely.affinity import affine_transform
+from shapely.affinity import affine_transform, rotate, translate
 from shapely.geometry import mapping, shape
 
 from osm_geometry import tags, validate
@@ -502,6 +502,21 @@ def northwest_garden(ways, cycle_clearance):
             ("path", "stone", sorted(paths), set_precision(stone, GRID))]
 
 
+def blue_fountain(mapped):
+    """Even out the hand-traced basin: the fountain is symmetric about both axes.
+
+    A long basin with round ends crosses two round side bowls. The sizes keep the
+    mapped length, width and area. The rest of the difference is tracing error: the
+    mapped side bowls sit up to a metre off the cross axis.
+    """
+    body = LineString([(-11, 0), (11, 0)]).buffer(3.4, quad_segs=12)
+    bowls = [Point(0, side * 4.1).buffer(2.7, quad_segs=12) for side in (-1, 1)]
+    basin = translate(rotate(union_all([body, *bowls]), 55, origin=(0, 0)), -40.82, -58.8)
+    if basin.symmetric_difference(mapped).area > 0.12 * mapped.area:
+        raise ValueError("Review the Blue Fountain basin against the snapshot")
+    return set_precision(basin, GRID)
+
+
 def connected_area(ground):
     clearance = set_precision(ground.buffer(-PLAYER_RADIUS - 2 * GRID, quad_segs=6), GRID)
     connected = next((piece for piece in get_parts(clearance) if piece.contains(Point(SPAWN))), None)
@@ -586,6 +601,8 @@ def build_surfaces(root, geometry, buildings):
             raise ValueError(f"Surface {key}: {error}") from error
 
     measure_lines(counts, total_length, len(plazas), len(fountains))
+    fountains = [(key, blue_fountain(area) if key == "way/470321158" else area)
+                 for key, area in fountains]
     water = union_all([area for _, area in fountains], grid_size=GRID).difference(walls)
     obstacles = union_all([walls, water], grid_size=GRID)
     mapped_plazas = union_all([area for _, _, area, _ in plazas], grid_size=GRID)

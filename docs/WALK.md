@@ -107,7 +107,9 @@ These visual estimates stay in the renderer.
 ## P1.4 Fountains and street furniture
 
 The Blue Fountain (`way/470321158` v5) is northwest of City Hall. Its
-open-season model follows the mapped basin outline. The local December 19
+open-season model evens out the hand-traced basin outline: the basin is
+symmetric about both axes, keeps the mapped size and has a rim of equal
+width. The raised bowls share their centres with its round ends. The local December 19
 report records the winter cover in frames 086–087. The
 [municipal aerial](https://subotica.ls.gov.rs/web/wp-content/uploads/2020/07/10-1.jpg)
 and [operating view](https://subotica.ls.gov.rs/web/wp-content/uploads/2020/07/12-2.jpg)
