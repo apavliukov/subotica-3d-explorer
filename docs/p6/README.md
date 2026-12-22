@@ -79,3 +79,12 @@ GPU. The user's Android phone later confirmed the layout fits.
 is gone.
 
 ![Overhead map with the player's arrow](overhead-map.jpg)
+
+## Profiler reports
+
+[`profile-iris-xe-before.json.gz`](profile-iris-xe-before.json.gz) is the full
+report of the [`?profile=1` profiler](../PERFORMANCE.md#profile-a-real-machine)
+on Intel Iris Xe before the pixel limit for evening effects: three times of
+day in a window, then in full screen. The
+[analysis](../PERFORMANCE.md#evening-effects-in-full-screen-on-iris-xe) has
+the summary.

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createRenderScale, MIN_SCALE } from '../../src/render/render-scale.js';
+import {
+    createRenderScale,
+    EFFECTS_PIXELS,
+    effectsRatio,
+    MIN_SCALE,
+} from '../../src/render/render-scale.js';
 
 const run = (scaler, interval, seconds) => {
     let changed = 0;
@@ -30,4 +35,11 @@ test('presentation stalls do not count as slow drawing', () => {
     const scaler = createRenderScale();
     run(scaler, 0.4, 10);
     assert.equal(scaler.scale, 1);
+});
+
+test('the effects limit lowers only a view that exceeds it', () => {
+    assert.equal(effectsRatio(1, 1920, 1080), 1);
+    const ratio = effectsRatio(1.5, 1707, 1067);
+    assert.ok(ratio < 1.5);
+    assert.ok(Math.abs(1707 * ratio * 1067 * ratio - EFFECTS_PIXELS) < 1);
 });

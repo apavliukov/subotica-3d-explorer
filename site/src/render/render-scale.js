@@ -17,6 +17,18 @@ const STALL = 0.1;
 const DOWN = 0.85;
 const UP = 1.08;
 
+// The most pixels the effect chain draws per frame in motion. Its cost follows
+// the pixel count: on Intel Iris Xe 2.9 MP took 14 ms at golden and dusk, and
+// a full screen of 4.1 MP took 21 ms, over the 16.7 ms of a 60 Hz display
+// (docs/PERFORMANCE.md). A fixed limit keeps the sharpness steady, where the
+// adaptive scale would swing between 60 FPS and full resolution.
+export const EFFECTS_PIXELS = 2.9e6;
+
+// `ratio` lowered so a `width` × `height` view stays inside the limit.
+export function effectsRatio(ratio, width, height) {
+    return Math.min(ratio, Math.sqrt(EFFECTS_PIXELS / Math.max(width * height, 1)));
+}
+
 export function createRenderScale({ min = MIN_SCALE } = {}) {
     let scale = 1;
     let total = 0;

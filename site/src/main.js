@@ -27,7 +27,7 @@ import { createSoundscape } from './environment/soundscape.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
-import { createRenderScale } from './render/render-scale.js';
+import { createRenderScale, effectsRatio } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { drawEverything } from './render/warm-up.js';
 import { keepView } from './dev/keep-view.js';
@@ -645,6 +645,13 @@ async function initialize() {
         return Math.min(window.devicePixelRatio, presets.maxPixelRatio);
     }
 
+    // Frames in motion keep the effect chain inside its pixel limit; a still
+    // view draws at the full ratio. Cinema is a link for strong GPUs.
+    function motionRatio() {
+        if (!composer || presets.cinema) return fullRatio();
+        return effectsRatio(fullRatio(), worldElement.clientWidth, worldElement.clientHeight);
+    }
+
     function useRatio(ratio) {
         if (ratio === renderer.getPixelRatio()) return;
         renderer.setPixelRatio(ratio);
@@ -702,12 +709,12 @@ async function initialize() {
         const sinceDrawn = lastDrawn === null ? Infinity : time - lastDrawn;
         const recent = sinceDrawn < RUN_GAP;
         // The profiler's automatic walk compares builds and machines, so its
-        // resolution stays fixed.
+        // resolution does not adapt.
         const fixed = Boolean(profiler?.touring);
         if (recent && !fixed) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
         const busy = moving || animating || recent;
-        useRatio(busy && !fixed ? fullRatio() * scaler.scale : fullRatio());
+        useRatio(busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio());
         lastDrawn = time;
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);

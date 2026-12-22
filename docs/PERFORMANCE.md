@@ -718,8 +718,8 @@ browser until **Save JSON** downloads them.
 
 - **Auto walk** follows one fixed route at eye level for noon, golden and dusk
   (`site/src/profile/tour.js`): stands at both fountains and the opening view,
-  then two walks through the slow places listed above. Resolution stays at 100%,
-  so runs compare. Any key or click stops it and drops the unfinished time.
+  then two walks through the slow places listed above. Adaptive resolution is
+  off, so runs compare; the pixel limit of the evening effects still applies. Any key or click stops it and drops the unfinished time.
 - **Auto walk, full screen** does the same in full screen.
 - **Record my walk** or `L` records a walk by hand with adaptive resolution
   on. Press `L` again to stop.
@@ -739,3 +739,28 @@ pixel count limits the frame rate; low GPU time with high CPU time points to
 JavaScript. The file also holds one row per frame with its position, each
 stall, and Long Animation Frames with script names where the browser reports
 them. It includes the GPU name and user agent, so check it before sharing.
+
+## Evening effects in full screen on Iris Xe
+
+On 22 December the user ran both automatic walks of `52088c7` on the public site: Intel
+Iris Xe, Chrome 159 on Windows, 60 Hz, DPR 1.5. One walk of 50 s per cell,
+no stalls over 100 ms in any. [Raw report](p6/profile-iris-xe-before.json.gz).
+
+| Time | Window, 2314 × 1243: FPS, GPU mean, late | Full screen, 2560 × 1600: FPS, GPU mean, late |
+| --- | --- | --- |
+| Noon | 60.0, 9.7 ms, 0% | 60.0, 10.4 ms, 0% |
+| Golden | 59.4, 14.3 ms, 1.0% | 42.6, 20.9 ms, 40.9% |
+| Dusk | 59.9, 13.9 ms, 0.2% | 43.7, 20.3 ms, 37.3% |
+
+The effect chain limits the frame rate. From window to full screen its pixels
+grew 1.42 times and GPU time 1.46 times. Every part of the route ran at
+42–45 FPS in full screen, standing or walking, so no single place is slow on
+this machine. JavaScript took about 3 ms. Adaptive resolution did not help,
+because it lowers the scale only below about 36 FPS.
+
+Frames in motion with effects now draw at most 2.9 MP
+(`EFFECTS_PIXELS` in `render-scale.js`), about 2150 × 1350 on this screen.
+A still view, noon and `?cinema=1` keep the full resolution. Raising the
+adaptive threshold instead would make the sharpness swing: at the lower scale
+the frame rate returns to 60 and the scale climbs again. The repeat
+measurement on Iris Xe is pending.
