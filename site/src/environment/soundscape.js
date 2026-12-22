@@ -10,7 +10,8 @@
 // No AudioContext exists until `resume()` runs inside a user gesture, and
 // none is made while muted. The scene is heard only while it is active (the
 // walk or the opening flight): the welcome card, a pause, hidden tabs and
-// mute suspend the context.
+// mute suspend the context. Only the landing chime rings out over the welcome
+// card, while everything else fades.
 
 // Coordinates are scene metres: x east, z south, y up.
 // Each source plays at `level` within `refDistance` and fades linearly to
@@ -74,6 +75,8 @@ export const STRIKE_SPACING = 2.4;
 export const LANDING_CHIME = [1, 1.25, 1.5, 2];
 export const CHIME_NOTE = 392;
 export const CHIME_SPACING = 0.42;
+// Time constant of the fade between the scene and the chime alone.
+const FADE = 0.15;
 
 export const WALK_CADENCE = 2.4;
 export const FAST_CADENCE = 3.2;
@@ -149,6 +152,7 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @typedef {object} AudioGraph
  * @property {AudioContext} context
  * @property {GainNode} master
+ * @property {GainNode} scene Everything except the landing chime.
  * @property {AudioBuffer} noise
  */
 
@@ -175,6 +179,11 @@ export function createSoundscape({
     let hourTimer = null;
     /** @type {unknown} */
     let birdTimer = null;
+    /** @type {unknown} */
+    let chimeTimer = null;
+    // The landing chime while it sounds; `until` is in context time.
+    /** @type {{ out: GainNode, until: number } | null} */
+    let ringing = null;
     let stepClock = 0;
     // The last camera pose, so a context built while standing still hears
     // the scene from the camera rather than from the origin.
@@ -190,7 +199,9 @@ export function createSoundscape({
         limiter.threshold.value = -10;
         limiter.ratio.value = 6;
         master.connect(limiter).connect(context.destination);
-        graph = { context, master, noise: noiseBuffer(context, 2) };
+        const scene = context.createGain();
+        scene.connect(master);
+        graph = { context, master, scene, noise: noiseBuffer(context, 2) };
 
         for (const source of FOUNTAIN_SOURCES) addFountain(graph, source);
         addCityBed(graph);
@@ -235,7 +246,7 @@ export function createSoundscape({
         return node;
     }
 
-    function addFountain({ context, master, noise }, source) {
+    function addFountain({ context, scene, noise }, source) {
         const band = context.createBiquadFilter();
         band.type = 'bandpass';
         band.frequency.value = source.tone;
@@ -257,10 +268,10 @@ export function createSoundscape({
             .connect(air)
             .connect(gain)
             .connect(panner(context, source.position, source.refDistance, 1, source.maxDistance))
-            .connect(master);
+            .connect(scene);
     }
 
-    function addCityBed({ context, master }) {
+    function addCityBed({ context, scene }) {
         const low = context.createBiquadFilter();
         low.type = 'lowpass';
         low.frequency.value = 320;
@@ -269,13 +280,14 @@ export function createSoundscape({
         loop(context, noiseBuffer(context, 4, true))
             .connect(low)
             .connect(gain)
-            .connect(master);
+            .connect(scene);
     }
 
-    // One bell stroke at `time`, from the tower or (for the chime) a smaller bell.
-    function bell({ context, master }, time, note = BELL_NOTE, level = 1) {
+    // One bell stroke at `time` into `output`, from the tower or (for the chime)
+    // a smaller bell.
+    function bell(context, output, time, note = BELL_NOTE, level = 1) {
         const out = panner(context, CLOCK_POSITION, 40, 0.6);
-        out.connect(master);
+        out.connect(output);
         for (const [ratio, partial, decay] of BELL_PARTIALS) {
             const tone = context.createOscillator();
             tone.frequency.value = note * ratio;
@@ -293,7 +305,9 @@ export function createSoundscape({
         const playing = audible();
         if (!playing) return;
         const start = playing.context.currentTime + 0.1;
-        for (let i = 0; i < count; i++) bell(playing, start + i * STRIKE_SPACING);
+        for (let i = 0; i < count; i++) {
+            bell(playing.context, playing.scene, start + i * STRIKE_SPACING);
+        }
     }
 
     function scheduleHour() {
@@ -307,10 +321,10 @@ export function createSoundscape({
         );
     }
 
-    function chirp({ context, master }, time, pan) {
+    function chirp({ context, scene }, time, pan) {
         const stereo = context.createStereoPanner();
         stereo.pan.value = pan;
-        stereo.connect(master);
+        stereo.connect(scene);
         const notes = 2 + Math.floor(random() * 4);
         const base = 2600 + random() * 1800;
         for (let i = 0; i < notes; i++) {
@@ -343,7 +357,7 @@ export function createSoundscape({
         );
     }
 
-    function footstep({ context, master, noise }, time, fast) {
+    function footstep({ context, scene, noise }, time, fast) {
         const source = context.createBufferSource();
         source.buffer = noise;
         source.playbackRate.value = 0.8 + random() * 0.3;
@@ -355,7 +369,7 @@ export function createSoundscape({
         envelope.gain.setValueAtTime(0, time);
         envelope.gain.linearRampToValueAtTime(fast ? 0.32 : 0.26, time + 0.006);
         envelope.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
-        source.connect(band).connect(envelope).connect(master);
+        source.connect(band).connect(envelope).connect(scene);
         source.start(time, random() * 1.5);
         source.stop(time + 0.12);
     }
@@ -365,10 +379,29 @@ export function createSoundscape({
         return !muted && !hidden && active ? graph : null;
     }
 
+    function endChime() {
+        ringing?.out.disconnect();
+        ringing = null;
+    }
+
     function applyState() {
         if (!graph) return;
-        if (audible()) graph.context.resume();
-        else graph.context.suspend();
+        const { context, scene } = graph;
+        const time = context.currentTime;
+        clearTimer(chimeTimer);
+        if (ringing && time >= ringing.until) endChime();
+        if (audible()) {
+            scene.gain.setTargetAtTime(1, time, FADE);
+            context.resume();
+        } else if (ringing && !muted && !hidden) {
+            scene.gain.setTargetAtTime(0, time, FADE);
+            context.resume();
+            chimeTimer = setTimer(applyState, (ringing.until - time) * 1000 + 50);
+        } else {
+            // A suspended chime would go on at the next start of the walk.
+            if (!active) endChime();
+            context.suspend();
+        }
     }
 
     return {
@@ -422,15 +455,26 @@ export function createSoundscape({
         chime() {
             const playing = audible();
             if (!playing) return;
-            const start = playing.context.currentTime + 0.05;
+            const { context, master } = playing;
+            endChime();
+            const out = context.createGain();
+            out.connect(master);
+            const start = context.currentTime + 0.05;
             LANDING_CHIME.forEach((ratio, i) =>
-                bell(playing, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
+                bell(context, out, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
             );
+            const longest = Math.max(...BELL_PARTIALS.map(([, , decay]) => decay));
+            ringing = {
+                out,
+                until: start + (LANDING_CHIME.length - 1) * CHIME_SPACING + longest,
+            };
         },
         strike,
         dispose() {
             clearTimer(hourTimer);
             clearTimer(birdTimer);
+            clearTimer(chimeTimer);
+            ringing = null;
             graph?.context.close();
             graph = null;
         },

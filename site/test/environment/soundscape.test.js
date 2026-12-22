@@ -10,6 +10,7 @@ import {
     msUntilNextHour,
     strikesForHour,
 } from '../../src/environment/soundscape.js';
+import { must } from '../must.js';
 
 // A Web Audio stand-in that records nodes and context state.
 function fakeAudio() {
@@ -206,4 +207,45 @@ test('the scene is silent outside the walk and the intro', () => {
     assert.equal(audio.log.state, 'suspended', 'a pause silences the fountains');
     sound.resume();
     assert.equal(audio.log.state, 'suspended', 'a click while paused keeps it silent');
+});
+
+test('the landing chime rings out over the welcome card, then all is silent', () => {
+    const audio = fakeAudio();
+    /** @type {any} */
+    let context;
+    /** @type {{ callback: () => void, ms: number }[]} */
+    const timers = [];
+    const sound = createSoundscape({
+        createContext: () => (context = audio.createContext()),
+        setTimer: (callback, ms) => timers.push({ callback, ms }),
+        clearTimer: () => {},
+    });
+    sound.resume();
+    sound.chime();
+    sound.setActive(false);
+    assert.equal(audio.log.state, 'running', 'the bell is not cut off');
+    const { callback, ms } = must(timers.at(-1));
+    assert.ok(ms > 5000 && ms < 15000, `${ms} ms`);
+    context.currentTime += ms / 1000;
+    callback();
+    assert.equal(audio.log.state, 'suspended');
+});
+
+test('a chime cut by mute or a hidden tab does not go on later', () => {
+    /** @type {[string, (sound: ReturnType<typeof createSoundscape>, on: boolean) => void][]} */
+    const cuts = [
+        ['mute', (sound, on) => sound.setMuted(on)],
+        ['hidden tab', (sound, on) => sound.setHidden(on)],
+    ];
+    for (const [name, cut] of cuts) {
+        const audio = fakeAudio();
+        const sound = createSoundscape({ ...quiet, createContext: audio.createContext });
+        sound.resume();
+        sound.chime();
+        sound.setActive(false);
+        cut(sound, true);
+        assert.equal(audio.log.state, 'suspended', name);
+        cut(sound, false);
+        assert.equal(audio.log.state, 'suspended', name);
+    }
 });
