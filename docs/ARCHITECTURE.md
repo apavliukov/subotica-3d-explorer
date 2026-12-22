@@ -140,8 +140,8 @@ An arrow that destructures a point, such as `([x, z]) => …`, takes a
 The [Dockerfile](../Dockerfile) pins the Python and Node base images.
 Python installs dependencies with hashes and Node uses
 `pnpm install --frozen-lockfile`.
-[CI](../.github/workflows/ci.yml) runs ESLint, the type check and a Prettier check on the client, then
-`make deploy-dry-run` on pull requests
+[CI](../.github/workflows/ci.yml) runs `make lint` (ESLint, the type check and
+a Prettier check on the client, in Docker), then `make deploy-dry-run` on pull requests
 targeting `main` and pushes to `main`.
 
 1. `make build` generates the scene, runs Node tests against it and builds

@@ -16,10 +16,12 @@ It disables the `workers.dev` route and version preview URLs.
 
 ## Verify without publishing
 
-Run from the repository root. Each command includes the previous checks.
+Run from the repository root. Each command from `make build` down includes
+the previous checks; `make lint` is separate, and CI runs it first.
 
 | Command | Requirements and checks |
 | --- | --- |
+| `make lint` | Docker runs ESLint, the type check and the Prettier check on the client. |
 | `make build` | Docker runs the Node.js 24 tests against the generated scene and builds the Vite client in a fresh directory. A successful build replaces `build/walk/`. |
 | `make verify` | Docker and Python 3 check the snapshot, independent scene import, headers, OSM extract, asset limits and local HTTP responses. |
 | `make deploy-dry-run` | Adds Wrangler validation. CI runs this command. |

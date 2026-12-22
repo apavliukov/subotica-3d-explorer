@@ -25,6 +25,14 @@ COPY site/public/favicon.ico site/public/favicon.svg site/public/favicon-96x96.p
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
 
+FROM walk-source AS walk-lint
+COPY site/.prettierrc.json site/.prettierignore site/eslint.config.js site/tsconfig.json ./
+COPY site/scripts/ ./scripts/
+COPY site/test/ ./test/
+# The tests import build/import/scene.json, so the type check resolves it too.
+RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json
+RUN pnpm lint && pnpm typecheck && pnpm format:check
+
 FROM walk-source AS walk-test
 COPY site/test/ ./test/
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test

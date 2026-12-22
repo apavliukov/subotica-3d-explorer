@@ -23,23 +23,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # Only Wrangler runs on this Node.js; the client uses the image in the Dockerfile.
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.18.0'
           package-manager-cache: false
 
-      # The tests import build/import/scene.json, so tsc needs it on a clean checkout.
-      - name: Generate the scene for the type check
-        run: make import
-
       - name: Lint, type-check and format-check the client
-        working-directory: site
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile --ignore-scripts
-          pnpm lint
-          pnpm typecheck
-          pnpm format:check
+        run: make lint
 
       - name: Install Wrangler
         run: npm install --global wrangler@4.176.0

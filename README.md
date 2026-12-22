@@ -104,6 +104,7 @@ Requirements: Docker, GNU Make and Python 3.
 
 ```sh
 make build      # test and build the production site into build/walk/
+make lint       # lint, type-check and format-check the client
 make run        # build in Docker and serve at http://127.0.0.1:8080/, without tests
 make verify     # check the snapshot, rebuild the scene, run tests and HTTP checks
 make help       # all targets

@@ -10,13 +10,14 @@ WRANGLER ?= npx --yes wrangler@4.176.0
 SCENE_INPUTS := Dockerfile requirements.txt $(wildcard scripts/*.py) \
   docs/survey/buildings.csv docs/survey/subotica-2026-12-18.osm.gz
 
-.PHONY: help check-snapshot import test bundle build serve run dev verify deploy-dry-run deploy check-live
+.PHONY: help check-snapshot import lint test bundle build serve run dev verify deploy-dry-run deploy check-live
 
 help:
 	@printf '%s\n' \
 	  'make dev             Start the dev server with hot reload at http://127.0.0.1:8080/' \
 	  'make run             Build without tests and start the walk at http://127.0.0.1:8080/' \
 	  'make build           Test and build the production walk into build/walk/' \
+	  'make lint            Lint, type-check and format-check the client in Docker' \
 	  'make test            Run the client tests in Docker' \
 	  'make verify          Build, test and check the local release over HTTP' \
 	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
@@ -37,6 +38,9 @@ import:
 	docker run --rm --network none --read-only --user "$$(id -u):$$(id -g)" \
 	  --mount "type=bind,source=$(CURDIR)/build/import,target=/output" \
 	  subotica-building-import --output /output
+
+lint:
+	docker build --target walk-lint --output type=cacheonly .
 
 test:
 	docker build --target walk-test --output type=cacheonly .
