@@ -66,15 +66,9 @@ const reset = element('#reset');
 const speed = element('#speed');
 const speedPace = element('#speed-pace');
 const pace = element('#pace');
-/** @type {HTMLButtonElement} */
-const walkView = element('#walk-view');
-/** @type {HTMLButtonElement} */
-const overheadView = element('#overhead-view');
-// Touch screens switch views with one round button instead of the header.
-/** @type {HTMLButtonElement} */
-const viewToggle = element('#view-toggle');
 const walkHelp = element('#walk-help');
 const overheadHelp = element('#overhead-help');
+const mapMarker = element('#map-marker');
 const reticle = element('#reticle');
 const status = element('#status');
 const welcome = element('#welcome');
@@ -135,6 +129,8 @@ async function initialize() {
     overhead.position.set(centerX, 165, centerZ);
     overhead.up.set(0, 0, -1);
     overhead.lookAt(centerX, 0, centerZ);
+    overhead.updateMatrixWorld();
+    const mapPoint = new Vector3();
     const heading = new Vector3();
 
     /** @type {[number, number, number]} */
@@ -327,7 +323,6 @@ async function initialize() {
     }
 
     let walked = false;
-    let mapWanted = true;
 
     // The welcome card waits in the centre until the walk starts and returns
     // on pause with a Continue button. The key list stays until H hides it.
@@ -336,30 +331,30 @@ async function initialize() {
         const isWalk = currentView === 'walk';
         const active = isWalk && isPlaying();
         if (active) walked = true;
-        sound.setActive(active || Boolean(flight));
+        // The big map is a glance during the walk, so the city stays audible.
+        sound.setActive(isPlaying() || Boolean(flight));
         welcome.hidden = !isWalk || active || Boolean(flight);
         setText(start, walked ? 'continueWalking' : 'startWalking');
         walkHelp.hidden = !isWalk;
         touchButtons.hidden = !isWalk;
         overheadHelp.hidden = isWalk;
         // The overhead view is a map already: the minimap leaves and returns
-        // with the street view, as the visitor last left it.
-        minimap.hidden = !isWalk || !mapWanted;
-        mapToggle.disabled = !isWalk;
-        mapToggle.setAttribute('aria-pressed', String(mapWanted));
+        // with the street view, unless the visitor hid it.
+        minimap.hidden = !isWalk || !presets.map;
+        mapMarker.toggleAttribute('hidden', isWalk);
+        mapToggle.setAttribute('aria-pressed', String(!isWalk));
         reticle.hidden = !active;
         pause.hidden = !touchWalking || !isWalk;
-        if (!touchWalking) touchHelp.hidden = true;
-        walkView.setAttribute('aria-pressed', String(isWalk));
-        overheadView.setAttribute('aria-pressed', String(!isWalk));
-        viewToggle.setAttribute('aria-pressed', String(!isWalk));
+        if (!touchWalking || !isWalk) touchHelp.hidden = true;
     }
 
+    // The overhead map opens over the walk without ending it: the pointer stays
+    // captured and the player stands still until the map closes.
     function setView(view) {
         flight?.skip();
         currentView = view;
-        if (view === 'overhead' && lock.isLocked) lock.unlock();
-        if (view === 'overhead' && touchWalking) setTouchWalking(false);
+        lock.enabled = view === 'walk';
+        touchControls.setEnabled(touchWalking && view === 'walk');
         keys.clear();
         showStatus();
         updateControls();
@@ -386,6 +381,7 @@ async function initialize() {
         }
         applyEffects();
         perf.setEnabled(presets.perf);
+        updateControls();
         sound.setMuted(presets.mute);
         if (!presets.mute) sound.resume();
     }
@@ -394,8 +390,7 @@ async function initialize() {
     // Cinema (?cinema=1) stays a separate link-only preset.
     function toggleFullscreen() {
         if (document.fullscreenElement) document.exitFullscreen();
-        // A touch screen fills it with the whole page, so the view switch
-        // above the canvas stays reachable.
+        // On a touch screen the page is already laid out as one full window.
         else (touch ? document.documentElement : viewport).requestFullscreen?.().catch(() => {});
     }
 
@@ -445,6 +440,7 @@ async function initialize() {
     });
     tools.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || toolMenu.hidden) return;
+        event.stopPropagation();
         setMenuOpen(false);
         menuToggle.focus();
     });
@@ -464,15 +460,18 @@ async function initialize() {
     }
 
     function toggleMap() {
-        if (currentView !== 'walk') return;
-        mapWanted = !mapWanted;
-        updateControls();
+        if (!contextLost) setView(currentView === 'walk' ? 'overhead' : 'walk');
+    }
+
+    function toggleMinimap() {
+        if (currentView === 'walk') panel.set('map', !presets.map);
     }
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
         KeyR: resetView,
         KeyM: toggleMap,
+        KeyN: toggleMinimap,
         KeyT: () => panel.set('time', nextTime(presets.time)),
         KeyV: () => panel.set('mute', !presets.mute),
         KeyH: toggleLegend,
@@ -488,18 +487,15 @@ async function initialize() {
         fullscreenToggle.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
     });
     legendToggle.addEventListener('click', toggleLegend);
-    walkView.addEventListener('click', () => setView('walk'));
-    overheadView.addEventListener('click', () => setView('overhead'));
-    viewToggle.addEventListener('click', () =>
-        setView(currentView === 'walk' ? 'overhead' : 'walk'),
-    );
     lock.addEventListener('change', requestFrame);
 
     // PointerLockControls dispatches its events around the native state change.
     document.addEventListener('pointerlockchange', () => {
         keys.clear();
+        // Escape on the map releases the pointer: pause the walk below it.
+        if (currentView !== 'walk' && !lock.isLocked && !contextLost) setView('walk');
         updateControls();
-        if (currentView === 'walk' && !lock.isLocked) start.focus();
+        if (!lock.isLocked) start.focus();
     });
     document.addEventListener('pointerlockerror', () => {
         showStatus('noMouseCapture');
@@ -520,7 +516,12 @@ async function initialize() {
             if (event.code !== 'KeyR' || currentView === 'walk') toggle();
             return;
         }
-        if (currentView !== 'walk' || !lock.isLocked) return;
+        // Without a captured pointer Escape reaches the page and closes the map.
+        if (event.key === 'Escape' && currentView !== 'walk') {
+            toggleMap();
+            return;
+        }
+        if (!lock.isLocked) return;
         // The folded menu hides the hotkey badges on the round tools. Tab opens it
         // during a pointer-locked walk; elsewhere Tab keeps moving the focus.
         if (event.code === 'Tab' && plain && !event.shiftKey) {
@@ -546,6 +547,7 @@ async function initialize() {
             setFast(event.getModifierState('CapsLock'));
         if (!walkKeys.has(event.code)) return;
         event.preventDefault();
+        if (currentView !== 'walk') return;
         keys.add(event.code);
         requestFrame();
     });
@@ -576,8 +578,7 @@ async function initialize() {
         welcome.hidden = true;
         controls.hidden = true;
         showStatus('contextLost');
-        for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle])
-            button.disabled = true;
+        for (const button of [start, intro, reset, speed, mapToggle]) button.disabled = true;
     });
 
     // The opening flight plays from Play intro on the welcome card, or on load
@@ -629,8 +630,7 @@ async function initialize() {
     resize();
     showStatus();
     updateControls();
-    for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle])
-        button.disabled = false;
+    for (const button of [start, intro, reset, speed, mapToggle]) button.disabled = false;
 
     // Adaptive resolution while frames follow each other; a frame drawn this
     // long after the last one counts as a new run.
@@ -651,6 +651,14 @@ async function initialize() {
         if (ratio === renderer.getPixelRatio()) return;
         renderer.setPixelRatio(ratio);
         composer?.setPixelRatio(ratio);
+    }
+
+    function placeMapMarker() {
+        mapPoint.copy(walking.position).project(overhead);
+        const x = ((mapPoint.x + 1) / 2) * worldElement.clientWidth;
+        const y = ((1 - mapPoint.y) / 2) * worldElement.clientHeight;
+        const angle = Math.atan2(heading.x, -heading.z);
+        mapMarker.style.transform = `translate(${x}px, ${y}px) rotate(${angle}rad)`;
     }
 
     function render(time) {
@@ -685,6 +693,7 @@ async function initialize() {
         drawMap(walking.position, heading);
         const isOverhead = currentView === 'overhead';
         boundary.visible = isOverhead;
+        if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
         const sceneFog = /** @type {import('three').Fog} */ (scene.fog);
         sceneFog.near = fog.near;

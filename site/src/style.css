@@ -49,62 +49,22 @@ a:focus-visible {
     white-space: nowrap;
 }
 
-.masthead,
 .credits {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
-/* Header and footer line up with the edges of the viewport below. */
-.masthead {
-    min-height: 78px;
-    padding: 10px var(--gutter);
-}
-.identity {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-    letter-spacing: -0.02em;
-    font-size: 1.13rem;
-    font-weight: 600;
-}
-.mark {
-    width: 44px;
-    height: 44px;
-    filter: drop-shadow(0 1px 3px #2223);
-}
-.views {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    background: #e7e4da;
-    border: 1px solid var(--line);
-    border-radius: 30px;
-}
-.views button {
-    border: 0;
-    border-radius: 30px;
-    padding: 8px 14px;
-    background: transparent;
-    font-size: 0.85rem;
-}
-.views button[aria-pressed='true'] {
-    background: var(--surface);
-    box-shadow: 0 1px 3px #2222;
-}
-.views button {
-    white-space: nowrap;
-}
+/* The footer lines up with the edges of the viewport above. */
 main {
-    margin-inline: var(--gutter);
+    margin: 16px var(--gutter) 0;
 }
 .viewport {
     --map-width: clamp(130px, 19vw, 226px);
     position: relative;
     isolation: isolate;
     min-height: 500px;
-    height: calc(100svh - 130px);
+    /* The gap above and the footer below. */
+    height: calc(100svh - 68px);
     overflow: hidden;
     border: 1px solid #b6bbae;
     border-radius: 16px;
@@ -152,12 +112,14 @@ main {
     fill: var(--surface);
 }
 .tool[aria-expanded='true'],
-#fullscreen-toggle[aria-pressed='true'] {
+#fullscreen-toggle[aria-pressed='true'],
+#map-toggle[aria-pressed='true'] {
     background: var(--moss);
     border-color: var(--moss);
 }
 .tool[aria-expanded='true'] svg,
-#fullscreen-toggle[aria-pressed='true'] svg {
+#fullscreen-toggle[aria-pressed='true'] svg,
+#map-toggle[aria-pressed='true'] svg {
     stroke: #fff8ea;
 }
 #settings-toggle[aria-expanded='true'] svg {
@@ -193,7 +155,8 @@ button {
     transform: translateY(-1px);
 }
 .tool[aria-expanded='true']:hover,
-#fullscreen-toggle[aria-pressed='true']:hover {
+#fullscreen-toggle[aria-pressed='true']:hover,
+#map-toggle[aria-pressed='true']:hover {
     background: #435843;
 }
 .tool::after {
@@ -446,6 +409,7 @@ button {
 .legend dl {
     display: grid;
     grid-template-columns: auto auto;
+    justify-content: start;
     align-items: center;
     gap: 5px 10px;
     margin: 0;
@@ -461,7 +425,7 @@ button {
 }
 .legend p {
     max-width: 200px;
-    margin: 0;
+    margin: 8px 0 0;
     line-height: 1.5;
 }
 .controls-row {
@@ -469,7 +433,7 @@ button {
     align-items: center;
     gap: 8px;
 }
-.tool[aria-pressed='false']:not(#sound-toggle):not(#fullscreen-toggle):not(#view-toggle) svg {
+.tool[aria-pressed='false']:not(#sound-toggle):not(#fullscreen-toggle):not(#map-toggle) svg {
     opacity: 0.45;
 }
 .controls .tool::after {
@@ -521,7 +485,7 @@ button {
     box-shadow: 0 8px 32px #2223;
     text-align: center;
 }
-.welcome h2 {
+.welcome h1 {
     margin: 0 0 10px;
     font-size: clamp(1.5rem, 2.6vw, 2rem);
     font-weight: 600;
@@ -695,6 +659,20 @@ kbd {
     box-shadow: 0 0 3px #25271f;
     pointer-events: none;
 }
+/* The player on the overhead map, drawn like the arrow on the minimap. */
+#map-marker {
+    position: absolute;
+    top: -17px;
+    left: -17px;
+    width: 34px;
+    height: 34px;
+    fill: #273f34;
+    stroke: #fffdf5;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 3px #0008);
+    pointer-events: none;
+}
 .status {
     position: absolute;
     top: 50%;
@@ -722,22 +700,6 @@ kbd {
 }
 
 @media (max-width: 660px) {
-    .masthead {
-        min-height: 68px;
-        gap: 8px;
-    }
-    .identity {
-        gap: 6px;
-        font-size: 0.82rem;
-    }
-    .mark {
-        width: 34px;
-        height: 34px;
-    }
-    .views button {
-        padding: 6px 9px;
-        font-size: 0.72rem;
-    }
     .map {
         top: var(--inset);
         right: calc(var(--inset) + 48px);
@@ -759,7 +721,6 @@ kbd {
 .cinema body {
     max-width: none;
 }
-.cinema .masthead,
 .cinema .credits,
 .cinema .map,
 .cinema .controls,
@@ -920,8 +881,8 @@ kbd {
 }
 
 /* P6.M touch screens (html.touch, set in main.js): the page becomes a
-   full-window app. Header and footer give way to the canvas; the view switch
-   becomes a round tool, the data credits move onto the welcome card. */
+   full-window app. The footer gives way to the canvas and the data credits
+   move onto the welcome card. */
 html:not(.touch) .touch-only,
 .touch .pointer-only {
     display: none !important;
@@ -947,7 +908,6 @@ html:not(.touch) .touch-only,
 .touch a {
     touch-action: manipulation;
 }
-.touch .masthead,
 .touch .credits,
 .touch #legend-toggle,
 .touch .legend {
@@ -994,14 +954,6 @@ html:not(.touch) .touch-only,
     top: var(--safe-top);
     left: var(--safe-left);
     bottom: auto;
-}
-#view-toggle[aria-pressed='true'] {
-    background: var(--moss);
-    border-color: var(--moss);
-}
-#view-toggle[aria-pressed='true'] svg {
-    stroke: #fff8ea;
-    opacity: 1;
 }
 /* The performance overlay sits bottom left, clear of the buttons on top. */
 .touch .perf {
@@ -1111,7 +1063,7 @@ html:not(.touch) .touch-only,
     .touch .welcome .arms {
         display: none;
     }
-    .touch .welcome h2 {
+    .touch .welcome h1 {
         /* Clear of the language button in the corner. */
         padding-inline: 40px;
         font-size: 1.35rem;

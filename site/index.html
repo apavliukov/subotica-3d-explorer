@@ -13,20 +13,6 @@
         <title data-i18n="siteTitle">City Hall of Subotica</title>
     </head>
     <body>
-        <header class="masthead">
-            <h1 class="identity">
-                <img class="mark" src="/favicon.svg" width="512" height="512" alt="" />
-                <span data-i18n="siteTitle">City Hall of Subotica</span>
-            </h1>
-            <div class="views" role="group" aria-label="Camera view" data-i18n-label="cameraView">
-                <button id="walk-view" aria-pressed="true" data-i18n="streetView" disabled>
-                    Street view
-                </button>
-                <button id="overhead-view" aria-pressed="false" data-i18n="overhead" disabled>
-                    Overhead
-                </button>
-            </div>
-        </header>
         <main>
             <section
                 class="viewport"
@@ -131,20 +117,6 @@
                             </svg>
                         </button>
                         <button
-                            id="view-toggle"
-                            class="tool touch-only"
-                            data-tip="Overhead"
-                            aria-label="Overhead"
-                            data-i18n-label="overhead"
-                            aria-pressed="false"
-                            disabled
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 3 3 7.5l9 4.5 9-4.5z" />
-                                <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
-                            </svg>
-                        </button>
-                        <button
                             id="map-toggle"
                             class="tool"
                             data-tip="Map"
@@ -152,8 +124,8 @@
                             aria-label="Map"
                             data-i18n-label="map"
                             aria-keyshortcuts="M"
-                            aria-controls="minimap"
-                            aria-pressed="true"
+                            aria-pressed="false"
+                            disabled
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" />
@@ -171,6 +143,9 @@
                     hidden
                 ></div>
                 <div id="reticle" aria-hidden="true" hidden></div>
+                <svg id="map-marker" viewBox="-14 -14 28 28" aria-hidden="true" hidden>
+                    <path d="M0-11 8 9 0 5-8 9z" />
+                </svg>
                 <aside
                     id="minimap"
                     class="map"
@@ -220,7 +195,7 @@
                         alt="Coat of arms of Subotica"
                         data-i18n-alt="coatOfArms"
                     />
-                    <h2 data-i18n="welcomeTitle">A walk around City Hall</h2>
+                    <h1 data-i18n="welcomeTitle">A walk around City Hall</h1>
                     <p class="intro" data-i18n="welcomeIntro">
                         Subotica is a city of Art Nouveau facades in the north of Serbia. Step onto
                         the square in front of its City Hall and walk among the fountains, gardens
@@ -268,6 +243,8 @@
                             <dd data-i18n="timeOfDay">Time of day</dd>
                             <dt><kbd>M</kbd></dt>
                             <dd data-i18n="map">Map</dd>
+                            <dt><kbd>N</kbd></dt>
+                            <dd data-i18n="minimap">Minimap</dd>
                             <dt><kbd>V</kbd></dt>
                             <dd data-i18n="sound">Sound</dd>
                             <dt><kbd>F</kbd></dt>
@@ -279,9 +256,15 @@
                             <dt><kbd>Esc</kbd></dt>
                             <dd data-i18n="pause">Pause</dd>
                         </dl>
-                        <p id="overhead-help" data-i18n="overheadHelp" hidden>
-                            North is up. The outline marks the 300 m study square.
-                        </p>
+                        <div id="overhead-help" hidden>
+                            <dl>
+                                <dt><kbd>M</kbd></dt>
+                                <dd data-i18n="closeMap">Close map</dd>
+                            </dl>
+                            <p data-i18n="overheadHelp">
+                                North is up. The outline marks the 300 m study square.
+                            </p>
+                        </div>
                     </div>
                     <div class="controls-row">
                         <button

@@ -52,6 +52,7 @@ export const SETTING_CONTROLS = [
     },
     { name: 'gtao', label: 'ambientOcclusion', impliedBy: 'cinema' },
     { name: 'lens', label: 'bloom', impliedBy: 'cinema' },
+    { name: 'map', label: 'minimap' },
     { name: 'perf', label: 'perfOverlay', hint: 'perfHint' },
     { name: 'mute', label: 'sound', inverted: true, button: 'sound-toggle' },
     // Cinema is a link-only preset for presentations (?cinema=1): it fills
@@ -223,6 +224,8 @@ export function createSettingsPanel(button, panel, initial, onChange) {
     button.addEventListener('click', () => setOpen(panel.hidden));
     panel.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
+        // Escape closes one layer at a time: the map below stays open.
+        event.stopPropagation();
         setOpen(false);
         button.focus();
     });

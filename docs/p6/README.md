@@ -57,6 +57,7 @@ P0.6 route run in the P6 table, without the route positions. Rows by `run`:
 | `final` | Final, load average 9 |
 | `refactor-dcf4f9b` | Client refactor, before |
 | `refactor-434b6ed` | Client refactor, after |
+| `header-before-*`, `header-after-*` | Page header removed |
 
 The first adaptive run at 1280 × 720 was overwritten by its repeat. Its
 values exist only in the table. Rerun with
@@ -71,3 +72,10 @@ GPU. The user's Android phone later confirmed the layout fits.
 | Portrait, walking | Landscape, walking | Settings sheet |
 | --- | --- | --- |
 | ![Portrait walk with joystick hint](mobile-portrait.jpg) | ![Landscape walk](mobile-landscape.jpg) | ![Settings as a bottom sheet over the welcome card](mobile-settings.jpg) |
+
+## Overhead map
+
+`M` during a walk, 22 December. The arrow marks the player and the page header
+is gone.
+
+![Overhead map with the player's arrow](overhead-map.jpg)

@@ -34,7 +34,9 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
 | `T` | Next time of day |
-| `M` / `V` / `F` | Map / sound / full screen |
+| `M` | Open or close the overhead map |
+| `N` | Show or hide the minimap |
+| `V` / `F` | Sound / full screen |
 | `R` | Return to the start |
 | `H` | Show or hide the key list |
 | `Esc` | Pause |

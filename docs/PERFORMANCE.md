@@ -686,3 +686,26 @@ export CHROME_ARGS="--mute-audio --ignore-gpu-blocklist --use-angle=gl-egl"
 ```
 
 Check the renderer name in the output before comparing results.
+
+## Page header removed
+
+On 22 December 2026 the page header gave its height to the 3D view: 588 → 656
+CSS pixels in a 720-pixel window (+12%) and 818 → 886 in a 950-pixel window
+(+8%). `0a8323b` and the new build ran in turn on the same laptop, browser and
+settings as the [client refactor check](#client-refactor-check), with a load
+average of 4–8. The 1280 × 720 runs went before, after, after, before.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| 1280 × 720, walking mean FPS, two runs | 42.5, 43.8 | 40.4, 42.8 |
+| 1280 × 720, walking p95 | 33.4 ms | 33.4 ms |
+| 1920 × 950, walking mean FPS, one run | 34.2 | 33.6 |
+| 1920 × 950, walking p95 | 33.4 ms | 33.4 ms |
+
+The walk stays above 30 FPS on average; the cost is about 1–2 FPS, close to
+the spread between runs. A separate six-second sideways walk sampled the
+adaptive render scale. At 1280 × 720 it was 1.0 in both runs before, and 0.92
+and 1.0 after. At 1920 × 950 it averaged 0.66 before and after and reached
+its 0.55 floor in both. The gap above the view later grew from 10 to 16 pixels,
+so the released view is 6 pixels shorter than measured. See the `header-*` lines of the
+[raw results](p6/walk-bench.jsonl).

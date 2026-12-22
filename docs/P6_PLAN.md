@@ -187,6 +187,10 @@ set the initial state of the panel.
   effects. Cinema left the panel after the P6 performance check and stays
   a `?cinema=1` link until it is retested; it fills the window without
   asking for full screen.
+- Page header: removed on 22 December 2026 to give its height to the 3D view.
+  `M` opens the overhead view as a big map with the player's arrow, without
+  releasing the pointer; `N`, the settings panel or `?map=0` hides the
+  minimap. The welcome card carries the page heading.
 - Minimap: drop the "Study area" header line. Put a single **N** at the
   top center of the map. Move the City Hall legend and the 50 m scale
   onto the map as a semi-transparent overlay, so the block shrinks to the
@@ -218,8 +222,8 @@ The walk must open and be usable on a phone.
 Done (first pass, checked in Chromium phone emulation only):
 
 - Touch screens (`hover: none` and `pointer: coarse`) get `html.touch`
-  and a full-window layout: header and footer give way to the canvas, the
-  street and overhead views share one round tool button, and the OSM
+  and a full-window layout: the footer gives way to the canvas, the map
+  button opens the overhead view, and the OSM
   credits move onto the welcome card. The performance overlay moves to
   the bottom left, clear of the buttons on top. iPhone Safari has no element full screen, so this layout is the
   full screen there; the full screen button stays on Android only.
@@ -231,9 +235,8 @@ Done (first pass, checked in Chromium phone emulation only):
 - Settings open as a bottom sheet. A one-time hint names the two thumbs.
 - Narrow desktop windows hide the key list while the welcome card is
   shown, since it covered the Start button.
-- The overhead view hides the minimap on every screen and disables its
-  button; the street view brings it back as the visitor left it. The
-  welcome card sits above the round tools where they meet.
+- The overhead view hides the minimap on every screen; the street view
+  brings it back as the visitor left it. The welcome card sits above the round tools where they meet.
 
 Still open:
 

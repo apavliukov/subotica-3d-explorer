@@ -20,7 +20,7 @@ its scene JSON. Building requires Docker and may download pinned images and
 dependencies on the first run. Serving requires Python 3. Run `make help` to see
 all targets.
 
-- In **Street view**, select **Start walking** or click the scene. Look with the
+- Select **Start walking** or click the scene. Look with the
   mouse and move with **WASD**. **Esc** releases the mouse. **Reset view** returns
   to the starting point on the north side of City Hall.
 - Open **Settings** to switch between **Noon**, **Golden** (low sun) and
@@ -29,8 +29,12 @@ all targets.
   or use `?time=golden&lens=0` on slower devices.
 - Select **Speed** before walking or tap **F** while walking to cycle through
   1× (4 m/s), 2× (8 m/s) and 4× (16 m/s). Reloading restores 1×.
-- Switch to **Overhead** to see the 300 m study square, its street network and
-  all four City Hall courtyards. North is up and east is right.
+- Press **M** or the map button for the overhead map of the 300 m study
+  square, its street network and all four City Hall courtyards. North is up,
+  east is right, and an arrow marks the player, who stands still while the map
+  is open. **M** again returns to the walk; **Esc** pauses it.
+- Press **N** to hide or show the minimap. The settings panel has the same
+  switch and `?map=0` starts without it.
 - Walk across streets, burgundy cycleways, paths, plazas and lawns. Buildings,
   fountains, raised beds, solid furniture and the study boundary stop movement.
 

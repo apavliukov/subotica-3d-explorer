@@ -316,14 +316,14 @@ async function benchmark(engine, options) {
                     spawn,
                 );
                 await takeFrames();
-                await page.locator('#overhead-view').click();
+                await page.keyboard.press('m');
                 await page.waitForTimeout(600);
                 const overhead = summarize(await takeFrames());
                 await page.screenshot({
                     path: process.env.WALK_RESULT + '-' + engine.name() + '-overhead.png',
                 });
                 assert.equal(
-                    await page.locator('#overhead-view').getAttribute('aria-pressed'),
+                    await page.locator('#map-toggle').getAttribute('aria-pressed'),
                     'true',
                 );
                 await page.setViewportSize({ width: 1024, height: 640 });
@@ -331,11 +331,11 @@ async function benchmark(engine, options) {
                     const canvas = document.querySelector('#world canvas');
                     return canvas.width === document.querySelector('#world').clientWidth;
                 });
-                await page.locator('#walk-view').click();
+                await page.keyboard.press('m');
                 await page.waitForFunction(
                     () =>
-                        document.querySelector('#walk-view').getAttribute('aria-pressed') ===
-                        'true',
+                        document.querySelector('#map-toggle').getAttribute('aria-pressed') ===
+                        'false',
                 );
                 assert.equal(errors.length, 0, errors.join('; '));
                 console.log(
