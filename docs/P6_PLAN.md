@@ -195,16 +195,21 @@ set the initial state of the panel.
 Check: the default walk still idles without new frames with the panel
 closed and open. Every URL preset has a matching control.
 
-TODO: add a second flag beside the Serbian one on the welcome card,
-drawn in SVG. Confirm first which flag is meant: the Bunjevac flag or the
-city flag in light blue and white. Unicode has no emoji for either.
+TODO: decide whether the welcome card needs a local flag, drawn in SVG. The
+Serbian flag and the place name have left the card. Confirm first which
+flag is meant: the Bunjevac flag or the city flag in light blue and
+white. Unicode has no emoji for either.
 
 TODO: choose one web font and bundle it. The stack starts with Avenir
 Next, which only macOS has, so Windows and Linux show different faces.
 
-TODO (later): interface languages. English stays the default; add
-Serbian, Croatian, Hungarian and Russian. Keep the strings in one module
-and pick the language from the URL and the browser.
+Done: interface languages. English is the default; Hungarian, Serbian
+(Cyrillic and Latin), Croatian, Bosnian, Montenegrin and Russian are
+complete. Serbian in Latin script is transliterated from the Cyrillic. All strings live in
+`site/src/ui/strings.js`; `site/src/ui/i18n.js` picks the language from
+`?lang=`, then the visitor's last choice, then the browser. A round flag
+on the welcome card opens the list. The performance overlay's readings stay in English. A native speaker should still review
+the translations.
 
 ## P6.M — Mobile layout and touch controls · M–L
 

@@ -1,7 +1,8 @@
 import { element } from './element.js';
+import { onLanguageChange, setText, t } from './i18n.js';
 import { defaultBloom, nextTime, READY_TIMES, TIME_PRESETS } from './presets.js';
 
-const TIME_LABELS = { noon: 'Noon', golden: 'Golden', dusk: 'Dusk', night: 'Night' };
+/** @import { StringKey } from './strings.js' */
 
 // Line icons for the times, in the 24-unit grid and stroke of the round
 // tools. Emoji would look different on every system.
@@ -19,9 +20,9 @@ function timeIcon(time) {
 /**
  * @typedef {object} SettingControl
  * @property {string} name The field in presets.js.
- * @property {string} label
- * @property {string} [hint]
- * @property {{ value: string, label: string, ready: boolean }[]} [choices]
+ * @property {StringKey} label
+ * @property {StringKey} [hint]
+ * @property {{ value: string, label: StringKey, ready: boolean }[]} [choices]
  * @property {{ button: string, next: (value: string) => string }} [cycle]
  * @property {string} [card]
  * @property {string} [impliedBy] A setting that turns this one on.
@@ -37,10 +38,11 @@ function timeIcon(time) {
 export const SETTING_CONTROLS = [
     {
         name: 'time',
-        label: 'Time of day',
+        label: 'timeOfDay',
         choices: TIME_PRESETS.map((value) => ({
             value,
-            label: TIME_LABELS[value],
+            // Each time is also the key of its name.
+            label: /** @type {StringKey} */ (value),
             ready: READY_TIMES.includes(value),
         })),
         // A round button that cycles the ready times, and the same choice on
@@ -48,13 +50,13 @@ export const SETTING_CONTROLS = [
         cycle: { button: 'time-toggle', next: nextTime },
         card: 'welcome-time',
     },
-    { name: 'gtao', label: 'Ambient occlusion', impliedBy: 'cinema' },
-    { name: 'lens', label: 'Bloom', impliedBy: 'cinema' },
-    { name: 'perf', label: 'Performance overlay', hint: 'FPS and frame times, top left · P' },
-    { name: 'mute', label: 'Sound', inverted: true, button: 'sound-toggle' },
+    { name: 'gtao', label: 'ambientOcclusion', impliedBy: 'cinema' },
+    { name: 'lens', label: 'bloom', impliedBy: 'cinema' },
+    { name: 'perf', label: 'perfOverlay', hint: 'perfHint' },
+    { name: 'mute', label: 'sound', inverted: true, button: 'sound-toggle' },
     // Cinema is a link-only preset for presentations (?cinema=1): it fills
     // the window with both effects at DPR 2, too heavy to offer in the panel.
-    { name: 'cinema', label: 'Cinema', linkOnly: true },
+    { name: 'cinema', label: 'cinema', linkOnly: true },
 ];
 
 // A segmented radio group for a control with choices. An unready choice
@@ -65,7 +67,7 @@ function createChoices(control, name, settings, showUnready, change) {
     // The times explain themselves; the legend is for screen readers.
     const legend = document.createElement('legend');
     legend.className = 'visually-hidden';
-    legend.textContent = control.label;
+    setText(legend, control.label);
     group.append(legend);
     const options = document.createElement('div');
     const inputs = [];
@@ -79,10 +81,13 @@ function createChoices(control, name, settings, showUnready, change) {
         input.value = choice.value;
         // An unready preset stays selectable when a link already chose it.
         input.disabled = !choice.ready && !selected;
-        if (!choice.ready) label.title = 'Not lit yet';
+        if (!choice.ready) {
+            label.dataset.i18nTitle = 'notLit';
+            label.title = t('notLit');
+        }
         input.addEventListener('change', () => change(control.name, choice.value));
         const text = document.createElement('span');
-        text.textContent = choice.label;
+        setText(text, choice.label);
         label.append(input);
         if (control.name === 'time') label.insertAdjacentHTML('beforeend', timeIcon(choice.value));
         label.append(text);
@@ -154,10 +159,12 @@ export function createSettingsPanel(button, panel, initial, onChange) {
         const label = document.createElement('label');
         label.className = 'setting toggle';
         const text = document.createElement('span');
-        text.textContent = control.label;
+        const name = document.createElement('span');
+        setText(name, control.label);
+        text.append(name);
         if (control.hint) {
             const hint = document.createElement('small');
-            hint.textContent = control.hint;
+            setText(hint, control.hint);
             text.append(hint);
         }
         const input = document.createElement('input');
@@ -189,8 +196,9 @@ export function createSettingsPanel(button, panel, initial, onChange) {
             const value = settings[control.name];
             const label = control.choices.find((choice) => choice.value === value).label;
             cycle.innerHTML = timeIcon(value);
-            cycle.dataset.tip = `${control.label}: ${label}`;
-            cycle.setAttribute('aria-label', `${control.label}: ${label}`);
+            const text = `${t(control.label)}: ${t(label)}`;
+            cycle.dataset.tip = text;
+            cycle.setAttribute('aria-label', text);
         }
         for (const control of SETTING_CONTROLS) {
             if (control.linkOnly || control.choices) continue;
@@ -224,6 +232,7 @@ export function createSettingsPanel(button, panel, initial, onChange) {
         }
     });
     sync();
+    onLanguageChange(sync);
     setOpen(false);
     return {
         close: () => setOpen(false),

@@ -93,6 +93,9 @@ a:focus-visible {
     background: var(--surface);
     box-shadow: 0 1px 3px #2222;
 }
+.views button {
+    white-space: nowrap;
+}
 main {
     margin-inline: var(--gutter);
 }
@@ -301,6 +304,7 @@ button {
     font-size: 0.72rem;
 }
 .setting input[type='checkbox'] {
+    flex: none;
     width: 17px;
     height: 17px;
     margin: 0;
@@ -398,7 +402,8 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    flex-wrap: wrap;
+    gap: 1px 5px;
     padding: 3px 6px;
     border-radius: 7px;
     white-space: nowrap;
@@ -516,25 +521,19 @@ button {
     box-shadow: 0 8px 32px #2223;
     text-align: center;
 }
-.welcome .eyebrow {
-    margin: 0 0 6px;
-    font-size: 0.7rem;
-    font-weight: 650;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #5a6255;
-}
 .welcome h2 {
     margin: 0 0 10px;
     font-size: clamp(1.5rem, 2.6vw, 2rem);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.03em;
+    text-wrap: balance;
 }
 .welcome .intro {
     margin: 0 0 18px;
     font-size: 0.9rem;
     line-height: 1.5;
+    text-wrap: pretty;
 }
 .welcome .primary {
     background: var(--moss);
@@ -544,8 +543,9 @@ button {
 }
 /* P6.T: the time of day on the welcome card relights the scene behind it. */
 .welcome-time .choice {
-    width: min(300px, 100%);
-    min-inline-size: 0;
+    width: fit-content;
+    min-inline-size: min(300px, 100%);
+    max-width: 100%;
     margin: 0 auto 16px;
     padding: 0;
     border: 0;
@@ -553,6 +553,11 @@ button {
 /* A darker track with a hairline, so the unchosen times do not melt into
    the card's own colour. */
 .welcome-time .choice div {
+    /* Equal columns as wide as the longest name; where the card is too narrow
+       for that, long names take room from short ones. */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     background: #dcd8ca;
     box-shadow: inset 0 0 0 1px #c9c5b6;
 }
@@ -560,8 +565,25 @@ button {
     flex-direction: row;
     justify-content: center;
     gap: 6px;
-    padding: 6px 0;
+    padding: 6px 10px;
     font-size: 0.8rem;
+    white-space: nowrap;
+}
+.welcome-time .choice label svg {
+    flex: none;
+}
+/* A stroke instead of a bold weight: the choice must not change the width. */
+.welcome-time .choice label:has(input:checked) {
+    font-weight: 400;
+    -webkit-text-stroke: 0.4px;
+}
+/* The narrowest phones: the icon goes above the name. */
+@media (max-width: 359px) {
+    .welcome-time .choice label {
+        flex-direction: column;
+        gap: 2px;
+        padding-inline: 6px;
+    }
 }
 .welcome .actions {
     display: flex;
@@ -586,13 +608,60 @@ button {
     margin: -4px auto 12px;
     filter: drop-shadow(0 3px 8px #2224);
 }
-.welcome .flag {
-    width: 18px;
-    height: 12px;
-    margin-right: 7px;
-    vertical-align: -1px;
+/* A round flag in the corner of the card opens the list of languages. */
+.language {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+}
+#language-toggle {
+    padding: 0;
+    border-color: #c5c6b5;
+    border-radius: 50%;
+}
+.language .flag {
+    flex: none;
+    width: 21px;
+    height: 14px;
     border-radius: 2px;
-    box-shadow: 0 0 0 1px #0001;
+    box-shadow: 0 0 0 1px #0002;
+}
+#language-toggle .flag {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    stroke: none;
+}
+.language-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    width: 160px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 4px 20px #3334;
+}
+.language-list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+.language-list button:hover {
+    background: #ebe8dc;
+}
+.language-list button[aria-pressed='true'] {
+    background: #e7e4da;
+    font-weight: 650;
+}
+.touch .language-list button {
+    padding-block: 11px;
 }
 .welcome .official {
     display: block;
@@ -940,7 +1009,10 @@ html:not(.touch) .touch-only,
     left: var(--safe-left);
     bottom: var(--safe-bottom);
 }
+/* Longer words stack rather than run under the map. */
 .touch .touch-buttons {
+    flex-wrap: wrap;
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 54px - 104px - 8px);
     margin-top: 0;
 }
 .touch .controls .secondary {
@@ -980,7 +1052,7 @@ html:not(.touch) .touch-only,
     font-size: 0.9rem;
 }
 .touch .choice label {
-    padding: 9px 0;
+    padding-block: 9px;
     font-size: 0.82rem;
 }
 .touch .setting input[type='checkbox'] {
@@ -1027,6 +1099,11 @@ html:not(.touch) .touch-only,
 }
 /* A phone on its side: a shorter welcome card without the coat of arms. */
 @media (max-height: 500px) {
+    /* The card is lower than the list of languages in one column. */
+    .touch .language-list {
+        grid-template-columns: 1fr 1fr;
+        width: 300px;
+    }
     .touch .welcome {
         width: min(520px, calc(100% - 2 * 150px));
         padding: 14px 18px;
@@ -1035,6 +1112,8 @@ html:not(.touch) .touch-only,
         display: none;
     }
     .touch .welcome h2 {
+        /* Clear of the language button in the corner. */
+        padding-inline: 40px;
         font-size: 1.35rem;
         margin-bottom: 6px;
     }
@@ -1049,7 +1128,7 @@ html:not(.touch) .touch-only,
         margin-bottom: 10px;
     }
     .touch .welcome-time .choice label {
-        padding: 5px 0;
+        padding-block: 5px;
     }
 }
 .flying .touch-help,

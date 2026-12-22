@@ -6,6 +6,7 @@
 //   ?gtao=1, ?lens=1              single effects, as before
 //   ?intro=1                      play the opening flight on load
 //   ?perf=1                       performance overlay: FPS and frame times
+//   ?lang=en|hu|sr|sr-Latn|hr|bs|cnr|ru  interface language, read in i18n.js
 //
 // The settings panel edits the same settings and writes them back to the
 // URL, so a link always reproduces the current view.

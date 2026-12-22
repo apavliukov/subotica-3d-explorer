@@ -22,6 +22,8 @@ import {
     studyOutline,
 } from './world.js';
 import { element } from './ui/element.js';
+import { setText, startLanguage, t } from './ui/i18n.js';
+import { createLanguageMenu } from './ui/language-menu.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
@@ -41,6 +43,7 @@ import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { drawEverything } from './render/warm-up.js';
 
 /** @import { createWalkComposer } from './render/postprocessing.js' */
+/** @import { StringKey } from './ui/strings.js' */
 
 const report =
     import.meta.env.PROD && location.hostname === 'subotica.pavliukov.com'
@@ -58,6 +61,7 @@ const intro = element('#intro');
 const reset = element('#reset');
 /** @type {HTMLButtonElement} */
 const speed = element('#speed');
+const speedPace = element('#speed-pace');
 const pace = element('#pace');
 /** @type {HTMLButtonElement} */
 const walkView = element('#walk-view');
@@ -98,21 +102,23 @@ document.documentElement.classList.toggle('touch', touch);
 let presets = resolvePresets(readSettings(location.search));
 document.documentElement.classList.toggle('cinema', presets.cinema);
 
-function showStatus(message = '') {
-    status.textContent = message;
-    status.hidden = !message;
+startLanguage();
+createLanguageMenu();
+
+/** @param {StringKey} [key] */
+function showStatus(key) {
+    if (key) setText(status, key);
+    status.hidden = !key;
 }
 
 async function initialize() {
     const response = await fetch(
         new URL(`${import.meta.env.BASE_URL}scene.json`, document.baseURI),
     );
-    if (!response.ok) throw new Error(`Scene data could not be loaded (HTTP ${response.status}).`);
+    if (!response.ok) throw new Error(`${t('sceneMissing')} (HTTP ${response.status}).`);
     const data = await response.json();
     if (data.schema_version !== 3 || data.units !== 'm' || data.axes?.join(',') !== 'east,south') {
-        throw new Error(
-            'The scene data version or coordinate system is unsupported. Rebuild the walk.',
-        );
+        throw new Error(t('sceneUnsupported'));
     }
 
     startupStage = 'initialize';
@@ -144,7 +150,7 @@ async function initialize() {
     if (!context) {
         report('webgl-unavailable');
         welcome.hidden = true;
-        showStatus('This browser needs WebGL 2 to open the walk. The study map is available.');
+        showStatus('needsWebgl');
         return;
     }
 
@@ -209,7 +215,7 @@ async function initialize() {
     const outsideWalkable = createCollisionCheck(data);
     const hitsFurniture = createFurnitureCollisionCheck(data);
     const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
-    if (blocked(spawnX, spawnZ)) throw new Error('The starting position is obstructed.');
+    if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     const lock = new PointerLockControls(walking, canvas);
     // A touch walk is active from Start walking until the pause button.
     let touchWalking = false;
@@ -246,7 +252,7 @@ async function initialize() {
     function setFast(value) {
         fast = value;
         pace.textContent = fast ? `${FAST}×` : '1×';
-        speed.textContent = fast ? `Speed ${FAST}×` : 'Speed 1×';
+        speedPace.textContent = pace.textContent;
     }
 
     // Animated features register here; P6.1+ read presets.time and presets.mute,
@@ -328,7 +334,7 @@ async function initialize() {
         if (active) walked = true;
         sound.setActive(active || Boolean(flight));
         welcome.hidden = !isWalk || active || Boolean(flight);
-        start.textContent = walked ? 'Continue walking' : 'Start walking';
+        setText(start, walked ? 'continueWalking' : 'startWalking');
         walkHelp.hidden = !isWalk;
         touchButtons.hidden = !isWalk;
         overheadHelp.hidden = isWalk;
@@ -405,7 +411,7 @@ async function initialize() {
         try {
             await canvas.requestPointerLock();
         } catch {
-            showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+            showStatus('noMouseCapture');
         }
     }
 
@@ -492,7 +498,7 @@ async function initialize() {
         if (currentView === 'walk' && !lock.isLocked) start.focus();
     });
     document.addEventListener('pointerlockerror', () => {
-        showStatus('Mouse capture is unavailable. Click Start walking to try again.');
+        showStatus('noMouseCapture');
     });
     window.addEventListener('keydown', (event) => {
         if (flight) {
@@ -565,7 +571,7 @@ async function initialize() {
         pause.hidden = true;
         welcome.hidden = true;
         controls.hidden = true;
-        showStatus('The 3D view was interrupted. Reload the page to resume the walk.');
+        showStatus('contextLost');
         for (const button of [start, intro, reset, speed, walkView, overheadView, viewToggle])
             button.disabled = true;
     });
@@ -719,6 +725,8 @@ async function initialize() {
 
 initialize().catch((error) => {
     welcome.hidden = true;
-    showStatus(error.message);
+    delete status.dataset.i18n;
+    status.textContent = error.message;
+    status.hidden = false;
     report(startupStage);
 });
