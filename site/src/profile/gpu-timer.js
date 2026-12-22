@@ -3,6 +3,10 @@
 // Results arrive a few frames late and land in the sample they belong to.
 // Browsers without the extension leave `gpu` null.
 
+// The driver once reported 960 s for a frame that was on time. No real frame
+// takes this long, and one such value ruins the mean of a whole walk.
+const IMPOSSIBLE_MS = 1000;
+
 /** @param {WebGL2RenderingContext} gl */
 export function createGpuTimer(gl) {
     const extension = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -22,7 +26,8 @@ export function createGpuTimer(gl) {
         while (pending.length) {
             const { query, sample } = pending[0];
             if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return;
-            sample.gpu = gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
+            const ms = gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
+            if (ms < IMPOSSIBLE_MS) sample.gpu = ms;
             gl.deleteQuery(query);
             pending.shift();
         }

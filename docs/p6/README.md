@@ -85,6 +85,8 @@ is gone.
 [`profile-iris-xe-before.json.gz`](profile-iris-xe-before.json.gz) is the full
 report of the [`?profile=1` profiler](../PERFORMANCE.md#profile-a-real-machine)
 on Intel Iris Xe before the pixel limit for evening effects: three times of
-day in a window, then in full screen. The
+day in a window, then in full screen.
+[`profile-iris-xe-after.json.gz`](profile-iris-xe-after.json.gz) repeats it with
+the limit. The
 [analysis](../PERFORMANCE.md#evening-effects-in-full-screen-on-iris-xe) has
 the summary.

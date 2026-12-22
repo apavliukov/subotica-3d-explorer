@@ -762,5 +762,29 @@ Frames in motion with effects now draw at most 2.9 MP
 (`EFFECTS_PIXELS` in `render-scale.js`), about 2150 × 1350 on this screen.
 A still view, noon and `?cinema=1` keep the full resolution. Raising the
 adaptive threshold instead would make the sharpness swing: at the lower scale
-the frame rate returns to 60 and the scale climbs again. The repeat
-measurement on Iris Xe is pending.
+the frame rate returns to 60 and the scale climbs again.
+
+### After the limit
+
+The user repeated both walks on the same laptop the same evening with
+`4538be8`. [Raw report](p6/profile-iris-xe-after.json.gz). Full screen,
+one walk of 50 s per cell:
+
+| Time | FPS | GPU mean | Late frames | Drawing buffer |
+| --- | --- | --- | --- | --- |
+| Noon | 60.0 → 60.0 | 10.4 → 10.3 ms | 0% → 0% | 2560 × 1600, no limit |
+| Golden | 42.6 → 59.0 | 20.9 → 14.5 ms | 40.9% → 1.7% | 2560 × 1600 → 2153 × 1346 |
+| Dusk | 43.7 → 59.9 | 20.3 → 13.9 ms | 37.3% → 0.2% | 2560 × 1600 → 2153 × 1346 |
+
+The window stays under the limit and serves as the control: golden went from
+59.4 to 59.3 FPS and dusk from 59.9 to 60.0. There were no stalls over
+100 ms. The longest frame in full screen fell from 50 to 34 ms. The user also
+walked by hand and saw no defects.
+
+Golden keeps the smallest reserve, 14.5 of 16.7 ms. Its late frames remain at
+the opening view (3.4%) and between the fountains (2.8%). Measure any new
+evening effect on this laptop first.
+
+In the raw report the summary of dusk in the window gives a GPU mean of
+331.55 ms. One frame carries an impossible timer value of 960 s; without it
+the mean is 13.8 ms. The profiler now drops such values.
