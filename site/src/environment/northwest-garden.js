@@ -212,7 +212,8 @@ export function addNorthwestGarden(scene, data) {
         );
     }
     for (let i = 0; i < 64; i++) {
-        const a = 2.48 + (1.25 * i) / 64;
+        // End the row before the lawn edge turns into the southwest path.
+        const a = 2.48 + (1.15 * i) / 64;
         const r = 7.2 + (i % 3) * 0.21;
         const x = cx + r * Math.cos(a),
             z = cz + r * Math.sin(a);

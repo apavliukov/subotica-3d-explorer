@@ -9,7 +9,7 @@ import {
     createFurnitureCollisionCheck,
 } from '../src/environment/street-furniture.js';
 import { squareEdges } from '../src/environment/fountain-square.js';
-import { createCollisionCheck, movePlayer } from '../src/world.js';
+import { createCollisionCheck, movePlayer, polygons } from '../src/world.js';
 import { must } from './must.js';
 
 const outsideWalkable = createCollisionCheck(scene);
@@ -412,6 +412,45 @@ test('garden details leave the paths and all four fieldwork viewpoints clear', (
         [-96, -36],
     ]) {
         assert.ok(!blocked(x, z), `blocked viewpoint at ${x}, ${z}`);
+    }
+});
+
+test('the lamp by the southwest path stands on the lawn and leaves the path clear', () => {
+    assert.ok(outsideWalkable(-107, -39) && hitsFurniture(-107, -39));
+    for (const [x, z] of [
+        [-106, -40],
+        [-105.5, -40.5],
+        [-105, -41],
+    ]) {
+        assert.ok(!blocked(x, z), `blocked path at ${x}, ${z}`);
+    }
+});
+
+test('the flower row and the bench by the basin stay clear of the southwest path mouth', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    const garden = /** @type {Mesh} */ (group.getObjectByName('Northwest garden'));
+    const positions = garden.geometry.attributes.position;
+    // The walkable area already leaves room for the player: check the lawn outline.
+    const lawns = scene.surfaces
+        .filter(({ kind }) => kind === 'grass')
+        .flatMap(({ geometry }) => polygons(geometry));
+    const offLawn = createCollisionCheck({
+        ...scene,
+        walkable: { type: 'MultiPolygon', coordinates: lawns },
+    });
+    for (let i = 0; i < positions.count; i++) {
+        const [x, z] = [positions.getX(i), positions.getZ(i)];
+        const radius = Math.hypot(x + 99.06, z + 33.94);
+        if (radius < 6.5 || radius > 8 || x > -103) continue;
+        assert.ok(!offLawn(x, z), `flowers on paving at ${x}, ${z}`);
+    }
+    // The middle of the mouth, and the spot where the bench end stood.
+    for (const [x, z] of [
+        [-103.4, -38.3],
+        [-102.5, -39.2],
+    ]) {
+        assert.ok(!blocked(x, z), `blocked path mouth at ${x}, ${z}`);
     }
 });
 
