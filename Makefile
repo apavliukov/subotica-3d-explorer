@@ -1,15 +1,23 @@
 .DEFAULT_GOAL := help
 
 PORT ?= 8080
+# make dev DEV_HOST=0.0.0.0 opens the dev server to the local network.
+DEV_HOST ?= 127.0.0.1
 PYTHON ?= python3
 WRANGLER ?= npx --yes wrangler@4.176.0
 
-.PHONY: help check-snapshot import build serve run verify deploy-dry-run deploy check-live
+# Everything that goes into the generated scene.
+SCENE_INPUTS := Dockerfile requirements.txt $(wildcard scripts/*.py) \
+  docs/survey/buildings.csv docs/survey/subotica-2026-12-18.osm.gz
+
+.PHONY: help check-snapshot import test bundle build serve run dev verify deploy-dry-run deploy check-live
 
 help:
 	@printf '%s\n' \
-	  'make run             Build and start the walk at http://127.0.0.1:8080/' \
-	  'make build           Build the walk into build/walk/' \
+	  'make dev             Start the dev server with hot reload at http://127.0.0.1:8080/' \
+	  'make run             Build without tests and start the walk at http://127.0.0.1:8080/' \
+	  'make build           Test and build the production walk into build/walk/' \
+	  'make test            Run the client tests in Docker' \
 	  'make verify          Build, test and check the local release over HTTP' \
 	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
 	  'make deploy          Verify and publish to subotica.pavliukov.com' \
@@ -30,7 +38,11 @@ import:
 	  --mount "type=bind,source=$(CURDIR)/build/import,target=/output" \
 	  subotica-building-import --output /output
 
-build:
+test:
+	docker build --target walk-test --output type=cacheonly .
+
+# The production build without its tests; make build runs both.
+bundle:
 	mkdir -p build
 	@set -eu; \
 	  output=$$(mktemp -d build/walk.XXXXXX); \
@@ -38,6 +50,8 @@ build:
 	  docker build --target walk-output --output "type=local,dest=$$output" .; \
 	  rm -rf build/walk; \
 	  mv "$$output" build/walk
+
+build: test bundle
 
 verify: check-snapshot import build
 	cmp build/import/scene.json build/walk/scene.json
@@ -59,5 +73,18 @@ serve:
 	  { printf '%s\n' 'No walk build found. Run make run first.' >&2; exit 1; }
 	$(PYTHON) -u -m http.server "$(PORT)" --bind 127.0.0.1 --directory build/walk
 
-run: build
+run: bundle
 	$(MAKE) serve
+
+build/import/scene.json: $(SCENE_INPUTS)
+	$(MAKE) import
+
+site/public/scene.json: build/import/scene.json
+	cp $< $@
+
+site/node_modules/.modules.yaml: site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml
+	cd site && pnpm install --frozen-lockfile
+	touch $@
+
+dev: site/public/scene.json site/node_modules/.modules.yaml
+	cd site && SCENE_INPUTS="$(SCENE_INPUTS)" node_modules/.bin/vite --host "$(DEV_HOST)" --port "$(PORT)" --strictPort

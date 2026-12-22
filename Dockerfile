@@ -14,7 +14,7 @@ ENTRYPOINT ["python", "-B", "scripts/import_buildings.py"]
 FROM import-buildings AS walk-data
 RUN python -B scripts/import_buildings.py --output /generated
 
-FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS walk-build
+FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS walk-source
 WORKDIR /app
 COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
@@ -24,8 +24,12 @@ COPY site/public/_headers ./public/_headers
 COPY site/public/favicon.ico site/public/favicon.svg site/public/favicon-96x96.png site/public/apple-touch-icon.png site/public/web-app-manifest-192x192.png site/public/web-app-manifest-512x512.png site/public/site.webmanifest ./public/
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
+
+FROM walk-source AS walk-test
 COPY site/test/ ./test/
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test
+
+FROM walk-source AS walk-build
 RUN pnpm build
 
 FROM scratch AS walk-output

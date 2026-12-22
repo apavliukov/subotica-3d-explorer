@@ -103,7 +103,8 @@ rhythm, colors, roof forms and ornament, which were then modeled in code.
 Requirements: Docker, GNU Make and Python 3.
 
 ```sh
-make run        # build in Docker and serve at http://127.0.0.1:8080/
+make build      # test and build the production site into build/walk/
+make run        # build in Docker and serve at http://127.0.0.1:8080/, without tests
 make verify     # check the snapshot, rebuild the scene, run tests and HTTP checks
 make help       # all targets
 ```
@@ -111,10 +112,14 @@ make help       # all targets
 For development with hot reload (Node.js 24, pnpm through Corepack):
 
 ```sh
-make import                                   # writes build/import/scene.json
-cp build/import/scene.json site/public/
-cd site && pnpm install && pnpm dev
+make dev        # http://127.0.0.1:8080/, the same port as make run
 ```
+
+It generates the scene and installs the packages when their inputs changed.
+CSS edits apply in place; JavaScript and HTML edits reload the page and keep
+the walking position and look direction (**R** returns to the start). After
+a change to the survey data or the import scripts the server regenerates the
+scene, and the page offers to reload when it is ready.
 
 `pnpm install` also installs the lefthook pre-commit hook, which runs ESLint
 and Prettier on staged files. `pnpm lint`, `pnpm format:check` and `pnpm test`

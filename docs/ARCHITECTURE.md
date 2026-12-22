@@ -144,8 +144,9 @@ Python installs dependencies with hashes and Node uses
 `make deploy-dry-run` on pull requests
 targeting `main` and pushes to `main`.
 
-1. Docker generates the scene, runs Node tests against it and builds the
-   Vite client in a fresh directory. A successful build replaces `build/walk/`.
+1. `make build` generates the scene, runs Node tests against it and builds
+   the Vite client in a fresh directory, all in Docker. A successful build
+   replaces `build/walk/`. `make run` skips the tests.
 2. Verification compares the packaged scene with an independent import,
    checks the headers and OSM download, enforces asset limits and serves
    the build locally for the [HTTP probe](../scripts/check_walk_http.py).

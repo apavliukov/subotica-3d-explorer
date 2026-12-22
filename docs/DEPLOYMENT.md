@@ -126,7 +126,7 @@ Run the Vite dev server on the local network and open the Network address
 it prints on a phone in the same Wi-Fi network (not a guest network):
 
 ```sh
-cd site && node_modules/.bin/vite --port 5199 --strictPort --host 0.0.0.0
+make dev DEV_HOST=0.0.0.0 PORT=5199
 ```
 
 A machine with ufw drops the connection. Open the port to the home network

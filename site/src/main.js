@@ -41,6 +41,7 @@ import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createRenderScale } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { drawEverything } from './render/warm-up.js';
+import { keepView } from './dev/keep-view.js';
 
 /** @import { createWalkComposer } from './render/postprocessing.js' */
 /** @import { StringKey } from './ui/strings.js' */
@@ -50,6 +51,8 @@ const report =
         ? installMonitor(window, import.meta.url)
         : () => {};
 let startupStage = 'scene';
+// A dynamic import keeps the notice and its styles out of production builds.
+if (import.meta.env.DEV) import('./dev/scene-notice.js');
 
 const worldElement = element('#world');
 const map = element('#map');
@@ -216,6 +219,7 @@ async function initialize() {
     const hitsFurniture = createFurnitureCollisionCheck(data);
     const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
+    if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
     const lock = new PointerLockControls(walking, canvas);
     // A touch walk is active from Start walking until the pause button.
     let touchWalking = false;

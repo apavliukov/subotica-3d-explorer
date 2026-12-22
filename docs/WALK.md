@@ -12,9 +12,9 @@ Stop the local server with Ctrl+C in the terminal or the Stop button in PyCharm
 if running the Makefile target from the IDE. If port 8080 is busy, use
 `make run PORT=8081` and open port 8081 instead.
 
-Use `make serve` to reopen an existing build, or `make build` to regenerate
-`build/walk/` without starting the server. Use `make run` after changing the
-site or survey data. The build runs the
+Use `make serve` to reopen an existing build, or `make build` to test and
+regenerate `build/walk/` without starting the server. Use `make run` after changing the
+site or survey data, or `make dev` to see site edits without rebuilding. The build runs the
 [building import](survey/README.md#import-and-review-the-buildings) and includes
 its scene JSON. Building requires Docker and may download pinned images and
 dependencies on the first run. Serving requires Python 3. Run `make help` to see
