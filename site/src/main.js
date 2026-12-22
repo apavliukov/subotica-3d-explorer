@@ -83,7 +83,17 @@ const toolMenu = element('#tool-menu');
 const menuToggle = element('#menu-toggle');
 const settingsPanel = element('#settings');
 const flightOverlay = element('#flight');
-const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+// The arrows walk too: the Desktop layout of a Steam Deck has no letter keys.
+const WALK_KEYS = {
+    KeyW: 'forward',
+    KeyS: 'back',
+    KeyA: 'left',
+    KeyD: 'right',
+    ArrowUp: 'forward',
+    ArrowDown: 'back',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+};
 // Caps Lock walks fast, as a toggle rather than a held key.
 const FAST = 4;
 // Phones and tablets have no pointer lock: their walk runs on touch
@@ -625,6 +635,11 @@ async function initialize() {
     });
     legendToggle.addEventListener('click', toggleLegend);
     lock.addEventListener('change', requestFrame);
+    // A way out of a captured mouse without a keyboard. Chrome sends no
+    // contextmenu while the pointer is captured.
+    canvas.addEventListener('mousedown', (event) => {
+        if (event.button === 2 && lock.isLocked) pauseWalk();
+    });
 
     // PointerLockControls dispatches its events around the native state change.
     document.addEventListener('pointerlockchange', () => {
@@ -689,7 +704,7 @@ async function initialize() {
         // started. Repeats are skipped: they carry the state of the first press.
         if (event.getModifierState && !event.repeat && !capsDown)
             setFast(event.getModifierState('CapsLock'));
-        if (!walkKeys.has(event.code)) return;
+        if (!(event.code in WALK_KEYS)) return;
         event.preventDefault();
         if (currentView !== 'walk') return;
         keys.add(event.code);
@@ -839,9 +854,12 @@ async function initialize() {
         walking.getWorldDirection(heading);
         let step = 0;
         if (moving) {
+            const held = new Set([...keys].map((key) => WALK_KEYS[key]));
             // Keys walk at a full step; a stick sets a pace up to one.
-            const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y + move.y;
-            const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x + move.x;
+            const forward =
+                Number(held.has('forward')) - Number(held.has('back')) + stick.y + move.y;
+            const sideways =
+                Number(held.has('right')) - Number(held.has('left')) + stick.x + move.x;
             step = Math.min(Math.hypot(forward, sideways), 1);
             stride.set(heading.x, 0, heading.z).normalize();
             right.set(-stride.z, 0, stride.x);

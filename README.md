@@ -21,7 +21,7 @@ refined from photos taken on field walks in December 2026.
 - An opening camera flight, a procedural soundscape (fountains, clock,
   birds, footsteps), and three times of day: noon, golden hour and dusk.
 - Collisions with walls, fences and closed gates, a minimap, an overhead
-  view, a touch layout with a joystick for phones, and gamepad support.
+  view, and a touch layout with a joystick for phones.
 
 The look is stylized on purpose: geographically accurate, not photorealistic.
 
@@ -30,7 +30,7 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | Input | Action |
 | --- | --- |
 | Mouse | Look around (click **Start walking** to capture the mouse) |
-| `W` `A` `S` `D` | Walk |
+| `W` `A` `S` `D` or arrows | Walk |
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
 | `T` | Next time of day |
@@ -39,26 +39,9 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `V` / `F` | Sound / full screen |
 | `R` | Return to the start |
 | `H` | Show or hide the key list |
-| `Esc` | Pause |
+| `Esc` or right click | Pause |
 
 On a phone, drag on the left half to walk and on the right half to look.
-
-A gamepad works too; press any button to wake it up. The names below follow
-the Xbox layout.
-
-| Gamepad | Action |
-| --- | --- |
-| Left stick / right stick | Walk / look |
-| `RT` or `LT` held, left stick click | Walk 4× faster |
-| `A` | Start walking, or press the focused button |
-| `B` | Close the settings or the map |
-| `X` / `Y` | Settings / overhead map |
-| `LB` / `RB` | Minimap / next time of day |
-| Directional pad on the welcome card and in the settings | Move the focus |
-| Directional pad up / down / right while walking | Sound / return to the start / performance overlay |
-| `View` / `Menu` | Key list / pause |
-
-See [Steam Deck](docs/WALK.md#gamepad-and-steam-deck) for its setup.
 
 Links can set the starting state, for example
 [`?time=golden`](https://subotica.pavliukov.com/?time=golden),

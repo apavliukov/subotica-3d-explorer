@@ -274,7 +274,8 @@ Still open: check the card on a real phone in landscape.
 
 ## P6.G — Gamepad (optional) · S
 
-Done (checked in Chromium with an emulated gamepad only):
+Unfinished and parked: it does not work on a real Steam Deck yet. Built so far
+(checked in Chromium with an emulated gamepad only):
 
 - `gamepad-controls.js` reads the sticks and buttons once per display frame,
   and only while a gamepad with the standard mapping is connected. Reading
@@ -287,8 +288,24 @@ Done (checked in Chromium with an emulated gamepad only):
 - The directional pad moves the focus on the welcome card and in the settings.
 - The key list names the buttons of the device used last.
 
-Still open: check on a Steam Deck, including sound after a gamepad-only start
-and the turning speed.
+- The arrow keys walk and a right click pauses, for the Desktop layout of the
+  Deck, where the controls act as a mouse and keyboard.
+
+First try on a Steam Deck in Desktop Mode, 2026-12-22, before the arrow keys and
+the right click:
+
+- Desktop layout: the right stick looks as a mouse, the left stick does nothing.
+- Gamepad layout: no button or stick reaches the page. The cause is not
+  confirmed. The likely one is a Flatpak browser without access to the
+  controllers; the browser in use is not known yet.
+
+Still open:
+
+- Apply the Flatpak override from [WALK.md](WALK.md#gamepad-and-steam-deck), start
+  the browser from Steam and check that a gamepad test page sees the controller.
+  If it does and the walk does not, note its `id` and `mapping`.
+- Then test the walk on the Deck: every button, sound after a gamepad-only start,
+  the turning speed, and the arrow keys and right click in the Desktop layout.
 
 ## P6.W — Winter and weather (optional) · M–L
 

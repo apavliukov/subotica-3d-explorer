@@ -40,13 +40,29 @@ all targets.
 
 ## Gamepad and Steam Deck
 
-A gamepad starts the walk without capturing the mouse; the [README](../README.md#controls)
-lists its buttons. The browser must report the standard mapping. The walk ignores
-other gamepads, because their axes come in a different order.
+Unfinished: it does not work on a real Steam Deck yet, see
+[P6.G](P6_PLAN.md#p6g--gamepad-optional--s).
+
+A gamepad starts the walk without capturing the mouse; press any button to wake it
+up. The browser must report the standard mapping. The walk ignores other gamepads,
+because their axes come in a different order. The names below follow the Xbox layout.
+
+| Gamepad | Action |
+| --- | --- |
+| Left stick / right stick | Walk / look |
+| `RT` or `LT` held, left stick click | Walk 4× faster |
+| `A` | Start walking, or press the focused button |
+| `B` | Close the settings or the map |
+| `X` / `Y` | Settings / overhead map |
+| `LB` / `RB` | Minimap / next time of day |
+| Directional pad on the welcome card and in the settings | Move the focus |
+| Directional pad up / down / right while walking | Sound / return to the start / performance overlay |
+| `View` / `Menu` | Key list / pause |
 
 On a Steam Deck, add the browser to Steam as a non-Steam game, open the walk from
-there and choose a gamepad layout in the controller settings. In Desktop Mode
-outside Steam the sticks act as a mouse and keyboard, so the page sees no gamepad.
+there and choose a gamepad layout in the controller settings. With the
+Desktop layout the controls act as a mouse and keyboard, so the page sees no gamepad;
+the directional pad then walks as arrow keys, and a right click pauses.
 Chrome from Flathub also needs access to the controllers:
 
 ```sh
