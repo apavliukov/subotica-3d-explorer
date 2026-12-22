@@ -233,7 +233,10 @@ function blueFountain(scene, outline) {
         splashes.push(along(side * (bowl - 1.25), 1.085));
     }
     addStreams(scene, 'Blue Fountain', parts, splashes, 0.14);
-    registerWater([x, 1, z], 12);
+    // The basin is 28 m long and narrow. Three spheres cover all its water; one
+    // around the whole basin would also animate it well outside the view.
+    registerWater([x, 1, z], 6.6);
+    for (const side of [-1, 1]) registerWater(along(side * 10, 1), 4.2);
 }
 
 function newFountain(scene, shape, paving) {

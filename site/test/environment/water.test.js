@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import scene from '../../../build/import/scene.json' with { type: 'json' };
 import {
     CylinderGeometry,
     Frustum,
+    InstancedMesh,
     Matrix4,
+    Mesh,
+    MeshBasicMaterial,
     PerspectiveCamera,
     QuadraticBezierCurve3,
+    Scene,
+    Shape,
     Sphere,
     TubeGeometry,
+    Vector2,
     Vector3,
 } from 'three';
 import {
@@ -15,8 +22,12 @@ import {
     WATER_VIEW_DISTANCE,
     createSplashes,
     jetGeometry,
+    waterBounds,
     waterInView,
 } from '../../src/environment/water.js';
+import { addFountains } from '../../src/environment/fountains.js';
+import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
+import { EYE_HEIGHT, polygons } from '../../src/world.js';
 
 function frustumOf(camera) {
     camera.updateMatrixWorld();
@@ -78,4 +89,65 @@ test('splash rings stay within the triangle budget', () => {
     assert.equal(splashes.count, 120);
     const triangles = splashes.count * SPLASH_SEGMENTS * 2;
     assert.ok(triangles < 10000, `${triangles} triangles`);
+});
+
+// The ceramic draws its tiles on a canvas, which Node lacks. The geometry does
+// not depend on it.
+function withoutCanvas(build) {
+    /** @type {any} */
+    const nothing = new Proxy(() => {}, {
+        get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : nothing),
+        apply: () => nothing,
+        set: () => true,
+    });
+    const global = /** @type {any} */ (globalThis);
+    const { document } = global;
+    global.document = { createElement: () => ({ getContext: () => nothing }) };
+    try {
+        build();
+    } finally {
+        global.document = document;
+    }
+}
+
+test('the registered bounds hold all fountain water, so none stands still in view', () => {
+    const world = new Scene();
+    withoutCanvas(() => {
+        for (const surface of scene.surfaces.filter(({ kind }) => kind === 'fountain')) {
+            const shapes = polygons(surface.geometry).map(
+                ([outline]) => new Shape(outline.slice(0, -1).map(([x, z]) => new Vector2(x, -z))),
+            );
+            addFountains(world, surface, shapes, () => new MeshBasicMaterial());
+        }
+    });
+    let checked = 0;
+    const point = new Vector3();
+    const place = new Matrix4();
+    world.traverse((object) => {
+        if (!(object instanceof Mesh) || !/ (water|jets|splashes)$/.test(object.name)) return;
+        const position = object.geometry.getAttribute('position');
+        const copies = object instanceof InstancedMesh ? object.count : 1;
+        for (let copy = 0; copy < copies; copy++) {
+            if (object instanceof InstancedMesh) object.getMatrixAt(copy, place);
+            else place.identity();
+            for (let i = 0; i < position.count; i++) {
+                point.fromBufferAttribute(position, i).applyMatrix4(place);
+                assert.ok(
+                    waterBounds.some((sphere) => sphere.containsPoint(point)),
+                    `${object.name} at ${point.toArray().map(Math.round)}`,
+                );
+                checked++;
+            }
+        }
+    });
+    assert.ok(checked > 10000);
+
+    // The opening view shows the south bowl at the right edge, also in a
+    // window narrower than 16:9.
+    const camera = createWalkCamera();
+    camera.aspect = 5 / 3;
+    camera.updateProjectionMatrix();
+    camera.position.set(scene.spawn[0], EYE_HEIGHT, scene.spawn[1]);
+    camera.lookAt(...OPENING_TARGET);
+    assert.ok(waterInView(camera, frustumOf(camera)));
 });

@@ -788,3 +788,30 @@ evening effect on this laptop first.
 In the raw report the summary of dusk in the window gives a GPU mean of
 331.55 ms. One frame carries an impossible timer value of 960 s; without it
 the mean is 13.8 ms. The profiler now drops such values.
+
+## Blue Fountain bounds at the opening view
+
+Water moves only while one of its bounding spheres is in view. A single
+12 m sphere missed the ends of the 28 m Blue Fountain, so in windows narrower
+than 16:9 the bowl at the right edge of the opening view stood still.
+Three spheres along the basin now hold all its water; a test checks this.
+
+A larger single sphere would have cost more. Over 8,880 street views at
+16:9, this is how often the water moved while out of sight:
+
+| Bounds | Views |
+| --- | ---: |
+| One 12 m sphere, before | 242 |
+| One 14.6 m sphere | 495 |
+| Three spheres, now | 62 |
+
+The bounds also end closer to the basin, so its water stops at about 77 m
+from the centre instead of 82 m.
+
+Standing at the opening view on the Intel UHD 620 laptop (Chrome 159, Xvfb,
+1200 × 720, DPR 1, one 4 s recording per cell):
+
+| Time | Before | After |
+| --- | --- | --- |
+| Noon | no frames, water frozen | 59.8 FPS, GPU 9.6 ms, 0.4% late |
+| Dusk | no frames, water frozen | 59.5 FPS, GPU 10.3 ms, 0.4% late |
