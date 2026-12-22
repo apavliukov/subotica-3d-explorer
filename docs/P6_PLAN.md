@@ -2,7 +2,7 @@
 
 P6 makes the walk worth watching. It keeps the stylized, data-driven look
 and adds light, motion, sound and a guided camera. Photorealism is out of
-scope. The audience is a non-technical viewer from a CGI studio, so judge
+scope. The audience is a non-technical viewer, so judge
 each step by a still frame and a short clip at the same camera.
 
 Keep the retained OSM snapshot, survey register, footprints, collision
@@ -157,7 +157,7 @@ with ffmpeg at 1920 × 1080, 30 fps. A live demo follows the clip.
 
 ## P6.9 — AI usage accounting · S
 
-Dropped on 2026-12-21: the client did not ask for token totals. The
+Dropped on 2026-12-21: token totals are not needed. The
 README explains how AI was used and keeps the $0 incremental cost.
 
 The brief asks for controlled AI usage and cost tracking. Development ran
