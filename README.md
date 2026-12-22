@@ -145,6 +145,8 @@ tests say the posters are out of date, run it and commit
 | `site/` | Three.js client, tests and the Cloudflare Worker |
 | `docs/survey/` | OSM snapshot, building register and selection rules |
 | `docs/` | Architecture, data sources, fieldwork, plans and phase records |
+| `docs/adr/` | Decisions that shaped the project, and why |
+| `GLOSSARY.md` | Terms used in the code and documentation |
 
 ## License
 
