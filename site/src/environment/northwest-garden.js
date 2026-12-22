@@ -199,18 +199,6 @@ export function addNorthwestGarden(scene, data) {
     }
 
     const posts = addRails(parts, data);
-    for (let i = 0; i < 30; i++) {
-        const a = -1.48 + i * 0.042;
-        oval(
-            cx + 10 * Math.cos(a),
-            0.37,
-            cz + 10 * Math.sin(a),
-            0.65,
-            0.48,
-            0.59,
-            i % 2 ? '#716142' : '#665238',
-        );
-    }
     for (let i = 0; i < 64; i++) {
         // End the row before the lawn edge turns into the southwest path.
         const a = 2.48 + (1.15 * i) / 64;

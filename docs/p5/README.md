@@ -73,7 +73,7 @@ camera positions below are estimates in local east and south metres.
 | [139](garden-139.jpg) | −109, −20 | Жетелац stands inside the rail with City Hall behind it. The trees are sparser than in the photograph. |
 | [140](garden-140.jpg) | −104, −31 | The small basin has a segmented rim and simplified vessels. The paving uses the existing grey slab material. |
 | [141](garden-141.jpg) | −104, −34 | The flower border curves across the foreground toward ref 64. The planting is approximate. |
-| [142](garden-142.jpg) | −96, −36 | A hedge separates the circle from the distant Blue Fountain. The walk keeps the fountain uncovered throughout the year. |
+| [142](garden-142.jpg) | −96, −36 | The photograph shows a clipped hedge between the circle and the distant Blue Fountain. The walk omits it and keeps the fountain uncovered throughout the year. |
 
 The snapshot also locates Биста Дежеа Јакаба, Биста Марцела Комора,
 Споменик Светог Тројства and Споменик Шри Чинмоју. Their silhouettes,
@@ -87,7 +87,7 @@ rails. Frames 141 and 142 show railings beyond the planting and open
 edges around the circle. The [close view](garden-rail.jpg) shows the
 estimated 0.52 m posts and 1.45 m spacing. Three partial runs follow the western lawns. Both lawns flanking the Blue Fountain have continuous railings. Endpoints and continuation behind vegetation are estimates.
 
-The garden detail mesh contains 13,408 triangles including the rails.
+The garden detail mesh contains 16,216 triangles including the rails.
 The 414 posts share one instanced mesh of 90 triangles per post. Chrome used software WebGL
 for these images. Hardware frame times remain unmeasured for this revision.
 The walk tests cover both directions at the junctions, the paved circuit,
