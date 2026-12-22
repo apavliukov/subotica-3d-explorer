@@ -167,6 +167,7 @@ async function initialize() {
     let composer = null;
     let composerEffects = 'none';
     let composerBuild = 0;
+    let effectsReady = Promise.resolve();
     // The next frame draws the whole scene to upload and compile everything.
     let warmUp = true;
 
@@ -289,8 +290,12 @@ async function initialize() {
         }
     }
     let currentView = 'walk';
-    /** @type {ReturnType<typeof createCameraFlight> | null} */
+    /** @type {{ skip: () => void } | null} */
     let flight = null;
+    // The hidden profiler, only with ?profile=1. Its automatic walk takes the
+    // place of the flight, so the same guards apply.
+    /** @type {ReturnType<typeof import('./profile/profiler.js').createProfiler> | null} */
+    let profiler = null;
     /** @type {number | null} */
     let previous = null;
     /** @type {number | null} */
@@ -376,7 +381,7 @@ async function initialize() {
             useRatio(fullRatio());
             resize();
         }
-        applyEffects();
+        effectsReady = applyEffects();
         perf.setEnabled(presets.perf);
         updateControls();
         sound.setMuted(presets.mute);
@@ -656,6 +661,7 @@ async function initialize() {
 
     function render(time) {
         frame = null;
+        profiler?.begin(time);
         const { stick } = touchControls;
         const moving =
             currentView === 'walk' &&
@@ -695,10 +701,13 @@ async function initialize() {
         // after them draws at full resolution.
         const sinceDrawn = lastDrawn === null ? Infinity : time - lastDrawn;
         const recent = sinceDrawn < RUN_GAP;
-        if (recent) scaler.frame(sinceDrawn / 1000);
+        // The profiler's automatic walk compares builds and machines, so its
+        // resolution stays fixed.
+        const fixed = Boolean(profiler?.touring);
+        if (recent && !fixed) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
         const busy = moving || animating || recent;
-        useRatio(busy ? fullRatio() * scaler.scale : fullRatio());
+        useRatio(busy && !fixed ? fullRatio() * scaler.scale : fullRatio());
         lastDrawn = time;
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);
@@ -733,7 +742,39 @@ async function initialize() {
                 scale: renderer.getPixelRatio() / fullRatio(),
             });
         }
+        profiler?.end({
+            interval: continuous ? seconds * 1000 : null,
+            stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
+            scale: renderer.getPixelRatio() / fullRatio(),
+        });
         if (moving || animating) requestFrame();
+    }
+
+    // Last, because the first frame may draw while the profiler loads.
+    if (new URLSearchParams(location.search).get('profile') === '1') {
+        const { createProfiler } = await import('./profile/profiler.js');
+        profiler = createProfiler({
+            bundle: import.meta.url,
+            viewport,
+            renderer,
+            camera: walking,
+            clock,
+            settings: () => {
+                const { time, gtao, lens, maxPixelRatio } = presets;
+                return { time, gtao, lens, maxPixelRatio };
+            },
+            async prepare(time) {
+                panel.set('time', time);
+                await effectsReady;
+            },
+            busy: () => Boolean(flight) || isPlaying() || currentView !== 'walk' || contextLost,
+            setTour(tour) {
+                flight = tour;
+                panel.close();
+                updateControls();
+                requestFrame();
+            },
+        });
     }
 }
 

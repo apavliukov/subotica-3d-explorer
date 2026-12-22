@@ -7,6 +7,7 @@
 //   ?intro=1                      play the opening flight on load
 //   ?map=0                       hide the minimap
 //   ?perf=1                       performance overlay: FPS and frame times
+//   ?profile=1                    frame profiler, read in main.js
 //   ?lang=en|hu|sr|sr-Latn|hr|bs|cnr|ru  interface language, read in i18n.js
 //
 // The settings panel edits the same settings and writes them back to the

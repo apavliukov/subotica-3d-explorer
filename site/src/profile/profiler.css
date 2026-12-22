@@ -1,0 +1,56 @@
+.profiler {
+    position: absolute;
+    z-index: 5;
+    top: var(--inset);
+    left: 50%;
+    max-width: calc(100% - 2 * var(--inset));
+    max-height: calc(100% - 2 * var(--inset));
+    padding: 8px 10px;
+    overflow: auto;
+    border-radius: 6px;
+    background: #000c;
+    color: #fff;
+    font:
+        12px/1.4 ui-monospace,
+        'DejaVu Sans Mono',
+        monospace;
+    transform: translateX(-50%);
+}
+.profiler p {
+    margin: 0 0 6px;
+}
+.profiler button {
+    margin: 0 6px 6px 0;
+    padding: 4px 8px;
+    border: 1px solid #fff6;
+    border-radius: 4px;
+    background: #fff2;
+}
+.profiler table {
+    border-collapse: collapse;
+}
+.profiler th,
+.profiler td {
+    padding: 1px 6px;
+    text-align: right;
+    white-space: nowrap;
+}
+.profiler :is(th, td):first-child {
+    padding-left: 0;
+    text-align: left;
+}
+.profiler .run td {
+    padding-top: 6px;
+    font-weight: 700;
+    color: #5cff5c;
+}
+.profiler.recording {
+    pointer-events: none;
+}
+.profiler.recording div {
+    display: none;
+}
+.profiler.recording p {
+    margin: 0;
+    color: #ff8a7a;
+}

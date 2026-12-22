@@ -709,3 +709,33 @@ and 1.0 after. At 1920 × 950 it averaged 0.66 before and after and reached
 its 0.55 floor in both. The gap above the view later grew from 10 to 16 pixels,
 so the released view is 6 pixels shorter than measured. See the `header-*` lines of the
 [raw results](p6/walk-bench.jsonl).
+
+## Profile a real machine
+
+`?profile=1` adds a hidden profiler to any build, the public site included.
+It loads as a separate chunk only with that parameter. Results stay in the
+browser until **Save JSON** downloads them.
+
+- **Auto walk** follows one fixed route at eye level for noon, golden and dusk
+  (`site/src/profile/tour.js`): stands at both fountains and the opening view,
+  then two walks through the slow places listed above. Resolution stays at 100%,
+  so runs compare. Any key or click stops it and drops the unfinished time.
+- **Auto walk, full screen** does the same in full screen.
+- **Record my walk** or `L` records a walk by hand with adaptive resolution
+  on. Press `L` again to stop.
+
+Close other heavy pages, plug the laptop in and leave the mouse alone during
+an automatic walk. Run it twice; compare builds only on the same machine,
+window size and power mode.
+
+| Column | Meaning |
+| --- | --- |
+| `GPU`, `CPU` | Mean milliseconds of GPU work and JavaScript per frame. `GPU` needs `EXT_disjoint_timer_query_webgl2` and is empty without it. |
+| `late` | Share of frames that missed at least one display refresh. |
+| `stalls` | Intervals over 100 ms. |
+
+At 60 Hz a frame has 16.7 ms. GPU time near or above it means that shading or
+pixel count limits the frame rate; low GPU time with high CPU time points to
+JavaScript. The file also holds one row per frame with its position, each
+stall, and Long Animation Frames with script names where the browser reports
+them. It includes the GPU name and user agent, so check it before sharing.
