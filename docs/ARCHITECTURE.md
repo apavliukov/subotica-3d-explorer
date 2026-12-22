@@ -120,7 +120,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
 | `render/` | Daylight, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
-| `ui/` | Settings panel and presets, minimap, performance overlay, touch controls. |
+| `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene
 building and returns null unless `pinnedRing` from `kit/pinned-footprint.js`

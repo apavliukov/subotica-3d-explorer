@@ -274,10 +274,21 @@ Still open: check the card on a real phone in landscape.
 
 ## P6.G — Gamepad (optional) · S
 
-Gamepad API support, mainly for testing on a Steam Deck. Left stick
-walks, right stick looks, a held trigger or stick click sprints, a face
-button opens the settings panel. Poll only while a gamepad is connected,
-so the idle walk still renders on demand.
+Done (checked in Chromium with an emulated gamepad only):
+
+- `gamepad-controls.js` reads the sticks and buttons once per display frame,
+  and only while a gamepad with the standard mapping is connected. Reading
+  draws nothing, so the idle walk still renders on demand.
+- Left stick walks, right stick looks, a held trigger or a left stick click
+  goes fast. The other keys have buttons as well, except full screen, which
+  browsers allow only after a click, a touch or a key.
+- Start walking from a gamepad does not capture the mouse, as on touch
+  screens. A mouse click during that walk captures it.
+- The directional pad moves the focus on the welcome card and in the settings.
+- The key list names the buttons of the device used last.
+
+Still open: check on a Steam Deck, including sound after a gamepad-only start
+and the turning speed.
 
 ## P6.W — Winter and weather (optional) · M–L
 

@@ -38,6 +38,26 @@ all targets.
 - Walk across streets, burgundy cycleways, paths, plazas and lawns. Buildings,
   fountains, raised beds, solid furniture and the study boundary stop movement.
 
+## Gamepad and Steam Deck
+
+A gamepad starts the walk without capturing the mouse; the [README](../README.md#controls)
+lists its buttons. The browser must report the standard mapping. The walk ignores
+other gamepads, because their axes come in a different order.
+
+On a Steam Deck, add the browser to Steam as a non-Steam game, open the walk from
+there and choose a gamepad layout in the controller settings. In Desktop Mode
+outside Steam the sticks act as a mouse and keyboard, so the page sees no gamepad.
+Chrome from Flathub also needs access to the controllers:
+
+```sh
+flatpak --user override --filesystem=/run/udev:ro com.google.Chrome
+```
+
+Browsers may not count a gamepad press as the gesture that sound and full screen
+need. If the walk is silent, tap the screen once. Full screen has no gamepad button.
+
+## Scene
+
 The preview uses flat ground and extruded OSM footprints. Street and path widths
 use OSM values where present and [documented estimates](survey/README.md#review-street-surfaces)
 elsewhere. City Hall's main block uses the 13.2 m estimate from four mapped

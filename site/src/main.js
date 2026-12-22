@@ -29,6 +29,7 @@ import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
 import { createRenderScale, effectsRatio } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
+import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
 import { drawEverything } from './render/warm-up.js';
 import { keepView } from './dev/keep-view.js';
 
@@ -56,9 +57,11 @@ const reset = element('#reset');
 /** @type {HTMLButtonElement} */
 const speed = element('#speed');
 const speedPace = element('#speed-pace');
-const pace = element('#pace');
+const paces = [element('#pace'), element('#gamepad-pace'), speedPace];
 const walkHelp = element('#walk-help');
+const gamepadHelp = element('#gamepad-help');
 const overheadHelp = element('#overhead-help');
+const closeMapKey = element('#close-map-key');
 const mapMarker = element('#map-marker');
 const reticle = element('#reticle');
 const status = element('#status');
@@ -214,9 +217,10 @@ async function initialize() {
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
     const lock = new PointerLockControls(walking, canvas);
-    // A touch walk is active from Start walking until the pause button.
-    let touchWalking = false;
-    const isPlaying = () => lock.isLocked || touchWalking;
+    // A walk without a captured pointer, on touch controls or a gamepad. It is
+    // active from Start walking until a pause.
+    let freeWalking = false;
+    const isPlaying = () => lock.isLocked || freeWalking;
     const look = new Euler(0, 0, 0, 'YXZ');
     const touchControls = createTouchControls(canvas, viewport, {
         onLook(dx, dy, width) {
@@ -232,12 +236,49 @@ async function initialize() {
         },
     });
 
-    function setTouchWalking(value) {
-        touchWalking = value;
+    function setFreeWalking(value) {
+        freeWalking = value;
         touchControls.setEnabled(value);
+        document.documentElement.classList.toggle('free-walk', value);
         updateControls();
         requestFrame();
     }
+
+    // The key list names the buttons of the device used last.
+    let gamepadUsed = false;
+
+    function setGamepadUsed(value) {
+        if (gamepadUsed === value) return;
+        gamepadUsed = value;
+        document.documentElement.classList.toggle('gamepad', value);
+        closeMapKey.textContent = value ? 'Y' : 'M';
+        updateControls();
+    }
+
+    const gamepad = createGamepadControls({
+        onPress(button) {
+            // Disabled until the scene is ready and after a lost context.
+            if (start.disabled) return;
+            setGamepadUsed(true);
+            // A gamepad press may not count as the gesture that audio needs;
+            // then the sound waits for the first click, touch or key.
+            if (navigator.userActivation?.hasBeenActive ?? true) sound.resume();
+            if (flight) flight.skip();
+            else pressGamepad(button);
+        },
+        onSprint(held) {
+            if (isPlaying()) setFast(held);
+        },
+        onSticks() {
+            if (start.disabled || currentView !== 'walk' || !isPlaying()) return;
+            setGamepadUsed(true);
+            requestFrame();
+        },
+        onDisconnect() {
+            setGamepadUsed(false);
+            if (freeWalking && !touch) pauseWalk();
+        },
+    });
     const keys = new Set();
     const stride = new Vector3();
     const right = new Vector3();
@@ -248,8 +289,7 @@ async function initialize() {
 
     function setFast(value) {
         fast = value;
-        pace.textContent = fast ? `${FAST}×` : '1×';
-        speedPace.textContent = pace.textContent;
+        for (const pace of paces) pace.textContent = fast ? `${FAST}×` : '1×';
     }
 
     // Animated features register here; P6.1+ read presets.time and presets.mute,
@@ -337,7 +377,8 @@ async function initialize() {
         sound.setActive(isPlaying() || Boolean(flight));
         welcome.hidden = !isWalk || active || Boolean(flight);
         setText(start, walked ? 'continueWalking' : 'startWalking');
-        walkHelp.hidden = !isWalk;
+        walkHelp.hidden = !isWalk || gamepadUsed;
+        gamepadHelp.hidden = !isWalk || !gamepadUsed;
         touchButtons.hidden = !isWalk;
         overheadHelp.hidden = isWalk;
         // The overhead view is a map already: the minimap leaves and returns
@@ -346,8 +387,8 @@ async function initialize() {
         mapMarker.toggleAttribute('hidden', isWalk);
         mapToggle.setAttribute('aria-pressed', String(!isWalk));
         reticle.hidden = !active;
-        pause.hidden = !touchWalking || !isWalk;
-        if (!touchWalking || !isWalk) touchHelp.hidden = true;
+        pause.hidden = !freeWalking || !isWalk;
+        if (!freeWalking || !isWalk) touchHelp.hidden = true;
     }
 
     // The overhead map opens over the walk without ending it: the pointer stays
@@ -356,7 +397,7 @@ async function initialize() {
         flight?.skip();
         currentView = view;
         lock.enabled = view === 'walk';
-        touchControls.setEnabled(touchWalking && view === 'walk');
+        touchControls.setEnabled(freeWalking && view === 'walk');
         keys.clear();
         showStatus();
         updateControls();
@@ -401,12 +442,13 @@ async function initialize() {
             flight.skip();
             return;
         }
-        if (currentView !== 'walk' || isPlaying()) return;
+        // A click during a gamepad walk captures the mouse as well.
+        if (currentView !== 'walk' || lock.isLocked || (touch && freeWalking)) return;
         panel.close();
         showStatus();
         if (touch) {
             if (!walked) touchHelp.hidden = false;
-            setTouchWalking(true);
+            setFreeWalking(true);
             return;
         }
         try {
@@ -414,6 +456,26 @@ async function initialize() {
         } catch {
             showStatus('noMouseCapture');
         }
+    }
+
+    // A gamepad press cannot capture the pointer, and the sticks do not need it.
+    function beginGamepadWalk() {
+        if (currentView !== 'walk' || isPlaying()) return;
+        panel.close();
+        showStatus();
+        setFreeWalking(true);
+    }
+
+    function pauseWalk() {
+        // The rest follows on pointerlockchange.
+        if (lock.isLocked) {
+            lock.unlock();
+            return;
+        }
+        if (!freeWalking) return;
+        setFreeWalking(false);
+        if (currentView !== 'walk') setView('walk');
+        start.focus();
     }
 
     onSettings = applySettings;
@@ -442,9 +504,13 @@ async function initialize() {
         menuToggle.focus();
     });
     speed.addEventListener('click', () => setFast(!fast));
-    pause.addEventListener('click', () => setTouchWalking(false));
+    pause.addEventListener('click', pauseWalk);
     start.addEventListener('click', beginWalk);
-    canvas.addEventListener('click', beginWalk);
+    canvas.addEventListener('click', (event) => {
+        // A tap on the touch screen of a Steam Deck is not a mouse to capture.
+        if (freeWalking && /** @type {PointerEvent} */ (event).pointerType === 'touch') return;
+        beginWalk();
+    });
     function resetView() {
         resetWalk();
         requestFrame();
@@ -476,6 +542,80 @@ async function initialize() {
         KeyP: () => panel.set('perf', !presets.perf),
     };
 
+    // What the gamepad can move through: the settings, or else the welcome card.
+    function gamepadMenu() {
+        if (!settingsPanel.hidden) return settingsPanel;
+        return welcome.hidden ? null : welcome;
+    }
+
+    /** @param {HTMLElement} menu */
+    function menuControls(menu) {
+        /** @type {NodeListOf<HTMLElement>} */
+        const all = menu.querySelectorAll('button:enabled, input:enabled');
+        return [...all].filter((control) => control.getClientRects().length > 0);
+    }
+
+    function moveFocus(step) {
+        const menu = gamepadMenu();
+        if (!menu) return;
+        const items = menuControls(menu);
+        const at = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+        // From outside the menu the first step lands on its near end.
+        const next = at < 0 ? (step > 0 ? 0 : -1) : (at + step) % items.length;
+        items.at(next)?.focus();
+    }
+
+    function pressFocused() {
+        const menu = gamepadMenu();
+        const focused = /** @type {HTMLElement} */ (document.activeElement);
+        if (menu && focused !== start && menuControls(menu).includes(focused)) focused.click();
+        else if (menu !== settingsPanel) beginGamepadWalk();
+    }
+
+    function toggleSettings() {
+        settingsToggle.click();
+        if (!settingsPanel.hidden) menuControls(settingsPanel)[0]?.focus();
+        else if (!welcome.hidden) start.focus();
+    }
+
+    // The gamepad's side of toggleKeys. Full screen is missing: browsers allow
+    // it only after a click, a touch or a key.
+    const gamepadButtons = {
+        a: pressFocused,
+        b() {
+            if (!settingsPanel.hidden) toggleSettings();
+            else if (currentView !== 'walk') toggleMap();
+        },
+        x: toggleSettings,
+        y: toggleMap,
+        lb: toggleMinimap,
+        rb: toggleKeys.KeyT,
+        ls() {
+            if (isPlaying()) setFast(!fast);
+        },
+        view: toggleLegend,
+        menu() {
+            if (isPlaying()) pauseWalk();
+            else if (currentView === 'walk') beginGamepadWalk();
+            else toggleMap();
+        },
+    };
+    // The directional pad moves through an open menu; during the walk its
+    // directions are buttons of their own.
+    const menuSteps = { up: -1, left: -1, down: 1, right: 1 };
+    const walkDirections = {
+        up: toggleKeys.KeyV,
+        down() {
+            if (currentView === 'walk') resetView();
+        },
+        right: toggleKeys.KeyP,
+    };
+
+    function pressGamepad(button) {
+        if (button in menuSteps && gamepadMenu()) moveFocus(menuSteps[button]);
+        else (gamepadButtons[button] ?? walkDirections[button])?.();
+    }
+
     reset.addEventListener('click', resetView);
     mapToggle.addEventListener('click', toggleMap);
     fullscreenToggle.hidden = !document.fullscreenEnabled;
@@ -489,6 +629,8 @@ async function initialize() {
     // PointerLockControls dispatches its events around the native state change.
     document.addEventListener('pointerlockchange', () => {
         keys.clear();
+        // A captured pointer takes a gamepad walk over, so Escape ends it too.
+        if (freeWalking) setFreeWalking(false);
         // Escape on the map releases the pointer: pause the walk below it.
         if (currentView !== 'walk' && !lock.isLocked && !contextLost) setView('walk');
         updateControls();
@@ -498,6 +640,7 @@ async function initialize() {
         showStatus('noMouseCapture');
     });
     window.addEventListener('keydown', (event) => {
+        setGamepadUsed(false);
         if (flight) {
             if (!event.repeat) flight.skip();
             return;
@@ -516,6 +659,10 @@ async function initialize() {
         // Without a captured pointer Escape reaches the page and closes the map.
         if (event.key === 'Escape' && currentView !== 'walk') {
             toggleMap();
+            return;
+        }
+        if (event.key === 'Escape') {
+            pauseWalk();
             return;
         }
         if (!lock.isLocked) return;
@@ -670,24 +817,31 @@ async function initialize() {
         frame = null;
         profiler?.begin(time);
         const { stick } = touchControls;
+        const { move, look: turn } = gamepad;
+        const walks = currentView === 'walk' && isPlaying();
         const moving =
-            currentView === 'walk' &&
-            isPlaying() &&
-            (keys.size > 0 || stick.x !== 0 || stick.y !== 0);
+            walks && (keys.size > 0 || [stick.x, stick.y, move.x, move.y].some((axis) => axis));
+        const turning = walks && (turn.x !== 0 || turn.y !== 0);
         watchWater();
         // Continuous frames only while something animates on a visible tab.
         const animating = clock.active && !document.hidden;
         const continuous = previous !== null;
         const seconds = previous === null ? 0 : (time - previous) / 1000;
         const delta = Math.min(seconds, 0.05);
-        previous = moving || animating ? time : null;
+        previous = moving || turning || animating ? time : null;
         if (animating) clock.advance(seconds);
+        if (turning) {
+            look.setFromQuaternion(walking.quaternion);
+            const angles = turnAngles(look.y, look.x, turn, delta);
+            look.set(angles.pitch, angles.yaw, 0);
+            walking.quaternion.setFromEuler(look);
+        }
         walking.getWorldDirection(heading);
         let step = 0;
         if (moving) {
-            // Keys walk at a full step; the touch stick sets a pace up to one.
-            const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y;
-            const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x;
+            // Keys walk at a full step; a stick sets a pace up to one.
+            const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y + move.y;
+            const sideways = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x + move.x;
             step = Math.min(Math.hypot(forward, sideways), 1);
             stride.set(heading.x, 0, heading.z).normalize();
             right.set(-stride.z, 0, stride.x);
@@ -713,7 +867,7 @@ async function initialize() {
         const fixed = Boolean(profiler?.touring);
         if (recent && !fixed) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
-        const busy = moving || animating || recent;
+        const busy = moving || turning || animating || recent;
         useRatio(busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio());
         lastDrawn = time;
         clearTimeout(settle);
@@ -738,7 +892,12 @@ async function initialize() {
             }, 1000);
         }
         if (perf.enabled) {
-            const reason = [moving && 'walking', stopWater && 'water', flight && 'flight']
+            const reason = [
+                moving && 'walking',
+                turning && 'turning',
+                stopWater && 'water',
+                flight && 'flight',
+            ]
                 .filter(Boolean)
                 .join(', ');
             const { calls, triangles } = renderer.info.render;
@@ -754,7 +913,7 @@ async function initialize() {
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
             scale: renderer.getPixelRatio() / fullRatio(),
         });
-        if (moving || animating) requestFrame();
+        if (moving || turning || animating) requestFrame();
     }
 
     // Last, because the first frame may draw while the profiler loads.

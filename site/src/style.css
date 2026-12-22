@@ -916,6 +916,23 @@ kbd {
     display: block;
 }
 
+/* P6.G gamepad. html.gamepad while it is the device used last: focus moved by
+   its directional pad always shows. html.free-walk during a walk without a
+   captured mouse, on a gamepad or a touch screen. */
+.gamepad button:focus,
+.gamepad .setting input:focus {
+    outline: 2px solid #8e462a;
+    outline-offset: 3px;
+}
+.gamepad .choice label:has(input:focus) {
+    outline: 2px solid #8e462a;
+    outline-offset: 1px;
+}
+.free-walk #world canvas {
+    cursor: none;
+    touch-action: none;
+}
+
 /* P6.M touch screens (html.touch, set in main.js): the page becomes a
    full-window app. The footer gives way to the canvas and the data credits
    move onto the welcome card. */
