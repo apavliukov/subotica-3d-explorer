@@ -42,7 +42,7 @@ const en = {
     welcomeTitle: 'A walk around City Hall',
     welcomeIntro:
         'Subotica is a city of Art Nouveau facades in the north of Serbia. Step onto the square in front of its City Hall and walk among the fountains, gardens and buildings around it.',
-    loading: 'Loading the walk…',
+    loading: 'Loading…',
     startWalking: 'Start walking',
     continueWalking: 'Continue walking',
     playIntro: 'Play intro',
@@ -109,7 +109,7 @@ const sr = {
     welcomeTitle: 'Шетња око Градске куће',
     welcomeIntro:
         'Суботица је град сецесијских фасада на северу Србије. Изађите на трг испред Градске куће и прошетајте међу фонтанама, вртовима и зградама око ње.',
-    loading: 'Шетња се учитава…',
+    loading: 'Учитава се…',
     startWalking: 'Започни шетњу',
     continueWalking: 'Настави шетњу',
     playIntro: 'Пусти увод',
@@ -196,7 +196,7 @@ export const STRINGS = {
         welcomeTitle: 'Séta a Városháza körül',
         welcomeIntro:
             'Szabadka a szecessziós homlokzatok városa Szerbia északi részén. Lépjen ki a Városháza előtti térre, és sétáljon a környező szökőkutak, kertek és épületek között.',
-        loading: 'A séta betöltése…',
+        loading: 'Betöltés…',
         startWalking: 'Séta indítása',
         continueWalking: 'Séta folytatása',
         playIntro: 'Bevezető',
@@ -263,7 +263,7 @@ export const STRINGS = {
         welcomeTitle: 'Šetnja oko Gradske kuće',
         welcomeIntro:
             'Subotica je grad secesijskih pročelja na sjeveru Srbije. Iziđite na trg ispred Gradske kuće i prošećite među fontanama, vrtovima i zgradama oko nje.',
-        loading: 'Šetnja se učitava…',
+        loading: 'Učitava se…',
         startWalking: 'Započni šetnju',
         continueWalking: 'Nastavi šetnju',
         playIntro: 'Pokreni uvod',
@@ -328,7 +328,7 @@ export const STRINGS = {
         welcomeTitle: 'Šetnja oko Gradske kuće',
         welcomeIntro:
             'Subotica je grad secesijskih fasada na sjeveru Srbije. Izađite na trg ispred Gradske kuće i prošetajte među fontanama, vrtovima i zgradama oko nje.',
-        loading: 'Šetnja se učitava…',
+        loading: 'Učitava se…',
         startWalking: 'Započni šetnju',
         continueWalking: 'Nastavi šetnju',
         playIntro: 'Pokreni uvod',
@@ -393,7 +393,7 @@ export const STRINGS = {
         welcomeTitle: 'Šetnja oko Gradske kuće',
         welcomeIntro:
             'Subotica je grad secesijskih fasada na sjeveru Srbije. Izađite na trg ispred Gradske kuće i prošetajte među fontanama, vrtovima i zgradama oko nje.',
-        loading: 'Šetnja se učitava…',
+        loading: 'Učitava se…',
         startWalking: 'Započni šetnju',
         continueWalking: 'Nastavi šetnju',
         playIntro: 'Pusti uvod',
@@ -458,7 +458,7 @@ export const STRINGS = {
         welcomeTitle: 'Прогулка вокруг ратуши',
         welcomeIntro:
             'Суботица — город фасадов в стиле модерн на севере Сербии. Выйдите на площадь перед ратушей и прогуляйтесь среди фонтанов, садов и зданий вокруг неё.',
-        loading: 'Прогулка загружается…',
+        loading: 'Загрузка…',
         startWalking: 'Начать прогулку',
         continueWalking: 'Продолжить прогулку',
         playIntro: 'Вступление',

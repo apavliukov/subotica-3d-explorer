@@ -144,7 +144,7 @@ export function createSettingsPanel(button, panel, initial, onChange) {
                     false,
                     change,
                 );
-                element(`#${control.card}`).append(card.group);
+                element(`#${control.card}`).replaceChildren(card.group);
                 choiceInputs.push(...card.inputs.map((input) => ({ control, input })));
             }
             if (control.cycle) {

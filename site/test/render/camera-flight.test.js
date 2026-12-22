@@ -10,10 +10,11 @@ import {
 } from '../../src/render/camera-flight.js';
 import { monumentObstacle } from '../../src/environment/jovan-nenad.js';
 import { addStreetFurniture } from '../../src/environment/street-furniture.js';
+import { OPENING_TARGET } from '../../src/render/walk-view.js';
 import { CITY_HALL, EYE_HEIGHT, polygons } from '../../src/world.js';
 
 const spawn = [scene.spawn[0], EYE_HEIGHT, scene.spawn[1]];
-const spawnTarget = [0, 30, -23];
+const spawnTarget = OPENING_TARGET;
 const path = createFlightPath(spawn, spawnTarget);
 const STEP = 1 / 30;
 

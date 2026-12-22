@@ -78,6 +78,29 @@ main {
     height: 100%;
     display: block;
 }
+/* The camera's vertical angle is fixed, so a poster as high as the view and
+   cropped at the sides matches the frame at any window shape. */
+.poster {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-poster='noon'] .poster[data-time='noon'],
+[data-poster='golden'] .poster[data-time='golden'],
+[data-poster='dusk'] .poster[data-time='dusk'] {
+    display: block;
+}
+/* The live scene fades in over the poster. */
+[data-poster] #world canvas {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+[data-poster] #world.drawn canvas {
+    opacity: 1;
+}
 
 .tools {
     position: absolute;
@@ -339,6 +362,8 @@ button {
     box-shadow: 0 4px 16px #3332;
 }
 .map canvas {
+    /* The map at the start, until the scene data arrives. */
+    background: url('./assets/posters/map.webp') center / 100% 100%;
     display: block;
     width: 100%;
     height: auto;
@@ -505,7 +530,18 @@ button {
     padding: 11px 22px;
     font-size: 0.95rem;
 }
+.welcome .final-label {
+    display: block;
+    height: 0;
+    visibility: hidden;
+}
 /* P6.T: the time of day on the welcome card relights the scene behind it. */
+.welcome-time {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
 .welcome-time .choice {
     width: fit-content;
     min-inline-size: min(300px, 100%);

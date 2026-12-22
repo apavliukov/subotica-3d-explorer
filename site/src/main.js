@@ -1,18 +1,6 @@
 import { addDaylight } from './render/daylight.js';
 import { installMonitor } from './monitor.js';
-import './style.css';
-import {
-    ACESFilmicToneMapping,
-    Euler,
-    Frustum,
-    Matrix4,
-    Mesh,
-    OrthographicCamera,
-    PCFShadowMap,
-    PerspectiveCamera,
-    Vector3,
-    WebGLRenderer,
-} from 'three';
+import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import {
     createCollisionCheck,
@@ -38,6 +26,7 @@ import {
 import { createSoundscape } from './environment/soundscape.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
+import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
 import { createRenderScale } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { drawEverything } from './render/warm-up.js';
@@ -60,6 +49,8 @@ const map = element('#map');
 const start = element('#start');
 /** @type {HTMLButtonElement} */
 const intro = element('#intro');
+/** @type {HTMLFieldSetElement} */
+const welcomeTime = element('#welcome-time');
 /** @type {HTMLButtonElement} */
 const reset = element('#reset');
 /** @type {HTMLButtonElement} */
@@ -98,9 +89,21 @@ const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 document.documentElement.classList.toggle('touch', touch);
 let presets = resolvePresets(readSettings(location.search));
 document.documentElement.classList.toggle('cinema', presets.cinema);
+minimap.hidden = !presets.map;
 
 startLanguage();
 createLanguageMenu();
+
+// The controls stand on the welcome card from the start, disabled, so it keeps
+// its layout while the scene loads. initialize() connects them to the scene.
+/** @type {(settings: ReturnType<typeof readSettings>) => void} */
+let onSettings = () => {};
+const panel = createSettingsPanel(
+    settingsToggle,
+    settingsPanel,
+    readSettings(location.search),
+    (settings) => onSettings(settings),
+);
 
 /** @param {StringKey} [key] */
 function showStatus(key) {
@@ -122,7 +125,7 @@ async function initialize() {
     const [west, north, east, south] = data.bounds;
     const [spawnX, spawnZ] = data.spawn;
     const drawMap = createMinimap(map, data);
-    const walking = new PerspectiveCamera(72, 1, 0.15, 620);
+    const walking = createWalkCamera();
     const overhead = new OrthographicCamera(-1, 1, 1, -1, 0.1, 520);
     const centerX = (west + east) / 2;
     const centerZ = (north + south) / 2;
@@ -133,12 +136,9 @@ async function initialize() {
     const mapPoint = new Vector3();
     const heading = new Vector3();
 
-    /** @type {[number, number, number]} */
-    const spawnTarget = [0, 30, -23];
-
     function resetWalk() {
         walking.position.set(spawnX, EYE_HEIGHT, spawnZ);
-        walking.lookAt(...spawnTarget);
+        walking.lookAt(...OPENING_TARGET);
         walking.getWorldDirection(heading);
     }
 
@@ -154,11 +154,7 @@ async function initialize() {
     }
 
     canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
-    const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-    // The optional OutputPass reads the same settings as direct rendering.
-    renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFShadowMap;
+    const renderer = createWalkRenderer(canvas, context);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
     // Count every pass of a frame, postprocessing included; render() resets.
     renderer.info.autoReset = false;
@@ -300,6 +296,7 @@ async function initialize() {
     /** @type {number | null} */
     let frame = null;
     let contextLost = false;
+    let drawn = false;
     await applyEffects();
 
     function requestFrame() {
@@ -414,12 +411,7 @@ async function initialize() {
         }
     }
 
-    const panel = createSettingsPanel(
-        settingsToggle,
-        settingsPanel,
-        readSettings(location.search),
-        applySettings,
-    );
+    onSettings = applySettings;
 
     // The round tools stay folded under the menu button until it opens them.
     // A press outside the tools and the settings panel folds them again.
@@ -587,7 +579,7 @@ async function initialize() {
         if (flight || contextLost) return;
         if (currentView !== 'walk') setView('walk');
         panel.close();
-        const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], spawnTarget);
+        const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], OPENING_TARGET);
         /** @type {(() => void) | null} */
         let removeFeature = null;
         const horizon = createHorizon(scene.fog);
@@ -630,7 +622,8 @@ async function initialize() {
     resize();
     showStatus();
     updateControls();
-    for (const button of [start, intro, reset, speed, mapToggle]) button.disabled = false;
+    for (const control of [start, intro, welcomeTime, reset, speed, mapToggle])
+        control.disabled = false;
 
     // Adaptive resolution while frames follow each other; a frame drawn this
     // long after the last one counts as a new run.
@@ -719,6 +712,14 @@ async function initialize() {
             drawEverything(scene, draw);
         } else {
             draw();
+        }
+        if (!drawn) {
+            drawn = true;
+            // Fades the scene in over the loading poster (style.css).
+            worldElement.classList.add('drawn');
+            setTimeout(() => {
+                for (const poster of worldElement.querySelectorAll('.poster')) poster.remove();
+            }, 1000);
         }
         if (perf.enabled) {
             const reason = [moving && 'walking', stopWater && 'water', flight && 'flight']

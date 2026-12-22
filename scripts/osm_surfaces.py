@@ -15,7 +15,7 @@ from osm_geometry import tags, validate
 
 
 BOUNDS = (-150, -150, 150, 150)
-SPAWN = (-30, -61)
+SPAWN = (-28.26, -55.83)
 PLAYER_RADIUS = 0.3
 GRID = 0.01
 SQUARE_BEDS = {"1088742035", "1088742037", "1088742038", "1088742039", "1088742040", "1088742041"}

@@ -31,7 +31,7 @@ test('water animates only when near and in view', () => {
     const camera = new PerspectiveCamera(72, 16 / 9, 0.15, 620);
     camera.position.set(-30, 1.65, -61);
     camera.lookAt(-40.82, 1, -58.8);
-    assert.ok(waterInView(camera, frustumOf(camera), blue), 'facing the fountain from the spawn');
+    assert.ok(waterInView(camera, frustumOf(camera), blue), 'facing the fountain close by');
 
     camera.position.set(-15, 1.65, -61);
     camera.lookAt(0, 1.65, -61);

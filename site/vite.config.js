@@ -69,7 +69,28 @@ function watchScene() {
     };
 }
 
+/**
+ * Drops the loading poster when an edit reloads the page at a kept
+ * position (src/dev/keep-view.js): the poster shows the start of the walk.
+ *
+ * @returns {Plugin}
+ */
+function skipPosterForKeptView() {
+    return {
+        name: 'skip-poster-for-kept-view',
+        apply: 'serve',
+        transformIndexHtml: () => [
+            {
+                tag: 'script',
+                injectTo: 'body-prepend',
+                children: `if (sessionStorage.getItem('dev-kept-view'))
+                    delete document.documentElement.dataset.poster;`,
+            },
+        ],
+    };
+}
+
 export default defineConfig({
     base: './',
-    plugins: [watchScene()],
+    plugins: [watchScene(), skipPosterForKeptView()],
 });

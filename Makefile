@@ -10,7 +10,7 @@ WRANGLER ?= npx --yes wrangler@4.176.0
 SCENE_INPUTS := Dockerfile requirements.txt $(wildcard scripts/*.py) \
   docs/survey/buildings.csv docs/survey/subotica-2026-12-18.osm.gz
 
-.PHONY: help check-snapshot import lint test bundle build serve run dev verify deploy-dry-run deploy check-live
+.PHONY: help check-snapshot import lint test posters bundle build serve run dev verify deploy-dry-run deploy check-live
 
 help:
 	@printf '%s\n' \
@@ -19,7 +19,8 @@ help:
 	  'make build           Test and build the production walk into build/walk/' \
 	  'make lint            Lint, type-check and format-check the client in Docker' \
 	  'make test            Run the client tests in Docker' \
-	  'make verify          Build, test and check the local release over HTTP' \
+	  'make posters         Photograph the first frame for the loading page, in local Chrome' \
+  'make verify          Build, test and check the local release over HTTP' \
 	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
 	  'make deploy          Verify and publish to subotica.pavliukov.com' \
 	  'make check-live      Compare the public walk with build/walk/' \
@@ -44,6 +45,11 @@ lint:
 
 test:
 	docker build --target walk-test --output type=cacheonly .
+
+# The images the page shows while the scene loads. make test fails when the
+# scene or its rendering changed since they were taken.
+posters: site/public/scene.json site/node_modules/.modules.yaml
+	cd site && node scripts/posters.mjs
 
 # The production build without its tests; make build runs both.
 bundle:

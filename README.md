@@ -120,7 +120,8 @@ make dev        # http://127.0.0.1:8080/, the same port as make run
 
 It generates the scene and installs the packages when their inputs changed.
 CSS edits apply in place; JavaScript and HTML edits reload the page and keep
-the walking position and look direction (**R** returns to the start). After
+the walking position and look direction. Reloading by hand returns to the
+start, as **R** does, and shows the loading poster like a visit. After
 a change to the survey data or the import scripts the server regenerates the
 scene, and the page offers to reload when it is ready.
 
@@ -129,6 +130,12 @@ and Prettier on staged files. `pnpm lint`, `pnpm format:check` and `pnpm test`
 check the whole client; the tests read `build/import/scene.json`.
 `pnpm scene-hash` prints a hash of every mesh the client builds; compare it
 before and after a refactor that should leave the walk unchanged.
+
+`make posters` photographs the first frame at each time of day, and the map,
+in local Chrome; the page shows these images while the scene loads. When the
+tests say the posters are out of date, run it and commit
+`site/src/assets/posters/`. It needs Playwright, by default from a global
+`@playwright/cli`.
 
 ## Repository
 

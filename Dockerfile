@@ -34,6 +34,7 @@ RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json
 RUN pnpm lint && pnpm typecheck && pnpm format:check
 
 FROM walk-source AS walk-test
+COPY site/scripts/ ./scripts/
 COPY site/test/ ./test/
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test
 

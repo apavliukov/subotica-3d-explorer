@@ -1,4 +1,5 @@
 import './scene-notice.css';
+import { saveView } from './keep-view.js';
 import { element } from '../ui/element.js';
 
 // Only the dev server loads this module; see watchScene in vite.config.js.
@@ -10,7 +11,10 @@ const message = document.createElement('span');
 const reload = document.createElement('button');
 reload.type = 'button';
 reload.textContent = 'Reload';
-reload.addEventListener('click', () => location.reload());
+reload.addEventListener('click', () => {
+    saveView();
+    location.reload();
+});
 const dismiss = document.createElement('button');
 dismiss.type = 'button';
 dismiss.className = 'dismiss';

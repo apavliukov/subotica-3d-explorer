@@ -89,6 +89,22 @@ combine the imported walking polygon with furniture placed by the client.
 Camera movement, view changes, reset and resize request new frames. An idle
 view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
+### Loading posters
+
+While the scene loads, the page shows a photograph of its first frame for the
+time of day in the link, and one of the map. The live scene fades in over it.
+The vertical field of view is fixed, so one wide image, cropped at the sides,
+matches any window up to 2.4:1. The opening flight (`?intro=1`) has no poster.
+
+`make posters` takes them and stores a fingerprint beside them: the SHA-256 of
+`scene.json` and of the minified bundle of the code that draws the first frame
+([first-frame.mjs](../site/scripts/first-frame.mjs)). A client test compares
+it with the current code, so `make test`, `make build` and CI fail before a
+release with stale posters. Comments, formatting and interface code do not
+change the fingerprint; a refactor or an update of Three.js or Vite can, even
+if the picture stays the same. Code that affects the first frame belongs in
+the modules listed there, not in `main.js`.
+
 ### Client modules
 
 `site/src/main.js` wires the page, cameras and controls; `world.js` assembles

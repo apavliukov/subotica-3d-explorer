@@ -16,10 +16,14 @@ const outsideWalkable = createCollisionCheck(scene);
 const hitsFurniture = createFurnitureCollisionCheck(scene);
 const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
 
-test('P0 walk reaches the north facade twice and can back away', () => {
-    assert.deepEqual(scene.spawn, [-30, -61]);
+test('the walk starts on free ground', () => {
+    assert.deepEqual(scene.spawn, [-28.26, -55.83]);
     const [x, z] = scene.spawn;
-    const player = { x, z };
+    assert.ok(!blocked(x, z));
+});
+
+test('P0 walk reaches the north facade twice and can back away', () => {
+    const player = { x: -30, z: -61 };
     const bearing = (170 * Math.PI) / 180;
     // Replay four 15-second legs at 4 m/s and 60 Hz.
     // Expected endpoints in metres, rounded from the retained scene.
