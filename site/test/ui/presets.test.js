@@ -17,6 +17,7 @@ test('the default walk keeps noon light and no extra effects', () => {
         mute: false,
         perf: false,
         map: true,
+        sky: false,
         gtao: false,
         lens: false,
         maxPixelRatio: 1.5,
@@ -31,6 +32,11 @@ test('the performance overlay is off unless ?perf=1 asks for it', () => {
 test('the minimap shows unless ?map=0 hides it', () => {
     assert.equal(readPresets('?map=0').map, false);
     assert.equal(settingsSearch({ ...DEFAULT_SETTINGS, map: false }), '?map=0');
+});
+
+test('the sky shading is off unless ?sky=1 asks for it', () => {
+    assert.equal(readPresets('?sky=1').sky, true);
+    assert.equal(settingsSearch({ ...DEFAULT_SETTINGS, sky: true }), '?sky=1');
 });
 
 test('presets read time, cinema and mute from the URL', () => {

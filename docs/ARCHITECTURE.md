@@ -90,6 +90,26 @@ combine the imported walking polygon with furniture placed by the client.
 Camera movement, view changes, reset and resize request new frames. An idle
 view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
+### Sky shading
+
+An optional setting: walls and ground that see less of the sky receive less of
+its light. The Vite plugin in [vite.config.js](../site/vite.config.js) builds
+the same scene in Node and [bake-sky.mjs](../site/scripts/bake-sky.mjs) measures how much sky
+each point sees: a grid of 1 m cells and 12 levels 2 m apart, 340 m square,
+from a height field of everything but instanced furniture. The build emits it
+as a gzip file, `sky-volume-<hash>.bin` (284 KB). The dev server bakes it on
+request and again after an edit.
+
+[sky-shading.js](../site/src/render/sky-shading.js) makes the opaque lit
+materials read that volume and dim ambient light and reflections; direct sun
+is unchanged. The height field has no overhangs, so the ground below an arcade
+reads as the inside of the building.
+
+The shading is off by default, to keep GPU time for detail on City Hall. `?sky=1`
+or the settings panel turns it on; only then does the browser download the
+file. Without the file the walk runs unshaded, and the loading posters never
+show the shading.
+
 ### Loading posters
 
 While the scene loads, the page shows a photograph of its first frame for the
@@ -123,7 +143,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
-| `render/` | Daylight, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `render/` | Daylight, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene

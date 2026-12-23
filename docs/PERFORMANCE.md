@@ -856,3 +856,39 @@ Tried in the same scene and left out, because any gain was within the noise of
 single-render samples: a diffuse material or no normal map on far cells, a depth
 pre-pass, drawing the ground last, and a normal map in place of the paving's
 bump map.
+
+## Sky shading
+
+Added 23 December 2026 as a setting, off by default: ambient light and
+reflections dim where buildings hide the sky
+([how it works](ARCHITECTURE.md#sky-shading)). Same laptop, views and
+GPU timing as in the previous section, one run per time of day with the final
+volume, evening through the bloom chain:
+
+| Time | Route, off → on | Street, off → on |
+| --- | ---: | ---: |
+| Noon | 9.6 → 10.6 ms | 11.3 → 12.2 ms |
+| Golden | 16.2 → 16.8 ms | 11.1 → 11.2 ms |
+| Dusk | 11.8 → 12.3 ms | 9.5 → 9.8 ms |
+
+The clock of the GPU varied between runs, so compare only within a row. At
+noon the shading takes back about what the 50 m cells saved, so it stays off
+until City Hall has its detail.
+
+Three walks per cell with 5 s legs, the same build with the shading off and on,
+in alternating order. Eight of the twelve walks began with a stall of 2.8 to
+3.4 s, on or off, and builds from before the shading stall the same way. It
+distorts the mean FPS, so the table counts drawn frames per walk:
+
+| Time | Off | On |
+| --- | ---: | ---: |
+| Noon | 684, 730, 787 | 669, 717, 845 |
+| Golden | 687, 778, 803 | 714, 755, 807 |
+
+The difference is within the noise. Dusk was not walked.
+
+- The file is 284 KB. Rounding the values to 64 levels halved it; delta
+  coding before gzip saved only 5% more.
+- A 2 m grid is a quarter of the size but nearly loses the effect.
+- A shader branch on a uniform cost as much switched off as on, so the setting
+  compiles the materials again without the shading.

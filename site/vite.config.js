@@ -1,11 +1,15 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
+import { stubCanvas } from './scripts/canvas-stub.mjs';
 
 /** @import { Plugin } from 'vite' */
 
-const root = resolve(import.meta.dirname, '..');
+const site = import.meta.dirname;
+const root = resolve(site, '..');
 
 /**
  * Regenerates the scene when the survey data or the import scripts change and
@@ -70,6 +74,58 @@ function watchScene() {
 }
 
 /**
+ * Serves `virtual:sky-volume`, the address of the file that the sky shading
+ * reads (src/render/sky-shading.js). A build bakes it once from its own scene;
+ * the dev server bakes it again after an edit to the scene or its code.
+ *
+ * @returns {Plugin}
+ */
+function bakeSkyVolume() {
+    const id = 'virtual:sky-volume';
+    const devPath = '/sky-volume.bin';
+    let serving = false;
+    async function bake(load) {
+        stubCanvas();
+        const data = JSON.parse(await readFile(resolve(site, 'public/scene.json'), 'utf8'));
+        const [{ createWorld }, { bakeSky }] = await Promise.all([
+            load('/src/world.js'),
+            load('/scripts/bake-sky.mjs'),
+        ]);
+        return gzipSync(bakeSky(createWorld(data)), { level: 9 });
+    }
+    return {
+        name: 'bake-sky-volume',
+        configResolved(config) {
+            serving = config.command === 'serve';
+        },
+        resolveId: (source) => (source === id ? `\0${id}` : undefined),
+        async load(module) {
+            if (module !== `\0${id}`) return undefined;
+            if (serving) return `export default ${JSON.stringify(devPath)};`;
+            const source = await bake(
+                (path) => import(pathToFileURL(resolve(site, `.${path}`)).href),
+            );
+            const file = this.emitFile({ type: 'asset', name: 'sky-volume.bin', source });
+            return `export default import.meta.ROLLUP_FILE_URL_${file};`;
+        },
+        configureServer(server) {
+            /** @type {Buffer | null} */
+            let baked = null;
+            server.watcher.on('all', () => (baked = null));
+            server.middlewares.use(devPath, async (_request, response, next) => {
+                try {
+                    baked ??= await bake((path) => server.ssrLoadModule(path));
+                    response.setHeader('Content-Type', 'application/octet-stream');
+                    response.end(baked);
+                } catch (error) {
+                    next(error);
+                }
+            });
+        },
+    };
+}
+
+/**
  * Drops the loading poster when an edit reloads the page at a kept
  * position (src/dev/keep-view.js): the poster shows the start of the walk.
  *
@@ -92,5 +148,5 @@ function skipPosterForKeptView() {
 
 export default defineConfig({
     base: './',
-    plugins: [watchScene(), skipPosterForKeptView()],
+    plugins: [watchScene(), bakeSkyVolume(), skipPosterForKeptView()],
 });

@@ -31,6 +31,8 @@ import { createRenderScale, effectsRatio } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
 import { drawEverything } from './render/warm-up.js';
+import { addSkyShading, loadSkyVolume } from './render/sky-shading.js';
+import skyVolumeUrl from 'virtual:sky-volume';
 import { keepView } from './dev/keep-view.js';
 
 /** @import { createWalkComposer } from './render/postprocessing.js' */
@@ -222,6 +224,20 @@ async function initialize() {
         warmUp = true;
         requestFrame();
     }
+
+    /** @type {ReturnType<typeof addSkyShading> | null} */
+    let setSkyShading = null;
+
+    // The volume downloads the first time the shading is on.
+    async function applySkyShading() {
+        if (presets.sky && !setSkyShading) {
+            const volume = await loadSkyVolume(skyVolumeUrl);
+            // A second switch during the download may have finished first.
+            if (volume) setSkyShading ??= addSkyShading(scene, volume);
+        }
+        if (setSkyShading?.(presets.sky)) warmUp = true;
+    }
+
     const boundary = studyOutline(data.bounds);
     scene.add(boundary);
     const outsideWalkable = createCollisionCheck(data);
@@ -355,6 +371,9 @@ async function initialize() {
     let frame = null;
     let contextLost = false;
     let drawn = false;
+    // The effects come last: they ask for a frame, and the code below must run
+    // before it.
+    await applySkyShading();
     await applyEffects();
 
     function requestFrame() {
@@ -424,6 +443,7 @@ async function initialize() {
         setTime(presets.time);
         // Sun shadows and the sky change the material programs.
         if (presets.time !== previousTime) warmUp = true;
+        applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
             history.state,

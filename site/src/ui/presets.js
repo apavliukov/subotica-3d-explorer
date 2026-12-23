@@ -5,6 +5,7 @@
 //   ?mute=1                       start with sound off
 //   ?gtao=1, ?lens=1              single effects, as before
 //   ?intro=1                      play the opening flight on load
+//   ?sky=1                       shading where buildings hide the sky
 //   ?map=0                       hide the minimap
 //   ?perf=1                       performance overlay: FPS and frame times
 //   ?profile=1                    frame profiler, read in main.js
@@ -36,6 +37,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     lens: false,
     perf: false,
     map: true,
+    sky: false,
 });
 
 export function readSettings(search) {
@@ -50,18 +52,20 @@ export function readSettings(search) {
         lens: params.has('lens') ? flag('lens') : defaultBloom(time),
         perf: flag('perf'),
         map: params.get('map') !== '0',
+        sky: flag('sky'),
     };
 }
 
 // What the walk renders for a set of settings.
 export function resolvePresets(settings) {
-    const { time, cinema, mute, perf, map } = settings;
+    const { time, cinema, mute, perf, map, sky } = settings;
     return {
         time,
         cinema,
         mute,
         perf,
         map,
+        sky,
         gtao: cinema || settings.gtao,
         lens: cinema || settings.lens,
         maxPixelRatio: cinema ? 2 : 1.5,

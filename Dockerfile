@@ -20,6 +20,7 @@ COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
 COPY site/index.html site/worker.js site/vite.config.js ./
 COPY site/src/ ./src/
+COPY site/scripts/ ./scripts/
 COPY site/public/_headers ./public/_headers
 COPY site/public/favicon.ico site/public/favicon.svg site/public/favicon-96x96.png site/public/apple-touch-icon.png site/public/web-app-manifest-192x192.png site/public/web-app-manifest-512x512.png site/public/site.webmanifest site/public/social-preview.jpg ./public/
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
@@ -27,14 +28,12 @@ COPY --from=walk-data /generated/scene.json ./public/scene.json
 
 FROM walk-source AS walk-lint
 COPY site/.prettierrc.json site/.prettierignore site/eslint.config.js site/tsconfig.json ./
-COPY site/scripts/ ./scripts/
 COPY site/test/ ./test/
 # The tests import build/import/scene.json, so the type check resolves it too.
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json
 RUN pnpm lint && pnpm typecheck && pnpm format:check
 
 FROM walk-source AS walk-test
-COPY site/scripts/ ./scripts/
 COPY site/test/ ./test/
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test
 

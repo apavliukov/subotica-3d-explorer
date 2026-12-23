@@ -35,6 +35,8 @@ all targets.
   is open. **M** again returns to the walk; **Esc** pauses it.
 - Press **N** to hide or show the minimap. The settings panel has the same
   switch and `?map=0` starts without it.
+- **Shading from buildings** in the settings darkens courtyards, inner corners
+  and the foot of walls. It is off by default; `?sky=1` starts with it.
 - Walk across streets, burgundy cycleways, paths, plazas and lawns. Buildings,
   fountains, raised beds, solid furniture and the study boundary stop movement.
 

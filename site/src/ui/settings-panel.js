@@ -50,6 +50,7 @@ export const SETTING_CONTROLS = [
         cycle: { button: 'time-toggle', next: nextTime },
         card: 'welcome-time',
     },
+    { name: 'sky', label: 'skyShading' },
     { name: 'gtao', label: 'ambientOcclusion', impliedBy: 'cinema' },
     { name: 'lens', label: 'bloom', impliedBy: 'cinema' },
     { name: 'map', label: 'minimap' },

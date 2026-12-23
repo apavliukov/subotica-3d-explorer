@@ -9,26 +9,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { InstancedMesh, Mesh } from 'three';
+import { stubCanvas } from './canvas-stub.mjs';
 
 const scene = JSON.parse(
     readFileSync(new URL('../../build/import/scene.json', import.meta.url), 'utf8'),
 );
 
-// Canvas textures draw into a context that records nothing: the hash covers
-// geometry only, so texture changes need a look in the browser.
-const context = new Proxy(
-    {},
-    {
-        get: (target, key) => (key in target ? target[key] : () => ({ addColorStop() {} })),
-        set: (target, key, value) => ((target[key] = value), true),
-    },
-);
-globalThis.document = /** @type {Document} */ (
-    /** @type {unknown} */ ({
-        createElement: () => ({ getContext: () => context, width: 0, height: 0 }),
-    })
-);
-
+// The hash covers geometry only, so texture changes need a look in the browser.
+stubCanvas();
 const { createWorld } = await import('../src/world.js');
 const root = createWorld(scene);
 
