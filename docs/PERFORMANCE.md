@@ -815,3 +815,44 @@ Standing at the opening view on the Intel UHD 620 laptop (Chrome 159, Xvfb,
 | --- | --- | --- |
 | Noon | no frames, water frozen | 59.8 FPS, GPU 9.6 ms, 0.4% late |
 | Dusk | no frames, water frozen | 59.5 FPS, GPU 10.3 ms, 0.4% late |
+
+## Surrounding buildings in 50 m cells
+
+On 23 December 2026 the merged mesh of the surrounding buildings was split into
+54 ground cells of 50 m (`site/src/kit/split-cells.js`). The camera now skips
+cells out of view, and Three.js draws the rest from near to far. Across the
+38 compared views at 1280 × 656, under 0.001% of pixels differed from the
+single mesh by more than 4 of 255 levels.
+
+GPU time of `renderer.render` on the Intel UHD 620 laptop (Chrome, Xvfb,
+ANGLE/OpenGL, noon): the walking route has 8 views, the street 30 random
+walkable points. Each sample times four renders in one query, which steadies
+the GPU clock; each view takes the median of five samples, with the builds in
+rotating order. Two runs per cell:
+
+| Mesh | Route | Street | Saved on the street | Peak calls |
+| --- | ---: | ---: | ---: | ---: |
+| One mesh | 9.4, 9.2 ms | 8.1, 8.1 ms | — | 71 |
+| 40 m cells | 9.3, 9.4 ms | 7.5, 7.4 ms | 0.7, 0.8 ms | 130 |
+| **50 m cells** | 9.1, 8.8 ms | 7.3, 7.2 ms | 0.8, 0.9 ms (± 0.2) | 114 |
+
+The gain is about 10% on the street and small on the route, where City Hall and
+the paving fill the view. Single views ranged from 3.1 ms faster to 1.0 ms
+slower.
+
+Three full walks per build with 8.5 s legs, Chrome under Xvfb at 1280 × 720:
+
+| Build | Mean FPS | Walking p95 | Peak calls | Peak triangles |
+| --- | ---: | ---: | ---: | ---: |
+| One mesh | 33.8, 37.4, 40.1 | 49.9, 33.4, 33.4 ms | 60 | 241,433 |
+| 50 m cells | 38.9, 38.9, 38.1 | 33.4, 33.4, 33.4 ms | 89 | 223,504 |
+
+The first walk followed a slow cold load. Without it the mean FPS is the same,
+so the split frees GPU time but does not raise the frame rate on this route.
+In every run the first leg met an obstacle after 7 m, under the 10 m the
+benchmark expects, so its overhead, reset and resize checks did not run.
+
+Tried in the same scene and left out, because any gain was within the noise of
+single-render samples: a diffuse material or no normal map on far cells, a depth
+pre-pass, drawing the ground last, and a normal map in place of the paving's
+bump map.

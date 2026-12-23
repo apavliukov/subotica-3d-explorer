@@ -36,11 +36,15 @@ import {
     createSurfaceMaterials,
     masonry,
 } from './kit/materials.js';
+import { splitIntoCells } from './kit/split-cells.js';
 import { addStreetFurniture } from './environment/street-furniture.js';
 
 export const CITY_HALL = 1180039;
 const CITY_HALL_TOWER = 21304031;
 export const EYE_HEIGHT = 1.65;
+// Side of the squares the surrounding buildings are drawn in, in metres.
+// Smaller cells add draw calls without saving more GPU time (docs/PERFORMANCE.md).
+const CONTEXT_CELL = 50;
 
 export function polygons(geometry) {
     return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
@@ -160,8 +164,10 @@ export function createWorld(data) {
         contextGeometries.push(geometry);
     }
     if (contextGeometries.length) {
-        const geometry = mergeGeometries(contextGeometries);
-        scene.add(new Mesh(geometry, facadeMaterial));
+        const merged = mergeGeometries(contextGeometries);
+        for (const geometry of splitIntoCells(merged, CONTEXT_CELL)) {
+            scene.add(new Mesh(geometry, facadeMaterial));
+        }
     }
     const cityHallMaterial = createCityHallMaterial();
     for (const part of data.building_parts) {
