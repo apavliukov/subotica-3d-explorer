@@ -10,7 +10,75 @@
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="City Hall of Subotica" />
         <link rel="manifest" href="/site.webmanifest" />
-        <title data-i18n="siteTitle">City Hall of Subotica</title>
+        <title data-i18n="siteTitle">
+            Subotica City Hall in 3D: A Virtual Walk in Your Browser
+        </title>
+        <meta
+            name="description"
+            content="Walk around the City Hall of Subotica, Serbia, in your browser: 3D facades, fountains and gardens at noon, golden hour and dusk. Free, on desktop and phone."
+        />
+        <!-- One address for every ?time=, ?lang= and ?intro= link. -->
+        <link rel="canonical" href="https://subotica.pavliukov.com/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Subotica in 3D" />
+        <meta
+            property="og:title"
+            content="Subotica City Hall in 3D: A Virtual Walk in Your Browser"
+        />
+        <meta
+            property="og:description"
+            content="Walk around the City Hall of Subotica, Serbia, in your browser: 3D facades, fountains and gardens at noon, golden hour and dusk. Free, on desktop and phone."
+        />
+        <meta property="og:url" content="https://subotica.pavliukov.com/" />
+        <meta property="og:image" content="https://subotica.pavliukov.com/social-preview.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="Subotica City Hall and the Blue Fountain in the 3D walk at golden hour"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "WebSite",
+                        "@id": "https://subotica.pavliukov.com/#website",
+                        "name": "Subotica in 3D",
+                        "alternateName": "subotica.pavliukov.com",
+                        "url": "https://subotica.pavliukov.com/"
+                    },
+                    {
+                        "@type": "WebApplication",
+                        "@id": "https://subotica.pavliukov.com/#app",
+                        "name": "Subotica City Hall in 3D: A Virtual Walk in Your Browser",
+                        "url": "https://subotica.pavliukov.com/",
+                        "description": "Walk around the City Hall of Subotica, Serbia, in your browser: 3D facades, fountains and gardens at noon, golden hour and dusk. Free, on desktop and phone.",
+                        "image": "https://subotica.pavliukov.com/social-preview.jpg",
+                        "applicationCategory": "TravelApplication",
+                        "operatingSystem": "Any",
+                        "isAccessibleForFree": true,
+                        "isPartOf": { "@id": "https://subotica.pavliukov.com/#website" },
+                        "about": {
+                            "@type": "Place",
+                            "name": "Subotica City Hall",
+                            "address": {
+                                "@type": "PostalAddress",
+                                "addressLocality": "Subotica",
+                                "addressCountry": "RS"
+                            }
+                        },
+                        "author": {
+                            "@type": "Person",
+                            "@id": "https://pavliukov.com/#person",
+                            "name": "Aleksandr Pavliukov",
+                            "url": "https://pavliukov.com/"
+                        }
+                    }
+                ]
+            }
+        </script>
         <link rel="stylesheet" href="/src/style.css" />
         <script>
             // Picks the loading poster before the client arrives. The opening
@@ -293,11 +361,24 @@
                         <span aria-hidden="true">↗</span></a
                     >
                     <p class="attribution touch-only">
-                        <a href="https://www.openstreetmap.org/copyright" data-i18n="osmCredit"
-                            >© OpenStreetMap contributors</a
+                        <span
+                            ><a href="https://www.openstreetmap.org/copyright" data-i18n="osmCredit"
+                                >© OpenStreetMap contributors</a
+                            >
+                            ·
+                            <a href="https://opendatacommons.org/licenses/odbl/1-0/"
+                                >ODbL 1.0</a
+                            ></span
                         >
-                        · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> ·
-                        <a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
+                        <span
+                            ><a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
+                            ·
+                            <a
+                                href="https://pavliukov.com/projects/ai-first-3d-city/"
+                                data-i18n="howBuilt"
+                                >How it was built</a
+                            ></span
+                        >
                     </p>
                 </div>
                 <div class="controls">
@@ -417,6 +498,10 @@
                 ><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
                 <span aria-hidden="true"> · </span
                 ><a href="https://github.com/apavliukov/subotica-3d-explorer">GitHub</a>
+                <span aria-hidden="true"> · </span
+                ><a href="https://pavliukov.com/projects/ai-first-3d-city/" data-i18n="howBuilt"
+                    >How it was built</a
+                >
             </span>
         </footer>
         <script type="module" src="/src/main.js"></script>

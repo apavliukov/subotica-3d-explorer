@@ -4,6 +4,9 @@ A first-person walk around City Hall in Subotica, Serbia, in the browser.
 The 300 × 300 m square around City Hall is built from OpenStreetMap data and
 refined from photos taken on field walks in December 2026.
 
+[Open the walk](https://subotica.pavliukov.com/) ·
+[How it was built](https://pavliukov.com/projects/ai-first-3d-city/)
+
 ![City Hall at golden hour](docs/p6/time-golden.jpg)
 
 | Noon | Dusk |
@@ -134,7 +137,7 @@ before and after a refactor that should leave the walk unchanged.
 `make posters` photographs the first frame at each time of day, and the map,
 in local Chrome; the page shows these images while the scene loads. When the
 tests say the posters are out of date, run it and commit
-`site/src/assets/posters/`. It needs Playwright, by default from a global
+`site/src/assets/posters/` and `site/public/social-preview.jpg`. It needs Playwright, by default from a global
 `@playwright/cli`.
 
 ## Repository

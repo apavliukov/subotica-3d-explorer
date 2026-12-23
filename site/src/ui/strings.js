@@ -18,7 +18,7 @@ export const LANGUAGES = {
 /** @typedef {keyof typeof en} StringKey */
 
 const en = {
-    siteTitle: 'City Hall of Subotica',
+    siteTitle: 'Subotica City Hall in 3D: A Virtual Walk in Your Browser',
     language: 'Language',
     explorer: 'Subotica city centre explorer',
     skipPointer: 'Any key or click skips',
@@ -48,6 +48,7 @@ const en = {
     playIntro: 'Play intro',
     officialSite: 'Official city website',
     osmCredit: '© OpenStreetMap contributors',
+    howBuilt: 'How it was built',
     move: 'Move',
     look: 'Look',
     fast: 'Fast',
@@ -86,7 +87,7 @@ const en = {
 
 /** @type {Record<StringKey, string>} */
 const sr = {
-    siteTitle: 'Градска кућа у Суботици',
+    siteTitle: 'Градска кућа у Суботици у 3D: виртуелна шетња у прегледачу',
     language: 'Језик',
     explorer: 'Шетња центром Суботице',
     skipPointer: 'Било који тастер или клик за прескакање',
@@ -116,6 +117,7 @@ const sr = {
     playIntro: 'Пусти увод',
     officialSite: 'Званични сајт града',
     osmCredit: '© OpenStreetMap доприносиоци',
+    howBuilt: 'Како је направљено',
     move: 'Кретање',
     look: 'Поглед',
     fast: 'Брзо',
@@ -174,7 +176,7 @@ function toLatin(table) {
 export const STRINGS = {
     en,
     hu: {
-        siteTitle: 'Szabadkai Városháza',
+        siteTitle: 'Szabadkai Városháza 3D-ben: virtuális séta a böngészőben',
         language: 'Nyelv',
         explorer: 'Szabadka belvárosának bejárása',
         skipPointer: 'Átugrás: bármely billentyű vagy kattintás',
@@ -204,6 +206,7 @@ export const STRINGS = {
         playIntro: 'Bevezető',
         officialSite: 'A város hivatalos honlapja',
         osmCredit: '© OpenStreetMap közreműködők',
+        howBuilt: 'Így készült',
         move: 'Mozgás',
         look: 'Nézelődés',
         fast: 'Gyorsan',
@@ -242,7 +245,7 @@ export const STRINGS = {
     sr,
     'sr-Latn': toLatin(sr),
     hr: {
-        siteTitle: 'Gradska kuća u Subotici',
+        siteTitle: 'Gradska kuća u Subotici u 3D-u: virtualna šetnja u pregledniku',
         language: 'Jezik',
         explorer: 'Šetnja središtem Subotice',
         skipPointer: 'Bilo koja tipka ili klik za preskakanje',
@@ -272,6 +275,7 @@ export const STRINGS = {
         playIntro: 'Pokreni uvod',
         officialSite: 'Službena stranica grada',
         osmCredit: '© OpenStreetMap doprinositelji',
+        howBuilt: 'Kako je izrađeno',
         move: 'Kretanje',
         look: 'Pogled',
         fast: 'Brzo',
@@ -308,7 +312,7 @@ export const STRINGS = {
         contextLost: '3D prikaz je prekinut. Ponovno učitajte stranicu za nastavak šetnje.',
     },
     bs: {
-        siteTitle: 'Gradska kuća u Subotici',
+        siteTitle: 'Gradska kuća u Subotici u 3D-u: virtuelna šetnja u pregledniku',
         language: 'Jezik',
         explorer: 'Šetnja centrom Subotice',
         skipPointer: 'Bilo koja tipka ili klik za preskakanje',
@@ -338,6 +342,7 @@ export const STRINGS = {
         playIntro: 'Pokreni uvod',
         officialSite: 'Službena stranica grada',
         osmCredit: '© OpenStreetMap doprinosioci',
+        howBuilt: 'Kako je napravljeno',
         move: 'Kretanje',
         look: 'Pogled',
         fast: 'Brzo',
@@ -374,7 +379,7 @@ export const STRINGS = {
         contextLost: '3D prikaz je prekinut. Ponovo učitajte stranicu da nastavite šetnju.',
     },
     cnr: {
-        siteTitle: 'Gradska kuća u Subotici',
+        siteTitle: 'Gradska kuća u Subotici u 3D-u: virtuelna šetnja u pregledaču',
         language: 'Jezik',
         explorer: 'Šetnja centrom Subotice',
         skipPointer: 'Bilo koji taster ili klik za preskakanje',
@@ -404,6 +409,7 @@ export const STRINGS = {
         playIntro: 'Pusti uvod',
         officialSite: 'Zvanični sajt grada',
         osmCredit: '© OpenStreetMap doprinosioci',
+        howBuilt: 'Kako je napravljeno',
         move: 'Kretanje',
         look: 'Pogled',
         fast: 'Brzo',
@@ -440,7 +446,7 @@ export const STRINGS = {
         contextLost: '3D prikaz je prekinut. Ponovo učitajte stranicu da biste nastavili šetnju.',
     },
     ru: {
-        siteTitle: 'Ратуша Суботицы',
+        siteTitle: 'Ратуша Суботицы в 3D: виртуальная прогулка в браузере',
         language: 'Язык',
         explorer: 'Прогулка по центру Суботицы',
         skipPointer: 'Любая клавиша или клик — пропустить',
@@ -470,6 +476,7 @@ export const STRINGS = {
         playIntro: 'Вступление',
         officialSite: 'Официальный сайт города',
         osmCredit: '© Участники OpenStreetMap',
+        howBuilt: 'Как это сделано',
         move: 'Движение',
         look: 'Обзор',
         fast: 'Быстро',

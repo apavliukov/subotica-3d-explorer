@@ -72,8 +72,9 @@ scene. Schema 3 uses meters relative to `center_utm` in EPSG:32634. A point
 ## Browser runtime
 
 [main.js](../site/src/main.js) fetches the scene and draws the orientation
-map before requesting WebGL 2. If WebGL 2 is unavailable, the map stays
-visible with an explanation. The walking and overhead cameras share one
+map before requesting WebGL 2. If WebGL 2 is unavailable, the map and the
+welcome card stay visible, with an explanation in place of the card's buttons.
+Googlebot renders the page this way, so the card must keep its text. The walking and overhead cameras share one
 [Three.js scene](../site/src/world.js).
 
 The client extrudes footprints and merges surrounding walls, roofs and
@@ -104,6 +105,9 @@ release with stale posters. Comments, formatting and interface code do not
 change the fingerprint; a refactor or an update of Three.js or Vite can, even
 if the picture stays the same. Code that affects the first frame belongs in
 the modules listed there, not in `main.js`.
+
+The same command takes `site/public/social-preview.jpg`, the 1200×630 picture
+in the Open Graph tags, from a point where the whole tower fits.
 
 ### Client modules
 

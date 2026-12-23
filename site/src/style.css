@@ -721,6 +721,15 @@ kbd {
     border-radius: 8px;
     text-align: center;
 }
+/* Without WebGL 2 the reason stands on the welcome card instead of its buttons. */
+.welcome .status {
+    position: static;
+    transform: none;
+    max-width: none;
+    margin: 0;
+    background: #e7e4da;
+    font-size: 0.9rem;
+}
 .credits {
     min-height: 52px;
     padding: 10px var(--gutter);
@@ -1037,6 +1046,13 @@ html:not(.touch) .touch-only,
     margin: 12px 0 0;
     font-size: 0.68rem;
     color: #6b7064;
+}
+/* The data credits on one line, the project's own links on the next. */
+.touch .welcome .attribution span {
+    display: block;
+}
+.touch .welcome .attribution span + span {
+    margin-top: 6px;
 }
 .touch .welcome .attribution a {
     text-underline-offset: 2px;

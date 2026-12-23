@@ -161,7 +161,10 @@ async function initialize() {
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
     if (!context) {
         report('webgl-unavailable');
-        welcome.hidden = true;
+        // The card stays, because its text says what the place is. Search
+        // engines see this branch: Googlebot renders pages without WebGL.
+        welcomeTime.hidden = true;
+        element('.welcome .actions').replaceChildren(status);
         showStatus('needsWebgl');
         return;
     }
