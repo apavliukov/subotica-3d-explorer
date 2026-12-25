@@ -14,6 +14,8 @@ import { EYE_HEIGHT } from '../world.js';
 /** @import { PolygonGeometry } from '../types' */
 
 const POSITION_KEY = 'sound-test-position';
+// The one site that _headers lets embed the page.
+const EMBEDDER = 'https://pavliukov.com';
 const NORTH = { x: 0, y: 0, z: -1 };
 const STEP = 2;
 // Any factor above 1 selects the fast cadence.
@@ -71,7 +73,11 @@ const map = byId('map');
 const listener = byId('listener');
 const power = byId('power');
 // An article around the frame has a title of its own.
-document.documentElement.classList.toggle('embedded', window.self !== window.top);
+const embedded = window.self !== window.top;
+document.documentElement.classList.toggle('embedded', embedded);
+// The map is small in a frame and wherever page.css narrows the columns.
+const narrow = matchMedia('(max-width: 860px)');
+const hasSmallMap = () => embedded || narrow.matches;
 
 const sound = createSoundscape({ muted: true });
 const me = { x: 0, y: EYE_HEIGHT, z: 0 };
@@ -87,7 +93,7 @@ const meters = FOUNTAIN_SOURCES.map((source) => {
     return { source, bar, value };
 });
 
-function drawSources() {
+function drawRanges() {
     for (const source of FOUNTAIN_SOURCES) {
         const [cx, , cz] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
@@ -100,6 +106,21 @@ function drawSources() {
                 r: rangeOnMap(source, source.refDistance),
             }),
         );
+    }
+}
+
+function drawLabels() {
+    const small = hasSmallMap();
+    document.documentElement.classList.toggle('small-map', small);
+    const [x, , z] = CLOCK_POSITION;
+    byId('labels').replaceChildren(svg('circle', { class: 'tower', cx: x, cy: z, r: 3.5 }));
+    if (small) {
+        labelSmallMap();
+        return;
+    }
+    for (const source of FOUNTAIN_SOURCES) {
+        const [cx, , cz] = source.position;
+        const far = rangeOnMap(source, source.maxDistance);
         // Names go above the circles; the south bowl's goes below and to the
         // left, clear of the north bowl and the clock tower.
         const above = !source.name.includes('south');
@@ -113,11 +134,90 @@ function drawSources() {
             ),
         );
     }
-    const [x, , z] = CLOCK_POSITION;
-    byId('labels').append(
-        svg('circle', { class: 'tower', cx: x, cy: z, r: 3.5 }),
-        svg('text', { x: x + 6, y: z + 2 }, 'Clock tower'),
-    );
+    byId('labels').append(svg('text', { x: x + 6, y: z + 2 }, 'Clock tower'));
+}
+
+/**
+ * Names for a small map, where the text keeps its size on screen while the map
+ * shrinks. Each is centred on its source, with offsets in em, and the two
+ * bowls of the Blue Fountain share one.
+ */
+function labelSmallMap() {
+    /** @param {string} name @param {number} x @param {number} y @param {boolean} above */
+    const label = (name, x, y, above) =>
+        byId('labels').append(
+            svg('text', { x, y, dy: above ? '-0.35em' : '1.1em', 'text-anchor': 'middle' }, name),
+        );
+    const named = new Set();
+    for (const source of FOUNTAIN_SOURCES) {
+        const name = source.name.split(',')[0];
+        if (named.has(name)) continue;
+        named.add(name);
+        const [x, , z] = source.position;
+        const far = rangeOnMap(source, source.maxDistance);
+        // The small basin is close to the Blue Fountain's circle above it.
+        const above = name !== 'Small basin';
+        label(name, x, above ? z - far : z + far, above);
+    }
+    label('Clock tower', CLOCK_POSITION[0], CLOCK_POSITION[2] + 3.5, false);
+    fitLabels();
+}
+
+/**
+ * Sets `--px`, one screen pixel in map units, for the sizes in page.css, and
+ * moves the names that would then cross the edge of the map back inside.
+ */
+function fitLabels() {
+    const scale = map.getScreenCTM()?.a;
+    if (!scale || !hasSmallMap()) return;
+    map.style.setProperty('--px', String(1 / scale));
+    const { x: west, width } = map.viewBox.baseVal;
+    const margin = 5 / scale;
+    /** @type {NodeListOf<SVGTextElement>} */
+    const names = map.querySelectorAll('#labels text');
+    for (const name of names) {
+        name.removeAttribute('dx');
+        const box = name.getBBox();
+        const left = Math.max(0, west + margin - box.x);
+        const right = Math.max(0, box.x + box.width + margin - (west + width));
+        name.setAttribute('dx', String(left - right));
+    }
+}
+
+/**
+ * In one column the sound button goes above the map. It moves in the document
+ * rather than in CSS, so that the Tab key follows the order on screen.
+ */
+function placePowerButton() {
+    const panel = power.parentElement;
+    const oneColumn = matchMedia('(max-width: 620px)');
+    const place = () => {
+        const focused = document.activeElement === power;
+        if (oneColumn.matches) map.before(power);
+        else panel?.prepend(power);
+        if (focused) power.focus();
+    };
+    oneColumn.addEventListener('change', place);
+    place();
+}
+
+/**
+ * Tells the page around the frame how tall the content is, now and after every
+ * change. It measures <main>: the document is never shorter than the frame, so
+ * its height could not make the frame smaller.
+ */
+function reportHeight() {
+    const main = byId('power').closest('main');
+    if (!main) return;
+    new ResizeObserver(() => {
+        const height = Math.ceil(main.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'subotica-sound:height', height }, EMBEDDER);
+    }).observe(main);
+}
+
+if (embedded) {
+    placePowerButton();
+    reportHeight();
 }
 
 /** @param {number[]} bounds West, north, east and south edges of the scene. */
@@ -246,7 +346,10 @@ try {
         'd',
         outline(scene.surfaces.filter((surface) => surface.kind === 'fountain')),
     );
-    drawSources();
+    drawRanges();
+    drawLabels();
+    narrow.addEventListener('change', drawLabels);
+    new ResizeObserver(fitLabels).observe(map);
     start(scene.bounds, scene.spawn);
 } catch (error) {
     const message = byId('error');

@@ -46,14 +46,6 @@ main {
     }
 }
 
-.embedded main {
-    padding: 0;
-}
-
-.embedded h1 {
-    display: none;
-}
-
 h1 {
     margin: 0 0 8px;
     font-size: 32px;
@@ -180,15 +172,13 @@ a {
 }
 
 button {
-    min-height: 38px;
-    padding: 5px 11px;
+    padding: 4px 6px;
     border: 1.5px solid var(--ink);
     border-radius: 6px;
     background: transparent;
     color: var(--ink);
     font: inherit;
     font-size: 14px;
-    font-weight: 600;
     cursor: pointer;
 }
 
@@ -200,6 +190,8 @@ button[aria-pressed='true'] {
 #power {
     width: 100%;
     margin-bottom: 12px;
+    padding: 8px 12px;
+    font-weight: 600;
 }
 
 .meter {
@@ -220,4 +212,65 @@ button[aria-pressed='true'] {
 .meter output {
     text-align: right;
     font-variant-numeric: tabular-nums;
+}
+
+/* Inside a frame: a narrower page in the middle of an article. */
+.embedded main {
+    padding: 0;
+}
+
+.embedded h1 {
+    display: none;
+}
+
+.embedded section > p {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.embedded h2 {
+    margin: 10px 0 4px;
+    font-size: 15px;
+}
+
+.embedded .panel {
+    padding: 12px;
+}
+
+.embedded #power {
+    margin-bottom: 8px;
+}
+
+.embedded .legend {
+    margin: 8px 0 4px;
+}
+
+@media (pointer: coarse) {
+    .embedded .row button {
+        padding-block: 7px;
+    }
+}
+
+/* A small map, in a frame or on a narrow screen: names and the listener keep
+   their size on screen. page.js sets --px, one screen pixel in map units. */
+.small-map {
+    --label: 12px;
+}
+
+/* One column, except on the narrowest phones, where larger names would meet. */
+@media (min-width: 290px) and (max-width: 620px) {
+    .small-map {
+        --label: 14px;
+    }
+}
+
+.small-map #labels text {
+    font-size: calc(var(--label) * var(--px, 1));
+    stroke-width: calc(3px * var(--px, 1));
+}
+
+.small-map #listener {
+    r: calc(8px * var(--px, 1));
+    stroke-width: calc(3px * var(--px, 1));
+    filter: drop-shadow(0 0 calc(2px * var(--px, 1)) rgb(0 0 0 / 60%));
 }

@@ -166,6 +166,9 @@ it with `make dev` to tune the sound, at `/sound.html`. The page
 no chunks and the walk stays in one bundle. `frame-ancestors` in
 `site/public/_headers` lets pavliukov.com, and no other site, embed the pages
 of the walk. Inside a frame the sound page drops its title and margins.
+It also posts `{ type: 'subotica-sound:height', height }` to the parent page,
+at load and after every change of its content height in pixels, so that
+pavliukov.com can size the frame.
 
 ### Types
 
