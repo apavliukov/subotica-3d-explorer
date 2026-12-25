@@ -153,6 +153,20 @@ upstream OSM edit falls back to the plain extrusion instead of a misplaced
 facade. At most one builder accepts a building. To add a building, write its
 module and add its builder to `landmark-facades.js`.
 
+### Sound page
+
+`site/sound.html` plays the walk's soundscape on a plan of the streets,
+without the 3D scene. It shows how far each fountain is heard and its level at
+the listener, and triggers the bell, the landing chime and the footsteps. Use
+it with `make dev` to tune the sound, at `/sound.html`. The page
+(`site/src/sound/page.js`) imports `environment/soundscape.js` and reads
+`scene.json`, so it needs no update when a source or the map changes.
+
+`vite.sound.config.js` builds the page after the walk, so that the two share
+no chunks and the walk stays in one bundle. `frame-ancestors` in
+`site/public/_headers` lets pavliukov.com, and no other site, embed the pages
+of the walk. Inside a frame the sound page drops its title and margins.
+
 ### Types
 
 TypeScript checks the client's JavaScript (`checkJs`) through JSDoc

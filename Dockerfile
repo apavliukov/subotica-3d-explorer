@@ -18,7 +18,7 @@ FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a728
 WORKDIR /app
 COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
-COPY site/index.html site/worker.js site/vite.config.js ./
+COPY site/index.html site/sound.html site/worker.js site/vite.config.js site/vite.sound.config.js ./
 COPY site/src/ ./src/
 COPY site/scripts/ ./scripts/
 COPY site/public/_headers ./public/_headers

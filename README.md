@@ -5,6 +5,7 @@ The 300 × 300 m square around City Hall is built from OpenStreetMap data and
 refined from photos taken on field walks in December 2026.
 
 [Open the walk](https://subotica.pavliukov.com/) ·
+[Hear the square on a map](https://subotica.pavliukov.com/sound) ·
 [How it was built](https://pavliukov.com/projects/ai-first-3d-city/)
 
 ![City Hall at golden hour](docs/p6/time-golden.jpg)
@@ -49,6 +50,15 @@ On a phone, drag on the left half to walk and on the right half to look.
 Links can set the starting state, for example
 [`?time=golden`](https://subotica.pavliukov.com/?time=golden),
 `?time=dusk` or `?mute=1`.
+
+## Sound map
+
+The [sound page](https://subotica.pavliukov.com/sound) plays the walk's
+soundscape on a plan of the streets, without the 3D scene. Move the listener
+to hear the fountains fade with distance, and strike the tower bell. Circles
+show how far each fountain is heard. Every sound is synthesized with the Web
+Audio API; there are no audio files. In development the same page, at
+`/sound.html`, is where the sound is tuned.
 
 ## How it is built
 

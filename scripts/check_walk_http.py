@@ -92,21 +92,13 @@ def main():
         parser.exit(1, f"Walk check failed: {error}\n")
 
 
-def check_walk(base_url, scene_path):
-    page = WalkPage()
-    html = fetch(base_url, "text/html").decode("utf-8")
-    page.feed(html)
-    for text, link in (
-        ("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
-        ("ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"),
-    ):
-        if text not in html or link not in page.links:
-            raise ValueError(f"Missing attribution: {text}")
+def check_assets(base_url, page, html_path):
+    """Check a page's scripts and styles, against the release build if given."""
     if not page.modules or not page.styles:
         raise ValueError("Missing JavaScript module or stylesheet")
-    if scene_path:
+    if html_path:
         expected = WalkPage()
-        expected.feed((scene_path.parent / "index.html").read_text(encoding="utf-8"))
+        expected.feed(html_path.read_text(encoding="utf-8"))
         for kind in ("modules", "styles"):
             actual = getattr(page, kind)
             wanted = getattr(expected, kind)
@@ -121,12 +113,29 @@ def check_walk(base_url, scene_path):
             if urlsplit(url).netloc != urlsplit(base_url).netloc:
                 raise ValueError(f"Expected a local asset: {url}")
             content = fetch(url, *content_types)
-            if scene_path:
-                local = (scene_path.parent / urlsplit(path).path.lstrip("/")).resolve()
-                if scene_path.parent.resolve() not in local.parents:
+            if html_path:
+                local = (html_path.parent / urlsplit(path).path.lstrip("/")).resolve()
+                if html_path.parent.resolve() not in local.parents:
                     raise ValueError(f"Asset outside release directory: {path}")
                 if content != local.read_bytes():
                     raise ValueError(f"Client asset content mismatch: {path}")
+
+
+def check_walk(base_url, scene_path):
+    page = WalkPage()
+    html = fetch(base_url, "text/html").decode("utf-8")
+    page.feed(html)
+    for text, link in (
+        ("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
+        ("ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"),
+    ):
+        if text not in html or link not in page.links:
+            raise ValueError(f"Missing attribution: {text}")
+    check_assets(base_url, page, scene_path and scene_path.parent / "index.html")
+    if scene_path:
+        sound = WalkPage()
+        sound.feed(fetch(urljoin(base_url, "sound.html"), "text/html").decode("utf-8"))
+        check_assets(base_url, sound, scene_path.parent / "sound.html")
 
     body = fetch(urljoin(base_url, "scene.json"), "application/json")
     scene = json.loads(body)

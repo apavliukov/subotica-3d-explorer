@@ -19,7 +19,13 @@ export default defineConfig([
         },
     },
     {
-        files: ['test/**', 'scripts/**', 'vite.config.js', 'eslint.config.js'],
+        files: [
+            'test/**',
+            'scripts/**',
+            'vite.config.js',
+            'vite.sound.config.js',
+            'eslint.config.js',
+        ],
         languageOptions: { globals: globals.node },
     },
     {

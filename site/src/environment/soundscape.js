@@ -44,9 +44,9 @@ export const FOUNTAIN_SOURCES = [
         refDistance: 4.5,
         maxDistance: 22.5,
     },
-    // Ћупови basin in the northwest garden: still water, a faint trickle.
+    // The small basin (Ћупови) in the northwest garden: still water, a faint trickle.
     {
-        name: 'Ћупови basin',
+        name: 'Small basin',
         position: [-99.06, 0.4, -33.94],
         level: 0.14,
         tone: 3200,

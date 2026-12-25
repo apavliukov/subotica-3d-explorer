@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>How the square sounds: Subotica in 3D</title>
+        <meta
+            name="description"
+            content="Hear the 3D walk around the City Hall of Subotica on a map: fountains, a clock bell, birds and footsteps, all synthesized in the browser."
+        />
+        <link rel="canonical" href="https://subotica.pavliukov.com/sound" />
+        <link rel="stylesheet" href="/src/sound/page.css" />
+    </head>
+    <body>
+        <main>
+            <section>
+                <h1>How the square sounds</h1>
+                <p>
+                    Tap or drag on the map to move the listener, or focus it and use the arrow keys.
+                    The listener always faces north, the top of the map.
+                </p>
+                <svg
+                    id="map"
+                    tabindex="0"
+                    role="application"
+                    aria-label="Map of the streets around City Hall. Arrow keys move the listener."
+                >
+                    <path id="houses" fill-rule="evenodd" />
+                    <path id="basins" fill-rule="evenodd" />
+                    <g id="ranges"></g>
+                    <g id="labels"></g>
+                    <circle id="listener" r="3" />
+                </svg>
+                <ul class="legend">
+                    <li><i class="near"></i>Fountain at full level</li>
+                    <li><i class="far"></i>Fountain fades to silence at the edge</li>
+                    <li><i class="tower"></i>Clock tower, heard everywhere on the map</li>
+                </ul>
+                <small>
+                    Map data
+                    <a href="https://www.openstreetmap.org/copyright"
+                        >© OpenStreetMap contributors</a
+                    >
+                </small>
+            </section>
+            <section class="panel">
+                <button id="power" type="button" aria-pressed="false">Turn sound on</button>
+                <p>
+                    <small>
+                        On an iPhone, turn the silent switch off: it mutes web audio. Birds sing on
+                        their own every few seconds.
+                    </small>
+                </p>
+                <h2>Stand at</h2>
+                <div id="spots" class="row"></div>
+                <h2>Walk</h2>
+                <div class="row">
+                    <button id="walk" type="button" aria-pressed="false">Footsteps</button>
+                    <button id="fast" type="button" aria-pressed="false">Fast</button>
+                </div>
+                <h2>Bell</h2>
+                <div class="row">
+                    <button id="hour" type="button">Strike the hour</button>
+                    <button id="chime" type="button">Landing chime</button>
+                </div>
+                <h2>Fountain level here</h2>
+                <div id="meters"></div>
+                <p id="error" role="alert" hidden></p>
+            </section>
+        </main>
+        <script type="module" src="/src/sound/page.js"></script>
+    </body>
+</html>

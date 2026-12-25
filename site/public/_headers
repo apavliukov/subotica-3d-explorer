@@ -2,8 +2,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The case study on pavliukov.com can embed the sound page; no other site may
+# frame these pages. X-Frame-Options cannot name an allowed site.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'self' https://pavliukov.com
   Permissions-Policy: camera=(), microphone=(), geolocation=()
