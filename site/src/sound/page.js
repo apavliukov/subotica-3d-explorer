@@ -215,10 +215,8 @@ function reportHeight() {
     }).observe(main);
 }
 
-if (embedded) {
-    placePowerButton();
-    reportHeight();
-}
+placePowerButton();
+if (embedded) reportHeight();
 
 /** @param {number[]} bounds West, north, east and south edges of the scene. */
 function start([west, north, east, south], spawn) {
