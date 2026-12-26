@@ -1,10 +1,16 @@
 # Walk performance checkpoint
 
-Work on `perf/automated-walk` for [issue 2](https://github.com/apavliukov/subotica-3d-explorer/issues/2).
+Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
 Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
 unrelated local sound brief out of commits. No merge or deployment.
 
-## Stage 1 in progress
+## Stage 2 in progress
+
+Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
+savings at equal quality. Carry noisy desktop evidence and unresolved
+stalls into acceptance. Do not resume standalone stage 1 investigations.
+
+## Stage 1 archive
 
 - Classic and detail paths have collision tests. The input walk targets
   waypoints and records missed legs before the remaining interaction checks.
@@ -234,9 +240,15 @@ Early and late warm medians were 45.39 and 45.29 FPS. Every lap missed
 p95. Lap 7 had all 15 warm stalls. Fixed screen versus walk viewport
 validation. Archived replay matched byte for byte. All 22 Python tests passed.
 
+## Stage 2.1 golden hour
+
+[UHD 620 pass costs](audits/2026-12-26-golden/README.md) under Xvfb.
+Warm GPU 10.59 ms including bloom 1.44, vignette 0.38 and SMAA 1.56.
+Bypassing the chain measured 8.37 ms but changes quality. Keep it on.
+
 ## Next session
 
-Compare the two stall clusters offline using the archived thermal profile.
-Check callback wait, CPU, GPU and long frames against nearby rows and
-the same legs on other laps. Bound the timing between clusters accounting
-for timer drains. Follow build/bench/handoff.md.
+Test fewer golden-hour bloom levels in an isolated build against the
+default with ordinary frame timers on UHD 620. Compare matching views
+including bars, tiles and highlight spread. Record savings and reject
+visible regressions. Follow build/bench/handoff.md.

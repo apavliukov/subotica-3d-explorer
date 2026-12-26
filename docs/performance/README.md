@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | 444d4dd | [Golden hour passes](audits/2026-12-26-golden/README.md) | Warm GPU 10.59 ms, bloom 1.44 ms. Keep lens enabled. |
 | 2026-12-26 | 00d11c1 | [Thermal loop on UHD 620](audits/2026-12-26-thermal/README.md) | Xvfb late median 45.29 FPS. Lap 7 had 15 warm stalls. Desktop pending. |
 | 2026-12-26 | 0e84193 + thermal runner | [Offline thermal replay](PROGRESS.md#thermal-loop-preparation) | Synthetic slowdown isolated to lap 12. Hardware pending. |
 | 2026-12-26 | a986ec0 | [Fourth adaptive desktop pair](audits/2026-12-26-desktop-adaptive/README.md#fourth-desktop-pair) | Idle reset in both runs. Four warm candidate gaps over 100 ms. |

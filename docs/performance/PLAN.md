@@ -8,15 +8,22 @@ to catch cumulative losses. Keep experiments independently reversible.
 
 ## 1. Stabilize measurement and walking
 
-- [ ] 1.1 Version the input route in site/scripts/walk-bench.cjs. Replace
+Closed on 2026-12-26 by maintainer decision ([issue 2](https://github.com/apavliukov/subotica-3d-explorer/issues/2)).
+The paired runner and replay checks are in use. See the [archive](README.md)
+for desktop variation and the Xvfb thermal loop. Remaining work from 1.4
+and 1.5 moves to stage 2 acceptance. Quiet desktop variance, Firefox timing,
+desktop thermal behavior and the cause of occasional stalls remain open.
+Use the measured deficits as the baseline. Keep default detail unchanged.
+
+- [x] 1.1 Version the input route in site/scripts/walk-bench.cjs. Replace
   the blocked first leg with verified waypoints. Assert positions and
   collision clearance. Test a blocked path deliberately. Run reset, resize,
   capture release and overhead checks even when a leg fails.
-- [ ] 1.2 Preserve the current automatic route for comparison. Add a second
+- [x] 1.2 Preserve the current automatic route for comparison. Add a second
   route in site/src/profile/tour.js approaching the portal, walking along
   the facade and looking up at the clock. Cover the yellow corner, both
   fountains and the park exit. Test camera position, pitch and stage timing.
-- [ ] 1.3 Record effective scale, buffer dimensions and route version for
+- [x] 1.3 Record effective scale, buffer dimensions and route version for
   both modes. Add reproducible summaries for rolling seconds, p95, pauses,
   missing timers and partial runs. Test against saved samples and synthetic
   stalls. Make hardware runs repeatable locally and save reports even on
@@ -31,6 +38,8 @@ to catch cumulative losses. Keep experiments independently reversible.
 budget shortfall into stage 2 as the first optimization target.
 
 ## 2. Recover time at equal visual quality
+
+In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
 
 - [ ] 2.1 Measure the scene and effect passes separately. At golden hour
   compare lens off as a diagnostic, fewer bloom levels, then a vignette
