@@ -26,3 +26,10 @@ Use the project skill `osm-building-survey` for OSM building imports,
 geometry checks, and field observations. Keep local survey rules and snapshot
 expectations in `docs/DATA_SOURCES.md`, `docs/FIELDWORK.md`, and
 `docs/ARCHITECTURE.md`. Preserve existing observations when updating the map.
+
+## Rendering performance
+
+Follow [the performance protocol](docs/performance/README.md) for each
+meaningful rendering, texture, geometry or animation change. Benchmark on
+Intel UHD 620, archive the results and link the audit. Record missing
+hardware coverage explicitly. Preserve browser access.

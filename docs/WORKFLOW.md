@@ -145,12 +145,19 @@ Use Matt Pocock's skills selectively. Choose grilling (the installed equivalent 
 
 Keep Superpowers available without duplicating planning. OpenSpec is available locally. Defer initialization until data format and client releases evolve independently. Keep the current contract in ARCHITECTURE.md and use tests to verify it.
 
+For performance work, keep the [five stages](performance/PLAN.md) in the
+repository, tasks and specs in GitHub Issues, and measurements in the
+[audit archive](performance/README.md). Revisit an [OpenSpec](https://github.com/Fission-AI/OpenSpec)
+pilot when the profiler export and its consumers need independent versions
+or parallel changes repeatedly conflict. Start with one compatibility
+change and decide which document owns the contract before adoption.
+
 | Area | Choice |
 |---|---|
 | OpenStreetMap | Invoke [$osm-building-survey](../.agents/skills/osm-building-survey/SKILL.md) for geometry and field checks. If discovery is stale, open the linked file. The skill supports any region. This project's boundary, IDs and expected counts live in [DATA_SOURCES.md](DATA_SOURCES.md) |
 | Geospatial Python | Use the same skill and specific library documentation. [GeoMaster](https://www.skills.sh/eturkes/claude-scientific-skills/geomaster) covers more disciplines than this task needs |
 | Three.js | Use `threejs-fundamentals` for scene setup, `threejs-materials` for surfaces, `threejs-textures` for UVs and color spaces, and `threejs-shaders` for custom GPU effects. Check r186 examples against the pinned r187 API with Context7. |
-| Three.js performance | Repeat the [walk benchmark](PERFORMANCE.md) as the scene grows |
+| Three.js performance | [Benchmark each meaningful change and archive the results](performance/README.md) |
 | Blender | Use [blender-architecture](../.agents/skills/blender-architecture/SKILL.md) for photo references, mesh placement and static GLB export. |
 
 ### Local tools verified on 2026-12-19

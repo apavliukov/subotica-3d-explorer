@@ -10,6 +10,12 @@ early target of 100,000 triangles stopped being a hard limit on 2026-12-21.
 Profiling on this laptop shows that shading close walls and the number of
 pixels matter most.
 
+## Update on 26 December 2026
+
+Aim for 40 FPS on average and at least 30 sustained. Apply the
+[budget and comparison protocol](../performance/README.md) to each
+meaningful rendering change. Keep triangle counts as diagnostic data.
+
 ## Consequences
 
 - The walk draws on demand. Continuous drawing needs a reason, such as

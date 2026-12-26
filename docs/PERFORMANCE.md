@@ -1,4 +1,10 @@
-# P0.6 walk benchmark
+# Historical walk benchmarks
+
+See the [current performance budget and audit archive](performance/README.md)
+and [five-stage plan](performance/PLAN.md). Targets below apply to their
+original builds. The 100,000-triangle cap was retired in December 2026.
+
+## P0.6 walk benchmark
 
 Run the benchmark on a production build from `make build`. Use a
 1280×720 viewport at device pixel ratio 1. Start each cold load in a new
@@ -892,3 +898,7 @@ The difference is within the noise. Dusk was not walked.
 - A 2 m grid is a quarter of the size but nearly loses the effect.
 - A shader branch on a uniform cost as much switched off as on, so the setting
   compiles the materials again without the shading.
+
+## UHD 620 audit before adding detail
+
+[26 December 2026 report and samples](performance/audits/2026-12-26-uhd620/README.md)

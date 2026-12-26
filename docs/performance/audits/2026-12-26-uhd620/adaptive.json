@@ -1,0 +1,60 @@
+{
+  "build": "d1de6ab",
+  "script": "site/scripts/walk-bench.cjs",
+  "stepMs": 8500,
+  "status": "failed first leg distance assertion after recording walk",
+  "cold": [
+    {
+      "ms": 5105,
+      "bytes": 1795024
+    },
+    {
+      "ms": 2035,
+      "bytes": 1795024
+    },
+    {
+      "ms": 1969,
+      "bytes": 1795024
+    }
+  ],
+  "idle": {
+    "frames": 0,
+    "p95": null,
+    "avgFps": null,
+    "maxGap": null,
+    "gaps100": 0,
+    "peakCalls": 0,
+    "peakTriangles": 0
+  },
+  "walk": {
+    "frames": 1341,
+    "p95": 33.4,
+    "avgFps": 39.1,
+    "maxGap": 133.3,
+    "gaps100": 1,
+    "peakCalls": 89,
+    "peakTriangles": 223504
+  },
+  "route": [
+    [
+      -28.26,
+      -55.83
+    ],
+    [
+      -26.92,
+      -48.74
+    ],
+    [
+      -32.8,
+      -73.88
+    ],
+    [
+      -26.88,
+      -40.34
+    ],
+    [
+      -32.76,
+      -73.69
+    ]
+  ]
+}

@@ -91,7 +91,7 @@ Pinned OSM extract + field survey register
   client errors go to a small Worker endpoint.
 
 See [Architecture](docs/ARCHITECTURE.md), [Data sources](docs/DATA_SOURCES.md),
-[Performance](docs/PERFORMANCE.md) and [Deployment](docs/DEPLOYMENT.md).
+[Performance audits and roadmap](docs/performance/README.md) and [Deployment](docs/DEPLOYMENT.md).
 
 ## How AI was used
 

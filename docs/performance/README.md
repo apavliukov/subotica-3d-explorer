@@ -1,0 +1,83 @@
+# Walk performance
+
+The walk must remain accessible in a browser. Judge new detail on the
+Core i7-8550U with Intel UHD 620. Start with the [five-stage plan](PLAN.md).
+Keep new measurements, trade-offs and decisions in this directory.
+
+## Audit archive
+
+| Date | Build | Evidence | Decision |
+| --- | --- | --- | --- |
+| 2026-12-26 | d1de6ab | [UHD 620, two fixed runs and one adaptive walk](audits/2026-12-26-uhd620/README.md) | Baseline incomplete. Repair the route and verify desktop presentation. |
+| Through 2026-12-23 | Multiple | [Earlier measurements, including Iris Xe](../PERFORMANCE.md) | Preserve historical settings and results for comparison. |
+
+## Budget agreed on 26 December 2026
+
+Apply to warmed continuous walking on the reference laptop. Report each
+light and route leg separately as well as the complete route. Exclude
+intentional idle periods. Keep startup and first encounters in separate
+results so warm numbers cannot hide a first-use stall.
+
+| Metric | Target |
+| --- | ---: |
+| Mean walking FPS | ≥ 40 |
+| Sustained floor | ≥ 30 FPS |
+| Render interval p95 | ≤ 33.3 ms |
+| GPU mean / p95 | ≤ 20 / 25 ms |
+| JavaScript callback mean | ≤ 5 ms |
+| Warm intervals over 100 ms | 0 |
+| Additional draws in two settled seconds with no visible animation | 0 |
+
+Use the smallest count of renders in a complete trailing second ending
+at each render as the initial sustained-floor check. Report gaps separately.
+Use total intervals divided by elapsed seconds for mean FPS. Keep 33.4 ms
+visible as a miss even on a 60 Hz clock. Record p99, maximum, intervals
+over 35 ms, CPU p95, scale distribution, peak calls, triangles including
+instances and upload or memory changes. CPU and GPU overlap. Missing GPU
+timers mean unknown. The profiler's late percentage measures missed
+refreshes and depends on display Hz.
+
+[ADR 0007](../adr/0007-integrated-laptop-gpu-as-the-floor.md) retired
+the triangle cap. Track deltas by view and batch. Investigate large
+changes using GPU timings. The December peak of 223,504 submitted
+triangles is a reference point only. Keep startup within the existing
+5 MB compressed and six-second targets using the historical cold protocol.
+
+## Routine for each rendering change
+
+1. State the hypothesis, expected visible gain, affected views and one
+   change to test. Use a production control and candidate with the same
+   snapshot, route version, settings, viewport, power and browser backend.
+   This applies to materials, textures, geometry, shadows, postprocessing,
+   animation, visibility and optimizations. Documentation alone needs no run.
+2. On UHD 620 run a focused before/after comparison for each meaningful
+   change. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
+   for fixed scale and a matched adaptive recording for actual use.
+   Until stage 1 lands, also record the affected location by hand.
+   Capture first entry and warm returns. Keep both results and matching
+   screenshots. Check pause, hidden tab, overhead map and idle draws.
+3. For acceptance of a substantial change, run at least three alternating
+   pairs, reversing order between pairs. Test 1280 × 720 DPR 1 and native
+   full screen on the real desktop, all three lights. Log background
+   load, power and renderer. Use Xvfb for diagnostics. Compare medians,
+   spread and individual bad runs. Repeat noisy or conflicting results.
+   At stage boundaries check a ten-minute loop and browser compatibility.
+4. Compare the absolute budget and the paired difference independently.
+   Reject a repeatable loss beyond control variation, including lower
+   effective resolution, blur, flicker or worse tails. A fall from 50 to
+   35 FPS fails even though it clears the floor. Mark missing coverage
+   or noisy evidence inconclusive. If the control already misses, keep
+   the deficit explicit and prioritize recovery before adding more load.
+5. Save an [audit record](TEMPLATE.md) and add it to the archive above.
+   Retain failed trials and record the decision to keep, revise or revert.
+   Link the evidence from the relevant GitHub issue when applicable.
+
+## Other devices
+
+Batch stronger-laptop checks at milestones. Request one JSON export when
+a high-DPI or full-screen effect changes, a backend needs comparison, or
+UHD results cannot distinguish two explanations. Send the exact build,
+settings and route together. Skip routine resubmission for small changes.
+Use the Samsung phone for touch, thermal and high-refresh smoke checks.
+The reported smooth experience is anecdotal. Model and refresh rate are
+unverified. There is no mobile 120 FPS acceptance target.
