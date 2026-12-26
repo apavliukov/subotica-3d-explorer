@@ -1,0 +1,22 @@
+[
+  { ms: 7446, bytes: 1795024 },
+  { ms: 8098, bytes: 1795024 },
+  { ms: 6578, bytes: 1795024 }
+] [ -28.26, -55.83 ] [
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+  2.8645757499741977
+]
+WALK {"version":"south-v2","cold":[{"ms":7446,"bytes":1795024},{"ms":8098,"bytes":1795024},{"ms":6578,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":17,"p95":1216.7,"avgFps":0.9,"maxGap":1216.7,"gaps100":16,"peakCalls":78,"peakTriangles":200377},"route":[[-28.26,-55.83],[-28.26,-52.83]],"failures":["page.waitForFunction: Timeout 15000ms exceeded.","Missed waypoint or lost capture on leg 1"]}
+AssertionError [ERR_ASSERTION]: page.waitForFunction: Timeout 15000ms exceeded.; Missed waypoint or lost capture on leg 1
+
+2 !== 0
+
+    at benchmark (/home/sites/personal/subotica-3d-explorer/site/scripts/walk-bench.cjs:432:24)
+    at async /home/sites/personal/subotica-3d-explorer/site/scripts/walk-bench.cjs:456:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

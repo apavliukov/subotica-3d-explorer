@@ -47,3 +47,31 @@ Keep south-v2 and the existing default timeout. This establishes functional
 coverage on software rendering only. Both viewport and timeout changed,
 so the retry cannot isolate their effects. Verify the default 15 s limit
 on UHD 620. Pause and hidden-tab behavior remain untested here.
+
+## UHD 620 under Xvfb
+
+Production edb7b1b, index-BjUuWfG_.js, same scene hash as above. Linux,
+i7-8550U on AC, Chrome 159.0.8154.112. Repeat the locked command above
+with VW=1280, VH=720 and WALK_STEP_MS unset (15 s per leg). Use separate
+output prefixes. Both runs used a 1201 × 650 buffer at DPR 1.
+
+With CHROME_ARGS unset, Chrome chose Vulkan SwiftShader. One-minute load
+rose from 1.75 to 5.75. Exit 1 after 3 m on leg one and the subsequent
+interaction checks. Exclude this run from Intel results.
+[Log](default.txt), [frames](default.json.gz), [street](default-street.png),
+[overhead](default-overhead.png).
+
+With `CHROME_ARGS="--ignore-gpu-blocklist --use-angle=gl-egl"`, ANGLE
+reported Mesa Intel UHD Graphics 620 (KBL GT2), OpenGL ES 3.2. One-minute
+load fell from 4.41 to 3.52. Exit 0.
+[Log](uhd620.txt), [frames](uhd620.json.gz), [street](uhd620-street.png),
+[overhead](uhd620-overhead.png).
+
+All four south-v2 endpoints passed the capture check and replayed within
+0.07 m of target at recorded precision. W/S/W/S drew 416, 414, 395 and
+371 frames. Two idle seconds drew none. Release, reset, overhead entry,
+resize, exit and page error checks passed. Keep the default timeout.
+
+Excluding the initial 2599.9 ms idle gap, walking averaged 49.5 FPS with
+a maximum gap of 100 ms. The 33.4 ms p95 exceeds the 33.3 ms target.
+This single input smoke test cannot establish warm desktop performance.

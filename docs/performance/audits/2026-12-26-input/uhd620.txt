@@ -1,0 +1,10 @@
+[
+  { ms: 2477, bytes: 1795024 },
+  { ms: 1324, bytes: 1795024 },
+  { ms: 1371, bytes: 1795024 }
+] [ -28.26, -55.83 ] [
+  'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)',
+  2.8645757499741977
+]
+WALK {"version":"south-v2","cold":[{"ms":2477,"bytes":1795024},{"ms":1324,"bytes":1795024},{"ms":1371,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":1596,"p95":33.4,"avgFps":49.5,"maxGap":100,"gaps100":0,"peakCalls":78,"peakTriangles":200377},"route":[[-28.26,-55.83],[-28.26,-23.9],[-28.26,-55.76],[-28.26,-23.9],[-28.26,-55.83]],"failures":[]}
+{"browser":"159.0.8154.112","gpu":"ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)","cold":[{"ms":2477,"bytes":1795024},{"ms":1324,"bytes":1795024},{"ms":1371,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":1596,"p95":33.4,"avgFps":49.5,"maxGap":100,"gaps100":0,"peakCalls":78,"peakTriangles":200377},"overhead":{"frames":2,"p95":316.7,"avgFps":5,"maxGap":316.7,"gaps100":1,"peakCalls":126,"peakTriangles":261524},"route":[[-28.26,-55.83],[-28.26,-23.9],[-28.26,-55.76],[-28.26,-23.9],[-28.26,-55.83]]}
