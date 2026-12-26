@@ -53,7 +53,10 @@ drawing buffer dimensions. Recompute without launching a browser using
   checks require both medians. A measured candidate still gets a warm
   budget check when the control lacks timers.
 - An interrupted recording or incompatible
-  configuration fails the command. Inspect the error and partial artifacts.
+  configuration fails the command. The runner retains downloaded profiles
+  and writes the traceback to `report.md`. A manifest entry without
+  `after` identifies an unfinished recording even if its JSON exists.
+  Replay rejects that entry and preserves the diagnostic.
   A successful comparison alone does not certify a release.
 
 Copy the relevant evidence into the [audit archive](README.md) and record

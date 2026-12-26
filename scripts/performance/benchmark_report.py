@@ -210,9 +210,11 @@ def compare(pairs):
 
 def report(dest):
     manifest = json.loads((dest / "manifest.json").read_text())
-    power = {
-        run[when]["ac"] for run in manifest["runs"] for when in ("before", "after")
-    }
+    power = set()
+    for run in manifest["runs"]:
+        if "after" not in run:
+            raise ValueError(f"Incomplete recording: {run['file']}")
+        power.update((run["before"]["ac"], run["after"]["ac"]))
     if len(power) > 1:
         raise ValueError("Power state changed during measurement")
     route = manifest.get("route", "classic-v1")

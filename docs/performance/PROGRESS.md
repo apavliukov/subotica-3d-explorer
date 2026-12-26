@@ -118,9 +118,18 @@ show the measured side and omit GPU deltas, alerts and regressions.
 All 15 tests passed. Seven classic pairs (162,715 frames) reproduced
 six JSON reports by value and Markdown byte for byte. No new GPU runs.
 
+## Candidate failure recovery
+
+On 2026-12-26 the [runner test](../../scripts/performance/test_runner.py)
+simulated candidate failure before and after download. Both retained the
+control, all downloaded bytes, the unfinished manifest entry and the
+inconclusive traceback. Replay now names the unfinished file instead of
+raising KeyError and leaves the diagnostic intact. All 16 tests passed.
+No browser or GPU run.
+
 ## Next session
 
-Continue step 1.3 offline. Verify the benchmark runner preserves raw
-profiles, manifest and failure diagnostics when a candidate fails after
-a successful control. Use a simulated failure without launching a browser.
-Follow build/bench/handoff.md.
+Continue step 1.3 offline. Check whether replay accepts a complete pair
+of files when the candidate entry is absent from the manifest. Verify
+archived manifest compatibility before enforcing coverage. Follow
+build/bench/handoff.md.

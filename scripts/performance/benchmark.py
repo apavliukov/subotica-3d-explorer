@@ -194,14 +194,18 @@ def run(dest):
     return report(dest)
 
 
-if __name__ == "__main__":
-    directory = Path("build/bench") / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    directory.mkdir(parents=True)
-    print(directory)
+def main(directory):
     try:
-        raise SystemExit(run(directory))
+        return run(directory)
     except Exception:
         (directory / "report.md").write_text(
             "# Inconclusive benchmark\n\n```\n" + traceback.format_exc() + "\n```\n"
         )
         raise
+
+
+if __name__ == "__main__":
+    directory = Path("build/bench") / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    directory.mkdir(parents=True)
+    print(directory)
+    raise SystemExit(main(directory))
