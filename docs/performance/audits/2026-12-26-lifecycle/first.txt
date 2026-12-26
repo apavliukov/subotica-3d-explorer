@@ -1,0 +1,20 @@
+[
+  { ms: 7666, bytes: 1795024 },
+  { ms: 7848, bytes: 1795024 },
+  { ms: 8617, bytes: 1795024 }
+] [ -28.26, -55.83 ] [
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+  2.8645757499741977
+]
+{"browser":"159.0.8154.112","idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0}}
+{"stage":"paused","before":{"time":15392.70000000298,"visibility":"visible","captured":false,"draws":648,"position":[-28.260000000000005,-55.22999999999999]},"after":{"time":17397.900000002235,"visibility":"visible","captured":false,"draws":648,"position":[-28.260000000000005,-55.22999999999999]}}
+[["focus",11748.5,"visible",false,"start",true],["pointerlockchange",11752.5,"visible",true,"document",true],["blur",12262.800000000745,"visible",true,"start",true],["exitPointerLock called"],["pointerlockchange",13699.60000000149,"visible",false,"document",true],["focus",13702.60000000149,"visible",false,"start",true],["pointerlockchange",17451.10000000149,"visible",true,"document",true],["blur",17468.70000000298,"visible",true,"start",true]]
+page.waitForFunction: Timeout 30000ms exceeded.
+    at startMoving (site/scripts/walk-bench.cjs:75:20)
+    at async resume (site/scripts/walk-bench.cjs:80:9)
+    at async checkLifecycle (site/scripts/walk-bench.cjs:93:5)
+    at async benchmark (site/scripts/walk-bench.cjs:341:25)
+    at async site/scripts/walk-bench.cjs:459:9 {
+  log: [],
+  name: 'TimeoutError'
+}

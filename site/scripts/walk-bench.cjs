@@ -8,6 +8,8 @@
 //   WALK_URL=http://127.0.0.1:8080/ WALK_RESULT=build/bench/run WALK_BROWSER=chrome \
 //   xvfb-run -a -s "-screen 0 1920x1080x24" env XVFB_SESSION=1 node site/scripts/walk-bench.cjs
 //
+// WALK_LIFECYCLE=1 uses a dedicated Chrome at WALK_CDP for pause and tab checks.
+// See docs/performance/audits/2026-12-26-lifecycle for the isolated launch.
 // Options: VW/VH viewport, WALK_STEP_MS per key, CHROME_ARGS, CHROME_HEADLESS=1,
 // FIREFOX_PATH for WALK_BROWSER=firefox or both. On a real X session the script
 // finds the window with xdotool; POINTER_ACTIVATE=1 and NATIVE_KEYS=1 use it.
@@ -49,15 +51,88 @@ const input = require('./input-route.cjs');
 const stepMs = Number(process.env.WALK_STEP_MS ?? 15000); // waypoint timeout
 const round = (x) => Math.round(x * 10) / 10;
 
+async function checkLifecycle(page, position) {
+    const snapshot = () =>
+        page.evaluate(() => ({
+            time: performance.now(),
+            visibility: document.visibilityState,
+            captured: Boolean(document.pointerLockElement),
+            draws: window.drawCount(),
+            position: window.mapPosition,
+        }));
+    async function checkIdle(stage, visibility) {
+        const before = await snapshot();
+        await page.waitForTimeout(2000);
+        const after = await snapshot();
+        console.log(JSON.stringify({ stage, before, after }));
+        for (const sample of [before, after]) assert.equal(sample.visibility, visibility);
+        assert.equal(after.draws, before.draws);
+        assert.deepEqual(after.position, before.position);
+        return after;
+    }
+    async function startMoving() {
+        const [, z] = await position();
+        console.log(JSON.stringify({ movingFrom: await snapshot() }));
+        await page.keyboard.down('w');
+        await page.waitForFunction((z) => window.mapPosition[1] > z + 0.1, z);
+    }
+    async function resume() {
+        if (!(await snapshot()).captured) await page.locator('#start').click();
+        await page.waitForFunction(() => document.pointerLockElement?.matches('#world canvas'));
+        // The pointerlockchange handler clears keys before hiding the welcome card.
+        await page.locator('#start').waitFor({ state: 'hidden' });
+        await startMoving();
+    }
+    async function pause(stage) {
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.pointerLockElement);
+        await page.locator('#start').waitFor({ state: 'visible' });
+        await page.keyboard.up('w');
+        await page.waitForTimeout(1000);
+        await checkIdle(stage, 'visible');
+    }
+
+    await startMoving();
+    await pause('paused');
+    await resume();
+    const cover = await page.context().newPage();
+    await cover.bringToFront();
+    await page.waitForFunction(() => document.hidden, undefined, { polling: 100, timeout: 5000 });
+    const hidden = await checkIdle('hidden', 'hidden');
+    await page.bringToFront();
+    await page.waitForFunction(
+        (draws) => !document.hidden && window.drawCount() > draws,
+        hidden.draws,
+    );
+    // Keep W down until the restored view settles to catch stuck movement.
+    await page.waitForTimeout(1000);
+    const restored = await checkIdle('restored', 'visible');
+    assert.deepEqual(restored.position, hidden.position);
+    await page.keyboard.up('w');
+    await cover.close();
+    await resume();
+    await pause('paused again');
+}
+
 async function benchmark(engine, options) {
-    const browser = await engine.launch({
-        headless: process.env.CHROME_HEADLESS === '1',
-        ...options,
-    });
+    const lifecycle = process.env.WALK_LIFECYCLE === '1';
+    if (lifecycle) {
+        assert(engine === chromium && process.env.WALK_CDP, 'Use a dedicated Chrome with WALK_CDP');
+    }
+    // Playwright forces focus in new contexts. Only the existing default
+    // context can opt out, so the visibility probe uses a single load.
+    const browser = lifecycle
+        ? await chromium.connectOverCDP(process.env.WALK_CDP, { noDefaults: true })
+        : await engine.launch({
+              headless: process.env.CHROME_HEADLESS === '1',
+              ...options,
+          });
     try {
         const cold = [];
-        for (let i = 0; i < 3; i++) {
-            const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+        for (let i = lifecycle ? 2 : 0; i < 3; i++) {
+            const context = lifecycle
+                ? browser.contexts()[0]
+                : await browser.newContext({ viewport, deviceScaleFactor: 1 });
             await context.addInitScript(() => {
                 window.frames = [];
                 window.mapPosition = null;
@@ -100,6 +175,9 @@ async function benchmark(engine, options) {
                     true,
                 );
                 let draws = 0;
+                // Hidden tabs can suspend the animation callback that drains draws.
+                let totalDraws = 0;
+                window.drawCount = () => totalDraws;
                 let triangles = 0;
                 let lastDraw = null;
                 let frame;
@@ -119,6 +197,7 @@ async function benchmark(engine, options) {
                                 : this.getParameter(this.RENDERER);
                         }
                         draws++;
+                        totalDraws++;
                         if (args[0] === this.TRIANGLES)
                             triangles +=
                                 (args[countIndex] / 3) *
@@ -160,6 +239,7 @@ async function benchmark(engine, options) {
                 requestAnimationFrame(render);
             });
             const page = await context.newPage();
+            if (lifecycle) await page.setViewportSize(viewport);
             const errors = [];
             page.on('pageerror', (error) => errors.push(error.message));
             await page.goto(url);
@@ -222,7 +302,7 @@ async function benchmark(engine, options) {
                 await takeFrames();
                 await page.waitForTimeout(2000);
                 const idle = summarize(await takeFrames());
-                if (process.env.REAL_FOCUS === '1') {
+                if (process.env.REAL_FOCUS === '1' && !lifecycle) {
                     const cdp = await context.newCDPSession(page);
                     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
                 }
@@ -268,6 +348,17 @@ async function benchmark(engine, options) {
                     { timeout: 3000 },
                 );
                 await takeFrames();
+                if (lifecycle) {
+                    console.log(JSON.stringify({ browser: browser.version(), idle }));
+                    assert.equal(idle.frames, 0);
+                    try {
+                        await checkLifecycle(page, position);
+                    } finally {
+                        console.log(JSON.stringify(await page.evaluate(() => window.focusEvents)));
+                    }
+                    assert.deepEqual(errors, []);
+                    return;
+                }
                 const route = [spawn];
                 const legs = [];
                 const failures = [];

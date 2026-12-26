@@ -1,0 +1,58 @@
+# Pause, tab visibility and resumed walking
+
+[Issue 2](https://github.com/apavliukov/subotica-3d-explorer/issues/2), step 1.1.
+Check whether Escape and switching tabs stop movement and WebGL submissions,
+and whether the walk responds again after each interruption.
+
+Reused the [input smoke](../2026-12-26-input/README.md) production output
+(index-DrQtt1hp.js, d34a547, unchanged through b21e34a). Only the harness
+changed. Linux, Chrome 159.0.8154.112, Xvfb, ANGLE Vulkan SwiftShader,
+480 × 400, DPR 1, default scene. Serve the same build at 127.0.0.1:18086
+and run from the repository root with a unique output prefix.
+
+```sh
+PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
+WALK_RESULT=build/bench/lifecycle VW=480 VH=400 WALK_LIFECYCLE=1 \
+XVFB_SESSION=1 \
+flock -n -E 75 build/bench/lock xvfb-run -a -s "-screen 0 1920x1080x24" \
+bash docs/performance/audits/2026-12-26-lifecycle/chrome.sh
+```
+
+The final probe uses one fresh profile and one scene load. Face south as on
+south-v2 and hold W until z increases by more than 0.1 m. Disable Chromium
+focus emulation and use a real second tab. Count WebGL calls directly
+because the frame sampler can stop in a background tab.
+
+The sandbox denied loopback sockets before measurement. The [first
+run](first.txt) outside the sandbox passed Escape but timed out waiting
+for movement after recapture. The retry waits for the welcome card to
+disappear before pressing W. The application's pointerlockchange handler
+clears held keys before hiding the card.
+
+The [second page](focus.txt), [popup](popup.txt) and [Ctrl+T](shortcut.txt)
+trials resumed walking but timed out after five seconds without a hidden
+event. Focus loss and pointer release alone cannot verify visibility.
+Playwright enables focus emulation in new contexts. A blank-page probe
+with a dedicated Chrome and connectOverCDP using noDefaults on its original
+context reported hidden then visible. Keep this setup for the opt-in test.
+Use only a disposable profile because the harness installs context scripts.
+
+## Result
+
+[Passing log](passed.txt) and [street screenshot](street.png). Exit 0.
+The initial two idle seconds recorded zero frames. Escape released capture
+twice. Each row compares cumulative WebGL calls across at least two seconds.
+
+| State | Calls before and after | z (m) |
+| --- | --- | --- |
+| First pause | 963 → 963 | −54.83 |
+| Hidden | 1089 → 1089 | −54.63 |
+| Visible again | 1152 → 1152 | −54.63 |
+| Second pause | 1530 → 1530 | −53.83 |
+
+Chrome reported hidden for 2019 ms and released capture. Returning added
+63 calls before settling. Position stayed fixed until recapture and fresh
+input. Both resumes advanced south. No page errors. This tests the combined
+blur, visibility and pointer release path. It cannot isolate each handler.
+No application change or timing comparison. UHD 620 and Firefox coverage
+remain open.

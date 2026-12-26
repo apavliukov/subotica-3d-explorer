@@ -15,7 +15,7 @@ unrelated local sound brief out of commits. No merge or deployment.
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison, UHD 620 input smoke,
   validation of fullscreen, Xvfb, blank canvas, Firefox, thermal loop and
-  repeated pairs. Capture screenshots and check pause, visibility and idle.
+  repeated pairs. Repeat pause, visibility and idle checks on Intel.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
 
@@ -42,8 +42,12 @@ The [blank control](audits/2026-12-26-blank/README.md) passed independent
 timestamp checks. Run `make benchmark-blank` separately on UHD 620 under
 desktop and Xvfb. SwiftShader alone averaged 34.74 FPS without the scene.
 
+The [lifecycle probe](audits/2026-12-26-lifecycle/README.md) passed on
+Chrome under Xvfb with SwiftShader. Use the dedicated profile launcher.
+Playwright's default focus handling masked tab visibility in earlier runs.
+
 ## Next session
 
-Verify pause and hidden-tab behavior in the input harness, including
-resume and idle draws. Archive evidence and mark missing hardware coverage.
+Verify the Firefox input harness under Xvfb, including browser availability,
+capture and idle. Archive results and distinguish software from Intel coverage.
 Follow `build/bench/handoff.md`.

@@ -1,0 +1,20 @@
+[
+  { ms: 12579, bytes: 1795024 },
+  { ms: 8779, bytes: 1795024 },
+  { ms: 8934, bytes: 1795024 }
+] [ -28.26, -55.83 ] [
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+  2.8645757499741977
+]
+{"browser":"159.0.8154.112","idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0}}
+{"movingFrom":{"time":12525.39999999851,"visibility":"visible","captured":true,"draws":396,"position":[-28.260000000000005,-55.83]}}
+{"stage":"paused","before":{"time":15377.699999999255,"visibility":"visible","captured":false,"draws":648,"position":[-28.260000000000005,-55.22999999999999]},"after":{"time":17381.5,"visibility":"visible","captured":false,"draws":648,"position":[-28.260000000000005,-55.22999999999999]}}
+{"movingFrom":{"time":17460.099999997765,"visibility":"visible","captured":true,"draws":648,"position":[-28.260000000000005,-55.22999999999999]}}
+[["focus",12009.89999999851,"visible",false,"start",true],["pointerlockchange",12014.89999999851,"visible",true,"document",true],["blur",12518.599999997765,"visible",true,"start",true],["exitPointerLock called"],["pointerlockchange",13909,"visible",false,"document",true],["focus",13911,"visible",false,"start",true],["pointerlockchange",17435.099999997765,"visible",true,"document",true],["blur",17453.5,"visible",true,"start",true],["blur",18974,"visible",true,"window",false],["pointerlockchange",20257.39999999851,"visible",false,"document",false]]
+page.waitForFunction: Timeout 5000ms exceeded.
+    at checkLifecycle (site/scripts/walk-bench.cjs:102:16)
+    at async benchmark (site/scripts/walk-bench.cjs:346:25)
+    at async site/scripts/walk-bench.cjs:464:9 {
+  log: [],
+  name: 'TimeoutError'
+}
