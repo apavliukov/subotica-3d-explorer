@@ -161,10 +161,16 @@ Given the [two interrupted pairs](audits/2026-12-26-desktop-adaptive/README.md),
 defer the eleven-minute visible run until a longer idle period. No new
 GPU measurements or repeated polling.
 
+## Fixed desktop timing
+
+[Warm noon replay](audits/2026-12-26-desktop-fixed/README.md#warm-noon-gaps)
+found 108.4 ms between control callback work and the next callback.
+The candidate first interval included a drop in wait from 81.6 to
+14.7 ms. Both timestamp misses stand. No new GPU measurements.
+
 ## Next session
 
-For step 1.4, inspect the frames around both warm noon gaps in the
-[quiet fixed pair](audits/2026-12-26-desktop-fixed/README.md) offline.
-Check how the profiler assigns CPU and GPU samples to intervals, compare
-nearby frames and record what needs a separate presentation trace.
-Leave the quiet adaptive pair pending. Follow build/bench/handoff.md.
+For step 1.4, add and smoke-test an opt-in Chrome trace for a single
+fixed noon diagnostic walk. Include the warm transition and a way to
+align profiler rows with the trace. Keep normal benchmarks unchanged.
+Quiet desktop adaptive evidence remains pending. Follow build/bench/handoff.md.
