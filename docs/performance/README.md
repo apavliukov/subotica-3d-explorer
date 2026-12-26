@@ -9,7 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
-| 2026-12-26 | 60645c4 + tracing | [Noon trace under Xvfb](audits/2026-12-26-noon-trace/README.md) | All 5,220 rows aligned. Desktop presentation unverified. |
+| 2026-12-26 | 60645c4 + tracing | [Noon trace under Xvfb](audits/2026-12-26-noon-trace/README.md) | [Warm gap](audits/2026-12-26-noon-trace/README.md#warm-row-2349) overlapped a 160.7 ms Viz draw. Desktop presentation unverified. |
 | 2026-12-26 | a0f7041 | [Warm noon gaps](audits/2026-12-26-desktop-fixed/README.md#warm-noon-gaps) | Callback starts were 117.8 and 33.2 ms apart. Presentation remains unknown. |
 | 2026-12-26 | 1f0baf0 + validation | [Replay configuration](PROGRESS.md#replay-configuration) | Reject empty comparisons. Six archived reports unchanged. |
 | 2026-12-26 | a203bf5 + report fix | [Manifest coverage](PROGRESS.md#manifest-coverage) | Reject missing, duplicate and extra entries. Six archived reports unchanged. |

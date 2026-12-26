@@ -174,10 +174,16 @@ On 2026-12-26 [benchmark-trace](BENCHMARK.md#fixed-noon-trace) captured
 both passes under Xvfb on UHD 620. See the [audit](audits/2026-12-26-noon-trace/README.md).
 All 5,220 marks matched. All 18 Python and 38 site tests passed.
 
+## Xvfb warm gap
+
+[Row 2349](audits/2026-12-26-noon-trace/README.md#warm-row-2349)
+had 144.546 ms between callback dispatches. A 160.733 ms software
+draw used 29.413 ms of Viz thread CPU. The swap took 0.020 ms.
+The 166.7 ms budget miss stands. Offline analysis only.
+
 ## Next session
 
-For step 1.4 inspect the 166.7 ms warm interval ending at row 2349 in
-build/bench/trace-ha6f8fok offline. Compare callback dispatch, main-thread
-tasks, compositor and swap timing. Record what the virtual display can
-establish. Desktop trace and quiet adaptive evidence remain pending.
+For step 1.4 capture one fixed noon benchmark-trace on a quiet UHD 620
+desktop. Verify the compositor backend and compare the longest warm
+interval with the Xvfb timeline above. Keep interrupted runs inconclusive.
 Follow build/bench/handoff.md.
