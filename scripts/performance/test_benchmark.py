@@ -1,5 +1,8 @@
 import gzip
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -63,3 +66,65 @@ class BenchmarkTests(unittest.TestCase):
         self.run["rows"] = self.run["rows"][:20]
         with self.assertRaises(ValueError):
             sections(self.profile, "fixed", "window")
+
+    def test_report_command(self):
+        for controls, expected in [((2, 2, 2), 1), ((1, 2, 4), 0)]:
+            with self.subTest(controls=controls), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp)
+                self.write_pairs(dest, controls)
+                command = Path(__file__).with_name("benchmark_report.py")
+                process = subprocess.run(
+                    [sys.executable, command, dest], capture_output=True, text=True
+                )
+                self.assertEqual(process.returncode, expected, process.stderr)
+                results = json.loads((dest / "report.json").read_text())
+                self.assertEqual(len(results), 36)
+                affected = [r for r in results if r["pairedDelta"]["cpuMean"] != 0]
+                leg = "New Fountain to Blue Fountain"
+                self.assertEqual(
+                    [(r["phase"], r["light"], r["stage"]) for r in affected],
+                    [("warm", "golden", leg), ("warm", "golden", "Entire route")],
+                )
+                section = affected[0]
+                self.assertEqual(section["values"]["cpuMean"], [2, 4])
+                self.assertEqual(section["pairedDelta"]["cpuMean"], 2)
+                self.assertIn("cpuMean", section["alerts"])
+                flagged = [r for r in results if r["regressions"]]
+                self.assertEqual(flagged, affected if expected else [])
+                markdown = (dest / "report.md").read_text()
+                if expected:
+                    self.assertEqual(section["regressions"], ["cpuMean"])
+                    self.assertIn(f"window fixed warm golden / {leg} — cpuMean", markdown)
+                else:
+                    self.assertNotIn("REGRESSION", markdown)
+
+    def write_pairs(self, dest, controls):
+        manifest = dict(
+            control="synthetic-a",
+            candidate="synthetic-b",
+            dirty=False,
+            screens=["window"],
+            modes=["fixed"],
+            pairs=len(controls),
+            runs=[],
+        )
+        power = {"ac": True}
+        runs = [
+            dict(source, route="classic-v1", mode="fixed")
+            for source in self.profile["runs"]
+            for _ in range(2)
+        ]
+        warm = runs[3]
+        self.assertEqual(warm["time"], "golden")
+        warm["rows"] = [row.copy() for row in warm["rows"]]
+        stage = warm["columns"].index("stage")
+        cost = warm["columns"].index("cpu")
+        for i, baseline in enumerate(controls, 1):
+            for side, cpu in (("control", baseline), ("candidate", baseline + 2)):
+                for row in warm["rows"]:
+                    if row[stage] == 1:
+                        row[cost] = cpu
+                name = f"window-fixed-{i}-{side}.json"
+                manifest["runs"].append(dict(file=name, before=power, after=power))
+                (dest / name).write_text(json.dumps(dict(self.profile, runs=runs)))
+        (dest / "manifest.json").write_text(json.dumps(manifest))

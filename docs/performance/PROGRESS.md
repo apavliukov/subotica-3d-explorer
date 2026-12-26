@@ -24,10 +24,18 @@ All 72 comparisons replayed exactly. Identical bundles showed high variance.
 The [desktop attempt](audits/2026-12-26-desktop-interrupted/README.md)
 stopped on input. Reserve desktop runs for a quiet period.
 
+## Offline report verification
+
+On 2026-12-26 all five [report tests](../../scripts/performance/test_benchmark.py)
+passed. Three synthetic pairs added 2 ms of CPU time per frame on the warm
+golden New Fountain to Blue Fountain leg. With a constant 2 ms control,
+the CLI exited 1 and flagged only that leg and its route total. With controls
+of 1, 2 and 4 ms the same loss raised a watch and exited 0. Both reports
+contained 36 rows. Temporary fixtures provide no hardware evidence.
+
 ## Next session
 
-Verify the regression exit path end to end with an offline test of the
-report command. Replay three synthetic pairs with a consistent loss in
-one section and check the section, deltas and nonzero exit. Check a noisy
-control case exits successfully. Keep synthetic results out of hardware
-evidence. Update this checkpoint and follow `build/bench/handoff.md`.
+Verify the input walk smoke test on an isolated Xvfb display. Check waypoint
+arrival and the reset, resize, pointer release and overhead assertions.
+Preserve diagnostics on failure and record the outcome. Follow
+`build/bench/handoff.md`.
