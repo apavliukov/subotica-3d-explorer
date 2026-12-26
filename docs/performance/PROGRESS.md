@@ -181,9 +181,14 @@ had 144.546 ms between callback dispatches. A 160.733 ms software
 draw used 29.413 ms of Viz thread CPU. The swap took 0.020 ms.
 The 166.7 ms budget miss stands. Offline analysis only.
 
+[Offline comparison](audits/2026-12-26-noon-trace/README.md#offline-comparison-check)
+reproduced the manual timeline. All 18 tests passed. Desktop input
+was recent (Mutter idle 0.751 s, then 51.715 s at 19:23:52 UTC).
+No new desktop run.
+
 ## Next session
 
 For step 1.4 capture one fixed noon benchmark-trace on a quiet UHD 620
 desktop. Verify the compositor backend and compare the longest warm
-interval with the Xvfb timeline above. Keep interrupted runs inconclusive.
+interval with Xvfb using [trace_gap.py](BENCHMARK.md#fixed-noon-trace). Keep interrupted runs inconclusive.
 Follow build/bench/handoff.md.

@@ -66,3 +66,11 @@ interval between external frame signals. The swap call itself was short.
 The trace cannot separate scheduling delays from blocking or establish
 physical scanout. Keep the miss and check the desktop compositor path
 before attributing desktop stalls to scene cost.
+
+## Offline comparison check
+
+[Trace replay](../../../../scripts/performance/trace_gap.py) matched the
+manual timeline above on trace-ha6f8fok. It selected warm row 2349,
+recovered the 144.539 ms mark separation, 160.733 ms draw and 0.020 ms
+software swap. An additional 0.091 ms callback began at -142.518 ms.
+Use the callbacks containing the two marks for dispatch spacing.

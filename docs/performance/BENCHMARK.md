@@ -133,3 +133,13 @@ time. Check for missing marks and verify the renderer before interpretation.
 Tracing and per-frame marks add overhead. Keep these files separate from
 budget comparisons. Ordinary `make benchmark` runs all three lights without
 enabling trace capture or emitting marks.
+
+For offline comparison run
+`python3 scripts/performance/trace_gap.py build/bench/trace-ha6f8fok`
+with the desired trace directory. It checks all marks, skips the first
+warm row (no interval) and prints spans overlapping the longest warm
+mark gap selected by profiler interval. Times are relative to the
+later mark. Callback events are restricted to its thread. Draw and swap
+spans can include unrelated surfaces. Check their thread and nesting in
+the trace before attributing delays. Missing events give no backend
+evidence.
