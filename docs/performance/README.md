@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 6775e54 | [Distant posts](audits/2026-12-27-post-lod/README.md) | Mixed GPU timings and stale shadows. Keep one batch. |
 | 2026-12-27 | 4c1b2f3 | [Garden post segments](audits/2026-12-27-segments/README.md) | 25 extra peak draws saved 0.04 ms warm GPU. Keep one batch. |
 | 2026-12-27 | 521b16a | [Garden post cost](audits/2026-12-27-posts/README.md) | Hiding posts saved 0.94 ms warm GPU in one noisy pair. Test spatial segments. |
 | 2026-12-27 | 5c4650c | [Merged vignette](audits/2026-12-27-vignette/README.md) | One fewer draw, warm GPU down 0.43 ms in one pair. Keep experimental. |

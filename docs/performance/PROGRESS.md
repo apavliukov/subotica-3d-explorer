@@ -273,8 +273,15 @@ and four views within two RGB levels. UHD 620 under Xvfb saw 25 extra
 peak calls, warm GPU 13.03 to 12.99 ms and CPU 2.89 to 3.32 ms.
 Keep one batch.
 
+## Stage 2.2 distant posts
+
+[Two levels](audits/2026-12-27-post-lod/README.md) saved 32,454 peak
+triangles for one extra draw on UHD 620 under Xvfb. First GPU rose
+0.59 ms, warm fell 0.69 ms. Shadow refresh changed 103 pixels by over
+eight levels only in the candidate. Keep the original batch.
+
 ## Next session
 
-Stage 2.2. Compare the shipping batch with simplified distant posts in
-a temporary build. Measure draws and GPU by leg. Check oblique views,
-silhouettes, gaps and shadow continuity. Follow build/bench/handoff.md.
+Stage 2.3. Isolate the cost of tree crowns in a temporary production
+pair with trunks preserved. Compare draws, triangles and GPU by leg
+before designing projected-size LOD. Follow build/bench/handoff.md.

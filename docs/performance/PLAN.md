@@ -44,7 +44,7 @@ In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/i
 - [x] 2.1 Measure the scene and effect passes separately. At golden hour
   compare lens off as a diagnostic, fewer bloom levels, then a vignette
   merged at the same point in linear colour. Inspect window bars and tiles.
-- [ ] 2.2 Hide garden posts only for a cost estimate. If meaningful, compare
+- [x] 2.2 Hide garden posts only for a cost estimate. If meaningful, compare
   the current batch with spatial segments, then simplified distant posts.
   Check oblique angles, gaps, silhouettes and shadow continuity before
   extending the fence. Measure extra draw calls.
