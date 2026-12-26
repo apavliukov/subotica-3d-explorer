@@ -210,10 +210,15 @@ def compare(pairs):
 
 def report(dest):
     manifest = json.loads((dest / "manifest.json").read_text())
+    recordings = set()
     power = set()
     for run in manifest["runs"]:
         if "after" not in run:
             raise ValueError(f"Incomplete recording: {run['file']}")
+        name = run["file"]
+        if name in recordings:
+            raise ValueError(f"Duplicate recording: {name}")
+        recordings.add(name)
         power.update((run["before"]["ac"], run["after"]["ac"]))
     if len(power) > 1:
         raise ValueError("Power state changed during measurement")
@@ -238,6 +243,9 @@ def report(dest):
                 pair = []
                 for side in ("control", "candidate"):
                     name = f"{screen}-{mode}-{i}-{side}.json"
+                    if name not in recordings:
+                        raise ValueError(f"Missing recording: {name}")
+                    recordings.remove(name)
                     profile = json.loads((dest / name).read_text())
                     settings = [
                         (r["time"], r["gtao"], r["lens"], r["maxPixelRatio"], r.get("viewport"))
@@ -304,6 +312,9 @@ def report(dest):
                     "| " + " | ".join(cells + [" / ".join(findings) or "—"]) + " |"
                 )
             lines.append("")
+    if recordings:
+        raise ValueError(f"Unexpected recording: {min(recordings)}")
+
     counts = {
         k: sum(bool(r[k]) for r in results)
         for k in ("regressions", "alerts", "misses", "unknown")

@@ -127,9 +127,17 @@ inconclusive traceback. Replay now names the unfinished file instead of
 raising KeyError and leaves the diagnostic intact. All 16 tests passed.
 No browser or GPU run.
 
+## Manifest coverage
+
+On 2026-12-26 replay accepted both files without a candidate entry,
+bypassing its power check. It also accepted duplicate and extra entries.
+All three cases now fail before writing reports. All 17 tests passed.
+Seven pairs (162,715 frames) reproduced six archived JSON reports by
+value and Markdown byte for byte. No new GPU measurements.
+
 ## Next session
 
-Continue step 1.3 offline. Check whether replay accepts a complete pair
-of files when the candidate entry is absent from the manifest. Verify
-archived manifest compatibility before enforcing coverage. Follow
-build/bench/handoff.md.
+Review step 1.3 against PLAN.md and BENCHMARK.md. Check whether the
+runner's configuration validation also protects standalone replay
+against an empty comparison that reports success. Resolve that gap
+if present and record the remaining gate criteria. Follow build/bench/handoff.md.

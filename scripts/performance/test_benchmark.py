@@ -251,6 +251,27 @@ class BenchmarkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid stage"):
                 report(dest)
 
+    def test_manifest_requires_exact_profile_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            self.write_pairs(dest, [2])
+            path = dest / "manifest.json"
+            manifest = json.loads(path.read_text())
+            control, candidate = manifest["runs"]
+            diagnostic = dest / "report.md"
+            for runs, error in (
+                ([control], "Missing recording: window-fixed-1-candidate.json"),
+                ([candidate, control, candidate], "Duplicate recording: window-fixed-1-candidate.json"),
+                ([candidate, control, dict(control, file="extra.json")], "Unexpected recording: extra.json"),
+            ):
+                with self.subTest(error=error):
+                    diagnostic.write_text("inconclusive")
+                    path.write_text(json.dumps(dict(manifest, runs=runs)))
+                    with self.assertRaisesRegex(ValueError, error):
+                        report(dest)
+                    self.assertEqual(diagnostic.read_text(), "inconclusive")
+                    self.assertFalse((dest / "report.json").exists())
+
     def write_pairs(self, dest, controls, route="classic-v1"):
         manifest = dict(
             control="synthetic-a",

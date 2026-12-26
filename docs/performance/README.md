@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | a203bf5 + report fix | [Manifest coverage](PROGRESS.md#manifest-coverage) | Reject missing, duplicate and extra entries. Six archived reports unchanged. |
 | 2026-12-26 | 8a04d3a + runner test | [Candidate failure recovery](PROGRESS.md#candidate-failure-recovery) | Both simulated failures preserved available profiles and diagnostics. Replay identifies the unfinished recording. |
 | 2026-12-26 | 93cb225 + report fix | [One-sided GPU timers](PROGRESS.md#one-sided-gpu-timers) | Check warm candidate budgets even when control timers are missing. Seven classic pairs unchanged. |
 | 2026-12-26 | b8f1517 + report checks | [Detail route replay](PROGRESS.md#detail-route-replay) | Verified 48 synthetic rows. Reject unknown stage indices. Seven classic pairs unchanged. |
