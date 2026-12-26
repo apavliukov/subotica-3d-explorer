@@ -53,3 +53,19 @@ candidate noon. Warm routes averaged 41.1–47.9 FPS at mean scales
 for byte with 21 watch rows and 18 warm candidate budget misses.
 Timing remains inconclusive. Check for periodic resets outside the
 benchmark before repeating. No rendering changes or visual acceptance.
+
+## Passive desktop control
+
+On 2026-12-26 from 19:46:29 to 19:56:29 UTC, with no benchmark running
+and desktop settings unchanged, we queried Mutter Core GetIdletime
+every 15 seconds. All 41 [samples](passive.csv) showed AC power.
+Intervals ranged from 14.980 to 15.019 s. Idle rose continuously from
+175.323 to 775.324 s. Subtracting idle from each UTC reading placed
+the last reset between 19:43:34.305 and 19:43:34.311 UTC, consistent
+with the third pair's final reset given its whole-second timestamps.
+
+A continuing five-minute cycle would have reset idle near 19:48:34
+and 19:53:34 UTC. Neither reset occurred. This window gives no evidence
+of a persistent desktop cycle. It cannot identify what triggered the
+earlier resets. Keep the third pair inconclusive and sample throughout
+the next adaptive repeat. No GPU timing was collected.

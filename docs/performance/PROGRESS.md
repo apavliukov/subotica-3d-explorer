@@ -206,9 +206,15 @@ For a future Firefox repeat sample idle throughout capture and release.
 replayed exactly. Both recordings had a Mutter idle reset, about five
 minutes apart. No warm gaps over 100 ms. Timing remains inconclusive.
 
+## Passive desktop control
+
+[Ten minutes without a benchmark](audits/2026-12-26-desktop-adaptive/README.md#passive-desktop-control)
+showed no resets across either expected five-minute boundary. The
+third pair remains inconclusive. No new GPU measurements.
+
 ## Next session
 
-Check whether Mutter idle resets periodically without a benchmark.
-Take a bounded passive desktop sample covering two five-minute intervals
-with UTC timestamps. Leave desktop settings unchanged. Compare with the
-third pair before scheduling another visible run. Follow build/bench/handoff.md.
+If the desktop is still quiet, repeat one UHD 620 adaptive desktop
+pair with the third pair's settings and 15-second UTC idle sampling
+through exit. Check for resets and replay the reports before judging
+timing. Follow build/bench/handoff.md.
