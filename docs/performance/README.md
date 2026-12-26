@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | dc40b95 | [Firefox desktop](audits/2026-12-26-firefox/README.md#desktop-wayland) | UHD 620 input passed. Idle reset leaves pacing inconclusive. |
 | 2026-12-26 | a245ce7 | [Desktop noon trace](audits/2026-12-26-noon-trace/README.md#desktop-comparison) | Software Viz on both displays. Desktop warm maximum 66.7 ms, p95 still 33.4 ms. |
 | 2026-12-26 | 60645c4 + tracing | [Noon trace under Xvfb](audits/2026-12-26-noon-trace/README.md) | [Warm gap replay](audits/2026-12-26-noon-trace/README.md#offline-comparison-check) overlapped a 160.7 ms Viz draw. Desktop presentation unverified. |
 | 2026-12-26 | a0f7041 | [Warm noon gaps](audits/2026-12-26-desktop-fixed/README.md#warm-noon-gaps) | Callback starts were 117.8 and 33.2 ms apart. Presentation remains unknown. |
@@ -26,7 +27,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 | 2026-12-26 | edb7b1b | [UHD 620 input](audits/2026-12-26-input/README.md#uhd-620-under-xvfb) | Four legs passed with the default timeout. Zero idle draws. |
 | 2026-12-26 | 1494b04 | [Blank canvas on UHD 620](audits/2026-12-26-blank/README.md#intel-uhd-620-under-xvfb) | Xvfb sustained 59.96 FPS. |
 | 2026-12-26 | b502573 + harness | [Fullscreen on UHD 620](audits/2026-12-26-fullscreen/README.md) | Verified 1920 × 1080 under Xvfb. Fixed mode missed budget. |
-| 2026-12-26 | c5661c0 | [Firefox input](audits/2026-12-26-firefox/README.md) | Capture and idle passed on software rendering. [Replay](audits/2026-12-26-firefox/README.md#offline-replay-of-walking-intervals) excludes the initial idle gap. Desktop pending. |
+| 2026-12-26 | c5661c0 | [Firefox input](audits/2026-12-26-firefox/README.md) | Capture and idle passed on software rendering. [Replay](audits/2026-12-26-firefox/README.md#offline-replay-of-walking-intervals) excludes the initial idle gap. Desktop follow-up above. |
 | 2026-12-26 | b21e34a + harness | [Pause and tab visibility](audits/2026-12-26-lifecycle/README.md) | SwiftShader stopped drawing and resumed walking. Intel follow-up above. |
 | 2026-12-26 | d360bf7 + control | [Blank canvas](audits/2026-12-26-blank/README.md) | SwiftShader missed pacing targets without the scene. |
 | 2026-12-26 | d34a547 | [Xvfb input smoke](audits/2026-12-26-input/README.md) | Four waypoints passed on SwiftShader with extended timeout. |

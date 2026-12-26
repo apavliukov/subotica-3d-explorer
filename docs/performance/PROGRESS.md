@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: quiet desktop adaptive comparison,
-  desktop Firefox, thermal loop and
+  quiet Firefox timing, thermal loop and
   repeated pairs.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -147,7 +147,7 @@ No new hardware measurements.
 Step 1.3 has deterministic coverage for both modes, route metadata,
 buffers, rolling seconds, tails, missing timers and incomplete recordings.
 Synthetic regressions exercise per-leg reporting. Stage 1 still needs
-quiet desktop adaptive evidence, Firefox desktop, investigation of
+quiet desktop adaptive evidence, quiet Firefox timing, investigation of
 persistent stalls, alternating reference pairs to quantify variance
 and the ten-minute thermal check. Budget misses remain open.
 
@@ -193,9 +193,16 @@ matched 4,378 marks on UHD 620. Both displays used software Viz.
 Warm row 1 had 66.7 ms between timestamps and 21.865 ms between marks.
 No interval exceeded 100 ms. The p95 miss and earlier stalls remain open.
 
+## Firefox desktop input
+
+[Wayland on UHD 620](audits/2026-12-26-firefox/README.md#desktop-wayland)
+passed all four legs and drew zero idle frames. Ten walking gaps exceeded
+100 ms. Mutter idle reset near pointer release. Timing remains inconclusive.
+For a future Firefox repeat sample idle throughout capture and release.
+
 ## Next session
 
-For step 1.4 run the Firefox desktop input check on a quiet desktop.
-Follow the [Firefox audit](audits/2026-12-26-firefox/README.md), verify
-the actual renderer and compare walking intervals and idle draws.
-Keep interrupted runs inconclusive. Follow build/bench/handoff.md.
+Run one quiet [adaptive desktop pair](audits/2026-12-26-desktop-adaptive/README.md)
+for stage 1 if desktop inactivity permits. Check AC, lock and session,
+record Mutter idle before and after, and keep interrupted evidence
+inconclusive. Follow build/bench/handoff.md.

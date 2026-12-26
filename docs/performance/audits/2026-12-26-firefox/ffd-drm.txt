@@ -1,0 +1,21 @@
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	9189137002 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	9190340558 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	9190741219 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	9191049457 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	0 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	0 ns
+drm-driver:	i915
+drm-pdev:	0000:00:02.0
+drm-engine-render:	0 ns

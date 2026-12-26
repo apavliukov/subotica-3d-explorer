@@ -1,4 +1,4 @@
-# Firefox input under Xvfb
+# Firefox input on Xvfb and desktop
 
 [Issue 2](https://github.com/apavliukov/subotica-3d-explorer/issues/2), step 1.4.
 Does the existing Playwright input test work in Firefox with pointer lock
@@ -59,3 +59,50 @@ The replay used 640 intervals. Peak calls remained 63 and peak triangles
 185,169. Synthetic tests cover first-frame peaks, a stall at a leg boundary,
 empty and single-frame walks and an initial null interval. This correction
 changes reporting only and adds no hardware coverage.
+
+## Desktop Wayland
+
+Production dc40b95, index-D_4geiva.js, same scene hash and Playwright
+Firefox 156.0 as above. Linux i7-8550U on AC, active unlocked GNOME.
+Build and serve as above using ff-desktop-dist and port 18186. Keep
+the two Playwright exports and use the desktop session environment.
+
+```sh
+MOZ_ENABLE_WAYLAND=1 POINTER_OZONE=wayland WALK_BROWSER=firefox \
+WALK_URL=http://127.0.0.1:18186/ WALK_RESULT=build/bench/ffd \
+flock -n -E 75 build/bench/lock node site/scripts/walk-bench.cjs
+```
+
+[Log](ffd.txt), [frames](ffd.json.gz), [street](ffd-firefox-street.png),
+[overhead](ffd-firefox-overhead.png). WebGL reported the generic
+`Intel(R) HD Graphics 400, or similar`. During walking the test Firefox
+processes opened renderD128 (8086:5917). Their [DRM counters](ffd-drm.txt)
+showed render work on i915 at 0000:00:02.0, identified by lspci as UHD
+620. Duplicate descriptors share counters. No per-frame GPU timings.
+
+Exit 0 with default 15 s per leg. First draws took 2627, 1811 and
+1928 ms. Two idle seconds drew zero frames. All waypoints, capture,
+release, reset, overhead, resize, return and page error checks passed.
+1280 × 720 DPR 1, 1201 × 650 buffer at scale 1 throughout walking.
+Exclude only the first interval as in the replay above.
+
+| Leg | Frames | FPS | p95 ms | Max ms | Over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W | 465 | 55.3 | 17.2 | 233.5 | 2 |
+| S | 451 | 53.8 | 33.1 | 266.9 | 2 |
+| W | 459 | 50.6 | 33.3 | 383.2 | 3 |
+| S | 468 | 53.9 | 17.2 | 299.5 | 3 |
+| All | 1843 | 53.4 | 17.3 | 383.2 | 10 |
+
+30 of 1842 intervals exceeded 35 ms. [Chrome on Intel under Xvfb](../2026-12-26-input/README.md#uhd-620-under-xvfb)
+also drew zero idle frames and had 49.5 FPS, p95 33.4 ms and no gaps
+over 100 ms. Browser, display and build differ. Firefox under Xvfb
+used software rendering and a smaller viewport.
+
+**Pacing inconclusive.** One-minute load rose from 2.73 to 3.16.
+Mutter idle fell from 460.909 to 1.813 s over 51 s. The last reset
+around 19:31:30.5 UTC coincided with saving frames and releasing
+pointer lock. The two samples cannot distinguish automation from
+external input or rule out earlier resets. Keep the functional result.
+Sample idle during a repeat before attributing stalls. This input test
+does not establish a warm budget or a browser ranking.

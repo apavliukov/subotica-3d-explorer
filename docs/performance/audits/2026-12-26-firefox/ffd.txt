@@ -1,0 +1,21 @@
+38b709cf5c72c432071a156df4e410e664ae5b45dc8b3ed7f25c2a4f3fd47e09  build/bench/ff-desktop-dist/scene.json
+Sat Dec 26 19:30:41 UTC 2026
+ 20:30:41 up 10:13,  1 user,  load average: 2.73, 2.75, 2.79
+1
+(uint64 460909,)
+Active=yes
+LockedHint=no
+[
+  { ms: 2627, bytes: 1795024 },
+  { ms: 1811, bytes: 1795024 },
+  { ms: 1928, bytes: 1795024 }
+] [ -28.26, -55.83 ] [ 'Intel(R) HD Graphics 400, or similar', 2.8645757499741977 ]
+WALK {"version":"south-v2","cold":[{"ms":2627,"bytes":1795024},{"ms":1811,"bytes":1795024},{"ms":1928,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":1843,"p95":17.3,"avgFps":53.4,"maxGap":383.2,"gaps100":10,"peakCalls":78,"peakTriangles":200377},"route":[[-28.26,-55.83],[-28.26,-23.9],[-28.26,-55.84],[-28.26,-23.91],[-28.26,-55.84]],"failures":[]}
+{"browser":"156.0","gpu":"Intel(R) HD Graphics 400, or similar","cold":[{"ms":2627,"bytes":1795024},{"ms":1811,"bytes":1795024},{"ms":1928,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":1843,"p95":17.3,"avgFps":53.4,"maxGap":383.2,"gaps100":10,"peakCalls":78,"peakTriangles":200377},"overhead":{"frames":3,"p95":316.6,"avgFps":7.5,"maxGap":316.6,"gaps100":1,"peakCalls":126,"peakTriangles":261524},"route":[[-28.26,-55.83],[-28.26,-23.9],[-28.26,-55.84],[-28.26,-23.91],[-28.26,-55.84]]}
+exit=0
+Sat Dec 26 19:31:32 UTC 2026
+ 20:31:32 up 10:14,  1 user,  load average: 3.16, 2.87, 2.83
+1
+(uint64 1813,)
+Active=yes
+LockedHint=no
