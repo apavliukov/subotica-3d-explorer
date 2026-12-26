@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | 58f6d6e | [Adaptive fullscreen on UHD 620](audits/2026-12-26-adaptive-fullscreen/README.md) | All warm frames used 1056 × 594 under Xvfb. Budget missed. |
 | 2026-12-26 | edb7b1b | [UHD 620 lifecycle](audits/2026-12-26-lifecycle/README.md#uhd-620-under-xvfb) | Pause and hidden tab stopped draws under Xvfb. Both resumes passed. |
 | 2026-12-26 | edb7b1b | [UHD 620 input](audits/2026-12-26-input/README.md#uhd-620-under-xvfb) | Four legs passed with the default timeout. Zero idle draws. |
 | 2026-12-26 | 1494b04 | [Blank canvas on UHD 620](audits/2026-12-26-blank/README.md#intel-uhd-620-under-xvfb) | Xvfb sustained 59.96 FPS. Desktop pending. |
