@@ -49,7 +49,7 @@ const url = process.env.WALK_URL ?? 'http://127.0.0.1:18086/';
 const viewport = { width: +(process.env.VW ?? 1280), height: +(process.env.VH ?? 720) };
 const input = require('./input-route.cjs');
 const stepMs = Number(process.env.WALK_STEP_MS ?? 15000); // waypoint timeout
-const round = (x) => Math.round(x * 10) / 10;
+const { summarize, summarizeWalk } = require('./walk-summary.cjs');
 
 async function checkLifecycle(page, position) {
     const snapshot = () =>
@@ -263,23 +263,6 @@ async function benchmark(engine, options) {
                 })),
             );
             if (i === 2) {
-                const summarize = (frames) => {
-                    const times = frames
-                        .map((item) => item.dt)
-                        .filter((time) => time !== null)
-                        .sort((a, b) => a - b);
-                    return {
-                        frames: frames.length,
-                        p95: times.length ? round(times[Math.ceil(times.length * 0.95) - 1]) : null,
-                        avgFps: times.length
-                            ? round((1000 * times.length) / times.reduce((a, b) => a + b, 0))
-                            : null,
-                        maxGap: times.length ? round(times.at(-1)) : null,
-                        gaps100: times.filter((t) => t > 100).length,
-                        peakCalls: Math.max(0, ...frames.map((item) => item.draws)),
-                        peakTriangles: Math.max(0, ...frames.map((item) => item.triangles)),
-                    };
-                };
                 const takeFrames = () => page.evaluate(() => window.frames.splice(0));
                 const position = () =>
                     page.evaluate(() => window.mapPosition.map((x) => Math.round(x * 100) / 100));
@@ -396,7 +379,7 @@ async function benchmark(engine, options) {
                     }
                     if (failures.length) break;
                 }
-                const walk = summarize(legs.flatMap((leg) => leg.frames));
+                const walk = summarizeWalk(legs);
                 const result = { version: input.version, cold, idle, walk, route, legs, failures };
                 require('node:fs').writeFileSync(
                     process.env.WALK_RESULT + '-' + engine.name() + '.json',

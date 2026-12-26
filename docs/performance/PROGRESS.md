@@ -48,11 +48,13 @@ Playwright's default focus handling masked tab visibility in earlier runs.
 
 The [Firefox input test](audits/2026-12-26-firefox/README.md) passed
 under Xvfb with software rendering. All four legs retained capture and
-idle recorded zero draws. The first walking interval included idle.
+idle recorded zero draws. The [offline replay](audits/2026-12-26-firefox/README.md#offline-replay-of-walking-intervals)
+excludes the initial idle interval and preserves all 641 frames.
+Run `node --test site/test/walk-summary.test.js` for regression checks.
 
 ## Next session
 
-Fix the idle gap in the input harness walking summary. Preserve raw samples,
-exclude the interval preceding the first walking frame, and test with the
-archived Firefox capture and synthetic data. Keep the paired profiler separate.
-Follow `build/bench/handoff.md`.
+Verify fullscreen sizing in the paired runner under Xvfb. Check recorded
+viewport and buffer dimensions against the virtual display, preserve
+desktop access and record missing UHD 620 coverage. Follow
+`build/bench/handoff.md`.

@@ -39,3 +39,23 @@ across idle because clearing samples preserves the previous draw timestamp.
 Exclude that gap from walking comparisons. This functional trial provides
 no desktop, UHD 620, default timeout or warm budget verdict. Power, load
 and GPU timings were not recorded. Repeat on the reference desktop.
+
+## Offline replay of walking intervals
+
+Run `node --test site/test/walk-summary.test.js` from the repository root.
+The input harness now counts intervals between walking frames. The first
+frame retains its draw and triangle counts. Later leg boundaries still
+count toward timing. The archived JSON and paired profiler are unchanged.
+
+| Metric | Archived | Replayed |
+| --- | ---: | ---: |
+| Frames | 641 | 641 |
+| Mean FPS | 3.3 | 3.4 |
+| p95 (ms) | 373.6 | 373.5 |
+| Maximum (ms) | 2712.3 | 1600.8 |
+| Intervals over 100 ms | 640 | 639 |
+
+The replay used 640 intervals. Peak calls remained 63 and peak triangles
+185,169. Synthetic tests cover first-frame peaks, a stall at a leg boundary,
+empty and single-frame walks and an initial null interval. This correction
+changes reporting only and adds no hardware coverage.
