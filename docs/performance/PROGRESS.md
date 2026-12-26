@@ -246,9 +246,14 @@ validation. Archived replay matched byte for byte. All 22 Python tests passed.
 Warm GPU 10.59 ms including bloom 1.44, vignette 0.38 and SMAA 1.56.
 Bypassing the chain measured 8.37 ms but changes quality. Keep it on.
 
+## Stage 2.1 bloom levels
+
+[Three versus five](audits/2026-12-26-bloom/README.md) saved four draws
+but narrowed the solar halo. Warm GPU 10.18 to 10.17 ms under Xvfb on
+UHD 620. Reject the candidate. Keep five levels.
+
 ## Next session
 
-Test fewer golden-hour bloom levels in an isolated build against the
-default with ordinary frame timers on UHD 620. Compare matching views
-including bars, tiles and highlight spread. Record savings and reject
-visible regressions. Follow build/bench/handoff.md.
+Test merging the vignette into the bloom blend before SMAA at the same
+point in linear colour. Compare golden hour on UHD 620 with ordinary
+timers and matching views. Follow build/bench/handoff.md.
