@@ -51,7 +51,7 @@ In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/i
 - [x] 2.3 Repeat independently for tree crowns. Test projected-size levels
   of detail (LOD) with different entry and exit thresholds. Walk back and
   forth across each threshold. Check the opening flight and overhead map.
-- [ ] 2.4 Compare per-frontage culling at City Hall with the merged relief.
+- [x] 2.4 Compare per-frontage culling at City Hall with the merged relief.
   Only test conservative occlusion behind buildings if scene cost warrants
   it. Bypass street occlusion in flight and overhead. Avoid repeating the
   inconclusive depth pre-pass and distant-material trials without new evidence.

@@ -301,8 +301,14 @@ time-weighted warm triangles on UHD 620 under Xvfb. Peak draws rose
 from 102 to 115. First GPU fell 0.17 ms, warm rose 0.57 ms. Keep
 merged relief. No shipping changes.
 
+## Stage 2.4 building occlusion
+
+[Evidence review](audits/2026-12-27-occlusion/README.md) found no
+isolated cost for fully hidden cells. Defer the trial. Flight and
+overhead unchanged. No stage 2 variant has shipped.
+
 ## Next session
 
-Stage 2.4. Decide from scene cost and archived evidence whether
-conservative building occlusion warrants an experiment. Keep flight
-and overhead free of street occlusion. Follow build/bench/handoff.md.
+Stage 2 exit. Check whether the experimental merged vignette survives
+a reversed-order desktop UHD 620 pair at golden hour. Preserve desktop
+input diagnostics and report missing coverage. Follow build/bench/handoff.md.

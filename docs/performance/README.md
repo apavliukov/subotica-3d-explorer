@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | b7535cd | [Building occlusion](audits/2026-12-27-occlusion/README.md) | Defer until hidden batches account for measurable street cost. |
 | 2026-12-27 | 2efaf0f | [City Hall frontages](audits/2026-12-27-frontages/README.md) | 13 extra peak draws saved 240 peak triangles. Keep merged relief. |
 | 2026-12-27 | 5cd4d94 | [Projected crown size](audits/2026-12-27-crown-lod/README.md) | Unchanged opening GPU and stale shadows. Keep full crowns. |
 | 2026-12-27 | 757d1c5 | [Tree crown cost](audits/2026-12-27-crowns/README.md) | Removing branches saved 0.23 ms warm GPU in one pair. Keep full crowns. |
