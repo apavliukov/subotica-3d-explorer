@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | 93cb225 + report fix | [One-sided GPU timers](PROGRESS.md#one-sided-gpu-timers) | Check warm candidate budgets even when control timers are missing. Seven classic pairs unchanged. |
 | 2026-12-26 | b8f1517 + report checks | [Detail route replay](PROGRESS.md#detail-route-replay) | Verified 48 synthetic rows. Reject unknown stage indices. Seven classic pairs unchanged. |
 | 2026-12-26 | 25d2a4b + report checks | [Timestamp replay](PROGRESS.md#timestamp-replay) | Seven pairs passed. Reject inconsistent timing before comparing versions. |
 | 2026-12-26 | b2da961 | [Adaptive desktop window](audits/2026-12-26-desktop-adaptive/README.md) | Both pairs overlapped desktop input. Pacing comparison inconclusive. |

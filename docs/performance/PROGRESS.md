@@ -109,9 +109,18 @@ remain present and ordered. All 14 tests passed. Seven classic pairs
 (162,715 frames) reproduced six JSON reports by value and Markdown byte
 for byte. No new GPU measurements.
 
+## One-sided GPU timers
+
+On 2026-12-26 a synthetic 30 ms candidate with no control timers exposed
+a skipped budget check. All 18 warm rows now flag GPU mean and p95.
+Reversing the pair leaves both GPU budgets unknown. Both directions
+show the measured side and omit GPU deltas, alerts and regressions.
+All 15 tests passed. Seven classic pairs (162,715 frames) reproduced
+six JSON reports by value and Markdown byte for byte. No new GPU runs.
+
 ## Next session
 
-Continue step 1.3 offline. Test a paired report with missing control GPU
-timers and a warm candidate over the GPU budget. Verify that unavailable
-deltas do not hide measurable candidate misses. Check the inverse case
-and replay classic pairs. Follow build/bench/handoff.md.
+Continue step 1.3 offline. Verify the benchmark runner preserves raw
+profiles, manifest and failure diagnostics when a candidate fails after
+a successful control. Use a simulated failure without launching a browser.
+Follow build/bench/handoff.md.

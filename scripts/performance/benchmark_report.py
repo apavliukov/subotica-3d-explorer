@@ -180,15 +180,16 @@ def compare(pairs):
     deltas = {}
     for key in TRACK:
         controls, candidates = zip(*[(a[key], b[key]) for a, b in pairs])
-        if None in controls or None in candidates:
+        a = None if None in controls else median(controls)
+        b = None if None in candidates else median(candidates)
+        values[key] = [a, b]
+        direction = -1 if key in HIGHER else 1
+        if key in LIMITS and b is not None and direction * b > LIMITS[key]:
+            misses.append(key)
+        if a is None or b is None:
             unknown.append(key)
             continue
-        a, b = median(controls), median(candidates)
-        values[key] = [a, b]
         deltas[key] = median(y - x for x, y in zip(controls, candidates))
-        direction = -1 if key in HIGHER else 1
-        if key in LIMITS and direction * b > LIMITS[key]:
-            misses.append(key)
         losses = [(y - x) * direction for x, y in zip(controls, candidates)]
         # Screen single pairs at 5%. Confirm only consistent losses outside
         # the observed control range across at least three alternating pairs.
@@ -293,9 +294,9 @@ def report(dest):
                     digits = 3 if key == "scale" else 1
                     cells.append(
                         " → ".join(
-                            f"{v:.{digits}f}" for v in result["values"].get(key, [])
+                            "?" if v is None else f"{v:.{digits}f}"
+                            for v in result["values"][key]
                         )
-                        or "?"
                     )
                 lines.append(
                     "| " + " | ".join(cells + [" / ".join(findings) or "—"]) + " |"

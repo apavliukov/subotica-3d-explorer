@@ -197,6 +197,32 @@ class BenchmarkTests(unittest.TestCase):
                 else:
                     self.assertNotIn("REGRESSION", markdown)
 
+    def test_one_sided_gpu_timers(self):
+        for missing in ("control", "candidate"):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp)
+                self.write_pairs(dest, [2])
+                for side in ("control", "candidate"):
+                    path = dest / f"window-fixed-1-{side}.json"
+                    profile = json.loads(path.read_text())
+                    for run in profile["runs"]:
+                        gpu = run["columns"].index("gpu")
+                        for row in run["rows"]:
+                            row[gpu] = None if side == missing else 30
+                    path.write_text(json.dumps(profile))
+                self.assertEqual(report(dest), 0)
+                results = json.loads((dest / "report.json").read_text())
+                self.assertEqual(len(results), 36)
+                for row in results:
+                    miss = missing == "control" and row["phase"] == "warm"
+                    for key in ("gpuMean", "gpuP95"):
+                        self.assertEqual(key in row["misses"], miss)
+                        self.assertIn(key, row["unknown"])
+                        for field in ("pairedDelta", "alerts", "regressions"):
+                            self.assertNotIn(key, row[field])
+                cell = "? → 30.0" if missing == "control" else "30.0 → ?"
+                self.assertEqual((dest / "report.md").read_text().count(cell), 36)
+
     def test_detail_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)

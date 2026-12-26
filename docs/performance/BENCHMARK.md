@@ -48,7 +48,11 @@ drawing buffer dimensions. Recompute without launching a browser using
   the control range for that metric. A regression fails the command.
 - Budget lists absolute warm misses independently. A control that already
   misses the budget can produce a successful comparison with budget misses.
-- Missing timers are unknown. An interrupted recording or incompatible
+- A missing metric in any repeat makes that side's median unknown (`?`
+  in Markdown, `null` in JSON). The paired delta, watch and regression
+  checks require both medians. A measured candidate still gets a warm
+  budget check when the control lacks timers.
+- An interrupted recording or incompatible
   configuration fails the command. Inspect the error and partial artifacts.
   A successful comparison alone does not certify a release.
 
