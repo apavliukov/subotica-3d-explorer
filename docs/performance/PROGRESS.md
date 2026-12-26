@@ -294,8 +294,15 @@ unchanged at the opening. The control stalled 16 times on the crossing.
 Shadow refresh changed 33 pixels above eight levels only with LOD.
 Keep full crowns.
 
+## Stage 2.4 City Hall frontages
+
+[Separate meshes](audits/2026-12-27-frontages/README.md) saved 2% of
+time-weighted warm triangles on UHD 620 under Xvfb. Peak draws rose
+from 102 to 115. First GPU fell 0.17 ms, warm rose 0.57 ms. Keep
+merged relief. No shipping changes.
+
 ## Next session
 
-Stage 2.4. Compare temporary per-frontage frustum culling at City Hall
-against the merged relief. Check all frontages, flight and map. Leave
-occlusion for a separate decision. Follow build/bench/handoff.md.
+Stage 2.4. Decide from scene cost and archived evidence whether
+conservative building occlusion warrants an experiment. Keep flight
+and overhead free of street occlusion. Follow build/bench/handoff.md.
