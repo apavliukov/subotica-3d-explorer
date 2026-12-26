@@ -13,7 +13,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Run `python3 -m unittest discover -s scripts/performance` for report checks.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
-- Pending evidence: desktop fixed and adaptive comparison, input smoke,
+- Pending evidence: desktop fixed and adaptive comparison, UHD 620 input smoke,
   validation of fullscreen, Xvfb, blank canvas, Firefox, thermal loop and
   repeated pairs. Capture screenshots and check pause, visibility and idle.
   Archive each decision in the performance index. Do not start fence work
@@ -33,9 +33,14 @@ the CLI exited 1 and flagged only that leg and its route total. With controls
 of 1, 2 and 4 ms the same loss raised a watch and exited 0. Both reports
 contained 36 rows. Temporary fixtures provide no hardware evidence.
 
+The [Xvfb input smoke](audits/2026-12-26-input/README.md) verified
+south-v2 on SwiftShader. A 60 s timeout at 1280 × 720 still allowed
+all interaction checks to run. At 480 × 400 with a 600 s limit all four
+legs passed. Neither run drew during the two idle seconds.
+
 ## Next session
 
-Verify the input walk smoke test on an isolated Xvfb display. Check waypoint
-arrival and the reset, resize, pointer release and overhead assertions.
-Preserve diagnostics on failure and record the outcome. Follow
+Add and verify a blank canvas control for stage 1.4 to isolate browser
+frame pacing from scene cost. Keep its results separate from walk reports.
+Record the renderer and flag missing UHD 620 coverage. Follow
 `build/bench/handoff.md`.
