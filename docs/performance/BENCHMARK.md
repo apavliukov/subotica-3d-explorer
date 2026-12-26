@@ -92,3 +92,9 @@ window. Corresponding passes must have matching viewports across versions
 and pairs. Fullscreen passes also require a viewport equal to the screen.
 Legacy window profiles with no viewport on any pass replay with a warning.
 Partial viewport coverage fails validation.
+
+Each automatic pass starts at zero with a null interval. Timestamps must
+increase throughout the pass, including transitions between legs. The
+report allows 0.105 ms of disagreement between a timestamp difference and
+the recorded interval. Each timestamp rounds to 0.1 ms and the interval
+rounds to 0.01 ms.

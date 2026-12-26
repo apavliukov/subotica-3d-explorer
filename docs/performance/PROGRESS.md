@@ -91,9 +91,18 @@ fullscreen frames across two pairs. The two older Xvfb window pairs
 archived JSON reports matched by value and Markdown matched byte for byte.
 Ten report tests pass. This offline check adds no hardware measurements.
 
+## Timestamp replay
+
+On 2026-12-26 all 162,715 frames in the seven pairs above passed the
+[timing checks](BENCHMARK.md). All six reports matched the archived JSON
+by value and Markdown byte for byte. The rejected fullscreen trial was
+excluded. All 13 tests passed, including synthetic invalid origins,
+non-increasing and non-finite timestamps, rounding and a corrupt interval
+between legs. No new GPU measurements.
+
 ## Next session
 
-Continue step 1.3 offline. Check that timestamps increase and agree with
-exported intervals within rounding precision so the rolling floor and mean
-FPS cannot silently disagree. Test synthetic corruption and replay archived
-pairs. Follow build/bench/handoff.md.
+Continue step 1.3 offline. Exercise detail-v1 through the paired report
+with a synthetic seven-leg fixture. Verify all 48 rows and reject an
+unknown stage index even if all expected stages are present. Replay
+the archived classic pairs. Follow build/bench/handoff.md.

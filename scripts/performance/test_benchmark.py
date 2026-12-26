@@ -42,6 +42,39 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(summarize(rows)["floor"], 1)
         self.assertEqual(summarize(rows)["stalls"], 1)
 
+    def test_timestamp_order(self):
+        first = dict(self.rows[0], t=20, interval=None)
+        for t in (20, 19, float("nan"), float("inf")):
+            with self.subTest(t=t), self.assertRaisesRegex(ValueError, "timestamp"):
+                summarize([first, dict(first, t=t, interval=10)])
+
+    def test_interval_rounding(self):
+        first = dict(self.rows[0], t=100.1, interval=16)
+        for dt in (16.6, 16.8):
+            summarize([first, dict(first, t=116.8, interval=dt)])
+        for dt in (16.59, 16.81):
+            with self.subTest(dt=dt), self.assertRaisesRegex(ValueError, "disagrees"):
+                summarize([first, dict(first, t=116.8, interval=dt)])
+
+    def test_route_timing(self):
+        for run in self.profile["runs"]:
+            run.update(route="classic-v1", mode="fixed", viewport=[1201, 650])
+        self.profile["runs"] = [run for run in self.profile["runs"] for _ in range(2)]
+        rows = self.run["rows"]
+        interval = self.run["columns"].index("interval")
+        stage = self.run["columns"].index("stage")
+        boundary = next(row for row in rows if row[stage] == 1)
+        boundary[interval] += 1
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            sections(self.profile, "fixed", "window")
+        rows[0][interval] = 10
+        with self.assertRaisesRegex(ValueError, "Interrupted"):
+            sections(self.profile, "fixed", "window")
+        rows[0][interval] = None
+        rows[0][self.run["columns"].index("t")] = 1
+        with self.assertRaisesRegex(ValueError, "Interrupted"):
+            sections(self.profile, "fixed", "window")
+
     def test_regression_and_budget_independent(self):
         a = dict(summarize(self.rows), fps=60, p95=33.4)
         b = dict(a, fps=50, scale=a["scale"] * 0.9)

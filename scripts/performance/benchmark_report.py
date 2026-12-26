@@ -50,17 +50,25 @@ def summarize(rows):
     window = deque()
     floor = None
     start = None
+    previous = None
     for row in rows:
         t, dt = row["t"], row["interval"]
+        if not isfinite(t) or (previous is not None and t <= previous):
+            raise ValueError(f"Invalid timestamp {t} after {previous}")
         if dt is None:
             window.clear()
             start = t
         else:
             if not isfinite(dt) or dt <= 0:
                 raise ValueError("Invalid interval")
+            # Two timestamps rounded to 0.1 ms and one interval to 0.01 ms.
+            # Allow a small float error at the combined rounding limit.
+            if previous is not None and abs(t - previous - dt) > 0.105 + 1e-9:
+                raise ValueError(f"Interval {dt} disagrees with timestamps {previous}, {t}")
             intervals.append(dt)
             if start is None:
                 start = t - dt
+        previous = t
         window.append(t)
         while window[0] <= t - 1000:
             window.popleft()
@@ -144,6 +152,8 @@ def sections(profile, mode, screen, route="classic-v1"):
             check_buffers(profile["environment"], run, rows)
         if (
             not rows
+            or rows[0]["t"] != 0
+            or rows[0]["interval"] is not None
             or rows[-1]["t"] < duration - 1
             or any(r["interval"] is None for r in rows[1:])
             or [r["stage"] for r in rows] != sorted(r["stage"] for r in rows)
