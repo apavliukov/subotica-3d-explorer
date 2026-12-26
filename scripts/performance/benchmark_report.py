@@ -148,6 +148,10 @@ def sections(profile, mode, screen, route="classic-v1"):
         ):
             raise ValueError(f"Unexpected or partial route at {light}")
         rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
+        for row in rows:
+            stage = row["stage"]
+            if type(stage) is not int or not 0 <= stage < len(stages):
+                raise ValueError(f"Invalid stage {stage!r} at {light}, t={row['t']}")
         if not legacy:
             check_buffers(profile["environment"], run, rows)
         if (

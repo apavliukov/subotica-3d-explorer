@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark_report import check_buffers, compare, report, sections, summarize
+from benchmark_report import ROUTES, check_buffers, compare, report, sections, summarize
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -197,7 +197,35 @@ class BenchmarkTests(unittest.TestCase):
                 else:
                     self.assertNotIn("REGRESSION", markdown)
 
-    def write_pairs(self, dest, controls):
+    def test_detail_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            self.write_pairs(dest, [2], route="detail-v1")
+            self.assertEqual(report(dest), 0)
+            results = json.loads((dest / "report.json").read_text())
+            stages = (
+                "New Fountain, standing", "Yellow corner to Blue Fountain",
+                "Blue Fountain, standing", "Portal approach", "Along the facade",
+                "Tower clock", "Park to Strossmayerova", "Entire route",
+            )
+            self.assertCountEqual(
+                [(r["phase"], r["light"], r["stage"]) for r in results],
+                [(phase, light, stage)
+                 for phase in ("first", "warm")
+                 for light in ("noon", "golden", "dusk")
+                 for stage in stages],
+            )
+            candidate = dest / "window-fixed-1-candidate.json"
+            profile = json.loads(candidate.read_text())
+            run = profile["runs"][-1]
+            stage = run["columns"].index("stage")
+            # Leave all seven legs present and the indices sorted.
+            run["rows"][-1][stage] = 7
+            candidate.write_text(json.dumps(profile))
+            with self.assertRaisesRegex(ValueError, "Invalid stage"):
+                report(dest)
+
+    def write_pairs(self, dest, controls, route="classic-v1"):
         manifest = dict(
             control="synthetic-a",
             candidate="synthetic-b",
@@ -213,6 +241,17 @@ class BenchmarkTests(unittest.TestCase):
             for source in self.profile["runs"]
             for _ in range(2)
         ]
+        if route == "detail-v1":
+            manifest["route"] = route
+            stages, duration = ROUTES[route]
+            for run in runs:
+                columns = run["columns"]
+                template = dict(zip(columns, run["rows"][0]))
+                run.update(route=route, stageNames=stages, rows=[])
+                for t in range(0, duration + 100, 100):
+                    row = dict(template, t=t, interval=100 if t else None,
+                               stage=t // 8500)
+                    run["rows"].append([row[key] for key in columns])
         warm = runs[3]
         self.assertEqual(warm["time"], "golden")
         warm["rows"] = [row.copy() for row in warm["rows"]]

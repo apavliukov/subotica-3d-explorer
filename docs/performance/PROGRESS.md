@@ -100,9 +100,18 @@ excluded. All 13 tests passed, including synthetic invalid origins,
 non-increasing and non-finite timestamps, rounding and a corrupt interval
 between legs. No new GPU measurements.
 
+## Detail route replay
+
+On 2026-12-26 a synthetic detail-v1 pair produced all 48 combinations
+of pass, light and section. A final frame with index 7 previously counted
+only toward the total. The report now rejects it even when all seven legs
+remain present and ordered. All 14 tests passed. Seven classic pairs
+(162,715 frames) reproduced six JSON reports by value and Markdown byte
+for byte. No new GPU measurements.
+
 ## Next session
 
-Continue step 1.3 offline. Exercise detail-v1 through the paired report
-with a synthetic seven-leg fixture. Verify all 48 rows and reject an
-unknown stage index even if all expected stages are present. Replay
-the archived classic pairs. Follow build/bench/handoff.md.
+Continue step 1.3 offline. Test a paired report with missing control GPU
+timers and a warm candidate over the GPU budget. Verify that unavailable
+deltas do not hide measurable candidate misses. Check the inverse case
+and replay classic pairs. Follow build/bench/handoff.md.

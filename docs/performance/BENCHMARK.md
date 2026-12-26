@@ -98,3 +98,6 @@ increase throughout the pass, including transitions between legs. The
 report allows 0.105 ms of disagreement between a timestamp difference and
 the recorded interval. Each timestamp rounds to 0.1 ms and the interval
 rounds to 0.01 ms.
+
+Each frame must identify a leg by its zero-based integer index in the
+selected route. Indices must stay in order and every leg must have samples.
