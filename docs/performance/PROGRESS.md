@@ -259,8 +259,15 @@ Warm GPU 13.18 to 12.75 ms on UHD 620 under Xvfb. Four views identical,
 ten west pixels differed by more than eight levels with water fixed.
 Keep experimental pending desktop repeats. No shipping changes.
 
+## Stage 2.2 garden posts
+
+[Hidden posts](audits/2026-12-27-posts/README.md) removed one draw and
+62,370 peak triangles on UHD 620 under Xvfb. First GPU 13.56 to 13.25 ms,
+warm 13.62 to 12.68 ms. All 18 warm control stalls were on the crossing.
+Variable load confounds pacing. Keep posts visible.
+
 ## Next session
 
-Stage 2.2. Hide only garden posts in a temporary build to estimate
-their cost against the shipping renderer on UHD 620. Compare by leg
-before deciding on spatial segments. Follow build/bench/handoff.md.
+Stage 2.2. Compare the shipping post batch with spatial segments in a
+temporary build. Keep geometry identical. Check draws, GPU by leg and
+matching oblique views. Follow build/bench/handoff.md.
