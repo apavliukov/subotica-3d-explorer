@@ -15,7 +15,7 @@ unrelated local sound brief out of commits. No merge or deployment.
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison,
   validation of adaptive fullscreen, desktop Intel blank canvas, desktop Firefox, thermal loop and
-  repeated pairs. Repeat pause and visibility checks on Intel.
+  repeated pairs.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
 
@@ -60,10 +60,13 @@ The [Intel input smoke](audits/2026-12-26-input/README.md#uhd-620-under-xvfb)
 passed all four legs with capture at 1280 × 720 and the default 15 s
 timeout. Zero idle draws. Chrome needed explicit ANGLE gl-egl under Xvfb.
 
+The [Intel lifecycle check](audits/2026-12-26-lifecycle/README.md#uhd-620-under-xvfb)
+passed at 1280 × 720 under Xvfb. Both resumes advanced and all four
+settled intervals had zero additional draws.
+
 ## Next session
 
-Repeat the archived lifecycle probe on UHD 620 under Xvfb at 1280 × 720
-with the benchmark lock. Use the dedicated profile launcher with the Intel
-flags from the input smoke in place of SwiftShader. Verify the renderer,
-pause, hidden tab, zero draws and resumed movement. The production build
-is in build/bench/input-intel/dist. Follow build/bench/handoff.md.
+Verify adaptive fullscreen on UHD 620 under Xvfb. Repeat the archived
+[fullscreen pair](audits/2026-12-26-fullscreen/README.md) with dwm and
+MODES=adaptive. Check 1920 × 1080 viewport, effective scale and buffer
+dimensions per frame, then replay the report. Follow build/bench/handoff.md.

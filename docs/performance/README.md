@@ -9,11 +9,12 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | edb7b1b | [UHD 620 lifecycle](audits/2026-12-26-lifecycle/README.md#uhd-620-under-xvfb) | Pause and hidden tab stopped draws under Xvfb. Both resumes passed. |
 | 2026-12-26 | edb7b1b | [UHD 620 input](audits/2026-12-26-input/README.md#uhd-620-under-xvfb) | Four legs passed with the default timeout. Zero idle draws. |
 | 2026-12-26 | 1494b04 | [Blank canvas on UHD 620](audits/2026-12-26-blank/README.md#intel-uhd-620-under-xvfb) | Xvfb sustained 59.96 FPS. Desktop pending. |
 | 2026-12-26 | b502573 + harness | [Fullscreen on UHD 620](audits/2026-12-26-fullscreen/README.md) | Verified 1920 × 1080 under Xvfb. Fixed mode missed budget. |
 | 2026-12-26 | c5661c0 | [Firefox input](audits/2026-12-26-firefox/README.md) | Capture and idle passed on software rendering. [Replay](audits/2026-12-26-firefox/README.md#offline-replay-of-walking-intervals) excludes the initial idle gap. Desktop pending. |
-| 2026-12-26 | b21e34a + harness | [Pause and tab visibility](audits/2026-12-26-lifecycle/README.md) | SwiftShader stopped drawing and resumed walking. Intel pending. |
+| 2026-12-26 | b21e34a + harness | [Pause and tab visibility](audits/2026-12-26-lifecycle/README.md) | SwiftShader stopped drawing and resumed walking. Intel follow-up above. |
 | 2026-12-26 | d360bf7 + control | [Blank canvas](audits/2026-12-26-blank/README.md) | SwiftShader missed pacing targets without the scene. |
 | 2026-12-26 | d34a547 | [Xvfb input smoke](audits/2026-12-26-input/README.md) | Four waypoints passed on SwiftShader with extended timeout. |
 | 2026-12-26 | a076c26 + profiler | [Xvfb identical bundles](audits/2026-12-26-xvfb/README.md) | Both modes reproduced. High variance, warm budget missed. |

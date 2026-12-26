@@ -56,3 +56,29 @@ input. Both resumes advanced south. No page errors. This tests the combined
 blur, visibility and pointer release path. It cannot isolate each handler.
 No application change or timing comparison. UHD 620 and Firefox coverage
 remain open.
+
+## UHD 620 under Xvfb
+
+Reused the [Intel input build](../2026-12-26-input/README.md#uhd-620-under-xvfb)
+at edb7b1b with the harness at 5e09b18. Repeat the command above with
+VW=1280, VH=720 and a copy of chrome.sh replacing
+`--enable-unsafe-swiftshader` with `--ignore-gpu-blocklist --use-angle=gl-egl`.
+Chrome failed before CDP connected inside the sandbox. The locked retry
+outside it passed on AC with one-minute load rising from 1.39 to 1.73.
+Chrome 159.0.8154.112 reported ANGLE Mesa Intel UHD Graphics 620 (KBL GT2),
+OpenGL ES 3.2. [Log](uhd620.txt) and [street screenshot](uhd620.png).
+
+Independent replay confirmed zero initial idle frames and no position or
+draw count changes across four settled intervals of at least two seconds.
+
+| State | Calls before and after | z (m) |
+| --- | --- | --- |
+| First pause | 1130 → 1130 | −55.3636 |
+| Hidden | 1364 → 1364 | −55.1636 |
+| Visible again | 1442 → 1442 | −55.1636 |
+| Second pause | 1910 → 1910 | −54.8300 |
+
+The tab stayed hidden for 2043 ms. Returning added 78 calls before
+settling without movement. Fresh input after each recapture advanced
+0.20 m and 0.33 m respectively. Chrome passes this lifecycle check on
+Intel under Xvfb. Desktop presentation and Firefox remain unverified here.
