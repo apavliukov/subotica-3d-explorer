@@ -187,6 +187,21 @@ button[aria-pressed='true'] {
     color: var(--land);
 }
 
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button:enabled:hover {
+    border-color: var(--water);
+    background: var(--water);
+    color: var(--land);
+}
+
+button[aria-pressed='true']:hover {
+    box-shadow: inset 0 0 0 2px var(--land);
+}
+
 #power {
     width: 100%;
     margin-bottom: 12px;

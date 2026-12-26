@@ -288,7 +288,7 @@ export function createSoundscape({
     function bell(context, output, time, note = BELL_NOTE, level = 1) {
         const out = panner(context, CLOCK_POSITION, 40, 0.6);
         out.connect(output);
-        for (const [ratio, partial, decay] of BELL_PARTIALS) {
+        return BELL_PARTIALS.map(([ratio, partial, decay]) => {
             const tone = context.createOscillator();
             tone.frequency.value = note * ratio;
             const envelope = context.createGain();
@@ -298,16 +298,39 @@ export function createSoundscape({
             tone.connect(envelope).connect(out);
             tone.start(time);
             tone.stop(time + decay + 0.05);
-        }
+            return tone;
+        });
     }
 
-    function strike(count) {
+    // A sequence includes every partial, even those scheduled for later strikes.
+    /** @param {OscillatorNode[]} tones */
+    function sequence(tones, onEnd) {
+        if (onEnd) {
+            let remaining = tones.length;
+            for (const tone of tones) {
+                tone.onended = () => {
+                    if (--remaining === 0) onEnd();
+                };
+            }
+        }
+        return () => {
+            for (const tone of tones) {
+                tone.onended = null;
+                tone.stop();
+            }
+        };
+    }
+
+    /** @param {number} count @param {() => void} [onEnd] */
+    function strike(count, onEnd) {
         const playing = audible();
         if (!playing) return;
         const start = playing.context.currentTime + 0.1;
+        const tones = [];
         for (let i = 0; i < count; i++) {
-            bell(playing.context, playing.scene, start + i * STRIKE_SPACING);
+            tones.push(...bell(playing.context, playing.scene, start + i * STRIKE_SPACING));
         }
+        return sequence(tones, onEnd);
     }
 
     function scheduleHour() {
@@ -452,7 +475,8 @@ export function createSoundscape({
             }
         },
         // The landing chime of the opening flight.
-        chime() {
+        /** @param {() => void} [onEnd] */
+        chime(onEnd) {
             const playing = audible();
             if (!playing) return;
             const { context, master } = playing;
@@ -460,7 +484,7 @@ export function createSoundscape({
             const out = context.createGain();
             out.connect(master);
             const start = context.currentTime + 0.05;
-            LANDING_CHIME.forEach((ratio, i) =>
+            const tones = LANDING_CHIME.flatMap((ratio, i) =>
                 bell(context, out, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
             );
             const longest = Math.max(...BELL_PARTIALS.map(([, , decay]) => decay));
@@ -468,6 +492,7 @@ export function createSoundscape({
                 out,
                 until: start + (LANDING_CHIME.length - 1) * CHIME_SPACING + longest,
             };
+            return sequence(tones, onEnd);
         },
         strike,
         dispose() {

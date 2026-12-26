@@ -296,14 +296,32 @@ function isPressed(button) {
 }
 
 power.addEventListener('click', () => setSound(!isPressed(power)));
-byId('hour').addEventListener('click', () => {
-    setSound(true);
-    sound.strike(strikesForHour(new Date().getHours()));
-});
-byId('chime').addEventListener('click', () => {
-    setSound(true);
-    sound.chime();
-});
+
+/**
+ * @param {HTMLElement} button
+ * @param {(onEnd: () => void) => (() => void) | undefined} play
+ */
+function bindBell(button, play) {
+    /** @type {(() => void) | undefined} */
+    let stop;
+    function reset() {
+        stop = undefined;
+        button.setAttribute('aria-pressed', 'false');
+    }
+    button.addEventListener('click', () => {
+        if (stop) {
+            stop();
+            reset();
+            return;
+        }
+        setSound(true);
+        stop = play(reset);
+        if (stop) button.setAttribute('aria-pressed', 'true');
+    });
+}
+
+bindBell(byId('hour'), (onEnd) => sound.strike(strikesForHour(new Date().getHours()), onEnd));
+bindBell(byId('chime'), (onEnd) => sound.chime(onEnd));
 
 const walk = byId('walk');
 const fast = byId('fast');
@@ -324,6 +342,8 @@ function tick(time) {
 walk.addEventListener('click', () => {
     const walking = !isPressed(walk);
     walk.setAttribute('aria-pressed', String(walking));
+    fast.toggleAttribute('disabled', !walking);
+    if (!walking) fast.setAttribute('aria-pressed', 'false');
     if (walking) {
         setSound(true);
         if (last === null) requestAnimationFrame(tick);

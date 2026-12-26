@@ -14,7 +14,7 @@ import { must } from '../must.js';
 
 // A Web Audio stand-in that records nodes and context state.
 function fakeAudio() {
-    /** @type {{ kind: string, starts: number[] }[]} */
+    /** @type {{ kind: string, starts: number[], stopTime?: number, onended?: (() => void) | null }[]} */
     const nodes = [];
     const log = { created: 0, nodes, state: 'running', resumes: 0, suspends: 0 };
     const param = () => ({
@@ -33,7 +33,11 @@ function fakeAudio() {
                 if (key in object) return object[key];
                 if (key === 'connect') return (next) => next;
                 if (key === 'start') return (time) => object.starts.push(time);
-                if (key === 'stop' || key === 'disconnect') return () => {};
+                if (key === 'stop')
+                    return (time = 0) => {
+                        object.stopTime = time;
+                    };
+                if (key === 'disconnect') return () => {};
                 object[key] = param();
                 return object[key];
             },
@@ -134,6 +138,31 @@ test('footsteps follow the walking cadence and stop when standing', () => {
         for (let i = 0; i < 60; i++) sound.update(origin, north, 1 / 60, 0);
         assert.equal(audio.count('BufferSource'), walked);
     }
+});
+
+test('stopping the hour cancels future strikes and leaves the chime playing', () => {
+    const audio = fakeAudio();
+    const sound = createSoundscape({ ...quiet, createContext: audio.createContext });
+    sound.resume();
+    const tonesSince = (index) =>
+        audio.log.nodes.slice(index).filter((n) => n.kind === 'Oscillator');
+    const start = audio.log.nodes.length;
+    const stop = sound.strike(3, () => assert.fail('cancelled strikes ended naturally'));
+    const strikes = tonesSince(start);
+    const next = audio.log.nodes.length;
+    let finished = 0;
+    sound.chime(() => finished++);
+    const chime = tonesSince(next);
+
+    must(stop)();
+    assert.ok(strikes.length > 0);
+    assert.ok(strikes.every((tone) => tone.stopTime === 0 && tone.onended === null));
+    for (const tone of chime) {
+        assert.equal(finished, 0);
+        assert.ok(must(tone.stopTime) > 0);
+        must(tone.onended)();
+    }
+    assert.equal(finished, 1);
 });
 
 test('the clock strikes the hour on a twelve-hour count', () => {
