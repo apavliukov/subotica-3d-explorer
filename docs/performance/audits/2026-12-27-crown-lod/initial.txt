@@ -1,0 +1,16 @@
+far (650, 1202) max 126 pixels > 2 904 pixels > 8 482 peak y,x (np.int64(294), np.int64(1153))
+in (650, 1202) max 111 pixels > 2 744 pixels > 8 396 peak y,x (np.int64(318), np.int64(578))
+near (650, 1202) max 65 pixels > 2 614 pixels > 8 260 peak y,x (np.int64(327), np.int64(374))
+out (650, 1202) max 97 pixels > 2 665 pixels > 8 334 peak y,x (np.int64(293), np.int64(1182))
+back (650, 1202) max 117 pixels > 2 661 pixels > 8 325 peak y,x (np.int64(315), np.int64(1095))
+park (650, 1202) max 161 pixels > 2 880 pixels > 8 198 peak y,x (np.int64(152), np.int64(1132))
+refresh (650, 1202) max 161 pixels > 2 391 pixels > 8 165 peak y,x (np.int64(152), np.int64(1132))
+map (650, 1202) max 42 pixels > 2 443 pixels > 8 162 peak y,x (np.int64(265), np.int64(708))
+orbit (650, 1202) max 125 pixels > 2 117282 pixels > 8 60161 peak y,x (np.int64(515), np.int64(84))
+glide (650, 1202) max 148 pixels > 2 101194 pixels > 8 54173 peak y,x (np.int64(492), np.int64(872))
+control shadow refresh max 0 pixels > 2 0 pixels > 8 0
+control in out max 0 pixels > 8 0
+control far back max 0 pixels > 8 0
+lod shadow refresh max 53 pixels > 2 489 pixels > 8 33
+lod in out max 111 pixels > 8 62
+lod far back max 126 pixels > 8 159

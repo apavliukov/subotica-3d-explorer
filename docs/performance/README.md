@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 5cd4d94 | [Projected crown size](audits/2026-12-27-crown-lod/README.md) | Unchanged opening GPU and stale shadows. Keep full crowns. |
 | 2026-12-27 | 757d1c5 | [Tree crown cost](audits/2026-12-27-crowns/README.md) | Removing branches saved 0.23 ms warm GPU in one pair. Keep full crowns. |
 | 2026-12-27 | 6775e54 | [Distant posts](audits/2026-12-27-post-lod/README.md) | Mixed GPU timings and stale shadows. Keep one batch. |
 | 2026-12-27 | 4c1b2f3 | [Garden post segments](audits/2026-12-27-segments/README.md) | 25 extra peak draws saved 0.04 ms warm GPU. Keep one batch. |

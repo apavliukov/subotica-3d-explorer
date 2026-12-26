@@ -286,8 +286,16 @@ eight levels only in the candidate. Keep the original batch.
 triangles at equal draws on UHD 620 under Xvfb. First GPU fell 0.47 ms,
 warm 0.23 ms. Warm FPS stayed near 33.4. Keep full crowns.
 
+## Stage 2.3 projected crown size
+
+[Terminal branches](audits/2026-12-27-crown-lod/README.md) saved 18,816
+peak triangles on UHD 620 under Xvfb. Warm GPU 13.73 to 13.22 ms,
+unchanged at the opening. The control stalled 16 times on the crossing.
+Shadow refresh changed 33 pixels above eight levels only with LOD.
+Keep full crowns.
+
 ## Next session
 
-Stage 2.3. Test one temporary projected-size crown LOD with separate
-entry and exit thresholds. Check both directions, flight, map and cached
-shadows against full crowns. Follow build/bench/handoff.md.
+Stage 2.4. Compare temporary per-frontage frustum culling at City Hall
+against the merged relief. Check all frontages, flight and map. Leave
+occlusion for a separate decision. Follow build/bench/handoff.md.

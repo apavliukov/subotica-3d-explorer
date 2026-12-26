@@ -48,7 +48,7 @@ In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/i
   the current batch with spatial segments, then simplified distant posts.
   Check oblique angles, gaps, silhouettes and shadow continuity before
   extending the fence. Measure extra draw calls.
-- [ ] 2.3 Repeat independently for tree crowns. Test projected-size levels
+- [x] 2.3 Repeat independently for tree crowns. Test projected-size levels
   of detail (LOD) with different entry and exit thresholds. Walk back and
   forth across each threshold. Check the opening flight and overhead map.
 - [ ] 2.4 Compare per-frontage culling at City Hall with the merged relief.
