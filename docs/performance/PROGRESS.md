@@ -151,10 +151,20 @@ quiet desktop adaptive evidence, Firefox desktop, investigation of
 persistent stalls, alternating reference pairs to quantify variance
 and the ten-minute thermal check. Budget misses remain open.
 
+## Adaptive desktop preflight
+
+On 2026-12-26 at 19:12:32 UTC the i7-8550U was on AC with an active,
+unlocked Wayland session. Load averages were 1.63, 1.90 and 3.09.
+The benchmark lock was free. The latest run (20261226T184651Z) had
+both recordings and reports. Mutter reported only 73.813 s since input.
+Given the [two interrupted pairs](audits/2026-12-26-desktop-adaptive/README.md),
+defer the eleven-minute visible run until a longer idle period. No new
+GPU measurements or repeated polling.
+
 ## Next session
 
-For step 1.4, check desktop availability, idle time, load, AC and lock.
-If quiet, run one UHD 620 desktop adaptive window pair using the
-[previous protocol](audits/2026-12-26-desktop-adaptive/README.md).
-Archive and assess it in the same session. If unavailable, record the
-specific blocker and avoid repeated polling. Follow build/bench/handoff.md.
+For step 1.4, inspect the frames around both warm noon gaps in the
+[quiet fixed pair](audits/2026-12-26-desktop-fixed/README.md) offline.
+Check how the profiler assigns CPU and GPU samples to intervals, compare
+nearby frames and record what needs a separate presentation trace.
+Leave the quiet adaptive pair pending. Follow build/bench/handoff.md.
