@@ -186,9 +186,16 @@ reproduced the manual timeline. All 18 tests passed. Desktop input
 was recent (Mutter idle 0.751 s, then 51.715 s at 19:23:52 UTC).
 No new desktop run.
 
+## Desktop noon trace
+
+[Quiet desktop replay](audits/2026-12-26-noon-trace/README.md#desktop-comparison)
+matched 4,378 marks on UHD 620. Both displays used software Viz.
+Warm row 1 had 66.7 ms between timestamps and 21.865 ms between marks.
+No interval exceeded 100 ms. The p95 miss and earlier stalls remain open.
+
 ## Next session
 
-For step 1.4 capture one fixed noon benchmark-trace on a quiet UHD 620
-desktop. Verify the compositor backend and compare the longest warm
-interval with Xvfb using [trace_gap.py](BENCHMARK.md#fixed-noon-trace). Keep interrupted runs inconclusive.
-Follow build/bench/handoff.md.
+For step 1.4 run the Firefox desktop input check on a quiet desktop.
+Follow the [Firefox audit](audits/2026-12-26-firefox/README.md), verify
+the actual renderer and compare walking intervals and idle draws.
+Keep interrupted runs inconclusive. Follow build/bench/handoff.md.

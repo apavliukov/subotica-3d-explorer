@@ -74,3 +74,40 @@ manual timeline above on trace-ha6f8fok. It selected warm row 2349,
 recovered the 144.539 ms mark separation, 160.733 ms draw and 0.020 ms
 software swap. An additional 0.091 ms callback began at -142.518 ms.
 Use the callbacks containing the two marks for dispatch spacing.
+
+## Desktop comparison
+
+On 2026-12-26 from 19:25:35 to 19:28:13 UTC, `make benchmark-trace`
+ran on desktop :0 at a245ce7 on AC. Mutter idle increased from 150.067
+to 313.739 seconds across the invocation. The session stayed unlocked
+at both checks. One-minute load rose from 1.95 to 2.79. Local recording
+`build/bench/trace-989a0kps` has the same bundle (index-D_4geiva.js),
+Chrome 159, classic fixed noon route, DPR 1, 1280 × 720 window and
+1201 × 650 buffer as the Xvfb recording. All 4,378 marks matched.
+
+| Pass | Rows | Offset range (ms) | Mean FPS | p95 (ms) | Max (ms) | Over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 2341 | 0.485 | 46.4 | 33.4 | 50.1 | 0 |
+| Warm | 2037 | 0.208 | 40.4 | 33.4 | 66.7 | 0 |
+
+WebGL used Mesa Intel UHD 620 via ANGLE ES 3.2. Chrome Viz used software
+drawing on both displays. The desktop trace has 4,606 SoftwareRenderer
+swaps. This identifies Chrome's compositor path only. Warm GPU mean/p95
+were 10.73/15.07 ms and mean callback time was 2.27 ms.
+
+[Replay](../../BENCHMARK.md#fixed-noon-trace) selected warm row 1.
+Wait fell from 51.6 to 6.8 ms, so the 66.7 ms timestamp interval
+corresponds to about 21.9 ms between callback starts. Marks were
+21.865 ms apart and FireAnimationFrame starts were 21.890 ms apart
+on thread 252669. The next largest warm interval was 50.1 ms.
+
+Relative to row 1, Viz thread 252652 finished a 27.093 ms DrawAndSwap
+at −32.766 ms and started the next at +1.130 ms. Neither overlapped
+the mark gap. Software swaps started at −32.850 and +22.166 ms.
+AnimationFrame::Presentation markers on 252669 were 55.342 ms apart.
+These markers cannot confirm physical scanout.
+
+The Xvfb 160.733 ms draw and earlier desktop gaps over 100 ms did
+not recur at this warm maximum. Keep the p95 miss and the earlier
+stalls open. One instrumented run cannot explain their cause or
+establish a display performance difference.
