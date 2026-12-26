@@ -252,8 +252,15 @@ Bypassing the chain measured 8.37 ms but changes quality. Keep it on.
 but narrowed the solar halo. Warm GPU 10.18 to 10.17 ms under Xvfb on
 UHD 620. Reject the candidate. Keep five levels.
 
+## Stage 2.1 vignette
+
+[Merged blend](audits/2026-12-27-vignette/README.md) saved one draw.
+Warm GPU 13.18 to 12.75 ms on UHD 620 under Xvfb. Four views identical,
+ten west pixels differed by more than eight levels with water fixed.
+Keep experimental pending desktop repeats. No shipping changes.
+
 ## Next session
 
-Test merging the vignette into the bloom blend before SMAA at the same
-point in linear colour. Compare golden hour on UHD 620 with ordinary
-timers and matching views. Follow build/bench/handoff.md.
+Stage 2.2. Hide only garden posts in a temporary build to estimate
+their cost against the shipping renderer on UHD 620. Compare by leg
+before deciding on spatial segments. Follow build/bench/handoff.md.

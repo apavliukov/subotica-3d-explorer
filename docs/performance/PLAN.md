@@ -41,7 +41,7 @@ budget shortfall into stage 2 as the first optimization target.
 
 In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
 
-- [ ] 2.1 Measure the scene and effect passes separately. At golden hour
+- [x] 2.1 Measure the scene and effect passes separately. At golden hour
   compare lens off as a diagnostic, fewer bloom levels, then a vignette
   merged at the same point in linear colour. Inspect window bars and tiles.
 - [ ] 2.2 Hide garden posts only for a cost estimate. If meaningful, compare

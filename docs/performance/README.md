@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 5c4650c | [Merged vignette](audits/2026-12-27-vignette/README.md) | One fewer draw, warm GPU down 0.43 ms in one pair. Keep experimental. |
 | 2026-12-26 | ee8089c | [Bloom levels](audits/2026-12-26-bloom/README.md) | Keep five. Three narrowed the halo with no clear GPU gain. |
 | 2026-12-26 | 444d4dd | [Golden hour passes](audits/2026-12-26-golden/README.md) | Warm GPU 10.59 ms, bloom 1.44 ms. Keep lens enabled. |
 | 2026-12-26 | 00d11c1 | [Thermal loop on UHD 620](audits/2026-12-26-thermal/README.md) | Xvfb late median 45.29 FPS. Lap 7 had 15 warm stalls. Desktop pending. |
