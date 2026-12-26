@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: quiet desktop adaptive comparison,
-  quiet Firefox timing, thermal loop and
+  quiet Firefox timing, desktop thermal loop and
   repeated pairs.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -227,9 +227,16 @@ and every leg showed p95 40 ms. Missing and shortened laps failed.
 All 20 Python and 38 site tests, typecheck, targeted lint and production
 build passed. No new GPU measurements or scheduled runs.
 
+## Thermal loop on UHD 620
+
+[Xvfb replay](audits/2026-12-26-thermal/README.md) verified 607.559 s.
+Early and late warm medians were 45.39 and 45.29 FPS. Every lap missed
+p95. Lap 7 had all 15 warm stalls. Fixed screen versus walk viewport
+validation. Archived replay matched byte for byte. All 22 Python tests passed.
+
 ## Next session
 
-Capture and archive one UHD 620 thermal loop with make benchmark-thermal.
-Use a quiet desktop with idle sampling if available, otherwise use Xvfb
-for diagnostic coverage and keep desktop acceptance open. Verify replay
-and compare early and late warm laps. Follow build/bench/handoff.md.
+Compare the two stall clusters offline using the archived thermal profile.
+Check callback wait, CPU, GPU and long frames against nearby rows and
+the same legs on other laps. Bound the timing between clusters accounting
+for timer drains. Follow build/bench/handoff.md.

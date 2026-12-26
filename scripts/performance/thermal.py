@@ -20,14 +20,19 @@ def thermal_report(profile):
     expected = ceil(TARGET_MS / ROUTES[ROUTE][1])
     if len(runs) != expected:
         raise ValueError(f"Expected {expected} laps, got {len(runs)}")
+    environment = profile["environment"]
+    if environment["screen"] != [1280, 720] or environment["devicePixelRatio"] != 1:
+        raise ValueError("Expected 1280 × 720 at DPR 1")
+    # The walk occupies only part of the emulated browser screen.
+    viewport = runs[0]["viewport"]
     laps = []
     elapsed = 0
     for index, run in enumerate(runs, 1):
         metrics, duration = route_metrics(
-            profile["environment"], run, "fixed", "window", ROUTE, "noon"
+            environment, run, "fixed", "window", ROUTE, "noon"
         )
-        if run["viewport"] != [1280, 720] or profile["environment"]["devicePixelRatio"] != 1:
-            raise ValueError("Expected 1280 × 720 at DPR 1")
+        if run["viewport"] != viewport:
+            raise ValueError("Walk viewport changed during thermal loop")
         elapsed += duration
         laps.append({
             "lap": index,

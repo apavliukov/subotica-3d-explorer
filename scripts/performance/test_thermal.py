@@ -8,12 +8,12 @@ def lap(interval):
     count = 50400 // interval
     return {
         "kind": "auto", "time": "noon", "mode": "fixed", "route": "classic-v1",
-        "truncated": False, "fullscreen": False, "viewport": [1280, 720],
+        "truncated": False, "fullscreen": False, "viewport": [1201, 650],
         "maxPixelRatio": 1, "stageNames": STAGES,
         "columns": "t interval stage cpu gpu scale width height calls triangles".split(),
         "rows": [
             [i * interval, interval if i else None, i * 5 // (count + 1),
-             3, None, 1, 1280, 720, 100, 200000]
+             3, None, 1, 1201, 650, 100, 200000]
             for i in range(count + 1)
         ],
     }
@@ -22,7 +22,7 @@ def lap(interval):
 class ThermalTests(unittest.TestCase):
     def setUp(self):
         self.profile = {
-            "environment": {"devicePixelRatio": 1},
+            "environment": {"devicePixelRatio": 1, "screen": [1280, 720]},
             "runs": [lap(20)] * 11 + [lap(40)],
         }
 
@@ -36,6 +36,19 @@ class ThermalTests(unittest.TestCase):
         self.assertEqual(laps[-1]["metrics"]["Entire route"]["fps"], 25)
         for stage in STAGES:
             self.assertEqual(laps[-1]["metrics"][stage]["p95"], 40)
+
+    def test_wrong_screen(self):
+        self.profile["environment"]["screen"] = [1201, 650]
+        with self.assertRaisesRegex(ValueError, "1280"):
+            thermal_report(self.profile)
+
+    def test_resized_walk(self):
+        last = self.profile["runs"][-1]
+        last["viewport"][0] = 1200
+        for row in last["rows"]:
+            row[6] = 1200
+        with self.assertRaisesRegex(ValueError, "viewport changed"):
+            thermal_report(self.profile)
 
     def test_incomplete(self):
         last = self.profile["runs"].pop()
