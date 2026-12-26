@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | 6cc0b48 | [Adaptive desktop samples](audits/2026-12-26-desktop-adaptive/README.md#sampled-desktop-pair) | Idle reset twice about five minutes apart. Warm p95 33.4 ms. |
 | 2026-12-26 | dc40b95 | [Firefox desktop](audits/2026-12-26-firefox/README.md#desktop-wayland) | UHD 620 input passed. Idle reset leaves pacing inconclusive. |
 | 2026-12-26 | a245ce7 | [Desktop noon trace](audits/2026-12-26-noon-trace/README.md#desktop-comparison) | Software Viz on both displays. Desktop warm maximum 66.7 ms, p95 still 33.4 ms. |
 | 2026-12-26 | 60645c4 + tracing | [Noon trace under Xvfb](audits/2026-12-26-noon-trace/README.md) | [Warm gap replay](audits/2026-12-26-noon-trace/README.md#offline-comparison-check) overlapped a 160.7 ms Viz draw. Desktop presentation unverified. |

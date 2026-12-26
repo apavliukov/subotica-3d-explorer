@@ -200,9 +200,15 @@ passed all four legs and drew zero idle frames. Ten walking gaps exceeded
 100 ms. Mutter idle reset near pointer release. Timing remains inconclusive.
 For a future Firefox repeat sample idle throughout capture and release.
 
+## Adaptive desktop samples
+
+[Third pair](audits/2026-12-26-desktop-adaptive/README.md#sampled-desktop-pair)
+replayed exactly. Both recordings had a Mutter idle reset, about five
+minutes apart. No warm gaps over 100 ms. Timing remains inconclusive.
+
 ## Next session
 
-Run one quiet [adaptive desktop pair](audits/2026-12-26-desktop-adaptive/README.md)
-for stage 1 if desktop inactivity permits. Check AC, lock and session,
-record Mutter idle before and after, and keep interrupted evidence
-inconclusive. Follow build/bench/handoff.md.
+Check whether Mutter idle resets periodically without a benchmark.
+Take a bounded passive desktop sample covering two five-minute intervals
+with UTC timestamps. Leave desktop settings unchanged. Compare with the
+third pair before scheduling another visible run. Follow build/bench/handoff.md.

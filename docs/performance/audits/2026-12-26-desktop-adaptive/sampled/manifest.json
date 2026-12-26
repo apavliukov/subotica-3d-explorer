@@ -1,0 +1,78 @@
+{
+  "control": "dc40b95eac3fa893b397a6bc496786c5cd832194",
+  "candidate": "6cc0b4845c29ab5149cc4934f812dc03abfa545a",
+  "dirty": false,
+  "scene": "38b709cf5c72c432071a156df4e410e664ae5b45dc8b3ed7f25c2a4f3fd47e09",
+  "route": "classic-v1",
+  "pairs": 1,
+  "modes": [
+    "adaptive"
+  ],
+  "screens": [
+    "window"
+  ],
+  "runs": [
+    {
+      "file": "window-adaptive-1-control.json",
+      "before": {
+        "load": [
+          2.34033203125,
+          2.81494140625,
+          2.82958984375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T19:33:52.114611+00:00"
+      },
+      "after": {
+        "load": [
+          4.3115234375,
+          4.38525390625,
+          3.55859375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T19:39:14.994969+00:00"
+      }
+    },
+    {
+      "file": "window-adaptive-1-candidate.json",
+      "before": {
+        "load": [
+          4.3115234375,
+          4.38525390625,
+          3.55859375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T19:39:15.051942+00:00"
+      },
+      "after": {
+        "load": [
+          6.21044921875,
+          4.6484375,
+          3.890625
+        ],
+        "ac": "1",
+        "time": "2026-12-26T19:44:41.374199+00:00"
+      }
+    }
+  ],
+  "display": ":0",
+  "xvfb": false,
+  "bundles": {
+    "control": {
+      "GTAOPass-CC2lKU3f.js": "afe32c6c2f0478613238a47cbd14545ade3dee0527327925a6048d5d31e02eac",
+      "SMAAPass-RGttGTHz.js": "1ef233130fc6a9401de27c0ebf508611b78a6f9de8aeaf8fc2fe996128ef44cd",
+      "UnrealBloomPass-C5hcwaGw.js": "825ba6960ca0e1fed66b41c4c876e805d5680d3e0ef4d0c761346e110c788086",
+      "index-D_4geiva.js": "4c72c129dbbd486f94b52f2e519ed90c9df710ea7762f2d07d775bcacf61688f",
+      "postprocessing-C8n_Zm_Y.js": "301ae60e6dc18fcaedb7a0b893eb41484d8803f38a3ff1044a1c0a17ff9dee8b",
+      "profiler-DPCmKlfx.js": "40557dfda4b22a490286e0b1628d1c792bfe5d3d387ed7fdabf04d0585ba00ff"
+    },
+    "candidate": {
+      "GTAOPass-CC2lKU3f.js": "afe32c6c2f0478613238a47cbd14545ade3dee0527327925a6048d5d31e02eac",
+      "SMAAPass-RGttGTHz.js": "1ef233130fc6a9401de27c0ebf508611b78a6f9de8aeaf8fc2fe996128ef44cd",
+      "UnrealBloomPass-C5hcwaGw.js": "825ba6960ca0e1fed66b41c4c876e805d5680d3e0ef4d0c761346e110c788086",
+      "index-D_4geiva.js": "4c72c129dbbd486f94b52f2e519ed90c9df710ea7762f2d07d775bcacf61688f",
+      "postprocessing-C8n_Zm_Y.js": "301ae60e6dc18fcaedb7a0b893eb41484d8803f38a3ff1044a1c0a17ff9dee8b",
+      "profiler-DPCmKlfx.js": "40557dfda4b22a490286e0b1628d1c792bfe5d3d387ed7fdabf04d0585ba00ff"
+    }
+  }
+}

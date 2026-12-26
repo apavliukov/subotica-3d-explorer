@@ -32,3 +32,24 @@ and changing load prevent isolating the effect of adaptive resolution
 or explaining individual stalls. Keep as diagnostics. A quiet pair
 remains pending. No rendering edits, visual acceptance, cold startup,
 memory, interaction, idle draw or thermal checks in this measurement.
+
+## Sampled desktop pair
+
+On 2026-12-26 the [third pair](sampled/report.md) used the same settings
+on display :0. All six JavaScript bundle hashes matched between dc40b95
+and 6cc0b48. The [manifest](sampled/manifest.json) spans 19:33:52–19:44:41 UTC.
+All 46 [desktop samples](sampled/desktop.csv) showed AC power. Samples
+were taken about every 15 seconds, plus a final reading at command exit.
+Mutter idle rose to 419.641 s before falling to 10.898 s during control,
+then rose to 296.641 s before falling to 11.681 s during candidate.
+Subtracting idle from whole-second UTC places the last resets near
+19:38:34 and 19:43:33, roughly five minutes apart. Neither coincided
+with the browser change at 19:39:15. The counter cannot identify the source.
+
+Across 27,632 frames the only interval over 100 ms was 116.8 ms on first
+candidate noon. Warm routes averaged 41.1–47.9 FPS at mean scales
+0.720–0.808. All six had p95 33.4 ms. Warm golden control fell to
+24 renders in a trailing second. Both report formats replayed byte
+for byte with 21 watch rows and 18 warm candidate budget misses.
+Timing remains inconclusive. Check for periodic resets outside the
+benchmark before repeating. No rendering changes or visual acceptance.
