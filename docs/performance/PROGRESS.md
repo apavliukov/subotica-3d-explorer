@@ -266,8 +266,15 @@ Keep experimental pending desktop repeats. No shipping changes.
 warm 13.62 to 12.68 ms. All 18 warm control stalls were on the crossing.
 Variable load confounds pacing. Keep posts visible.
 
+## Stage 2.2 spatial segments
+
+[16 m grid](audits/2026-12-27-segments/README.md) matched 693 transforms
+and four views within two RGB levels. UHD 620 under Xvfb saw 25 extra
+peak calls, warm GPU 13.03 to 12.99 ms and CPU 2.89 to 3.32 ms.
+Keep one batch.
+
 ## Next session
 
-Stage 2.2. Compare the shipping post batch with spatial segments in a
-temporary build. Keep geometry identical. Check draws, GPU by leg and
-matching oblique views. Follow build/bench/handoff.md.
+Stage 2.2. Compare the shipping batch with simplified distant posts in
+a temporary build. Measure draws and GPU by leg. Check oblique views,
+silhouettes, gaps and shadow continuity. Follow build/bench/handoff.md.
