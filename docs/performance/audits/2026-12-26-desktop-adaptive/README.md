@@ -69,3 +69,25 @@ and 19:53:34 UTC. Neither reset occurred. This window gives no evidence
 of a persistent desktop cycle. It cannot identify what triggered the
 earlier resets. Keep the third pair inconclusive and sample throughout
 the next adaptive repeat. No GPU timing was collected.
+
+## Fourth desktop pair
+
+On 2026-12-26 the [fourth pair](fourth/report.md) repeated the third
+pair's settings. All six bundle hashes matched across both pairs.
+The [manifest](fourth/manifest.json) covers 19:58:24–20:09:13 UTC.
+All 45 [samples](fourth/desktop.csv) from launch through command exit
+showed AC power. We sampled every 15 seconds and once at exit.
+
+Mutter idle rose from 882.402 to 1047.416 s before dropping to 0.424 s
+at 20:01:16 UTC during control. Candidate began at 20:03:47. From
+20:04:31 through exit every reading was below eight seconds. This
+differs from the third pair's two isolated drops. The samples cannot
+identify the input source. Neither recording qualifies as quiet.
+
+Warm control averaged 46.5–47.9 FPS with no gaps over 100 ms. Warm
+candidate averaged 32.4–42.1 FPS with three such gaps at noon and
+one at golden hour. First candidate noon had twelve more. Warm golden
+candidate reached p95 50.0 ms at mean scale 0.550. Offline replay
+reproduced both reports byte for byte. All 36 rows raised alerts and
+all 18 warm candidate rows missed budget. Keep as evidence of variation
+with identical builds. Timing remains inconclusive for acceptance.

@@ -212,9 +212,15 @@ minutes apart. No warm gaps over 100 ms. Timing remains inconclusive.
 showed no resets across either expected five-minute boundary. The
 third pair remains inconclusive. No new GPU measurements.
 
+## Adaptive desktop repeat
+
+[Fourth pair](audits/2026-12-26-desktop-adaptive/README.md#fourth-desktop-pair)
+replayed exactly. Both runs had idle resets. The final four minutes
+showed sustained desktop activity. All 36 comparisons raised alerts
+with identical bundles. Reserve further desktop runs for a quiet period.
+
 ## Next session
 
-If the desktop is still quiet, repeat one UHD 620 adaptive desktop
-pair with the third pair's settings and 15-second UTC idle sampling
-through exit. Check for resets and replay the reports before judging
-timing. Follow build/bench/handoff.md.
+Prepare the stage 1.5 ten-minute thermal loop for UHD 620. Check existing
+runner support and verify duration and per-lap reporting offline with
+synthetic data before scheduling any hardware use. Follow build/bench/handoff.md.
