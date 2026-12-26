@@ -19,15 +19,15 @@ unrelated local sound brief out of commits. No merge or deployment.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
 
+The [Xvfb pair](audits/2026-12-26-xvfb/README.md) completed both modes.
+All 72 comparisons replayed exactly. Identical bundles showed high variance.
+The [desktop attempt](audits/2026-12-26-desktop-interrupted/README.md)
+stopped on input. Reserve desktop runs for a quiet period.
+
 ## Next session
 
-1. Inspect `build/bench/20261226T160146Z/report.md` and
-   `build/bench/diagnostic.log`. The transient user service
-   `subotica-bench-diagnostic` runs the default pair under Xvfb with
-   BASE=a076c26. Both JS bundle sets match. Wait if still active.
-   Verify per-leg comparisons, archive the result or fix the failure.
-   The [desktop attempt](audits/2026-12-26-desktop-interrupted/README.md)
-   stopped on input. Prefer the quiet overnight period for desktop tests.
-2. Replace this section with one next action, the evidence path and any
-   blockers. Keep the checkpoint short. Store large data in the audit archive.
-   The local scheduler ID for pausing is in `build/bench/schedule-id`.
+Verify the regression exit path end to end with an offline test of the
+report command. Replay three synthetic pairs with a consistent loss in
+one section and check the section, deltas and nonzero exit. Check a noisy
+control case exits successfully. Keep synthetic results out of hardware
+evidence. Update this checkpoint and follow `build/bench/handoff.md`.

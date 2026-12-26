@@ -1,0 +1,121 @@
+{
+  "control": "a076c26f35c26e7b4bfbd3c0ca8249462d7b3826",
+  "candidate": "a076c26f35c26e7b4bfbd3c0ca8249462d7b3826",
+  "dirty": true,
+  "scene": "38b709cf5c72c432071a156df4e410e664ae5b45dc8b3ed7f25c2a4f3fd47e09",
+  "route": "classic-v1",
+  "pairs": 1,
+  "modes": [
+    "fixed",
+    "adaptive"
+  ],
+  "screens": [
+    "window"
+  ],
+  "runs": [
+    {
+      "file": "window-fixed-1-control.json",
+      "before": {
+        "load": [
+          5.2578125,
+          5.37060546875,
+          3.6494140625
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:01:55.466108+00:00"
+      },
+      "after": {
+        "load": [
+          4.8046875,
+          5.31787109375,
+          4.18212890625
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:07:20.768230+00:00"
+      }
+    },
+    {
+      "file": "window-fixed-1-candidate.json",
+      "before": {
+        "load": [
+          4.8046875,
+          5.31787109375,
+          4.18212890625
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:07:20.855933+00:00"
+      },
+      "after": {
+        "load": [
+          4.28857421875,
+          6.06982421875,
+          5.04736328125
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:12:46.479131+00:00"
+      }
+    },
+    {
+      "file": "window-adaptive-1-control.json",
+      "before": {
+        "load": [
+          4.28857421875,
+          6.06982421875,
+          5.04736328125
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:12:46.517654+00:00"
+      },
+      "after": {
+        "load": [
+          3.3671875,
+          4.341796875,
+          4.58984375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:18:10.853930+00:00"
+      }
+    },
+    {
+      "file": "window-adaptive-1-candidate.json",
+      "before": {
+        "load": [
+          3.3671875,
+          4.341796875,
+          4.58984375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:18:10.973883+00:00"
+      },
+      "after": {
+        "load": [
+          3.6103515625,
+          3.8359375,
+          4.283203125
+        ],
+        "ac": "1",
+        "time": "2026-12-26T16:23:35.467775+00:00"
+      }
+    }
+  ],
+  "display": ":99",
+  "xvfb": true,
+  "bundles": {
+    "control": {
+      "GTAOPass-D85ZqEV2.js": "86ea20fd80635dbc837b49a9c4bdec328cd10464f00e6d52676e17518e9e2694",
+      "SMAAPass-TPxtgLA_.js": "c29843ab76cd4a2142cd3a4881bf81dae52b6f2bbf4ae188478961e7f744e93e",
+      "UnrealBloomPass-E-lN11hS.js": "4021fc867cc43bd7771c8fa700639dcd065040fbe6a2fb7ba532fb71885a0baf",
+      "index-DrQtt1hp.js": "05817df68617b85a8cf25f3c2508eb38a40dfa7e1493b57dfa132416a795f974",
+      "postprocessing-D7A5RSWJ.js": "1745b78ef80aa20a057660a2a123fe11c899c80eadc5ad843927e1a7e4497a64",
+      "profiler-EVjBqj_U.js": "fecc44d071df0f1e5e8bfb7346516477b64514484f1e17c4da8b20d127a06323"
+    },
+    "candidate": {
+      "GTAOPass-D85ZqEV2.js": "86ea20fd80635dbc837b49a9c4bdec328cd10464f00e6d52676e17518e9e2694",
+      "SMAAPass-TPxtgLA_.js": "c29843ab76cd4a2142cd3a4881bf81dae52b6f2bbf4ae188478961e7f744e93e",
+      "UnrealBloomPass-E-lN11hS.js": "4021fc867cc43bd7771c8fa700639dcd065040fbe6a2fb7ba532fb71885a0baf",
+      "index-DrQtt1hp.js": "05817df68617b85a8cf25f3c2508eb38a40dfa7e1493b57dfa132416a795f974",
+      "postprocessing-D7A5RSWJ.js": "1745b78ef80aa20a057660a2a123fe11c899c80eadc5ad843927e1a7e4497a64",
+      "profiler-EVjBqj_U.js": "fecc44d071df0f1e5e8bfb7346516477b64514484f1e17c4da8b20d127a06323"
+    }
+  }
+}
