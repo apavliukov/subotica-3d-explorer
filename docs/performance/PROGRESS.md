@@ -280,8 +280,14 @@ triangles for one extra draw on UHD 620 under Xvfb. First GPU rose
 0.59 ms, warm fell 0.69 ms. Shadow refresh changed 103 pixels by over
 eight levels only in the candidate. Keep the original batch.
 
+## Stage 2.3 tree crowns
+
+[Trunks only](audits/2026-12-27-crowns/README.md) saved 37,632 peak
+triangles at equal draws on UHD 620 under Xvfb. First GPU fell 0.47 ms,
+warm 0.23 ms. Warm FPS stayed near 33.4. Keep full crowns.
+
 ## Next session
 
-Stage 2.3. Isolate the cost of tree crowns in a temporary production
-pair with trunks preserved. Compare draws, triangles and GPU by leg
-before designing projected-size LOD. Follow build/bench/handoff.md.
+Stage 2.3. Test one temporary projected-size crown LOD with separate
+entry and exit thresholds. Check both directions, flight, map and cached
+shadows against full crowns. Follow build/bench/handoff.md.
