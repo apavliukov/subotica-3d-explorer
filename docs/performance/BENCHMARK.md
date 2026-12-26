@@ -54,3 +54,17 @@ drawing buffer dimensions. Recompute without launching a browser using
 
 Copy the relevant evidence into the [audit archive](README.md) and record
 the visual, idle, startup and hardware checks before accepting changes.
+
+## Blank canvas control
+
+Run `make benchmark-blank` on the same display before or after a fixed
+window run. It uses the benchmark lock and writes a separate
+`build/bench/blank-*/control.json`. For a software diagnostic only, use
+`SOFTWARE_GL=1 ALLOW_OTHER_GPU=1`. Mark Xvfb runs with `XVFB_SESSION=1`.
+
+Chrome clears a 1201 × 650 WebGL 2 buffer once per animation callback
+at 1280 × 720 DPR 1. After two seconds it records one classic-v1 pass
+worth of timestamps and clear submission times. The walk summary formulas
+apply to the intervals. GPU time is unknown. This measures callback pacing
+with minimal work, not physical presentation. Check renderer, dimensions,
+load and power before comparing. Keep these samples out of paired reports.

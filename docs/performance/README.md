@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | d360bf7 + control | [Blank canvas](audits/2026-12-26-blank/README.md) | SwiftShader missed pacing targets without the scene. Intel pending. |
 | 2026-12-26 | d34a547 | [Xvfb input smoke](audits/2026-12-26-input/README.md) | Four waypoints passed on SwiftShader with extended timeout. UHD 620 pending. |
 | 2026-12-26 | a076c26 + profiler | [Xvfb identical bundles](audits/2026-12-26-xvfb/README.md) | Both modes reproduced. High variance, warm budget missed. |
 | 2026-12-26 | a076c26 + profiler | [Interrupted desktop comparison](audits/2026-12-26-desktop-interrupted/README.md) | Inconclusive. Control only. |

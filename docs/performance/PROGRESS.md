@@ -38,9 +38,12 @@ south-v2 on SwiftShader. A 60 s timeout at 1280 × 720 still allowed
 all interaction checks to run. At 480 × 400 with a 600 s limit all four
 legs passed. Neither run drew during the two idle seconds.
 
+The [blank control](audits/2026-12-26-blank/README.md) passed independent
+timestamp checks. Run `make benchmark-blank` separately on UHD 620 under
+desktop and Xvfb. SwiftShader alone averaged 34.74 FPS without the scene.
+
 ## Next session
 
-Add and verify a blank canvas control for stage 1.4 to isolate browser
-frame pacing from scene cost. Keep its results separate from walk reports.
-Record the renderer and flag missing UHD 620 coverage. Follow
-`build/bench/handoff.md`.
+Verify pause and hidden-tab behavior in the input harness, including
+resume and idle draws. Archive evidence and mark missing hardware coverage.
+Follow `build/bench/handoff.md`.

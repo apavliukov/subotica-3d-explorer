@@ -20,6 +20,7 @@ help:
 	  'make lint            Lint, type-check and format-check the client in Docker' \
 	  'make test            Run the client tests in Docker' \
 	  'make benchmark       Compare the working walk with BASE on the local GPU' \
+	  'make benchmark-blank Measure Chrome pacing on a blank WebGL canvas' \
 	  'make posters         Photograph the first frame for the loading page, in local Chrome' \
   'make verify          Build, test and check the local release over HTTP' \
 	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
@@ -104,3 +105,8 @@ dev: site/public/scene.json site/node_modules/.modules.yaml
 benchmark: site/public/scene.json site/node_modules/.modules.yaml
 	@mkdir -p build/bench
 	@flock -n -E 75 build/bench/lock $(PYTHON) -u scripts/performance/benchmark.py
+
+.PHONY: benchmark-blank
+benchmark-blank:
+	@mkdir -p build/bench
+	@flock -n -E 75 build/bench/lock $(PYTHON) -u scripts/performance/blank_canvas.py
