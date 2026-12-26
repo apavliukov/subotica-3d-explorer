@@ -13,6 +13,8 @@ from datetime import UTC, datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from benchmark_report import report, validate_configuration
+
 SITE = Path("site").resolve()
 ENV = os.environ
 
@@ -125,18 +127,7 @@ def run(dest):
     pairs = int(ENV.get("PAIRS", "1"))
     modes = ENV.get("MODES", "fixed adaptive").split()
     screens = ENV.get("SCREENS", "window").split()
-    if (
-        pairs < 1
-        or not modes
-        or not screens
-        or len(modes) != len(set(modes))
-        or len(screens) != len(set(screens))
-        or set(modes) - {"fixed", "adaptive"}
-        or set(screens) - {"window", "full"}
-    ):
-        raise ValueError(
-            "Expected positive PAIRS, MODES='fixed adaptive', SCREENS='window full'"
-        )
+    validate_configuration(pairs, modes, screens)
     data = {
         "control": revision,
         "candidate": output("git", "rev-parse", "HEAD"),
@@ -189,8 +180,6 @@ def run(dest):
                             raise ValueError(
                                 "Expected UHD Graphics 620. Check the renderer."
                             )
-    from benchmark_report import report
-
     return report(dest)
 
 

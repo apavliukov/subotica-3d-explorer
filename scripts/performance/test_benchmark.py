@@ -251,6 +251,27 @@ class BenchmarkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid stage"):
                 report(dest)
 
+    def test_invalid_configuration_preserves_diagnostic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            manifest = dict(control="a", candidate="b", dirty=False, runs=[],
+                            pairs=1, modes=["fixed"], screens=["window"])
+            diagnostic = dest / "report.md"
+            diagnostic.write_text("inconclusive")
+            for key, invalid in (
+                ("pairs", [0, -1, True, 1.0, None]),
+                ("modes", [[], "fixed", ["fixed", "fixed"], ["other"], None]),
+                ("screens", [[], "window", ["full", "full"], ["other"], None]),
+            ):
+                for value in invalid:
+                    with self.subTest(key=key, value=value):
+                        data = {**manifest, key: value}
+                        (dest / "manifest.json").write_text(json.dumps(data))
+                        with self.assertRaisesRegex(ValueError, key.upper()):
+                            report(dest)
+                        self.assertEqual(diagnostic.read_text(), "inconclusive")
+                        self.assertFalse((dest / "report.json").exists())
+
     def test_manifest_requires_exact_profile_coverage(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)

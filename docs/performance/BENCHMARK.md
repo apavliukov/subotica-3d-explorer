@@ -56,6 +56,8 @@ drawing buffer dimensions. Recompute without launching a browser using
   configuration fails the command. The runner retains downloaded profiles
   and writes the traceback to `report.md`. A manifest entry without
   `after` identifies an unfinished recording even if its JSON exists.
+  Both runner and replay require a positive integer pair count and
+  nonempty lists of distinct supported modes and screens.
   Replay requires exactly one completed manifest entry per expected
   control and candidate file, in either order. Missing, duplicate or
   unexpected entries fail replay and preserve the diagnostic.

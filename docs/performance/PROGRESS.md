@@ -135,9 +135,26 @@ All three cases now fail before writing reports. All 17 tests passed.
 Seven pairs (162,715 frames) reproduced six archived JSON reports by
 value and Markdown byte for byte. No new GPU measurements.
 
+## Replay configuration
+
+On 2026-12-26 standalone replay returned success with no screens and
+no recordings. Zero pairs raised TypeError. Runner and replay now share
+one configuration check. All 18 tests passed, including 15 invalid
+configurations that preserve existing diagnostics. Six archived reports
+matched by JSON value and Markdown bytes across seven classic pairs.
+No new hardware measurements.
+
+Step 1.3 has deterministic coverage for both modes, route metadata,
+buffers, rolling seconds, tails, missing timers and incomplete recordings.
+Synthetic regressions exercise per-leg reporting. Stage 1 still needs
+quiet desktop adaptive evidence, Firefox desktop, investigation of
+persistent stalls, alternating reference pairs to quantify variance
+and the ten-minute thermal check. Budget misses remain open.
+
 ## Next session
 
-Review step 1.3 against PLAN.md and BENCHMARK.md. Check whether the
-runner's configuration validation also protects standalone replay
-against an empty comparison that reports success. Resolve that gap
-if present and record the remaining gate criteria. Follow build/bench/handoff.md.
+For step 1.4, check desktop availability, idle time, load, AC and lock.
+If quiet, run one UHD 620 desktop adaptive window pair using the
+[previous protocol](audits/2026-12-26-desktop-adaptive/README.md).
+Archive and assess it in the same session. If unavailable, record the
+specific blocker and avoid repeated polling. Follow build/bench/handoff.md.

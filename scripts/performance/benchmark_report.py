@@ -208,8 +208,25 @@ def compare(pairs):
     }
 
 
+def validate_configuration(pairs, modes, screens):
+    if type(pairs) is not int or pairs < 1:
+        raise ValueError("Expected positive integer PAIRS")
+    for name, values, allowed in (
+        ("MODES", modes, ("fixed", "adaptive")),
+        ("SCREENS", screens, ("window", "full")),
+    ):
+        if (
+            not isinstance(values, list)
+            or not values
+            or any(value not in allowed for value in values)
+            or len(values) != len(set(values))
+        ):
+            raise ValueError(f"Expected nonempty {name} with unique values from {allowed}")
+
+
 def report(dest):
     manifest = json.loads((dest / "manifest.json").read_text())
+    validate_configuration(manifest.get("pairs"), manifest.get("modes"), manifest.get("screens"))
     recordings = set()
     power = set()
     for run in manifest["runs"]:
