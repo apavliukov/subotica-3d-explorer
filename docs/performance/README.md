@@ -3,11 +3,13 @@
 The walk must remain accessible in a browser. Judge new detail on the
 Core i7-8550U with Intel UHD 620. Start with the [five-stage plan](PLAN.md).
 Keep new measurements, trade-offs and decisions in this directory.
+See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
 
 ## Audit archive
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | a076c26 + profiler | [Interrupted desktop comparison](audits/2026-12-26-desktop-interrupted/README.md) | Inconclusive. Control only. |
 | 2026-12-26 | d1de6ab | [UHD 620, two fixed runs and one adaptive walk](audits/2026-12-26-uhd620/README.md) | Baseline incomplete. Repair the route and verify desktop presentation. |
 | Through 2026-12-23 | Multiple | [Earlier measurements, including Iris Xe](../PERFORMANCE.md) | Preserve historical settings and results for comparison. |
 

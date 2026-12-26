@@ -7,7 +7,7 @@ import { EYE_HEIGHT } from '../world.js';
 import { READY_TIMES } from '../ui/presets.js';
 import { createGpuTimer } from './gpu-timer.js';
 import { buildRun, MAX_SAMPLES } from './recorder.js';
-import { createTourPath } from './tour.js';
+import { createTourPath, DETAIL_TOUR } from './tour.js';
 import './profiler.css';
 
 /** @import { PerspectiveCamera, WebGLRenderer } from 'three' */
@@ -55,7 +55,11 @@ export function createProfiler(host) {
     const { renderer, camera, viewport } = host;
     const gl = /** @type {WebGL2RenderingContext} */ (renderer.getContext());
     const timer = createGpuTimer(gl);
-    const path = createTourPath();
+    const options = new URLSearchParams(location.search);
+    const detail = options.get('route') === 'detail';
+    const path = createTourPath(detail ? DETAIL_TOUR : undefined);
+    const adaptive = options.get('scale') === 'adaptive';
+    const repeat = options.get('repeat') === '1';
     const runs = [];
     /** @type {Sample[] | null} */
     let samples = null;
@@ -125,6 +129,8 @@ export function createProfiler(host) {
         if (!recorded.length) return false;
         runs.push({
             kind,
+            route: kind === 'auto' ? (detail ? 'detail-v1' : 'classic-v1') : null,
+            mode: kind === 'auto' && !adaptive ? 'fixed' : 'adaptive',
             ...host.settings(),
             fullscreen: Boolean(document.fullscreenElement),
             refresh: Number(refresh.toFixed(2)),
@@ -158,9 +164,11 @@ export function createProfiler(host) {
         let part = null;
 
         function place(seconds) {
-            const { x, z, yaw, stage } = path.at(seconds);
+            const pose = path.at(seconds);
+            const { x, z, yaw, stage } = pose;
+            const pitch = 'pitch' in pose && typeof pose.pitch === 'number' ? pose.pitch : 0;
             camera.position.set(x, EYE_HEIGHT, z);
-            camera.rotation.set(0, yaw, 0, 'YXZ');
+            camera.rotation.set(pitch, yaw, 0, 'YXZ');
             tourStage = stage;
         }
         function stop(reason) {
@@ -200,11 +208,14 @@ export function createProfiler(host) {
                 await host.prepare(next);
                 await play(SETTLE_SECONDS, false);
                 if (stopped) break;
-                start();
-                await play(path.duration, true);
-                // Half a walk does not compare with a whole one.
-                if (stopped) samples = null;
-                else await finish('auto');
+                for (let pass = 0; pass < (repeat ? 2 : 1); pass++) {
+                    start();
+                    await play(path.duration, true);
+                    // Half a walk does not compare with a whole one.
+                    if (stopped) samples = null;
+                    else await finish('auto');
+                    if (stopped) break;
+                }
                 if (stopped) break;
             }
         } finally {
@@ -314,9 +325,9 @@ export function createProfiler(host) {
     }
 
     return {
-        /** The automatic walk is running; it draws at full resolution. */
+        /** Whether the tour should bypass adaptive resolution. */
         get touring() {
-            return touring;
+            return touring && !adaptive;
         },
         /** First thing in a frame. `time` is the animation frame timestamp. */
         begin(time) {

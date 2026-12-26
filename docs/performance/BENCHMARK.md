@@ -1,0 +1,56 @@
+# Comparing two walk builds
+
+Run from the repository root on the reference Linux laptop with an active
+desktop and AC power. Leave Chrome visible. Use Node and pnpm from
+[package.json](../../site/package.json), Python 3.11+, Git, tar, flock,
+Chrome and Playwright. The runner looks for Playwright under the global
+`@playwright/cli` installation. Set `PLAYWRIGHT_PACKAGE` to its absolute
+package directory if necessary. Docker regenerates missing or stale scene data.
+
+```sh
+make benchmark
+make benchmark BASE=main ROUTE=detail
+make benchmark MODES=fixed
+make benchmark BASE=d1de6ab PAIRS=3 SCREENS="window full"
+```
+
+Local changes under `site/` select HEAD as the control. With a clean site
+the control is HEAD^ (the first parent). BASE overrides either choice. Use
+a trusted revision with the same dependencies. Both builds run the current
+profiler on the current generated scene. This isolates rendering changes.
+It cannot compare import changes, profiler implementations or package upgrades.
+The runner builds the walk with Vite in temporary directories, serves only
+their outputs on loopback, and launches a fresh Chrome per recording.
+No checkout switch is needed. A concurrent invocation fails at the lock.
+
+The default runs one pair at 1280 × 720 in each of fixed and adaptive modes.
+Allow about 22 minutes on the classic route. Each recording visits all three
+lights twice per light after settling. The first pass includes first encounters
+after shader preparation. It does not measure cold startup. The warm pass is
+the immediate repeat. Both use the same timed camera path. Real keyboard
+and pointer capture checks are separate in
+[walk-bench.cjs](../../site/scripts/walk-bench.cjs). ROUTE=detail adds
+close views of City Hall. SCREENS=full requests native full screen.
+PAIRS=3 reverses order for the middle pair. Use the full protocol before
+accepting rendering work. ALLOW_OTHER_GPU=1 permits diagnostic runs on a
+different renderer. Keep Xvfb results separate from desktop evidence.
+
+## Reading results
+
+Each timestamped directory in `build/bench/` contains the manifest, Chrome
+profiles, report.md and report.json. The JSON includes individual control
+and candidate results by phase, light and section. Raw rows retain the
+drawing buffer dimensions. Recompute without launching a browser using
+`python3 scripts/performance/benchmark_report.py build/bench/<timestamp>`.
+
+- Watch flags a median paired deterioration above 5% for investigation.
+- Regression requires at least three pairs and every paired loss to exceed
+  the control range for that metric. A regression fails the command.
+- Budget lists absolute warm misses independently. A control that already
+  misses the budget can produce a successful comparison with budget misses.
+- Missing timers are unknown. An interrupted recording or incompatible
+  configuration fails the command. Inspect the error and partial artifacts.
+  A successful comparison alone does not certify a release.
+
+Copy the relevant evidence into the [audit archive](README.md) and record
+the visual, idle, startup and hardware checks before accepting changes.

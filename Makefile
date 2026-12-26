@@ -19,6 +19,7 @@ help:
 	  'make build           Test and build the production walk into build/walk/' \
 	  'make lint            Lint, type-check and format-check the client in Docker' \
 	  'make test            Run the client tests in Docker' \
+	  'make benchmark       Compare the working walk with BASE on the local GPU' \
 	  'make posters         Photograph the first frame for the loading page, in local Chrome' \
   'make verify          Build, test and check the local release over HTTP' \
 	  'make deploy-dry-run  Verify and preview the Cloudflare upload' \
@@ -98,3 +99,8 @@ site/node_modules/.modules.yaml: site/package.json site/pnpm-lock.yaml site/pnpm
 
 dev: site/public/scene.json site/node_modules/.modules.yaml
 	cd site && SCENE_INPUTS="$(SCENE_INPUTS)" node_modules/.bin/vite --host "$(DEV_HOST)" --port "$(PORT)" --strictPort
+
+.PHONY: benchmark
+benchmark: site/public/scene.json site/node_modules/.modules.yaml
+	@mkdir -p build/bench
+	@flock -n -E 75 build/bench/lock $(PYTHON) -u scripts/performance/benchmark.py

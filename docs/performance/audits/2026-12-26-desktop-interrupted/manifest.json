@@ -1,0 +1,48 @@
+{
+  "control": "a076c26f35c26e7b4bfbd3c0ca8249462d7b3826",
+  "candidate": "a076c26f35c26e7b4bfbd3c0ca8249462d7b3826",
+  "dirty": true,
+  "scene": "38b709cf5c72c432071a156df4e410e664ae5b45dc8b3ed7f25c2a4f3fd47e09",
+  "pairs": 1,
+  "modes": [
+    "fixed"
+  ],
+  "screens": [
+    "window"
+  ],
+  "runs": [
+    {
+      "file": "window-fixed-1-control.json",
+      "before": {
+        "load": [
+          2.55029296875,
+          2.3857421875,
+          2.09130859375
+        ],
+        "ac": "1",
+        "time": "2026-12-26T15:54:08.485511+00:00"
+      },
+      "after": {
+        "load": [
+          6.4560546875,
+          4.47509765625,
+          3.06201171875
+        ],
+        "ac": "1",
+        "time": "2026-12-26T15:59:36.344001+00:00"
+      }
+    },
+    {
+      "file": "window-fixed-1-candidate.json",
+      "before": {
+        "load": [
+          6.4560546875,
+          4.47509765625,
+          3.06201171875
+        ],
+        "ac": "1",
+        "time": "2026-12-26T15:59:36.446551+00:00"
+      }
+    }
+  ]
+}

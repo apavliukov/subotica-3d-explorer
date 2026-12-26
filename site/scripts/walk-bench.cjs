@@ -1,7 +1,7 @@
 // @ts-nocheck: browser benchmark; its page code and the Playwright it loads by path are untyped.
 // P0.6 walk benchmark (docs/PERFORMANCE.md), as run for P6 on 21 December 2026.
 // Three cold loads, two seconds of idle street view, then W/S along the route
-// at a 170° heading with the pointer captured, the overhead view and a resize.
+// at a south heading with the pointer captured, the overhead view and a resize.
 // Prints one JSON line per browser and writes street and overhead screenshots.
 //
 //   PLAYWRIGHT_PACKAGE=$(npm root -g)/@playwright/cli/node_modules/playwright \
@@ -45,7 +45,8 @@ async function activation(page, id, step) {
 const { chromium, firefox } = require(process.env.PLAYWRIGHT_PACKAGE);
 const url = process.env.WALK_URL ?? 'http://127.0.0.1:18086/';
 const viewport = { width: +(process.env.VW ?? 1280), height: +(process.env.VH ?? 720) };
-const stepMs = Number(process.env.WALK_STEP_MS ?? 15000);
+const input = require('./input-route.cjs');
+const stepMs = Number(process.env.WALK_STEP_MS ?? 15000); // waypoint timeout
 const round = (x) => Math.round(x * 10) / 10;
 
 async function benchmark(engine, options) {
@@ -140,7 +141,15 @@ async function benchmark(engine, options) {
                 const render = (time) => {
                     if (draws && frame !== undefined) {
                         const dt = lastDraw === null ? null : frame - lastDraw;
-                        window.frames.push({ dt, draws, triangles });
+                        const canvas = document.querySelector('#world canvas');
+                        window.frames.push({
+                            dt,
+                            draws,
+                            triangles,
+                            width: canvas.width,
+                            height: canvas.height,
+                            scale: canvas.width / canvas.clientWidth,
+                        });
                         lastDraw = frame;
                         window.firstDraw ??= time;
                     }
@@ -245,7 +254,7 @@ async function benchmark(engine, options) {
                     );
                     throw error;
                 }
-                const heading = (170 * Math.PI) / 180;
+                const heading = input.heading;
                 await page.evaluate((heading) => {
                     const event = new MouseEvent('mousemove', { bubbles: true });
                     const angle = heading - window.mapHeading;
@@ -254,56 +263,64 @@ async function benchmark(engine, options) {
                     document.pointerLockElement.dispatchEvent(event);
                 }, heading);
                 await page.waitForFunction(
-                    (heading) => Math.abs(window.mapHeading - heading) < 0.005,
+                    (heading) => Math.cos(window.mapHeading - heading) > 0.99999,
                     heading,
                     { timeout: 3000 },
                 );
                 await takeFrames();
                 const route = [spawn];
+                const legs = [];
+                const failures = [];
                 for (const key of ['w', 's', 'w', 's']) {
+                    const target = spawn[1] + (key === 'w' ? input.distance : 0);
                     if (process.env.NATIVE_KEYS === '1') xdotool('keydown', key);
                     else await page.keyboard.down(key);
-                    const interrupted = await page.evaluate(
-                        (duration) =>
-                            new Promise((resolve) => {
-                                const timer = setTimeout(() => finish(false), duration);
-                                function finish(lost) {
-                                    document.removeEventListener('pointerlockchange', changed);
-                                    clearTimeout(timer);
-                                    resolve(lost);
-                                }
-                                function changed() {
-                                    if (!document.pointerLockElement) finish(true);
-                                }
-                                document.addEventListener('pointerlockchange', changed);
-                                changed();
-                            }),
-                        stepMs,
-                    );
-                    if (process.env.NATIVE_KEYS === '1') xdotool('keyup', key);
-                    else await page.keyboard.up(key);
-                    if (interrupted && windowId) await activation(page, windowId, 'lost capture');
-                    assert(
-                        !interrupted,
-                        JSON.stringify({
-                            key,
-                            route,
-                            events: await page.evaluate(() => window.focusEvents),
-                        }),
-                    );
-                    route.push(await position());
+                    try {
+                        await page.waitForFunction(
+                            ({ target, forward }) => {
+                                const delta = window.mapPosition[1] - target;
+                                return (
+                                    !document.pointerLockElement ||
+                                    (forward ? delta >= -0.1 : delta <= 0.1)
+                                );
+                            },
+                            { target, forward: key === 'w' },
+                            { timeout: stepMs },
+                        );
+                    } catch (error) {
+                        failures.push(error.message);
+                    } finally {
+                        if (process.env.NATIVE_KEYS === '1') xdotool('keyup', key);
+                        else await page.keyboard.up(key);
+                    }
+                    const end = await position();
+                    const frames = await takeFrames();
+                    legs.push({ key, end, frames });
+                    route.push(end);
+                    if (
+                        !input.reached(spawn, end, legs.length - 1) ||
+                        !(await page.evaluate(() => Boolean(document.pointerLockElement)))
+                    ) {
+                        failures.push('Missed waypoint or lost capture on leg ' + legs.length);
+                    }
+                    if (failures.length) break;
                 }
-                const walk = summarize(await takeFrames());
-                console.log('WALK ' + JSON.stringify({ cold, idle, walk, route }));
-                const focusEvents = await page.evaluate(() => window.focusEvents);
-                assert(
-                    walk.frames > 0 &&
-                        route
-                            .slice(1)
-                            .every(
-                                ([x, z], i) => Math.hypot(x - route[i][0], z - route[i][1]) > 10,
-                            ),
-                    JSON.stringify({ walk, route, focusEvents }),
+                const walk = summarize(legs.flatMap((leg) => leg.frames));
+                const result = { version: input.version, cold, idle, walk, route, legs, failures };
+                require('node:fs').writeFileSync(
+                    process.env.WALK_RESULT + '-' + engine.name() + '.json',
+                    JSON.stringify(result),
+                );
+                console.log(
+                    'WALK ' +
+                        JSON.stringify({
+                            version: input.version,
+                            cold,
+                            idle,
+                            walk,
+                            route,
+                            failures,
+                        }),
                 );
                 await page.evaluate(() => document.exitPointerLock());
                 await page.waitForFunction(() => !document.pointerLockElement);
@@ -338,6 +355,8 @@ async function benchmark(engine, options) {
                         'false',
                 );
                 assert.equal(errors.length, 0, errors.join('; '));
+                assert.equal(failures.length, 0, failures.join('; '));
+                assert(walk.frames > 0);
                 console.log(
                     JSON.stringify({
                         browser: browser.version(),

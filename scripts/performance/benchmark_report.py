@@ -1,0 +1,286 @@
+"""Recompute a paired report from the saved profiler rows, without a GPU."""
+
+import json
+import sys
+from collections import deque
+from math import ceil, isfinite
+from pathlib import Path
+from statistics import mean, median
+
+LIGHTS = ("noon", "golden", "dusk")
+STAGES = (
+    "New Fountain, standing",
+    "New Fountain to Blue Fountain",
+    "Blue Fountain, standing",
+    "Opening view, standing",
+    "Park to Strossmayerova",
+)
+ROUTES = {
+    "classic-v1": (STAGES, 50377),
+    "detail-v1": (
+        (
+            STAGES[0],
+            "Yellow corner to Blue Fountain",
+            STAGES[2],
+            "Portal approach",
+            "Along the facade",
+            "Tower clock",
+            STAGES[-1],
+        ),
+        59324,
+    ),
+}
+# Positive limits are ceilings. Negative limits are floors.
+LIMITS = {
+    "fps": -40,
+    "floor": -30,
+    "p95": 33.3,
+    "gpuMean": 20,
+    "gpuP95": 25,
+    "cpuMean": 5,
+    "stalls": 0,
+}
+HIGHER = {"fps", "floor", "scale", "pixels"}
+TRACK = [*LIMITS, "p99", "scale", "pixels"]
+
+
+def summarize(rows):
+    intervals = []
+    window = deque()
+    floor = None
+    start = None
+    for row in rows:
+        t, dt = row["t"], row["interval"]
+        if dt is None:
+            window.clear()
+            start = t
+        else:
+            if not isfinite(dt) or dt <= 0:
+                raise ValueError("Invalid interval")
+            intervals.append(dt)
+            if start is None:
+                start = t - dt
+        window.append(t)
+        while window[0] <= t - 1000:
+            window.popleft()
+        if t - start >= 1000:
+            floor = len(window) if floor is None else min(floor, len(window))
+    if not intervals:
+        raise ValueError("No continuous samples")
+    intervals.sort()
+    gpu = sorted(r["gpu"] for r in rows if r["gpu"] is not None)
+    cpu = sorted(r["cpu"] for r in rows)
+    scales = sorted(r["scale"] for r in rows)
+
+    def percentile(values, fraction=0.95):
+        return values[ceil(len(values) * fraction) - 1] if values else None
+
+    return {
+        "frames": len(rows),
+        "fps": 1000 / mean(intervals),
+        "floor": floor,
+        "p95": percentile(intervals),
+        "p99": percentile(intervals, 0.99),
+        "max": intervals[-1],
+        "over35": sum(i > 35 for i in intervals),
+        "stalls": sum(i > 100 for i in intervals),
+        "gpuMean": mean(gpu) if gpu else None,
+        "gpuP95": percentile(gpu),
+        "missingGpu": len(rows) - len(gpu),
+        "cpuMean": mean(cpu),
+        "cpuP95": percentile(cpu),
+        "scale": mean(scales),
+        "scaleP05": percentile(scales, 0.05),
+        "scaleP95": percentile(scales),
+        "pixels": mean(r["width"] * r["height"] for r in rows),
+        "calls": max(r["calls"] for r in rows),
+        "triangles": max(r["triangles"] for r in rows),
+    }
+
+
+def sections(profile, mode, screen, route="classic-v1"):
+    stages, duration = ROUTES[route]
+    runs = profile["runs"]
+    if len(runs) != 6:
+        raise ValueError("Expected first and warm runs for three lights")
+    result = {}
+    for index, run in enumerate(runs):
+        light = LIGHTS[index // 2]
+        if (
+            run["kind"] != "auto"
+            or run["time"] != light
+            or run["truncated"]
+            or run["route"] != route
+            or run["mode"] != mode
+            or run["fullscreen"] != (screen == "full")
+            or tuple(run["stageNames"]) != stages
+        ):
+            raise ValueError(f"Unexpected or partial route at {light}")
+        rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
+        if (
+            not rows
+            or rows[-1]["t"] < duration - 1
+            or any(r["interval"] is None for r in rows[1:])
+            or [r["stage"] for r in rows] != sorted(r["stage"] for r in rows)
+        ):
+            raise ValueError(f"Interrupted route at {light}")
+        phase = "warm" if index % 2 else "first"
+        for stage, name in enumerate((*stages, "Entire route")):
+            group = (
+                rows
+                if stage == len(stages)
+                else [r for r in rows if r["stage"] == stage]
+            )
+            result[(phase, light, name)] = summarize(group)
+    return result
+
+
+def compare(pairs):
+    alerts, regressions, unknown, misses = [], [], [], []
+    values = {}
+    deltas = {}
+    for key in TRACK:
+        controls, candidates = zip(*[(a[key], b[key]) for a, b in pairs])
+        if None in controls or None in candidates:
+            unknown.append(key)
+            continue
+        a, b = median(controls), median(candidates)
+        values[key] = [a, b]
+        deltas[key] = median(y - x for x, y in zip(controls, candidates))
+        direction = -1 if key in HIGHER else 1
+        if key in LIMITS and direction * b > LIMITS[key]:
+            misses.append(key)
+        losses = [(y - x) * direction for x, y in zip(controls, candidates)]
+        # Screen single pairs at 5%. Confirm only consistent losses outside
+        # the observed control range across at least three alternating pairs.
+        if median(losses) > abs(a) * 0.05:
+            alerts.append(key)
+        if len(pairs) >= 3 and min(losses) > max(controls) - min(controls):
+            regressions.append(key)
+    return {
+        "values": values,
+        "pairedDelta": deltas,
+        "alerts": alerts,
+        "regressions": regressions,
+        "unknown": unknown,
+        "misses": misses,
+        "samples": pairs,
+    }
+
+
+def report(dest):
+    manifest = json.loads((dest / "manifest.json").read_text())
+    power = {
+        run[when]["ac"] for run in manifest["runs"] for when in ("before", "after")
+    }
+    if len(power) > 1:
+        raise ValueError("Power state changed during measurement")
+    route = manifest.get("route", "classic-v1")
+    lines = [
+        "# Walking benchmark",
+        "",
+        f"Control {manifest['control']} → candidate {manifest['candidate']}"
+        + (" + local changes" if manifest["dirty"] else ""),
+        f"Route {route}. Pairs per configuration: {manifest['pairs']}. Medians shown as control → candidate.",
+        "",
+        "Watch = paired loss above 5%. Regression = repeated loss beyond control spread.",
+        "Budget applies to warm passes. First passes are diagnostic.",
+        "",
+    ]
+    results = []
+    for screen in manifest["screens"]:
+        for mode in manifest["modes"]:
+            groups = {}
+            reference = None
+            for i in range(1, manifest["pairs"] + 1):
+                pair = []
+                for side in ("control", "candidate"):
+                    name = f"{screen}-{mode}-{i}-{side}.json"
+                    profile = json.loads((dest / name).read_text())
+                    settings = [
+                        (r["time"], r["gtao"], r["lens"], r["maxPixelRatio"])
+                        for r in profile["runs"]
+                    ]
+                    signature = profile["environment"], settings
+                    if reference is not None and signature != reference:
+                        raise ValueError(f"Environment or settings changed in {name}")
+                    reference = signature
+                    pair.append(sections(profile, mode, screen, route))
+                for key in pair[0]:
+                    groups.setdefault(key, []).append([p[key] for p in pair])
+            lines.extend(
+                [
+                    f"## {screen} / {mode}",
+                    "",
+                    reference[0]["gpu"],
+                    "",
+                    "| Pass | Light | Section | FPS | Floor | p95 ms | GPU p95 ms | CPU mean ms | >100 ms | Scale | Findings |",
+                    "|---|---|---|---|---|---|---|---|---|---|---|",
+                ]
+            )
+            for (phase, light, stage), pairs in groups.items():
+                result = compare(pairs)
+                if phase == "first":
+                    result["misses"] = []
+                results.append(
+                    dict(
+                        screen=screen,
+                        mode=mode,
+                        phase=phase,
+                        light=light,
+                        stage=stage,
+                        **result,
+                    )
+                )
+                findings = []
+                for key, label in (
+                    ("regressions", "REGRESSION"),
+                    ("alerts", "watch"),
+                    ("misses", "budget"),
+                    ("unknown", "unknown"),
+                ):
+                    if result[key]:
+                        findings.append(label + " " + ", ".join(result[key]))
+                cells = [phase, light, stage]
+                for key in (
+                    "fps",
+                    "floor",
+                    "p95",
+                    "gpuP95",
+                    "cpuMean",
+                    "stalls",
+                    "scale",
+                ):
+                    digits = 3 if key == "scale" else 1
+                    cells.append(
+                        " → ".join(
+                            f"{v:.{digits}f}" for v in result["values"].get(key, [])
+                        )
+                        or "?"
+                    )
+                lines.append(
+                    "| " + " | ".join(cells + [" / ".join(findings) or "—"]) + " |"
+                )
+            lines.append("")
+    counts = {
+        k: sum(bool(r[k]) for r in results)
+        for k in ("regressions", "alerts", "misses", "unknown")
+    }
+    summary = "Rows: " + ", ".join(f"{k} {v}" for k, v in counts.items())
+    lines.insert(2, summary + "\n")
+    if counts["regressions"]:
+        flags = [
+            f"- {r['screen']} {r['mode']} {r['phase']} {r['light']} / {r['stage']} — {', '.join(r['regressions'])}"
+            for r in results
+            if r["regressions"]
+        ]
+        lines[3:3] = ["## Confirmed regressions", "", *flags, ""]
+
+    (dest / "report.json").write_text(json.dumps(results, indent=2, allow_nan=False))
+    (dest / "report.md").write_text("\n".join(lines))
+    print(summary, dest / "report.md")
+    return 1 if counts["regressions"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(report(Path(sys.argv[1])))

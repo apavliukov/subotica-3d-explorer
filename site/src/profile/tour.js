@@ -4,8 +4,8 @@
 // docs/PERFORMANCE.md. Coordinates are scene metres: x east, z south.
 
 /**
- * @typedef {{ name: string, at: number[], look: number[], seconds: number }} Stand
- * @typedef {{ name: string, along: number[][] }} Leg
+ * @typedef {{ name: string, at: number[], look: number[], seconds: number, pitch?: number }} Stand
+ * @typedef {{ name: string, along: number[][], look?: number[], speed?: number }} Leg
  */
 
 export const TOUR_SPEED = 8;
@@ -47,6 +47,43 @@ export const TOUR = [
     },
 ];
 
+// Reuse the verified cross-square and park legs. The close pass faces
+// the three entrance arches while walking parallel to the facade.
+const portal = [-18.505, -24.06];
+/** @type {(Stand | Leg)[]} */
+export const DETAIL_TOUR = [
+    TOUR[0],
+    { ...TOUR[1], name: 'Yellow corner to Blue Fountain' },
+    TOUR[2],
+    {
+        name: 'Portal approach',
+        along: [
+            [-29, -47],
+            [-26, -37],
+            [-22, -29],
+        ],
+        look: portal,
+        speed: 4,
+    },
+    {
+        name: 'Along the facade',
+        along: [
+            [-28, -25],
+            [-15, -35],
+        ],
+        look: portal,
+        speed: 4,
+    },
+    {
+        name: 'Tower clock',
+        at: [-15, -35],
+        look: [1.3, -24.2],
+        pitch: Math.atan2(48 - 1.7, Math.hypot(16.3, 10.8)),
+        seconds: 5,
+    },
+    TOUR[4],
+];
+
 /** The camera yaw that looks along (dx, dz). */
 export const yawAlong = (dx, dz) => Math.atan2(-dx, -dz);
 
@@ -79,14 +116,21 @@ export function createTourPath(stages = TOUR) {
             const [x, z] = stage.at;
             const yaw = yawAlong(stage.look[0] - x, stage.look[1] - z);
             duration += stage.seconds;
-            return { name: stage.name, start, end: duration, pose: () => ({ x, z, yaw }) };
+            return {
+                name: stage.name,
+                start,
+                end: duration,
+                pose: () => ({ x, z, yaw, ...(stage.pitch ? { pitch: stage.pitch } : {}) }),
+            };
         }
         const route = polyline(stage.along);
-        duration += route.length / TOUR_SPEED;
+        const speed = stage.speed ?? TOUR_SPEED;
+        duration += route.length / speed;
         const pose = (seconds) => {
             // Near the end the point ahead stops moving; keep the last direction.
-            const distance = Math.min(seconds * TOUR_SPEED, route.length);
+            const distance = Math.min(seconds * speed, route.length);
             const [x, z] = route.at(distance);
+            if (stage.look) return { x, z, yaw: yawAlong(stage.look[0] - x, stage.look[1] - z) };
             const from = Math.min(distance, route.length - 1);
             const [ax, az] = route.at(from);
             const [bx, bz] = route.at(from + LOOK_AHEAD);
@@ -114,6 +158,7 @@ export function createTourPath(stages = TOUR) {
                     const difference = pose.yaw - last.yaw;
                     const shortest = Math.atan2(Math.sin(difference), Math.cos(difference));
                     pose.yaw = last.yaw + shortest * turned;
+                    if ('pitch' in pose && typeof pose.pitch === 'number') pose.pitch *= turned;
                 }
             }
             return { ...pose, stage: stage.name };
