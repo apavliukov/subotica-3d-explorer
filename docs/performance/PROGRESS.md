@@ -13,7 +13,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Run `python3 -m unittest discover -s scripts/performance` for report checks.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
-- Pending evidence: desktop fixed and adaptive comparison,
+- Pending evidence: desktop adaptive comparison,
   desktop Firefox, thermal loop and
   repeated pairs.
   Archive each decision in the performance index. Do not start fence work
@@ -73,9 +73,14 @@ The [desktop blank control](audits/2026-12-26-blank/README.md#intel-uhd-620-on-t
 averaged 59.81 FPS on UHD 620 with no gaps over 100 ms on the quiet
 repeat. The first trial had an idle counter reset and 11 such gaps.
 
+The [quiet desktop fixed pair](audits/2026-12-26-desktop-fixed/README.md)
+verified 23,847 frames and all 36 comparisons. Warm p95 was 33.4 ms
+versus 16.8 ms blank. Both noon passes had a gap above 100 ms. Separate
+presentation tracing remains open.
+
 ## Next session
 
-Run one desktop window pair with `make benchmark MODES=fixed` on AC
+Run one desktop window pair with `make benchmark MODES=adaptive` on AC
 during a quiet period. Check Mutter IdleMonitor before and after, retain
-interruptions and verify the report against raw frames. Compare pacing
-with the quiet blank control. Follow build/bench/handoff.md.
+interruptions, verify report and buffer sizes against raw frames and
+compare pacing with the fixed desktop pair. Follow build/bench/handoff.md.

@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | a0f7041 | [Desktop fixed window on UHD 620](audits/2026-12-26-desktop-fixed/README.md) | Six warm routes at p95 33.4 ms. Both noon runs had a gap over 100 ms. |
 | 2026-12-26 | 0ef62bd | [Desktop blank canvas on UHD 620](audits/2026-12-26-blank/README.md#intel-uhd-620-on-the-desktop) | Quiet repeat sustained 59.81 FPS with no gaps over 100 ms. |
 | 2026-12-26 | 58f6d6e | [Adaptive fullscreen on UHD 620](audits/2026-12-26-adaptive-fullscreen/README.md) | All warm frames used 1056 × 594 under Xvfb. Budget missed. |
 | 2026-12-26 | edb7b1b | [UHD 620 lifecycle](audits/2026-12-26-lifecycle/README.md#uhd-620-under-xvfb) | Pause and hidden tab stopped draws under Xvfb. Both resumes passed. |
