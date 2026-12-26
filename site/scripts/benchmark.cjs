@@ -1,6 +1,6 @@
 // @ts-nocheck: Playwright comes from the local browser installation.
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
-const [url, output, mode, screen] = process.argv.slice(2);
+const [url, output, mode, screen, trace] = process.argv.slice(2);
 const full = screen === 'full';
 
 async function run() {
@@ -31,9 +31,24 @@ async function run() {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         const route = process.env.ROUTE ?? 'classic';
-        await page.goto(url + '?profile=1&repeat=1&scale=' + mode + '&route=' + route);
+        const diagnostic = trace ? '&trace=noon' : '';
+        await page.goto(url + '?profile=1&repeat=1&scale=' + mode + '&route=' + route + diagnostic);
         await page.waitForFunction(() => !document.querySelector('#start').disabled);
         const button = (name) => page.getByRole('button', { name, exact: true });
+        if (trace) {
+            await browser.startTracing(page, {
+                path: trace,
+                categories: [
+                    'blink.user_timing',
+                    'devtools.timeline',
+                    'toplevel',
+                    'cc',
+                    'viz',
+                    'gpu',
+                    'benchmark',
+                ],
+            });
+        }
         await button(full ? 'Auto walk, full screen' : 'Auto walk').click();
         if (full) {
             await page.waitForFunction(
@@ -54,6 +69,7 @@ async function run() {
             undefined,
             { timeout: 600000 },
         );
+        if (trace) await browser.stopTracing();
         const status = await page.locator('.profiler p').textContent();
         if (!status.startsWith('Done.')) throw new Error(status);
         const download = page.waitForEvent('download');

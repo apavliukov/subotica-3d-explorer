@@ -112,3 +112,24 @@ rounds to 0.01 ms.
 
 Each frame must identify a leg by its zero-based integer index in the
 selected route. Indices must stay in order and every leg must have samples.
+
+## Fixed noon trace
+
+Run `make benchmark-trace` for one diagnostic recording at 1280 × 720.
+It uses the shared lock, a temporary production build of the working tree
+and a fresh Chrome window. For a virtual display smoke test use
+`XVFB_SESSION=1 xvfb-run -a make benchmark-trace`. Keep the output local.
+A Chrome trace can be large and include browser activity.
+
+Open `build/bench/trace-*/trace.json` in the Chrome Performance panel.
+Recording begins before Auto walk and covers settling, the first classic
+pass, the transition and the warm repeat. In User Timing, `walk:1:964`
+marks callback work for `runs[1].rows[964]` in the adjacent `profile.json`.
+Both indices start at zero. Compare mark spacing with differences of
+`t + wait` in milliseconds. Inspect nearby animation callbacks, compositor
+tasks, GPU work and swap events. A mark alone cannot establish presentation
+time. Check for missing marks and verify the renderer before interpretation.
+
+Tracing and per-frame marks add overhead. Keep these files separate from
+budget comparisons. Ordinary `make benchmark` runs all three lights without
+enabling trace capture or emitting marks.

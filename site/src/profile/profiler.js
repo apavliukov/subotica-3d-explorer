@@ -60,6 +60,7 @@ export function createProfiler(host) {
     const path = createTourPath(detail ? DETAIL_TOUR : undefined);
     const adaptive = options.get('scale') === 'adaptive';
     const repeat = options.get('repeat') === '1';
+    const traceNoon = options.get('trace') === 'noon' && repeat && !adaptive && !detail;
     const runs = [];
     /** @type {Sample[] | null} */
     let samples = null;
@@ -204,7 +205,7 @@ export function createProfiler(host) {
         const remove = host.clock.add(tour);
         host.setTour(tour);
         try {
-            for (const next of READY_TIMES) {
+            for (const next of traceNoon ? ['noon'] : READY_TIMES) {
                 place(0);
                 await host.prepare(next);
                 await play(SETTLE_SECONDS, false);
@@ -334,6 +335,7 @@ export function createProfiler(host) {
         begin(time) {
             if (!samples) return;
             began = performance.now();
+            if (traceNoon && touring) performance.mark(`walk:${runs.length}:${samples.length}`);
             frameTime = time;
             timer.begin();
         },

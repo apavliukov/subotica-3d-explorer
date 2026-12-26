@@ -168,9 +168,16 @@ found 108.4 ms between control callback work and the next callback.
 The candidate first interval included a drop in wait from 81.6 to
 14.7 ms. Both timestamp misses stand. No new GPU measurements.
 
+## Chrome trace smoke test
+
+On 2026-12-26 [benchmark-trace](BENCHMARK.md#fixed-noon-trace) captured
+both passes under Xvfb on UHD 620. See the [audit](audits/2026-12-26-noon-trace/README.md).
+All 5,220 marks matched. All 18 Python and 38 site tests passed.
+
 ## Next session
 
-For step 1.4, add and smoke-test an opt-in Chrome trace for a single
-fixed noon diagnostic walk. Include the warm transition and a way to
-align profiler rows with the trace. Keep normal benchmarks unchanged.
-Quiet desktop adaptive evidence remains pending. Follow build/bench/handoff.md.
+For step 1.4 inspect the 166.7 ms warm interval ending at row 2349 in
+build/bench/trace-ha6f8fok offline. Compare callback dispatch, main-thread
+tasks, compositor and swap timing. Record what the virtual display can
+establish. Desktop trace and quiet adaptive evidence remain pending.
+Follow build/bench/handoff.md.

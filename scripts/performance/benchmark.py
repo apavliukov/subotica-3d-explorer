@@ -89,7 +89,7 @@ def conditions():
     }
 
 
-def record(directory, path, mode, screen):
+def record(directory, path, mode, screen, trace=None):
     with ThreadingHTTPServer(
         ("127.0.0.1", 0), functools.partial(Handler, directory=directory)
     ) as server:
@@ -103,6 +103,7 @@ def record(directory, path, mode, screen):
                     path,
                     mode,
                     screen,
+                    *([trace] if trace else []),
                 ],
                 check=True,
                 timeout=700,
