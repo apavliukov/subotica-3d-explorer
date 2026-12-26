@@ -133,6 +133,7 @@ export function createProfiler(host) {
             mode: kind === 'auto' && !adaptive ? 'fixed' : 'adaptive',
             ...host.settings(),
             fullscreen: Boolean(document.fullscreenElement),
+            viewport: [viewport.clientWidth, viewport.clientHeight],
             refresh: Number(refresh.toFixed(2)),
             ...buildRun(recorded, longFrames, refresh),
         });

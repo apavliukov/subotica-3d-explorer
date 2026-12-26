@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark_report import compare, sections, summarize
+from benchmark_report import check_fullscreen, compare, sections, summarize
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -54,6 +54,32 @@ class BenchmarkTests(unittest.TestCase):
         self.assertNotIn("fps", result["misses"])
         self.assertIn("p95", result["misses"])
         self.assertFalse(compare([(a, b), (b, a), (a, b)])["regressions"])
+
+    def test_fullscreen_requires_display_size(self):
+        for run in self.profile["runs"]:
+            run.update(route="classic-v1", mode="fixed", fullscreen=True)
+        self.profile["runs"] = [run for run in self.profile["runs"] for _ in range(2)]
+        with self.assertRaisesRegex(ValueError, "Fullscreen viewport"):
+            sections(self.profile, "fixed", "full")
+        self.run["viewport"] = [1201, 650]
+        with self.assertRaisesRegex(ValueError, "Fullscreen viewport"):
+            sections(self.profile, "fixed", "full")
+        self.run["viewport"] = [1280, 720]
+        with self.assertRaisesRegex(ValueError, "buffer width"):
+            sections(self.profile, "fixed", "full")
+
+    def test_fullscreen_scaled_buffers(self):
+        environment = dict(screen=[1920, 1080], devicePixelRatio=2)
+        run = dict(viewport=[1920, 1080], maxPixelRatio=1.5)
+        rows = [
+            dict(t=0, scale=1, width=2880, height=1620),
+            # 0.7225 rounded to three decimals in the export.
+            dict(t=20, scale=0.723, width=2080, height=1170),
+        ]
+        check_fullscreen(environment, run, rows)
+        rows[-1]["height"] = 1100
+        with self.assertRaisesRegex(ValueError, "buffer height"):
+            check_fullscreen(environment, run, rows)
 
     def test_incomplete(self):
         with self.assertRaises(ValueError):

@@ -98,6 +98,21 @@ def summarize(rows):
     }
 
 
+def check_fullscreen(environment, run, rows):
+    screen = environment["screen"]
+    if run.get("viewport") != screen:
+        raise ValueError(f"Fullscreen viewport {run.get('viewport')} != screen {screen}")
+    ratio = min(environment["devicePixelRatio"], run["maxPixelRatio"])
+    # Scale is exported to three decimals. Three.js floors buffer dimensions.
+    for row in rows:
+        for css, axis in zip(screen, ("width", "height"), strict=True):
+            pixels = css * ratio
+            expected = pixels * row["scale"]
+            tolerance = pixels * 0.0005
+            if not expected - tolerance - 1 < row[axis] <= expected + tolerance:
+                raise ValueError(f"Unexpected fullscreen buffer {axis} at {row['t']} ms")
+
+
 def sections(profile, mode, screen, route="classic-v1"):
     stages, duration = ROUTES[route]
     runs = profile["runs"]
@@ -117,6 +132,8 @@ def sections(profile, mode, screen, route="classic-v1"):
         ):
             raise ValueError(f"Unexpected or partial route at {light}")
         rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
+        if screen == "full":
+            check_fullscreen(profile["environment"], run, rows)
         if (
             not rows
             or rows[-1]["t"] < duration - 1

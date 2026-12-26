@@ -68,3 +68,24 @@ worth of timestamps and clear submission times. The walk summary formulas
 apply to the intervals. GPU time is unknown. This measures callback pacing
 with minimal work, not physical presentation. Check renderer, dimensions,
 load and power before comparing. Keep these samples out of paired reports.
+
+## Fullscreen sizing
+
+Chrome opens its initial window in fullscreen with a temporary profile and
+its sandbox enabled. Use a window manager that honors fullscreen requests.
+For example, with dwm installed, isolate the window manager inside Xvfb:
+
+```sh
+XVFB_SESSION=1 xvfb-run -a -s "-screen 0 1920x1080x24" sh -c '
+  dwm & wm=$!
+  trap "kill $wm" EXIT
+  sleep 1
+  kill -0 $wm && make benchmark BASE=HEAD MODES=fixed SCREENS=full
+'
+```
+
+The launcher checks the fullscreen element against the CSS screen size.
+The offline report requires each fullscreen pass to record that viewport
+and checks every buffer against the capped device pixel ratio and recorded
+scale. Older fullscreen profiles without viewport data cannot verify sizing.
+Windowed profiles remain replayable.

@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison, UHD 620 input smoke,
-  validation of fullscreen, Xvfb, blank canvas, desktop Firefox, thermal loop and
+  validation of adaptive fullscreen, Intel blank canvas, desktop Firefox, thermal loop and
   repeated pairs. Repeat pause, visibility and idle checks on Intel.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -26,7 +26,7 @@ stopped on input. Reserve desktop runs for a quiet period.
 
 ## Offline report verification
 
-On 2026-12-26 all five [report tests](../../scripts/performance/test_benchmark.py)
+On 2026-12-26 the original five [report tests](../../scripts/performance/test_benchmark.py)
 passed. Three synthetic pairs added 2 ms of CPU time per frame on the warm
 golden New Fountain to Blue Fountain leg. With a constant 2 ms control,
 the CLI exited 1 and flagged only that leg and its route total. With controls
@@ -52,9 +52,13 @@ idle recorded zero draws. The [offline replay](audits/2026-12-26-firefox/README.
 excludes the initial idle interval and preserves all 641 frames.
 Run `node --test site/test/walk-summary.test.js` for regression checks.
 
+The [fullscreen pair](audits/2026-12-26-fullscreen/README.md) verified
+all 13,190 fixed frames at 1920 × 1080 on UHD 620 under Xvfb after rejecting
+1918 × 972. All 18 warm candidate rows missed budget. Seven report tests pass.
+
 ## Next session
 
-Verify fullscreen sizing in the paired runner under Xvfb. Check recorded
-viewport and buffer dimensions against the virtual display, preserve
-desktop access and record missing UHD 620 coverage. Follow
-`build/bench/handoff.md`.
+Run the blank canvas control on UHD 620 under Xvfb with the benchmark lock.
+Use the hardware backend outside the sandbox, confirm the renderer and
+compare pacing with the archived window pair. Preserve desktop access.
+Follow `build/bench/handoff.md`.
