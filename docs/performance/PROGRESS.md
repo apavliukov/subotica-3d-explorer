@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison, UHD 620 input smoke,
-  validation of fullscreen, Xvfb, blank canvas, Firefox, thermal loop and
+  validation of fullscreen, Xvfb, blank canvas, desktop Firefox, thermal loop and
   repeated pairs. Repeat pause, visibility and idle checks on Intel.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -46,8 +46,13 @@ The [lifecycle probe](audits/2026-12-26-lifecycle/README.md) passed on
 Chrome under Xvfb with SwiftShader. Use the dedicated profile launcher.
 Playwright's default focus handling masked tab visibility in earlier runs.
 
+The [Firefox input test](audits/2026-12-26-firefox/README.md) passed
+under Xvfb with software rendering. All four legs retained capture and
+idle recorded zero draws. The first walking interval included idle.
+
 ## Next session
 
-Verify the Firefox input harness under Xvfb, including browser availability,
-capture and idle. Archive results and distinguish software from Intel coverage.
+Fix the idle gap in the input harness walking summary. Preserve raw samples,
+exclude the interval preceding the first walking frame, and test with the
+archived Firefox capture and synthetic data. Keep the paired profiler separate.
 Follow `build/bench/handoff.md`.

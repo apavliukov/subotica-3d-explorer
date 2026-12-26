@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | c5661c0 | [Firefox input](audits/2026-12-26-firefox/README.md) | Capture and idle passed on software rendering. Desktop pending. |
 | 2026-12-26 | b21e34a + harness | [Pause and tab visibility](audits/2026-12-26-lifecycle/README.md) | SwiftShader stopped drawing and resumed walking. Intel pending. |
 | 2026-12-26 | d360bf7 + control | [Blank canvas](audits/2026-12-26-blank/README.md) | SwiftShader missed pacing targets without the scene. Intel pending. |
 | 2026-12-26 | d34a547 | [Xvfb input smoke](audits/2026-12-26-input/README.md) | Four waypoints passed on SwiftShader with extended timeout. UHD 620 pending. |

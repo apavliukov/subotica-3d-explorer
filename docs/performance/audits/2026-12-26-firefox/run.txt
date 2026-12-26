@@ -1,0 +1,7 @@
+[
+  { ms: 13285, bytes: 1795024 },
+  { ms: 3985, bytes: 1795024 },
+  { ms: 3990, bytes: 1795024 }
+] [ -28.26, -55.83 ] [ 'llvmpipe, or similar', 2.8645757499741977 ]
+WALK {"version":"south-v2","cold":[{"ms":13285,"bytes":1795024},{"ms":3985,"bytes":1795024},{"ms":3990,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":641,"p95":373.6,"avgFps":3.3,"maxGap":2712.3,"gaps100":640,"peakCalls":63,"peakTriangles":185169},"route":[[-28.26,-55.83],[-28.26,-23.77],[-28.26,-55.77],[-28.26,-23.77],[-28.26,-55.77]],"failures":[]}
+{"browser":"156.0","gpu":"llvmpipe, or similar","cold":[{"ms":13285,"bytes":1795024},{"ms":3985,"bytes":1795024},{"ms":3990,"bytes":1795024}],"idle":{"frames":0,"p95":null,"avgFps":null,"maxGap":null,"gaps100":0,"peakCalls":0,"peakTriangles":0},"walk":{"frames":641,"p95":373.6,"avgFps":3.3,"maxGap":2712.3,"gaps100":640,"peakCalls":63,"peakTriangles":185169},"overhead":{"frames":2,"p95":372.4,"avgFps":2.9,"maxGap":372.4,"gaps100":2,"peakCalls":126,"peakTriangles":261524},"route":[[-28.26,-55.83],[-28.26,-23.77],[-28.26,-55.77],[-28.26,-23.77],[-28.26,-55.77]]}
