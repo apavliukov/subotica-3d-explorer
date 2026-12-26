@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison, UHD 620 input smoke,
-  validation of adaptive fullscreen, Intel blank canvas, desktop Firefox, thermal loop and
+  validation of adaptive fullscreen, desktop Intel blank canvas, desktop Firefox, thermal loop and
   repeated pairs. Repeat pause, visibility and idle checks on Intel.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -39,8 +39,8 @@ all interaction checks to run. At 480 × 400 with a 600 s limit all four
 legs passed. Neither run drew during the two idle seconds.
 
 The [blank control](audits/2026-12-26-blank/README.md) passed independent
-timestamp checks. Run `make benchmark-blank` separately on UHD 620 under
-desktop and Xvfb. SwiftShader alone averaged 34.74 FPS without the scene.
+timestamp checks. Under Xvfb, [UHD 620](audits/2026-12-26-blank/README.md#intel-uhd-620-under-xvfb)
+averaged 59.96 FPS with no gaps over 35 ms. SwiftShader averaged 34.74 FPS.
 
 The [lifecycle probe](audits/2026-12-26-lifecycle/README.md) passed on
 Chrome under Xvfb with SwiftShader. Use the dedicated profile launcher.
@@ -58,7 +58,7 @@ all 13,190 fixed frames at 1920 × 1080 on UHD 620 under Xvfb after rejecting
 
 ## Next session
 
-Run the blank canvas control on UHD 620 under Xvfb with the benchmark lock.
-Use the hardware backend outside the sandbox, confirm the renderer and
-compare pacing with the archived window pair. Preserve desktop access.
-Follow `build/bench/handoff.md`.
+Run the south-v2 keyboard and pointer smoke test at 1280 × 720 on UHD 620
+under Xvfb with the benchmark lock. Follow the archived input procedure
+without software rendering. Verify renderer, four legs, capture and idle
+draws. Preserve desktop access and follow `build/bench/handoff.md`.

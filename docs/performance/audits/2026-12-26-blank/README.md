@@ -25,3 +25,27 @@ Keep the control. Even the blank software run missed the walking thresholds.
 This single run cannot explain the earlier Intel results or measure physical
 presentation. Repeat on UHD 620 under desktop and Xvfb alongside fixed walks
 before attributing stalls to the scene. No application visuals changed.
+
+## Intel UHD 620 under Xvfb
+
+On 1494b04, under the Makefile benchmark lock outside the sandbox:
+
+```sh
+XVFB_SESSION=1 xvfb-run -a -s "-screen 0 1920x1080x24" make benchmark-blank
+```
+
+Ubuntu 26.04.1, i7-8550U, AC, Chrome 159.0.8154.112, ANGLE Mesa Intel
+UHD Graphics 620 (KBL GT2), OpenGL ES 3.2. One-minute load rose from
+1.59 to 1.74. The viewport, DPR and buffer matched the fixed window walk.
+After 2 s of warm-up the [raw recording](intel.json.gz) captured 3,022
+callbacks in 50.3813 s. Independent timestamp replay verified 59.96 FPS,
+a worst second of 59, p95 / p99 / max of 16.7 / 16.8 / 33.3 ms and zero
+intervals above 35 or 100 ms. CPU submission mean / p95 was 0.020 / 0.100 ms.
+
+Keep this as a pacing reference. All six warm fixed whole-route passes in
+the [earlier window pair](../2026-12-26-xvfb/report.md#window--fixed)
+were slower at 30.2–43.2 FPS with p95 of 33.4–50.1 ms. Xvfb sustained
+near-60 FPS with a blank canvas on Intel. These separate runs cannot
+isolate scene cost from load or presentation delays. GPU timers,
+temperature and physical display pacing remain unknown. Repeat the
+control on the desktop alongside a fixed walk.
