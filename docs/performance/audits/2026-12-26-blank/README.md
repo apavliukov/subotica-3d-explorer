@@ -1,4 +1,4 @@
-# Blank WebGL canvas under Xvfb
+# Blank WebGL canvas
 
 [Issue 2](https://github.com/apavliukov/subotica-3d-explorer/issues/2), step 1.4.
 Can callback pacing fall below the walking target without the scene?
@@ -49,3 +49,32 @@ near-60 FPS with a blank canvas on Intel. These separate runs cannot
 isolate scene cost from load or presentation delays. GPU timers,
 temperature and physical display pacing remain unknown. Repeat the
 control on the desktop alongside a fixed walk.
+
+## Intel UHD 620 on the desktop
+
+On 0ef62bd, `make benchmark-blank` ran on AC under XWayland, eDP-1
+1920 × 1080 at 59.96 Hz. Chrome version, arguments, Intel renderer,
+1280 × 720 viewport, DPR 1, 1201 × 650 buffer and warm-up matched the
+Intel Xvfb control. Independent replay used consecutive timestamps and
+binary search for each complete trailing second.
+
+[First run](desktop-1.json.gz) recorded 2,836 callbacks in 50.3782 s.
+Mean 56.27 FPS, floor 13, p95 / p99 / max 16.8 / 50.1 / 183.4 ms.
+43 intervals exceeded 35 ms. All 11 over 100 ms ended between 28.82
+and 32.77 s after the first sample. CPU mean / p95 was 0.024 / 0.100 ms.
+One-minute load rose from 4.03 to 4.86. Mutter idle time fell from
+62.45 s before launch to 18.36 s after exit. Keep as an interrupted
+trial. The counter alone cannot establish what caused the stalls.
+
+[Quiet repeat](desktop-2.json.gz) recorded 3,014 callbacks in 50.3782 s.
+Mutter idle time advanced from 61.46 to 115.63 s. Load fell from 2.94
+to 2.60. Mean 59.81 FPS, floor 52, p95 / p99 / max 16.8 / 16.8 / 50.1 ms.
+Three intervals exceeded 35 ms and none exceeded 100 ms. CPU mean / p95
+was 0.025 / 0.100 ms. Replay confirmed all timing summaries for both
+desktop runs and the Intel Xvfb recording.
+
+Keep the repeat as the desktop pacing reference. It met the walking
+interval targets with three gaps above 35 ms versus zero under Xvfb.
+The runs had different background loads. GPU time, temperature and
+physical presentation remain unknown. Compare a quiet fixed walk before
+attributing delays to rendering.

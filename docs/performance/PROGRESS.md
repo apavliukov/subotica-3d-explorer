@@ -14,7 +14,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
 - Pending evidence: desktop fixed and adaptive comparison,
-  desktop Intel blank canvas, desktop Firefox, thermal loop and
+  desktop Firefox, thermal loop and
   repeated pairs.
   Archive each decision in the performance index. Do not start fence work
   or detail additions until the comparison workflow is verified.
@@ -69,9 +69,13 @@ verified all 20,975 frames at 1920 × 1080 under Xvfb on UHD 620. Every warm
 frame used 1056 × 594. All 18 warm candidate rows missed budget. Both
 reports replayed exactly.
 
+The [desktop blank control](audits/2026-12-26-blank/README.md#intel-uhd-620-on-the-desktop)
+averaged 59.81 FPS on UHD 620 with no gaps over 100 ms on the quiet
+repeat. The first trial had an idle counter reset and 11 such gaps.
+
 ## Next session
 
-Run the Intel blank canvas control on the real desktop during a quiet
-period with make benchmark-blank. Verify the backend, viewport and raw
-intervals against the [Xvfb control](audits/2026-12-26-blank/README.md).
-Preserve browser access and follow build/bench/handoff.md.
+Run one desktop window pair with `make benchmark MODES=fixed` on AC
+during a quiet period. Check Mutter IdleMonitor before and after, retain
+interruptions and verify the report against raw frames. Compare pacing
+with the quiet blank control. Follow build/bench/handoff.md.
