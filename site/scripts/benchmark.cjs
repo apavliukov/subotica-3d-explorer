@@ -1,6 +1,7 @@
 // @ts-nocheck: Playwright comes from the local browser installation.
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 const [url, output, mode, screen, trace] = process.argv.slice(2);
+const thermal = trace === 'thermal';
 const full = screen === 'full';
 
 async function run() {
@@ -31,11 +32,11 @@ async function run() {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         const route = process.env.ROUTE ?? 'classic';
-        const diagnostic = trace ? '&trace=noon' : '';
+        const diagnostic = thermal ? '&thermal=1' : trace ? '&trace=noon' : '';
         await page.goto(url + '?profile=1&repeat=1&scale=' + mode + '&route=' + route + diagnostic);
         await page.waitForFunction(() => !document.querySelector('#start').disabled);
         const button = (name) => page.getByRole('button', { name, exact: true });
-        if (trace) {
+        if (trace && !thermal) {
             await browser.startTracing(page, {
                 path: trace,
                 categories: [
@@ -67,9 +68,9 @@ async function run() {
                 );
             },
             undefined,
-            { timeout: 600000 },
+            { timeout: thermal ? 900000 : 600000 },
         );
-        if (trace) await browser.stopTracing();
+        if (trace && !thermal) await browser.stopTracing();
         const status = await page.locator('.profiler p').textContent();
         if (!status.startsWith('Done.')) throw new Error(status);
         const download = page.waitForEvent('download');

@@ -126,8 +126,46 @@ def check_buffers(environment, run, rows):
                 raise ValueError(f"Unexpected buffer {axis} at {row['t']} ms")
 
 
-def sections(profile, mode, screen, route="classic-v1"):
+def route_metrics(environment, run, mode, screen, route, light, legacy=False):
     stages, duration = ROUTES[route]
+    metrics = {}
+    if (
+        run["kind"] != "auto"
+        or run["time"] != light
+        or run["truncated"]
+        or run["route"] != route
+        or run["mode"] != mode
+        or run["fullscreen"] != (screen == "full")
+        or tuple(run["stageNames"]) != stages
+    ):
+        raise ValueError(f"Unexpected or partial route at {light}")
+    rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
+    for row in rows:
+        stage = row["stage"]
+        if type(stage) is not int or not 0 <= stage < len(stages):
+            raise ValueError(f"Invalid stage {stage!r} at {light}, t={row['t']}")
+    if not legacy:
+        check_buffers(environment, run, rows)
+    if (
+        not rows
+        or rows[0]["t"] != 0
+        or rows[0]["interval"] is not None
+        or rows[-1]["t"] < duration - 1
+        or any(r["interval"] is None for r in rows[1:])
+        or [r["stage"] for r in rows] != sorted(r["stage"] for r in rows)
+    ):
+        raise ValueError(f"Interrupted route at {light}")
+    for stage, name in enumerate((*stages, "Entire route")):
+        group = (
+            rows
+            if stage == len(stages)
+            else [r for r in rows if r["stage"] == stage]
+        )
+        metrics[name] = summarize(group)
+    return metrics, rows[-1]["t"]
+
+
+def sections(profile, mode, screen, route="classic-v1"):
     runs = profile["runs"]
     if len(runs) != 6:
         raise ValueError("Expected first and warm runs for three lights")
@@ -137,40 +175,12 @@ def sections(profile, mode, screen, route="classic-v1"):
     result = {}
     for index, run in enumerate(runs):
         light = LIGHTS[index // 2]
-        if (
-            run["kind"] != "auto"
-            or run["time"] != light
-            or run["truncated"]
-            or run["route"] != route
-            or run["mode"] != mode
-            or run["fullscreen"] != (screen == "full")
-            or tuple(run["stageNames"]) != stages
-        ):
-            raise ValueError(f"Unexpected or partial route at {light}")
-        rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
-        for row in rows:
-            stage = row["stage"]
-            if type(stage) is not int or not 0 <= stage < len(stages):
-                raise ValueError(f"Invalid stage {stage!r} at {light}, t={row['t']}")
-        if not legacy:
-            check_buffers(profile["environment"], run, rows)
-        if (
-            not rows
-            or rows[0]["t"] != 0
-            or rows[0]["interval"] is not None
-            or rows[-1]["t"] < duration - 1
-            or any(r["interval"] is None for r in rows[1:])
-            or [r["stage"] for r in rows] != sorted(r["stage"] for r in rows)
-        ):
-            raise ValueError(f"Interrupted route at {light}")
         phase = "warm" if index % 2 else "first"
-        for stage, name in enumerate((*stages, "Entire route")):
-            group = (
-                rows
-                if stage == len(stages)
-                else [r for r in rows if r["stage"] == stage]
-            )
-            result[(phase, light, name)] = summarize(group)
+        metrics, _ = route_metrics(
+            profile["environment"], run, mode, screen, route, light, legacy
+        )
+        for name, values in metrics.items():
+            result[(phase, light, name)] = values
     return result
 
 

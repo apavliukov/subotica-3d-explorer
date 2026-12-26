@@ -89,7 +89,7 @@ def conditions():
     }
 
 
-def record(directory, path, mode, screen, trace=None):
+def record(directory, path, mode, screen, trace=None, *, thermal=False):
     with ThreadingHTTPServer(
         ("127.0.0.1", 0), functools.partial(Handler, directory=directory)
     ) as server:
@@ -103,10 +103,10 @@ def record(directory, path, mode, screen, trace=None):
                     path,
                     mode,
                     screen,
-                    *([trace] if trace else []),
+                    *(["thermal"] if thermal else [trace] if trace else []),
                 ],
                 check=True,
-                timeout=700,
+                timeout=1000 if thermal else 700,
                 stderr=subprocess.PIPE,
                 text=True,
             )

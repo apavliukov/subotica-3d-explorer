@@ -219,8 +219,17 @@ replayed exactly. Both runs had idle resets. The final four minutes
 showed sustained desktop activity. All 36 comparisons raised alerts
 with identical bundles. Reserve further desktop runs for a quiet period.
 
+## Thermal loop preparation
+
+[Fixed noon loop](BENCHMARK.md#thermal-loop) verified offline. Synthetic
+CLI replay counted 604.8 s over 12 laps. Lap 12 fell from 50 to 25 FPS
+and every leg showed p95 40 ms. Missing and shortened laps failed.
+All 20 Python and 38 site tests, typecheck, targeted lint and production
+build passed. No new GPU measurements or scheduled runs.
+
 ## Next session
 
-Prepare the stage 1.5 ten-minute thermal loop for UHD 620. Check existing
-runner support and verify duration and per-lap reporting offline with
-synthetic data before scheduling any hardware use. Follow build/bench/handoff.md.
+Capture and archive one UHD 620 thermal loop with make benchmark-thermal.
+Use a quiet desktop with idle sampling if available, otherwise use Xvfb
+for diagnostic coverage and keep desktop acceptance open. Verify replay
+and compare early and late warm laps. Follow build/bench/handoff.md.

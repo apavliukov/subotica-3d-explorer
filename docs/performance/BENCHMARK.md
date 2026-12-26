@@ -143,3 +143,25 @@ later mark. Callback events are restricted to its thread. Draw and swap
 spans can include unrelated surfaces. Check their thread and nesting in
 the trace before attributing delays. Missing events give no backend
 evidence.
+
+## Thermal loop
+
+Run `make benchmark-thermal` on an idle desktop. This uses the shared
+benchmark lock and a single production Chrome page at 1280 × 720, DPR 1.
+The profiler prepares noon once and repeats classic-v1 at fixed scale
+for 12 complete laps (about 604.5 seconds). The first lap counts toward
+exposure and stays separate from the 11 warm returns. Each lap drains
+pending timers for 150–500 ms. These breaks and initial setup contribute
+no walking time. This is a sustained load check with short breaks.
+
+Keep the printed build/bench/thermal-* directory. Inspect the GPU in
+profile.json, the revision and display in manifest.json and the ten-second
+load, AC and package temperature samples in conditions.jsonl. A missing
+temperature is unknown. Package temperature alone cannot establish GPU
+throttling. Sample desktop idle separately during a visible run.
+
+Replay with `python3 scripts/performance/thermal.py DIRECTORY`. The command
+recomputes thermal.json from raw rows, reports each leg and complete lap,
+and prints lap FPS, p95 and stalls. Compare early and late warm laps and
+retain outliers. A missing lap, interrupted route or invalid buffer fails
+replay. This diagnostic does not replace paired comparisons.

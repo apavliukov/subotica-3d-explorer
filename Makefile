@@ -20,6 +20,7 @@ help:
 	  'make lint            Lint, type-check and format-check the client in Docker' \
 	  'make test            Run the client tests in Docker' \
 	  'make benchmark       Compare the working walk with BASE on the local GPU' \
+	  'make benchmark-thermal Record ten minutes of fixed noon walking' \
 	  'make benchmark-trace Trace two fixed noon passes in Chrome' \
 	  'make benchmark-blank Measure Chrome pacing on a blank WebGL canvas' \
 	  'make posters         Photograph the first frame for the loading page, in local Chrome' \
@@ -106,6 +107,11 @@ dev: site/public/scene.json site/node_modules/.modules.yaml
 benchmark: site/public/scene.json site/node_modules/.modules.yaml
 	@mkdir -p build/bench
 	@flock -n -E 75 build/bench/lock $(PYTHON) -u scripts/performance/benchmark.py
+
+.PHONY: benchmark-thermal
+benchmark-thermal: site/public/scene.json site/node_modules/.modules.yaml
+	@mkdir -p build/bench
+	@flock -n -E 75 build/bench/lock $(PYTHON) -u scripts/performance/thermal.py
 
 .PHONY: benchmark-trace
 benchmark-trace: site/public/scene.json site/node_modules/.modules.yaml

@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-26 | 0e84193 + thermal runner | [Offline thermal replay](PROGRESS.md#thermal-loop-preparation) | Synthetic slowdown isolated to lap 12. Hardware pending. |
 | 2026-12-26 | a986ec0 | [Fourth adaptive desktop pair](audits/2026-12-26-desktop-adaptive/README.md#fourth-desktop-pair) | Idle reset in both runs. Four warm candidate gaps over 100 ms. |
 | 2026-12-26 | 35b5c3e | [Passive desktop control](audits/2026-12-26-desktop-adaptive/README.md#passive-desktop-control) | No idle resets in ten minutes outside the benchmark. |
 | 2026-12-26 | 6cc0b48 | [Adaptive desktop samples](audits/2026-12-26-desktop-adaptive/README.md#sampled-desktop-pair) | Idle reset twice about five minutes apart. Warm p95 33.4 ms. |

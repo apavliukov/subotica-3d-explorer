@@ -61,6 +61,9 @@ export function createProfiler(host) {
     const adaptive = options.get('scale') === 'adaptive';
     const repeat = options.get('repeat') === '1';
     const traceNoon = options.get('trace') === 'noon' && repeat && !adaptive && !detail;
+    const thermal = options.get('thermal') === '1' && !traceNoon && !adaptive && !detail;
+    const lights = traceNoon || thermal ? ['noon'] : READY_TIMES;
+    const passes = thermal ? Math.ceil(600 / path.duration) : repeat ? 2 : 1;
     const runs = [];
     /** @type {Sample[] | null} */
     let samples = null;
@@ -110,7 +113,7 @@ export function createProfiler(host) {
         message.textContent = text;
     }
 
-    say(`Auto walk: about ${Math.ceil((READY_TIMES.length * (path.duration + 5)) / 60)} min.`);
+    say(`Auto walk: about ${Math.ceil((lights.length * (passes * path.duration + 5)) / 60)} min.`);
 
     function start() {
         longFrames = [];
@@ -205,12 +208,12 @@ export function createProfiler(host) {
         const remove = host.clock.add(tour);
         host.setTour(tour);
         try {
-            for (const next of traceNoon ? ['noon'] : READY_TIMES) {
+            for (const next of lights) {
                 place(0);
                 await host.prepare(next);
                 await play(SETTLE_SECONDS, false);
                 if (stopped) break;
-                for (let pass = 0; pass < (repeat ? 2 : 1); pass++) {
+                for (let pass = 0; pass < passes; pass++) {
                     start();
                     await play(path.duration, true);
                     // Half a walk does not compare with a whole one.
