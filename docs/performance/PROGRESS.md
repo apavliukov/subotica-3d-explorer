@@ -13,7 +13,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 - Run `python3 -m unittest discover -s scripts/performance` for report checks.
 - Check the latest manifest in `build/bench/` and the benchmark lock before
   resuming. Preserve partial results. Never run simultaneous GPU measurements.
-- Pending evidence: desktop adaptive comparison,
+- Pending evidence: quiet desktop adaptive comparison,
   desktop Firefox, thermal loop and
   repeated pairs.
   Archive each decision in the performance index. Do not start fence work
@@ -78,9 +78,13 @@ verified 23,847 frames and all 36 comparisons. Warm p95 was 33.4 ms
 versus 16.8 ms blank. Both noon passes had a gap above 100 ms. Separate
 presentation tracing remains open.
 
+The [adaptive desktop attempts](audits/2026-12-26-desktop-adaptive/README.md)
+verified 54,554 frames and 72 comparisons. Both pairs overlapped normal
+desktop use. Defer desktop measurements until the machine is quiet.
+
 ## Next session
 
-Run one desktop window pair with `make benchmark MODES=adaptive` on AC
-during a quiet period. Check Mutter IdleMonitor before and after, retain
-interruptions, verify report and buffer sizes against raw frames and
-compare pacing with the fixed desktop pair. Follow build/bench/handoff.md.
+Work offline on step 1.3. Extend the fullscreen buffer consistency check
+to window recordings using the recorded viewport, with tests for valid
+rounded adaptive scales and corrupted dimensions. Replay archived window
+pairs to check compatibility. Follow build/bench/handoff.md.
