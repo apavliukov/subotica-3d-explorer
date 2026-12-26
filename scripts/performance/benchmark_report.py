@@ -2,6 +2,7 @@
 
 import json
 import sys
+import warnings
 from collections import deque
 from math import ceil, isfinite
 from pathlib import Path
@@ -98,19 +99,23 @@ def summarize(rows):
     }
 
 
-def check_fullscreen(environment, run, rows):
-    screen = environment["screen"]
-    if run.get("viewport") != screen:
-        raise ValueError(f"Fullscreen viewport {run.get('viewport')} != screen {screen}")
+def check_buffers(environment, run, rows):
+    viewport = run.get("viewport")
+    if run["fullscreen"] and viewport != environment["screen"]:
+        raise ValueError(f"Fullscreen viewport {viewport} != screen {environment['screen']}")
+    if not isinstance(viewport, list) or len(viewport) != 2 or any(
+        type(size) is not int or size <= 0 for size in viewport
+    ):
+        raise ValueError(f"Invalid viewport {viewport}")
     ratio = min(environment["devicePixelRatio"], run["maxPixelRatio"])
     # Scale is exported to three decimals. Three.js floors buffer dimensions.
     for row in rows:
-        for css, axis in zip(screen, ("width", "height"), strict=True):
+        for css, axis in zip(viewport, ("width", "height"), strict=True):
             pixels = css * ratio
             expected = pixels * row["scale"]
             tolerance = pixels * 0.0005
             if not expected - tolerance - 1 < row[axis] <= expected + tolerance:
-                raise ValueError(f"Unexpected fullscreen buffer {axis} at {row['t']} ms")
+                raise ValueError(f"Unexpected buffer {axis} at {row['t']} ms")
 
 
 def sections(profile, mode, screen, route="classic-v1"):
@@ -118,6 +123,9 @@ def sections(profile, mode, screen, route="classic-v1"):
     runs = profile["runs"]
     if len(runs) != 6:
         raise ValueError("Expected first and warm runs for three lights")
+    legacy = screen == "window" and all("viewport" not in run for run in runs)
+    if legacy:
+        warnings.warn("Missing window viewport, buffer dimensions unverified")
     result = {}
     for index, run in enumerate(runs):
         light = LIGHTS[index // 2]
@@ -132,8 +140,8 @@ def sections(profile, mode, screen, route="classic-v1"):
         ):
             raise ValueError(f"Unexpected or partial route at {light}")
         rows = [dict(zip(run["columns"], row, strict=True)) for row in run["rows"]]
-        if screen == "full":
-            check_fullscreen(profile["environment"], run, rows)
+        if not legacy:
+            check_buffers(profile["environment"], run, rows)
         if (
             not rows
             or rows[-1]["t"] < duration - 1
@@ -215,7 +223,7 @@ def report(dest):
                     name = f"{screen}-{mode}-{i}-{side}.json"
                     profile = json.loads((dest / name).read_text())
                     settings = [
-                        (r["time"], r["gtao"], r["lens"], r["maxPixelRatio"])
+                        (r["time"], r["gtao"], r["lens"], r["maxPixelRatio"], r.get("viewport"))
                         for r in profile["runs"]
                     ]
                     signature = profile["environment"], settings

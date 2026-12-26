@@ -82,9 +82,18 @@ The [adaptive desktop attempts](audits/2026-12-26-desktop-adaptive/README.md)
 verified 54,554 frames and 72 comparisons. Both pairs overlapped normal
 desktop use. Defer desktop measurements until the machine is quiet.
 
+## Window buffer replay
+
+On 2026-12-26 the [report](../../scripts/performance/benchmark_report.py)
+validated 78,401 desktop window frames across three pairs and 34,165
+fullscreen frames across two pairs. The two older Xvfb window pairs
+(50,149 frames) lack viewport data and replay with a warning. All six
+archived JSON reports matched by value and Markdown matched byte for byte.
+Ten report tests pass. This offline check adds no hardware measurements.
+
 ## Next session
 
-Work offline on step 1.3. Extend the fullscreen buffer consistency check
-to window recordings using the recorded viewport, with tests for valid
-rounded adaptive scales and corrupted dimensions. Replay archived window
-pairs to check compatibility. Follow build/bench/handoff.md.
+Continue step 1.3 offline. Check that timestamps increase and agree with
+exported intervals within rounding precision so the rolling floor and mean
+FPS cannot silently disagree. Test synthetic corruption and replay archived
+pairs. Follow build/bench/handoff.md.

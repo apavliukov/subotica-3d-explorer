@@ -85,7 +85,10 @@ XVFB_SESSION=1 xvfb-run -a -s "-screen 0 1920x1080x24" sh -c '
 ```
 
 The launcher checks the fullscreen element against the CSS screen size.
-The offline report requires each fullscreen pass to record that viewport
-and checks every buffer against the capped device pixel ratio and recorded
-scale. Older fullscreen profiles without viewport data cannot verify sizing.
-Windowed profiles remain replayable.
+The offline report checks every buffer against the recorded CSS viewport,
+capped device pixel ratio and scale rounded to three decimals. Windowed
+runs use the scene element size, which can be smaller than the browser
+window. Corresponding passes must have matching viewports across versions
+and pairs. Fullscreen passes also require a viewport equal to the screen.
+Legacy window profiles with no viewport on any pass replay with a warning.
+Partial viewport coverage fails validation.

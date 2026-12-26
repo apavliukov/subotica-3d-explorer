@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark_report import check_fullscreen, compare, sections, summarize
+from benchmark_report import check_buffers, compare, report, sections, summarize
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -70,18 +70,43 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_fullscreen_scaled_buffers(self):
         environment = dict(screen=[1920, 1080], devicePixelRatio=2)
-        run = dict(viewport=[1920, 1080], maxPixelRatio=1.5)
+        run = dict(fullscreen=True, viewport=[1920, 1080], maxPixelRatio=1.5)
         rows = [
             dict(t=0, scale=1, width=2880, height=1620),
             # 0.7225 rounded to three decimals in the export.
             dict(t=20, scale=0.723, width=2080, height=1170),
         ]
-        check_fullscreen(environment, run, rows)
+        check_buffers(environment, run, rows)
         rows[-1]["height"] = 1100
         with self.assertRaisesRegex(ValueError, "buffer height"):
-            check_fullscreen(environment, run, rows)
+            check_buffers(environment, run, rows)
+
+    def test_window_scaled_buffers(self):
+        environment = dict(screen=[1280, 720], devicePixelRatio=1)
+        run = dict(fullscreen=False, viewport=[1201, 650], maxPixelRatio=1.5)
+        # At 0.7225 the width floors to 867, while the exported 0.723 gives 868.
+        rows = [dict(t=20, scale=0.723, width=867, height=469)]
+        check_buffers(environment, run, rows)
+        for axis in ("width", "height"):
+            with self.subTest(axis=axis), self.assertRaisesRegex(ValueError, axis):
+                check_buffers(environment, run, rows + [dict(rows[0], **{axis: 999})])
+
+    def test_window_viewport_coverage(self):
+        for run in self.profile["runs"]:
+            run.update(route="classic-v1", mode="fixed")
+        self.profile["runs"] = [run for run in self.profile["runs"] for _ in range(2)]
+        with self.assertWarnsRegex(UserWarning, "unverified"):
+            sections(self.profile, "fixed", "window")
+        self.run["viewport"] = [1201, 650]
+        with self.assertRaisesRegex(ValueError, "Invalid viewport"):
+            sections(self.profile, "fixed", "window")
+        self.run["viewport"] = [1280, 720]
+        with self.assertRaisesRegex(ValueError, "buffer width"):
+            sections(self.profile, "fixed", "window")
 
     def test_incomplete(self):
+        for run in self.profile["runs"]:
+            run["viewport"] = [1201, 650]
         with self.assertRaises(ValueError):
             sections(self.profile, "fixed", "window")
         for run in self.profile["runs"]:
@@ -92,6 +117,21 @@ class BenchmarkTests(unittest.TestCase):
         self.run["rows"] = self.run["rows"][:20]
         with self.assertRaises(ValueError):
             sections(self.profile, "fixed", "window")
+
+    def test_window_pair_requires_matching_viewports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            self.write_pairs(dest, [2])
+            candidate = dest / "window-fixed-1-candidate.json"
+            profile = json.loads(candidate.read_text())
+            for run in profile["runs"]:
+                run["viewport"][0] += 10
+                width = run["columns"].index("width")
+                for row in run["rows"]:
+                    row[width] += 10
+            candidate.write_text(json.dumps(profile))
+            with self.assertRaisesRegex(ValueError, "settings changed"):
+                report(dest)
 
     def test_report_command(self):
         for controls, expected in [((2, 2, 2), 1), ((1, 2, 4), 0)]:
@@ -136,7 +176,7 @@ class BenchmarkTests(unittest.TestCase):
         )
         power = {"ac": True}
         runs = [
-            dict(source, route="classic-v1", mode="fixed")
+            dict(source, viewport=[1201, 650], route="classic-v1", mode="fixed")
             for source in self.profile["runs"]
             for _ in range(2)
         ]
