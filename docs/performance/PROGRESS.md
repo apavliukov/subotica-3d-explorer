@@ -378,8 +378,14 @@ UHD 620 under Xvfb. +20 triangles over cornice. No timing claim.
 on UHD 620 under Xvfb. All 189 sampled gaps retained contrast. The
 bright facet fragmented then disappeared without returning. Trial only.
 
+## Stage 3.2 ceramic reference
+
+[Entrance turret rib](audits/2026-12-27-ceramic/README.md) spans
+1.21–1.31 px from the square and falls above both close frames.
+Eight triangles. Offline only. Blender 4.5.18 LTS available.
+
 ## Next session
 
-Stage 3.2 select one City Hall ceramic relief motif and establish its
-procedural reference and projected sizes for an offline Blender trial.
+Stage 3.2 check depth visibility of the selected rib in the square,
+flight and aimed close poses before the offline Blender comparison.
 Keep default detail frozen. Follow build/bench/handoff.md.
