@@ -6,6 +6,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
 const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;
+const fixed = process.argv.includes("--fixed");
+if (fixed) assert(pair);
 if (pair) assert.match(pair, /^[123]$/);
 const root = fs.mkdtempSync("build/bench/flock-");
 function inject(file, anchor, replacement) {
@@ -80,6 +82,12 @@ function build() {
         window.begin = beginGamepadWalk;
         function fullRatio() {`,
     );
+    if (fixed)
+        inject(
+            "src/main.js",
+            "const fixed = Boolean(profiler?.touring);",
+            "const fixed = true;",
+        );
     if (trial) {
         fs.copyFileSync(
             path.join(__dirname, "flock.mjs"),
@@ -190,7 +198,7 @@ async function run() {
             path.join(
                 __dirname,
                 pair
-                    ? `wet-${pair}-${trial ? "flock" : "control"}.json`
+                    ? `${fixed ? "fixed" : "wet"}-${pair}-${trial ? "flock" : "control"}.json`
                     : trial
                       ? "candidate.json"
                       : "idle.json",
@@ -221,6 +229,8 @@ async function run() {
             const inside = trial && [-5, -60].includes(angle);
             const wet = !dry && [-5, 72].includes(angle);
             if (pair) assert.equal(rows[index].samples.length, delta);
+            if (fixed)
+                for (const [, ratio] of rows[index].samples) assert.equal(ratio, 1);
             assert(start.frames > previous);
             for (const sample of [start, end]) {
                 assert.equal(sample.water, wet);

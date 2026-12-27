@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 136395e | [Fixed wet returns](audits/2026-12-27-birds/README.md#fixed-wet-returns-at-136395e) | UHD 620 under Xvfb. Return loss at most three frames. Trial only. |
 | 2026-12-27 | e6988fb | [Adaptive wet returns](audits/2026-12-27-birds/README.md#wet-returns-at-e6988fb) | UHD 620 under Xvfb. One large loss in three pairs. Check fixed scale. |
 | 2026-12-27 | 4ed3792 | [Flock idle trial](audits/2026-12-27-birds/README.md#flock-idle-trial-at-4ed3792) | UHD 620 under Xvfb. Four dry exits slept. Repeat the slower wet return. |
 | 2026-12-27 | f383ed7 | [Flock idle baseline](audits/2026-12-27-birds/README.md#idle-baseline-at-f383ed7) | UHD 620 under Xvfb. Eight dry windows slept. Water resumed after restoration. |

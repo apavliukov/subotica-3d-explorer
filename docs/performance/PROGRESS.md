@@ -518,8 +518,14 @@ Wet −5° returned 103 frames against 120. Trial only.
 gave −16, −3 and +3 return frames with birds. Only the first flock
 run reduced scale. Inconclusive. No production change.
 
+## Stage 4.1 fixed wet returns
+
+[Three fixed pairs under Xvfb on UHD 620](audits/2026-12-27-birds/README.md#fixed-wet-returns-at-136395e)
+verified ratio 1 in all 2,134 frames. Return deltas 0, −3, 0. Largest
+loss on exit with birds offscreen. No production change.
+
 ## Next session
 
-Repeat the three alternating wet pairs at fixed ratio 1 on UHD 620.
-Verify every frame's ratio and compare entry, exit and return intervals
-with the adaptive results. Save separate files. Follow build/bench/handoff.md.
+Capture matched control and flock frames at the theatre and sky poses
+on UHD 620. Freeze trial time at several wing phases to check visibility,
+roof occlusion and silhouette. Follow build/bench/handoff.md.

@@ -148,3 +148,30 @@ Its entry missed 40 FPS and 33.3 ms p95. Control entries 2 and 3
 also missed p95. No interval exceeded 100 ms. With slow frames even
 outside the flock and changing resolution, attribution is inconclusive.
 Keep the trial isolated and repeat at fixed scale for equal pixel cost.
+
+## Fixed wet returns at 136395e
+
+Repeat the wet pairs above with `--fixed` on all six launches. This
+forces the existing tour scale branch in the instrumented copy only.
+Run `node wet.cjs --fixed` here to verify all 2,134 samples at ratio 1
+and replay [fixed.txt](fixed.txt) from the six fixed JSON files.
+The adaptive replay still matches [wet.txt](wet.txt) byte for byte.
+Same Chrome, UHD 620, Xvfb, poses and water checks. AC at each launch,
+10:19–10:21 CET, one-minute loads 1.69, 1.61, 1.70, 2.04, 1.95, 1.97.
+
+Medians of three two-second windows per variant, control / flock.
+The last column gives fixed flock minus control frames in pair order.
+
+| View | Adaptive p95 ms | Fixed p95 ms | Fixed FPS | Frame differences |
+| --- | --- | --- | --- | --- |
+| Entry | 33.4 / 33.3 | 16.8 / 16.8 | 59.50 / 59.51 | +1, 0, 0 |
+| Exit | 16.8 / 33.3 | 16.7 / 16.8 | 59.50 / 59.00 | +4, −10, −2 |
+| Return | 16.8 / 16.8 | 16.8 / 16.8 | 60.00 / 60.00 | 0, −3, 0 |
+
+Fixed p95 ranged from 16.7 to 33.3 ms. No gap exceeded 35 ms.
+Pair 2 flock exit had the lowest floor (48) and highest p95 (33.3 ms)
+with only water subscribed and 65 calls in both builds. Inside, calls
+remained 36 / 37. The large adaptive return loss did not recur at equal
+resolution. Separate runs under varying load cannot identify its cause.
+Keep the flock experimental. These stationary windows leave desktop
+walking, CPU/GPU timing, memory, lifecycle and visual quality open.

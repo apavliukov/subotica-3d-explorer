@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 
+const fixed = process.argv.includes("--fixed");
 for (const name of [
     "1-control",
     "1-flock",
@@ -8,7 +9,7 @@ for (const name of [
     "3-control",
     "3-flock",
 ]) {
-    const { rows, gpu, chrome } = require(`./wet-${name}.json`);
+    const { rows, gpu, chrome } = require(`./${fixed ? "fixed" : "wet"}-${name}.json`);
     const baseline = require("./idle.json");
     assert.equal(gpu, baseline.gpu);
     assert.equal(chrome, baseline.chrome);
@@ -28,8 +29,10 @@ for (const name of [
         const percentile = (p) =>
             gaps[Math.ceil(p * gaps.length) - 1].toFixed(1);
         const scales = {};
-        for (const [, ratio] of samples)
+        for (const [, ratio] of samples) {
+            if (fixed) assert.equal(ratio, 1);
             scales[ratio] = (scales[ratio] ?? 0) + 1;
+        }
         const fps = (1000 * gaps.length) / (times.at(-1) - times[0]);
         const floor = Math.min(
             ...times
