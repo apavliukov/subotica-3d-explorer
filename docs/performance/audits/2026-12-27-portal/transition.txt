@@ -1,0 +1,14 @@
+Portal approach outside 34 first possible 26.658
+Portal approach 232 poses
+metric min minTime max maxTime start end
+archWidth 125.541 27.091 468.853 30.937 125.541 468.853
+lipWidth 386.434 27.091 1460.637 30.937 386.434 1460.637
+rimShift 2.094 27.091 11.824 30.937 2.094 11.824
+lipShift 4.343 27.091 41.675 30.937 4.343 41.675
+Along the facade outside 0 first possible 30.938
+Along the facade 247 poses
+metric min minTime max maxTime start end
+archWidth 139.641 35.037 432.387 32.688 193.720 139.641
+lipWidth 626.501 35.037 1494.962 31.838 1003.237 626.501
+rimShift 9.912 32.721 13.713 31.888 13.085 12.315
+lipShift 15.784 35.037 41.100 32.338 21.563 15.784

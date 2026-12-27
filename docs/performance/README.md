@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 10d02ae | [Entrance projection](audits/2026-12-27-portal/README.md#stage-33-entrance-projection-at-10d02ae) | First 34 approach samples offscreen. Keep the tier stable during both legs. Offline only. |
 | 2026-12-27 | 3a7496b | [Local rib occlusion](audits/2026-12-27-ceramic/README.md#local-occlusion-at-3a7496b) | One flight pixel and no square pixels reached 1/255. Skip the bake. Offline only. |
 | 2026-12-27 | fb91b78 | [Rib mip filtering](audits/2026-12-27-ceramic/README.md#rib-mip-filtering-at-fb91b78) | Auto mean error 11.77° square and 16.17° flight. Keep folded normals. Offline only. |
 | 2026-12-27 | 9b046f8 | [Blender rib normals](audits/2026-12-27-ceramic/README.md#blender-normals-at-9b046f8) | Filtered mean difference 3.64° square and 1.88° flight. Offline only. |

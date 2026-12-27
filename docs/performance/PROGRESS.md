@@ -409,9 +409,15 @@ changed by 0.080 pp on average from the square and 0.095 pp in flight
 at 32 × 32 with 512 rays. Only one flight pixel reached 1/255. Skip
 the bake. Offline only.
 
+## Stage 3.3 entrance projection
+
+[Route samples](audits/2026-12-27-portal/README.md#stage-33-entrance-projection-at-10d02ae)
+put the entrance offscreen for the first 34 approach samples. After
+the turn, maximum cornice shift stayed above 4 px. Offline only.
+
 ## Next session
 
-Stage 3.3 measure projected size of the trial entrance relief along
-the approach and lateral routes. Identify where a switch to the
-production bay could hide the transition before implementing a gate.
-Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 check distant entrance transitions on the classic tour and
+flight. Find where both edge shifts fall below one pixel or the whole
+section leaves the frame before choosing a gate. Keep default detail
+frozen. Follow build/bench/handoff.md.

@@ -353,3 +353,34 @@ The narrowing sunlit side becomes intermittent near grazing incidence.
 This leaves a potential shimmer risk. Keep the +238 triangles experimental.
 No desktop playback, adaptive, lifecycle or timing evidence. Desktop p95
 remains over budget.
+
+## Stage 3.3 entrance projection at 10d02ae
+
+Can the balcony trial switch to production during a walk without a
+visible jump? Run `node docs/performance/audits/2026-12-27-portal/transition.mjs`
+from the checkout. The [probe](transition.mjs) samples the detail tour
+at 60 Hz plus 1 ms before each leg ends. [Results](transition.txt)
+use route seconds and 1280 × 720 pixels at DPR 1, fixed scale.
+
+The first 34 approach samples (26.091–26.641 s) place the whole
+16.4 m section at depths 0.02–0.49 m outside a horizontal frustum
+plane. At 26.658 s that guarantee ends. During the one-second turn
+some endpoints pass behind the eye, so only test the envelope there.
+
+| After the turn | Poses | Arch width | Cornice width | Rim shift | Cornice shift |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Approach | 232 | 126–469 | 386–1461 | 2.09–11.82 | 4.34–41.68 |
+| Lateral | 247 | 140–432 | 627–1495 | 9.91–13.71 | 15.78–41.10 |
+
+Widths span unclipped trial endpoints at the outer stone spring and
+lower cornice edge. Shifts are ranges of per-pose maximum displacement
+between corresponding production and trial points inside both frames.
+Sample the two outer rim spring points and the bottom of the cornice
+every 10 cm. Occlusion, shadows, changes in shading and the extended
+stone base are outside this test. These are geometric risk estimates.
+
+No sampled settled pose keeps both edge shifts below one pixel.
+Test selecting relief while the entrance is offscreen and holding it
+through the lateral pass. Check distant approaches before choosing an
+exit threshold. The tour cut between legs cannot protect a free walk.
+Offline only. No UHD 620 run, performance claim or runtime change.
