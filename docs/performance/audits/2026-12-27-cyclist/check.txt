@@ -1,0 +1,17 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 { period: 12, radius: 5, speed: 2.6179938779914944 }
+{ x: 68, z: -10, pass: 12 }
+{ aspect: 1.8476923076923077, peak: 0.9377285887076353, water: false }
+{ aspect: 1.7777777777777777, peak: 0.9377285887076353, water: false }
+-1 [ 'clear', 'clear', 'clear', 'clear' ]
+-0.25 [ 'clear', 'clear', 'clear', 'clear' ]
+0 [ 'clear', 'clear', 'clear', 'clear' ]
+0.25 [ 'clear', 'clear', 'clear', 'clear' ]
+1 [ 'clear', 'clear', 'clear', 'clear' ]
+{ x: 89, z: -21.5, pass: 6 }
+{ aspect: 1.8476923076923077, peak: 0.9882834227022764, water: false }
+{ aspect: 1.7777777777777777, peak: 0.9882834227022764, water: false }
+-1 [ 'clear', 'clear', 'clear', 'clear' ]
+-0.25 [ 'clear', 'Square lamps', 'Square lamps', 'Square lamps' ]
+0 [ 'Square lamps', 'Square lamps', 'Square lamps', 'Square lamps' ]
+0.25 [ 'Square lamps', 'Square lamps', 'Square lamps', 'Square lamps' ]
+1 [ 'clear', 'clear', 'clear', 'clear' ]

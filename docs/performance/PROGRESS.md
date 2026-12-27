@@ -757,7 +757,14 @@ passed all eight exits. Far motion produced 30 green-channel steps
 of at least 16/255 and no qualifying reversals per cycle but kept
 drawing 102 and 119 frames in two seconds. Keep the flag out.
 
+## Stage 4.8 controls
+
+[Offline cyclist loop](audits/2026-12-27-cyclist/README.md) passed
+720 steps, a clear 3 m pass and a lamp crossing. Both views dry.
+No hardware run or production change.
+
 ## Next session
 
-Stage 4.8. Establish an isolated single cyclist path and offline
-controls for timing, occlusion and close passes. Follow build/bench/handoff.md.
+Stage 4.8. Run one focused fixed UHD 620 control and single cyclist
+trial using both windows. Check timing through wrap, close wheel
+contact and lamp occlusion. Follow build/bench/handoff.md.

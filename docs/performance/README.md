@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 5629665 | [Cyclist controls](audits/2026-12-27-cyclist/README.md) | Offline. Clear 3 m pass and partial then full lamp occlusion at sampled points. |
 | 2026-12-27 | 6253098 + probe | [Flag dry holds](audits/2026-12-27-flag/README.md#dry-holds-at-6253098) | UHD 620 under Xvfb. All exits slept. Reject continuous distant motion for little visible change. |
 | 2026-12-27 | dc819f3 | [Flag controls](audits/2026-12-27-flag/README.md) | Offline. Two clear views and two dry exits for a synthetic lamp flag. |
 | 2026-12-27 | 4256c88 + probe | [Wind dry holds](audits/2026-12-27-wind/README.md#dry-holds-at-4256c88) | UHD 620 under Xvfb. Zero exit draws. Reject continuous sway due to visible idle cost and edge reversals. |
