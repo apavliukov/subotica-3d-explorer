@@ -320,15 +320,16 @@ passes. Avoid further launches while the desktop is active.
 savings. All six quiet fixed desktop routes and 30 legs missed p95.
 Keep default detail frozen. Avoid launches during desktop activity.
 
-## Stage 3.1 entrance selection
+## Stage 3.1 entrance controls
 
-[Central City Hall arch](audits/2026-12-27-portal/README.md) fits four
-camera frames offline. The doorway sample precedes a cut by 1 ms.
-Visibility and lighting remain unverified. Default detail stays frozen.
+[Twelve City Hall frames](audits/2026-12-27-portal/README.md#production-controls-at-4d831b1)
+on UHD 620 under Xvfb. Close views show the full grille. Distant bars
+drop out at golden hour and dusk. A lamp partially covers the flight
+view. No timing claim. Default detail stays frozen.
 
 ## Next session
 
-Stage 3.1 capture the twelve production control frames from the linked
-matrix under Xvfb, using isolated capture hooks and the benchmark lock.
-Check actual visibility and archive evidence. Avoid desktop launches
-during activity. Leave shipping code unchanged. Follow build/bench/handoff.md.
+Stage 3.1 isolate the procedural central arch as the comparison baseline.
+Inspect face order and covered surfaces, record geometry and material
+costs and define the common visible features for baked and hybrid trials.
+Keep shipping code unchanged. Follow build/bench/handoff.md.

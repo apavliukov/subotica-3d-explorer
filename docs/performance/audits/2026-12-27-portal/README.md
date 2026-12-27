@@ -35,3 +35,35 @@ the checkout. The [offline check](views.mjs) passed for all four
 rectangles and verified the three enabled presets. Projection is independent
 of light. Occlusion, actual visible pixels and lighting remain unchecked.
 No desktop captures or UHD 620 timings in this step. Keep default detail frozen.
+
+## Production controls at 4d831b1
+
+Chrome 159.0.8154.112 reported Intel UHD 620 via ANGLE Mesa ES 3.2
+under Xvfb in all twelve [frame records](frames.json). The first run
+failed the size assertion because the page margins reduced the canvas.
+The [driver](capture.mjs) now sizes the viewport element to 1280 × 720
+without borders. The [temporary Vite build](capture.py) fixes scale at
+one and water time at six seconds. It reads the canvas after the third
+draw at each pose, before browser overlays. Each lossless WebP decoded
+to the original RGB pixels. Reproduce from the checkout with Chrome,
+Playwright and Pillow installed.
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1280x720x24" env PYTHONPATH=scripts/performance python3 docs/performance/audits/2026-12-27-portal/capture.py
+```
+
+| View | Noon | Golden hour | Dusk |
+| --- | --- | --- | --- |
+| Doorway | [noon](noon-doorway.webp) | [golden](golden-doorway.webp) | [dusk](dusk-doorway.webp) |
+| Lateral | [noon](noon-lateral.webp) | [golden](golden-lateral.webp) | [dusk](dusk-lateral.webp) |
+| Square | [noon](noon-square.webp) | [golden](golden-square.webp) | [dusk](dusk-square.webp) |
+| Flight | [noon](noon-flight.webp) | [golden](golden-flight.webp) | [dusk](dusk-flight.webp) |
+
+The full arch and individual vertical bars are visible in both close
+views under every light. The lateral view exposes the flat appearance
+of the opening. Across the square the arch remains clear, but several
+central bars disappear at golden hour and dusk. In flight a lamp covers
+part of the lower grille and the remaining bars look broken. Use that
+frame for the arch silhouette and surrounding trim. Use the square for
+distant grille continuity. Static frames cannot establish shimmer,
+frame pacing or desktop presentation. No change to shipping detail.

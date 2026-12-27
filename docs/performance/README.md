@@ -9,7 +9,8 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
-| 2026-12-27 | db9d351 | [Entrance framing](audits/2026-12-27-portal/README.md) | Central City Hall arch fits four views. Twelve control captures pending. |
+| 2026-12-27 | 4d831b1 | [Entrance controls](audits/2026-12-27-portal/README.md#production-controls-at-4d831b1) | Twelve UHD 620 frames. Distant bars drop out and a lamp partly obscures the flight view. |
+| 2026-12-27 | db9d351 | [Entrance framing](audits/2026-12-27-portal/README.md) | Central City Hall arch fits four views. See captures above. |
 | 2026-12-27 | 08b3ca6 | [Stage 2 summary](audits/2026-12-27-stage-2/README.md) | No savings shipped. All 30 warm desktop legs missed p95. Keep default detail frozen. |
 | 2026-12-27 | da8e4c8 | [Desktop vignette retry](audits/2026-12-27-vignette/desktop/README.md) | Warm candidate stalled seven times. Input stopped control. Keep separate passes. |
 | 2026-12-27 | b7535cd | [Building occlusion](audits/2026-12-27-occlusion/README.md) | Defer until hidden batches account for measurable street cost. |
