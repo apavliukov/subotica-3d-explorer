@@ -439,10 +439,16 @@ Separate builds only. No live switch or timing claim.
 found 1,126,944 new bytes on first use and 2,216,760 with both tiers
 retained. Skip the whole-facade switch. No hardware timing.
 
+## Stage 3.3 window widths
+
+[All 82 vertical strips](audits/2026-12-27-windows/README.md) passed
+the 0.9 px gate through 11.433 s of flight at both resolutions.
+Longest shared walking interval was 1.417 s. Offline only.
+
 ## Next session
 
-Stage 3.3 measure projected widths of the existing City Hall upper window
-mullions in addUpperWindows across walking and flight views at 720p and
-1080p. Identify whether a stable distant simplification interval exists
-before designing a window trial. Keep default detail frozen.
+Stage 3.3 compare isolated production and trial flight frames at 6 and
+11 s on UHD 620 at 720p and 1080p under all lights. Omit only the two
+vertical mullion rectangles in addUpperWindows for the trial. Check
+pixel differences before considering a switch. Keep default detail frozen.
 Follow build/bench/handoff.md.

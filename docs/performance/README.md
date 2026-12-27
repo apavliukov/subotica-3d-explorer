@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 688eff1 | [Window widths](audits/2026-12-27-windows/README.md) | Both rows below 0.9 px through 11.433 s of flight. Keep walking detail. Offline only. |
 | 2026-12-27 | ab3d3f1 | [Entrance buffers](audits/2026-12-27-portal/README.md#stage-33-entrance-buffers-at-ab3d3f1) | Five new buffers, 1,126,944 bytes. Skip whole-facade switch. Offline only. |
 | 2026-12-27 | 23c4271 | [Flight comparison](audits/2026-12-27-portal/README.md#stage-33-flight-comparison-at-23c4271) | Six UHD 620 pairs identical at 6 s under Xvfb. Live switch untested. |
 | 2026-12-27 | fb88e42 | [Entrance displacement bound](audits/2026-12-27-portal/README.md#stage-33-displacement-bound-at-fb88e42) | Flight only at both resolutions. Hold on foot. Offline only. |
