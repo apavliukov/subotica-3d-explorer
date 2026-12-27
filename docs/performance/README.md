@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | f313d3c | [Stage 3 decision](audits/2026-12-27-stage-3/README.md) | No new tier accepted. Keep the existing scene for motion trials. Offline review. |
 | 2026-12-27 | f2d775d | [Shoulder transition](audits/2026-12-27-gardens/README.md#shoulder-transition-at-f2d775d) | All 428 frontal poses exceed one pixel at both sizes. Keep production. Offline only. |
 | 2026-12-27 | 0ce696c | [Oblique shoulders](audits/2026-12-27-gardens/README.md#oblique-shoulders-at-0ce696c) | Three UHD 620 pairs under Xvfb. No protruding tip at 45°. Test transition. |
 | 2026-12-27 | 16ad018 | [Shoulder profile](audits/2026-12-27-gardens/README.md#shoulder-profile-at-16ad018) | Three UHD 620 pairs under Xvfb. No gap below the head. Check the oblique view. |

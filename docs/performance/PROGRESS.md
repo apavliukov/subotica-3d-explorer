@@ -4,7 +4,7 @@ Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/suboti
 Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
 unrelated local sound brief out of commits. No merge or deployment.
 
-## Stage 2 experiments complete, desktop budget unmet
+## Stage 3 experiments complete, desktop budget unmet
 
 Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
 savings at equal quality. Carry noisy desktop evidence and unresolved
@@ -488,8 +488,15 @@ Keep the ridge for transition testing only.
 found at least 1.46 px of frontal displacement at 720p and 2.19 px at
 1080p across 428 poses. Keep production. Offline only.
 
+## Stage 3 decision
+
+[Exit review](audits/2026-12-27-stage-3/README.md) closed the trials
+without accepting new detail. Navigation and rendering are unchanged.
+Keep defaults frozen. Desktop pacing and compatibility checks remain open.
+
 ## Next session
 
-Review the stage 3 exit criteria against the archived trials and record
-the stage decision and any remaining gaps before starting motion.
+Start stage 4.1 by identifying reproducible sky, rooftop and out-of-view
+poses for one flock of 12 birds. Record the production control and how
+to isolate idle draws with and without visible water before adding motion.
 Follow build/bench/handoff.md.
