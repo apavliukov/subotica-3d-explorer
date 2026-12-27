@@ -791,8 +791,14 @@ scene comparison. Desktop budget and compatibility remain unverified.
 the dusk route, four test walkers, interactions and image checks.
 Offline camera checks passed. No GPU run or production change.
 
+## Stage 5.2 Xvfb backend check
+
+[Chrome probe](audits/2026-12-27-browser/README.md#backend-availability-at-26695aa)
+found no adapter in three launches. Benchmark flags gave UHD 620
+WebGL 2 fallback. Forced Vulkan lost both contexts. No route timing.
+
 ## Next session
 
-5.2 Check WebGPU adapter availability and actual Three.js backend on
-UHD 620 alongside WebGL 2. Record browser, display and fallback evidence
-before porting shaders or timing the frozen route.
+5.2 Check adapter and actual backend on the real UHD 620 desktop in
+a quiet window using the archived probe without xvfb-run or unsafe
+flags. Record fallback and browser coverage before any shader port.

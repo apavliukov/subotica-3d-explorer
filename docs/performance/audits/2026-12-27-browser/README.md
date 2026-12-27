@@ -54,3 +54,35 @@ Offline freeze only. No UHD 620 run, image parity claim or production
 change. For 5.2 identify the actual adapter and backend before timing.
 A fallback is a compatibility result. Keep cold load, first submissions,
 warm tails, memory, transfer and engineering effort separate.
+
+## Backend availability at 26695aa
+
+Chrome 159.0.8154.112 on the i7-8550U host, headed X11 under Xvfb
+1280 × 720, sandbox enabled, separate temporary profiles. The
+[probe](backend.cjs) serves only local Three.js r187 modules through
+Playwright interception on a secure localhost origin. It checks the
+control context, initializes WebGPURenderer, identifies its backend,
+submits an empty scene and separately requests an adapter.
+
+- [Two launches](backend.json) exposed navigator.gpu but returned no
+  adapter. With X11 alone both renderers used SwiftShader WebGL 2.
+  With the benchmark GPU flags both used Mesa Intel UHD 620 WebGL 2.
+  Three.js explicitly warned about fallback in both cases.
+- [Experimental Vulkan launch](vulkan.json) also returned no adapter.
+  The control failed to create WebGL 2 and the fallback failed during
+  initialization. The first attempt stopped at the control error.
+  The recorded retry catches each failure independently. These flags
+  are diagnostic only and cannot serve as a browser access requirement.
+
+From the repository root run the following once as shown and once
+with `--vulkan` appended to the script command.
+
+```sh
+PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
+  flock -n -E 75 build/bench/lock xvfb-run -a -s "-screen 0 1280x720x24" \
+  node docs/performance/audits/2026-12-27-browser/backend.cjs
+```
+
+No native WebGPU pair on this display. Skip route timing and shader
+work until a real adapter is demonstrated. No scene parity, desktop,
+other browser, latency or throughput evidence from these launches.

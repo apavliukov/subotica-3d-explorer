@@ -1,0 +1,54 @@
+[
+  {
+    "browser": "159.0.8154.112",
+    "display": ":108",
+    "args": [
+      "--ozone-platform=x11"
+    ],
+    "revision": "187",
+    "secure": true,
+    "gpu": true,
+    "control": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "backend": "WebGL",
+    "fallback": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "adapter": null,
+    "warnings": [
+      "No available adapters.",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "No available adapters."
+    ]
+  },
+  {
+    "browser": "159.0.8154.112",
+    "display": ":108",
+    "args": [
+      "--ozone-platform=x11",
+      "--ignore-gpu-blocklist",
+      "--use-angle=gl-egl"
+    ],
+    "revision": "187",
+    "secure": true,
+    "gpu": true,
+    "control": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    "backend": "WebGL",
+    "fallback": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    "adapter": null,
+    "warnings": [
+      "No available adapters.",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "No available adapters."
+    ]
+  }
+]
