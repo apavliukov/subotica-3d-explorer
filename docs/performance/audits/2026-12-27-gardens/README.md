@@ -154,3 +154,33 @@ Neither shoulder forms a spike against the background and no gap opens.
 Keep the ridge for transition testing. The three sampled angles cannot
 establish continuity during motion. No production change, desktop timing
 or budget claim.
+
+## Shoulder transition at f2d775d
+
+Run `node docs/performance/audits/2026-12-27-gardens/transition.mjs`
+from the root. The [probe](transition.mjs) applies the archived edit in
+memory. Compare 136 and 138 figure triangles at identical eye-level
+poses looking horizontally at the centre. Start 1 mm beyond the exclusion
+circle and step 5 cm until either collision check fails or 60 m of
+travel. These are sampled standing positions without a visibility or
+route connectivity test.
+
+At each pose intersect 2,049 vertical lines across the projected 1.30 m
+plinth width with all figure edges. Take the largest absolute difference
+between the two upper outlines at matching columns. This gives a lower
+bound on maximum vertical displacement. Scale by 1.5 for 1080p at the
+same aspect ratio. [Raw ranges](transition.txt) include the scene hash.
+
+| View | Samples | Distance (m) | 720p range (px) | 1080p range (px) |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 428 | 0.951–22.301 | 1.460–34.233 | 2.190–51.349 |
+| 45° | 1,201 | 0.951–60.951 | 0.221–28.766 | 0.331–43.149 |
+| Profile | 1,201 | 0.951–60.951 | 0.043–2.685 | 0.065–4.027 |
+
+A 513-line check gave the same frontal extrema. At 45° the first
+720p sample below 1 px moved from 10.801 to 13.151 m with denser
+sampling. Treat subpixel samples as inconclusive. Every tested frontal
+switch exceeds one pixel in both directions at both sizes. Reject a
+hard switch on that approach. Keep production throughout and skip a
+live tier. No browser, UHD 620, shading, motion or timing test in this
+offline step. The desktop budget remains unmet.

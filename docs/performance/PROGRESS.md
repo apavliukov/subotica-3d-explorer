@@ -482,9 +482,14 @@ on UHD 620 under Xvfb show a wider join without a gap or spike at
 on UHD 620 under Xvfb show no exposed point or gap at 1.221 m.
 Keep the ridge for transition testing only.
 
+## Stage 3.4 shoulder transition
+
+[Outline comparison](audits/2026-12-27-gardens/README.md#shoulder-transition-at-f2d775d)
+found at least 1.46 px of frontal displacement at 720p and 2.19 px at
+1080p across 428 poses. Keep production. Offline only.
+
 ## Next session
 
-Stage 3.4 bound the projected outline change from switching Bíró Károly
-between production and sloping shoulders at walkable distances. Check
-front, 45° and profile at 720p and 1080p before considering a live tier.
+Review the stage 3 exit criteria against the archived trials and record
+the stage decision and any remaining gaps before starting motion.
 Follow build/bench/handoff.md.
