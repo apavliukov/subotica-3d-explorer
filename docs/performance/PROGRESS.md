@@ -4,6 +4,18 @@ Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/suboti
 Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
 unrelated local sound brief out of commits. No merge or deployment.
 
+## Session and measurement policy
+
+Automatic work is paused until the user resumes it.
+
+- Group related tasks, fixes and verification in one session.
+- Reuse existing evidence. Run focused benchmarks only for substantial
+  changes and state which decision the result could change.
+- Repeat only when the outcome could change that decision. Stop once
+  the evidence rules out a candidate.
+- Reserve the full acceptance suite for stage boundaries. Keep candidates
+  experimental until they meet the [acceptance protocol](README.md).
+
 ## Stage 4 motion trials, desktop budget unmet
 
 The Russian report on stages 1–3 was delivered in chat on 2026-12-27.
@@ -699,7 +711,7 @@ retained one. Offline only. Keep four disabled due to first-use stalls.
 
 [Offline fixture](audits/2026-12-27-pedestrians/README.md#crowd-paths-at-7f71eb7)
 passed separation and clearance for twelve. First four unchanged.
-No hardware run. Automatic handoffs paused following a usage concern.
+No hardware run.
 
 ## Next session
 
