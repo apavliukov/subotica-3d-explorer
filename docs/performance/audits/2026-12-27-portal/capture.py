@@ -16,7 +16,7 @@ audit = Path(__file__).resolve().parent
 motion = "--motion" in sys.argv
 if motion:
     sys.argv.remove("--motion")
-assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"])
+assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
 if motion:
@@ -34,7 +34,14 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_text(source.replace(before, after))
 
     facade = "buildings/city-hall-facade.js"
-    if variant == "recess":
+    if variant == "cornice":
+        # Estimated projections. Seat the middle bracket on the arch face.
+        edit(facade, "rectangle(balconyStart, 4.38, 16.4, 0.27, masonry.plinth, 0.13);",
+             "block(polygon, center, 4.38, 16.4, 0.27, 0.02, 0.49, masonry.plinth);")
+        edit(facade, "rectangle(bracket, 4.15, 0.28, 0.26, masonry.trim, 0.14);",
+             "block(polygon, bracket + 0.14, 4.15, 0.28, 0.23, "
+             "Math.abs(bracket - center) < 0.2 ? 0.37 : 0.02, 0.45, masonry.trim);")
+    if variant in ("recess", "cornice"):
         edit(facade, "        polygon(arch(x, 0.59, width + 1.08",
              "        if (offset === 0) recess(x, polygon);\n        else {\n        polygon(arch(x, 0.59, width + 1.08")
         edit(facade, "        polygon(arch(x, 0.045, width,",

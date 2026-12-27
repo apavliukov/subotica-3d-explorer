@@ -258,3 +258,38 @@ outer edge on the golden lateral frame needs a motion check. Square
 contrast counts stayed at 14, 4 and 4. Keep this trial isolated.
 No walking timings, adaptive, desktop or lifecycle coverage. The
 desktop p95 deficit remains unresolved.
+
+## Stage 3.2 cornice at 1d81eea
+
+Test whether a projecting cornice restores the middle bracket without
+losing balcony detail. Append `cornice` to the locked capture command.
+From this audit directory run `python3 compare.py cornice` and
+`python3 compare.py cornice recess`. All twelve [records](cornice/frames.json)
+matched both references on UHD 620 under Xvfb after granting the local
+server access outside the sandbox. No desktop, adaptive, lifecycle or
+walking timings. The desktop p95 deficit remains.
+
+All dimensions are estimates. The cornice starts at 4.38 m, leaving
+4 cm above the 4.34 m crown. The central support touches the 37 cm
+stone face and projects another 8 cm. All eleven brackets end flush
+with the underside at 4.38 m, 4 cm behind the 49 cm leading edge.
+Twelve closed blocks replace twelve quads. The facade reaches 7,204
+triangles (+120 over recess, +218 over production), adding 18,720
+attribute bytes over recess at the baseline stride. Same batch and
+textures, no extra requests.
+
+Pixels above the previous eight-level threshold in the 400 × 180
+crop starting at (440, 55), comparing production / recess to cornice.
+The higher crop includes the underside and balcony openings.
+
+| Light | Doorway | Lateral |
+| --- | ---: | ---: |
+| Noon | [36477 / 18183](cornice/noon-doorway.webp) | [25506 / 17465](cornice/noon-lateral.webp) |
+| Golden | [30966 / 18444](cornice/golden-doorway.webp) | [22392 / 17195](cornice/golden-lateral.webp) |
+| Dusk | [21656 / 8092](cornice/dusk-doorway.webp) | [12854 / 6921](cornice/dusk-lateral.webp) |
+
+The middle bracket is visible again in all six close views. The lateral
+views show the bracket sides and a continuous soffit. However, the lip
+hides the bottoms of the dark balcony rectangles, merging them into the
+band at noon and golden hour. Compare the [production](golden-lateral.webp)
+and [recess](recess/golden-lateral.webp) gaps. Keep this isolated.

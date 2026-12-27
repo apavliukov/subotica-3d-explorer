@@ -360,9 +360,15 @@ on UHD 620 under Xvfb matched twelve controls. No visible inner cracks.
 The projecting crown obscures the centre bracket. +98 triangles.
 No timing claim or production change.
 
+## Stage 3.2 balcony cornice
+
+[Projected band and brackets](audits/2026-12-27-portal/README.md#stage-32-cornice-at-1d81eea)
+restored the middle bracket but clipped the balcony openings on UHD 620
+under Xvfb. +120 triangles over recess. No timing or production change.
+
 ## Next session
 
-Stage 3.2 test the balcony cornice and bracket clearance against the
-projecting arch in the isolated harness. Compare doorway and lateral
-silhouettes with production and the reveal trial. Label estimated depths.
-Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.2 test moving the balcony face and its inset pattern forward
+together behind the cornice lip in the isolated harness. Check that
+the openings stay separate from the band and inspect the end returns
+from the side. Keep default detail frozen. Follow build/bench/handoff.md.

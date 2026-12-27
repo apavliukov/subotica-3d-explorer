@@ -7,7 +7,8 @@ from PIL import Image, ImageChops
 
 root = Path(__file__).resolve().parent
 trial = root / sys.argv[1]
-control, candidate = [json.loads((d / "frames.json").read_text()) for d in (root, trial)]
+baseline = root / sys.argv[2] if len(sys.argv) > 2 else root
+control, candidate = [json.loads((d / "frames.json").read_text()) for d in (baseline, trial)]
 assert control["chrome"] == candidate["chrome"]
 assert len(control["frames"]) == 12
 boxes = {
@@ -32,9 +33,16 @@ for a, b in zip(control["frames"], candidate["frames"], strict=True):
         assert stats == dict(remaining=6971, triangles=11, bytes=1584, mipmaps=True)
     elif trial.name == "recess":
         assert stats == dict(triangles=7084)
+    elif trial.name == "cornice":
+        assert stats == dict(triangles=7204)
+        if baseline.name == "recess":
+            assert a.pop("portal") == dict(triangles=7084)
     assert a == b
     name = a["name"]
     view = name.split("-")[1]
-    images = [Image.open(d / (name + ".webp")).convert("RGB") for d in (root, trial)]
-    diff = ImageChops.difference(*images).crop(boxes[view]).convert("L")
+    images = [Image.open(d / (name + ".webp")).convert("RGB") for d in (baseline, trial)]
+    box = boxes[view]
+    if trial.name == "cornice" and view in ("doorway", "lateral"):
+        box = (440, 55, 840, 235)
+    diff = ImageChops.difference(*images).crop(box).convert("L")
     print(name, sum(diff.histogram()[9:]), [peaks(i) for i in images] if view == "square" else "")
