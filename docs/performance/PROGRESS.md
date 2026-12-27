@@ -320,9 +320,15 @@ passes. Avoid further launches while the desktop is active.
 savings. All six quiet fixed desktop routes and 30 legs missed p95.
 Keep default detail frozen. Avoid launches during desktop activity.
 
+## Stage 3.1 entrance selection
+
+[Central City Hall arch](audits/2026-12-27-portal/README.md) fits four
+camera frames offline. The doorway sample precedes a cut by 1 ms.
+Visibility and lighting remain unverified. Default detail stays frozen.
+
 ## Next session
 
-Stage 3.1 offline preparation only. Select one documented entrance bay
-and identify reproducible doorway, cross-square, lateral and flight views
-for all lights from existing sources. Record the choice and evidence.
-Leave rendering and desktop captures unchanged. Follow build/bench/handoff.md.
+Stage 3.1 capture the twelve production control frames from the linked
+matrix under Xvfb, using isolated capture hooks and the benchmark lock.
+Check actual visibility and archive evidence. Avoid desktop launches
+during activity. Leave shipping code unchanged. Follow build/bench/handoff.md.
