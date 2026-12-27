@@ -319,3 +319,46 @@ Replay [control](adaptive/walk-adaptive-control.json) and
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/adaptive"|' walk-report.cjs | node - --west --adaptive
 ```
+
+## Reverse adaptive walk at 3f4d29a
+
+Repeated the [adaptive walk](#adaptive-walk-at-fe96bc0) with control
+first. Same noon route, Chrome 159.0.8154.112 and UHD 620 via ANGLE
+OpenGL ES 3.2 under Xvfb. All 3,204 frames returned GPU timings and
+held scale 1 at 1201 × 650. Peak delta +1 draw and +528 triangles.
+Uploads unmeasured. [Samples](adaptive-reverse/samples.txt) include
+builds. AC stayed on. One-minute load was 1.87 at 14:59:45 CET,
+2.65 at the switch and 3.19 at 15:01:11. GPU samples ranged from
+300 to 1133 MHz and CPU package temperature from 66 to 73 °C.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms |
+| --- | --- | --- | ---: | --- |
+| Control first | 50.41 / 36 | 33.4 / 50 | 1.46 | 8.24 / 10.19 |
+| Four first | 54.54 / 44 | 33.3 / 100 | 1.55 | 7.99 / 9.53 |
+| Control warm | 55.34 / 49 | 33.3 / 33.5 | 1.31 | 7.95 / 9.58 |
+| Four warm | 52.81 / 44 | 33.3 / 33.5 | 1.45 | 8.02 / 9.85 |
+
+Each cell below gives control / four. Opening gap is the difference
+between the first two timestamps. Remaining CPU averages first-pass
+callbacks through 10 s inclusive after dropping only the first row.
+
+| Launch order | Opening CPU ms | Opening gap ms | Remaining CPU ms | Warm 11–15 s FPS | Warm 11–15 s p95 ms |
+| --- | --- | --- | --- | --- | --- |
+| Four first | 1.2 / 94.2 | 16.6 / 133.3 | 1.432 / 1.555 | 52.69 / 58.25 | 33.4 / 16.8 |
+| Control first | 1.9 / 65.6 | 16.6 / 100 | 1.584 / 1.581 | 54.73 / 54.23 | 33.3 / 33.3 |
+
+The expensive first callback recurred in both orders. Exactly 100 ms
+does not exceed the stall threshold. The remaining dry CPU difference
+nearly disappeared and the warm wet gain did not repeat. Both complete
+warm passes met timing targets this time, though four lost 2.53 FPS.
+First-pass control missed p95. Keep experimental. Isolate first-use
+CPU cost before increasing the count. Desktop full screen remains open.
+
+Replay [control](adaptive-reverse/walk-adaptive-control.json) and
+[four](adaptive-reverse/walk-adaptive-people.json) against the
+[report](adaptive-reverse/walk-adaptive-report.txt) from the repo root.
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/adaptive-reverse"|' walk-report.cjs | node - --west --adaptive
+```

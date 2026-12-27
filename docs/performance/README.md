@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 3f4d29a | [Reverse adaptive pedestrian walk](audits/2026-12-27-pedestrians/README.md#reverse-adaptive-walk-at-3f4d29a) | UHD 620 under Xvfb. Opening callback 65.6 ms with walkers. Both warm passes met timing targets. Trial only. |
 | 2026-12-27 | fe96bc0 | [Adaptive pedestrian walk](audits/2026-12-27-pedestrians/README.md#adaptive-walk-at-fe96bc0) | UHD 620 under Xvfb. Full scale throughout. Four walkers opened with a 133.3 ms gap. Repeat control first. |
 | 2026-12-27 | db241a9 | [Fourth fixed pedestrian walk](audits/2026-12-27-pedestrians/README.md#fourth-fixed-walk-at-db241a9) | UHD 620 under Xvfb. No stalls with similar starting loads. Warm wet p95 33.4 ms with walkers. Trial only. |
 | 2026-12-27 | 3a283f9 | [Third fixed pedestrian walk](audits/2026-12-27-pedestrians/README.md#third-fixed-walk-at-3a283f9) | UHD 620 under Xvfb. Nine warm control stalls and three with walkers. Load reached 10.48. Trial only. |

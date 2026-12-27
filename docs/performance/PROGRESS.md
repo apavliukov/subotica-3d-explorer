@@ -635,9 +635,16 @@ held full scale. First dry CPU rose 0.30 ms. Opening gap 133.3 ms.
 Warm wet p95 improved from 33.4 to 16.8 ms, reversing pair 4.
 Keep experimental.
 
+## Stage 4.2 reverse adaptive walk
+
+[Control first on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#reverse-adaptive-walk-at-3f4d29a)
+reproduced the costly opening callback (65.6 ms, gap 100 ms).
+Remaining dry CPU differed by 0.003 ms. Both warm wet p95 values
+were 33.3 ms at full scale. Keep experimental.
+
 ## Next session
 
-Repeat the adaptive noon westbound pair on UHD 620 under Xvfb
-control first. Compare opening callback and gap, remaining dry CPU,
-scale and warm wet pacing against the first adaptive pair. Log load
-and power. Follow build/bench/handoff.md.
+Isolate the first callback cost in the stage 4.2 westbound harness.
+Time setup, animation and rendering separately for control and four
+on adaptive noon UHD 620 under Xvfb. Compare first use with warm
+return before changing production. Follow build/bench/handoff.md.
