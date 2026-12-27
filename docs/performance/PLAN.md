@@ -107,6 +107,10 @@ zero settled draws where nothing visible moves.
 **Exit** — each addition and the cumulative result pass the budget and
 quality comparison. Keep measured population limits per device tier.
 
+Before starting 5.1, report stages 1–4 in detail to the maintainer in
+Russian in chat. Include measurements against targets, accepted and
+rejected changes, missing coverage and links to the audits.
+
 ## 5. Compare browser rendering technologies
 
 
