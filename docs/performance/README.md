@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 4284512 | [Walker shadow cache](audits/2026-12-27-pedestrians/README.md#shadow-cache-at-4284512) | Offline. Zero walker shadow draws. Keep four disabled due to first-use stalls. |
 | 2026-12-27 | 354af88 + harness | [Walker lifecycle](audits/2026-12-27-pedestrians/README.md#lifecycle-at-354af88) | UHD 620 under Xvfb. Zero dry idle frames offscreen. All returns resumed. Keep off. |
 | 2026-12-27 | 2292691 | [Fixed submission](audits/2026-12-27-pedestrians/README.md#fixed-submission-at-2292691) | UHD 620 under Xvfb. First submission took 109.2 ms east or 135.7 ms west. Keep walkers off. |
 | 2026-12-27 | 8d59da4 | [Adaptive submission](audits/2026-12-27-pedestrians/README.md#adaptive-submission-at-8d59da4) | UHD 620 under Xvfb. Slow first submission in both views. Warm floors 15 and 29 FPS. Scale and load differed. |

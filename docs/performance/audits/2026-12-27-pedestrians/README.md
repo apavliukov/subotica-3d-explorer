@@ -641,3 +641,35 @@ east, with 35 calls in both builds. Removing the streams left 33 calls
 on the last frame and no further draws. Both pairs meet the idle target.
 Keep walkers disabled given the earlier first-use stalls. This check
 does not establish desktop pacing or visual continuity on resume.
+
+## Shadow cache at 4284512
+
+Run `node shadows.mjs` here with site dependencies and the generated
+scene. The [probe](shadows.mjs) runs Three r187 WebGLShadowMap traversal
+with the project world, daylight, clock and trial batch. A recording
+renderer retains submitted objects until the next depth clear.
+See the [replay](shadows.txt) for the snapshot and all 18 observations.
+
+At noon the 4096 × 4096 PCF cache held 92 draws, zero from the walkers.
+Instance transforms changed over two seconds. Neither motion nor looking
+east rebuilt the map. Golden hour rebuilt it while facing away, then
+returning to the walkers reused it. Switching to noon and back to golden
+with walkers visible still produced zero walker draws. Dusk disabled
+the sun shadow. No walker depth could persist from these passes.
+
+Forcing castShadow on the same batch added a 93rd draw on visible
+refreshes. That submission remained in the recorded cache through
+motion and exit until a light change refreshed it facing away. This
+positive control checks detection of stale submissions. No rasterized
+pixels or new UHD 620 timings were available without /dev/dri.
+
+### Stage 4.2 decision
+
+Keep four walkers disabled. The path, idle and shadow checks support
+using this fixture as the stage 4.3 control. They do not resolve the
+[first submission stalls](#fixed-submission-at-2292691) on UHD 620 under
+Xvfb. Moving the first draw earlier still cost 109.2 ms. Both fixed
+warm means fell below 40 FPS and both p95 values exceeded 33.3 ms.
+Control variation prevents attributing all warm misses to walkers.
+Desktop acceptance remains unverified. Keep the twelve-person test
+isolated from production and the flock.

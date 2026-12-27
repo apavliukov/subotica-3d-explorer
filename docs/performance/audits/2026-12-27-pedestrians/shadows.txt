@@ -1,0 +1,21 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501
+trial
+noon visible refresh 92 cached walker draws 0
+noon visible reuse 92 cached walker draws 0
+noon exit reuse 92 cached walker draws 0
+golden exit refresh 92 cached walker draws 0
+golden visible reuse 92 cached walker draws 0
+noon visible refresh 92 cached walker draws 0
+golden visible refresh 92 cached walker draws 0
+golden exit reuse 92 cached walker draws 0
+dusk exit reuse 92 cached walker draws 0
+forced caster
+noon visible refresh 93 cached walker draws 1
+noon visible reuse 93 cached walker draws 1
+noon exit reuse 93 cached walker draws 1
+golden exit refresh 92 cached walker draws 0
+golden visible reuse 92 cached walker draws 0
+noon visible refresh 93 cached walker draws 1
+golden visible refresh 93 cached walker draws 1
+golden exit reuse 93 cached walker draws 1
+dusk exit reuse 93 cached walker draws 1

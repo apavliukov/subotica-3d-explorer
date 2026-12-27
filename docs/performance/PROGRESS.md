@@ -689,9 +689,15 @@ passed pause, map and dry offscreen idle. Hidden retained one
 subscriber without frames or clock advance. All returns resumed.
 Only water remained active in the original east hold. Keep walkers off.
 
+## Stage 4.2 decision
+
+[Shadow replay](audits/2026-12-27-pedestrians/README.md#shadow-cache-at-4284512)
+found zero cached walker draws through motion and exit. Forced casting
+retained one. Offline only. Keep four disabled due to first-use stalls.
+
 ## Next session
 
-Verify stage 4.2 cached sun shadow exclusion for four walkers.
-Check for stale silhouettes across motion and exit, then record
-the stage 4.2 decision before increasing the count. Follow
+Stage 4.3. Prepare and validate twelve paths for the crowded view
+against the four-walker fixture. Preserve the first four, clip and
+camera. Check separation and clearance before timing. Follow
 build/bench/handoff.md.
