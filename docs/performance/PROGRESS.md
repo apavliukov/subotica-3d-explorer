@@ -719,9 +719,14 @@ No hardware run.
 confirmed triple matrix bytes and equal peak calls. Twelve missed
 warm mean and both missed p95. Keep off. No further count runs.
 
+## Stage 4.4 decision
+
+[Offline west replay](audits/2026-12-27-pedestrians/README.md#distant-poses-at-4c2d61b)
+rejected straight legs at 12 m. At the worst switch 307 changed pixels
+cleared the world at 1201 × 650. No hardware run. Keep walkers off.
+
 ## Next session
 
-Stage 4.4. Compare simplified distant poses against the same twelve.
-Group gait, switch visibility and cost assessment in one session.
-Reuse the population evidence. Skip timing if visible errors already
-rule out the change. Follow build/bench/handoff.md.
+Stage 4.5. Test small contact shadows with the original articulated
+pedestrian fixture. Check grounding across all lights and after time
+switches. Keep the trial isolated. Follow build/bench/handoff.md.

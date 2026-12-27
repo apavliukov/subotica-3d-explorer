@@ -714,3 +714,38 @@ Dry FPS nearly matched, wet FPS 45.19 vs 37.66. One pair cannot assign
 this drop to count. Keep both off given existing first-use stalls and
 the missed budget. No repeat, adaptive or desktop acceptance, or visual
 sign-off. Use the twelve-person fixture for the distant pose test.
+
+## Distant poses at 4c2d61b
+
+Stage 4.4 tests whether straight legs beyond 12 m can reduce instance
+work without a visible jump. This trial threshold splits the same twelve
+on the west walk. Each distant leg uses one 13 cm wide box from hip to
+ankle. Shoes retain the full clip's stance and lift. The knee no longer
+flexes, so the leg changes length during swing. Run
+[node distant.mjs](distant.mjs) here with the generated scene and site
+dependencies. See [results](distant.txt).
+
+Sample horizontal distance at 60 Hz for 15 seconds including endpoints.
+At 10 Hz compare the union of projected boxes against all twelve full
+poses. At crossings compare old and new assignments at identical time
+and camera. Count pixel centres covered by only one mask. This excludes
+material changes, internal edges, antialiasing and scene occlusion.
+
+| Buffer | Median / peak gait difference (px) | Switch frames with changes | Worst switch (px) |
+| --- | ---: | ---: | ---: |
+| 1201 × 650 | 411 / 905 | 14 of 15 | 308 |
+| 1920 × 1080 | 1115 / 2503 | 14 of 15 | 828 |
+
+All 151 gait samples differed at each size. Frame 128 restores walker
+4's knees on approach. At the smaller size, 307 of 308 changed rays
+also cleared visible world meshes through 13 m, beyond the walker.
+Other frames have no world check. This is a geometric visibility test.
+
+Mean 5.073 distant walkers, peak eight. Compared with the
+[population pair](#population-at-c52bd06), packing the active range
+would save about 122 triangles and 649 matrix bytes per frame on
+average (peak 192 and 1024). A full 132-slot upload still costs 8448
+bytes. Repacking colours could add work. The replay derives endpoints
+from full poses and measures no CPU or GPU savings. Reject this hard
+switch on silhouette loss. Skip UHD 620 timing and lifecycle runs for
+this offline trial. Keep production unchanged and walkers disabled.

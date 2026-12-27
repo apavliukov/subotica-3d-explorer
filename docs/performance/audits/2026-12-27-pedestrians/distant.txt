@@ -1,0 +1,35 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 frame 128 clear through 13 m 307
+1201 650 mean far 5.0732519422863485 peak 8 gait samples 151 nonzero 151 median 411 max 905
+frame, [walker, direction], changed pixels
+2 [ 8, 'in' ] 139
+69 [ 9, 'in' ] 114
+128 [ 4, 'in' ] 308
+244 [ 5, 'in' ] 1
+269 [ 7, 'in' ] 103
+323 [ 11, 'out' ] 73
+358 [ 6, 'in' ] 236
+447 [ 9, 'out' ] 9
+531 [ 2, 'in', 7, 'out' ] 106
+581 [ 6, 'out' ] 290
+620 [ 3, 'in' ] 0
+659 [ 10, 'out' ] 74
+689 [ 8, 'out' ] 205
+788 [ 3, 'out' ] 184
+840 [ 5, 'out' ] 81
+1920 1080 mean far 5.0732519422863485 peak 8 gait samples 151 nonzero 151 median 1115 max 2503
+frame, [walker, direction], changed pixels
+2 [ 8, 'in' ] 392
+69 [ 9, 'in' ] 310
+128 [ 4, 'in' ] 828
+244 [ 5, 'in' ] 3
+269 [ 7, 'in' ] 278
+323 [ 11, 'out' ] 183
+358 [ 6, 'in' ] 642
+447 [ 9, 'out' ] 27
+531 [ 2, 'in', 7, 'out' ] 287
+581 [ 6, 'out' ] 800
+620 [ 3, 'in' ] 0
+659 [ 10, 'out' ] 185
+689 [ 8, 'out' ] 544
+788 [ 3, 'out' ] 505
+840 [ 5, 'out' ] 229
