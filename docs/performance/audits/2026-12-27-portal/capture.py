@@ -2,6 +2,7 @@
 import functools
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from http.server import ThreadingHTTPServer
@@ -11,7 +12,11 @@ from PIL import Image, ImageChops
 from benchmark import SITE, Handler, configure
 
 configure()
-dest = Path(__file__).resolve().parent
+audit = Path(__file__).resolve().parent
+assert sys.argv[1:] in ([], ["baked"])
+baked = bool(sys.argv[1:])
+dest = audit / "baked" if baked else audit
+dest.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp) / "site"
     shutil.copytree(SITE, site, ignore=shutil.ignore_patterns("node_modules", "dist"))
@@ -22,6 +27,14 @@ with tempfile.TemporaryDirectory() as tmp:
         source = path.read_text()
         assert source.count(before) == 1, before
         path.write_text(source.replace(before, after))
+
+    if baked:
+        facade = "buildings/city-hall-facade.js"
+        edit(facade, "const x = center + offset;", "if (offset === 0) continue; const x = center + offset;")
+        with (site / "src" / facade).open("a") as out:
+            out.write((audit / "baked.js").read_text())
+        edit("world.js", "    createCityHallFacade,", "    createCityHallFacade, bakedPortal,")
+        edit("world.js", "if (facade) scene.add(facade);", "if (facade) scene.add(bakedPortal(facade), facade);")
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")
@@ -42,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
             const gl = renderer.getContext();
             const ext = gl.getExtension('WEBGL_debug_renderer_info');
             window.result = {
-                time: presets.time, position: walking.position.toArray(),
+                portal: window.portal, time: presets.time, position: walking.position.toArray(),
                 rotation: walking.quaternion.toArray(), fog, flight: Boolean(flight),
                 gpu: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
                 image: renderer.domElement.toDataURL()
@@ -54,7 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", dest / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))

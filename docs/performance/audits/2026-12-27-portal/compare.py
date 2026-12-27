@@ -1,0 +1,36 @@
+"""Compare the static entrance trial to the archived production poses."""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+root = Path(__file__).resolve().parent
+trial = root / sys.argv[1]
+control, candidate = [json.loads((d / "frames.json").read_text()) for d in (root, trial)]
+assert control["chrome"] == candidate["chrome"]
+assert len(control["frames"]) == 12
+boxes = {
+    "doorway": (400, 130, 880, 510),
+    "square": (580, 310, 680, 390),
+    "lateral": (480, 130, 860, 510),
+    "flight": (730, 460, 790, 510),
+}
+
+
+def peaks(image):
+    row = image.convert("L").crop((601, 370, 657, 371))
+    spans = [row.crop((x, 0, x + 4, 1)).getextrema() for x in range(0, 56, 4)]
+    return sum(high - low > 8 for low, high in spans)
+
+
+for a, b in zip(control["frames"], candidate["frames"], strict=True):
+    stats = b.pop("portal")
+    if trial.name == "baked":
+        assert stats == dict(remaining=6923, triangles=13, bytes=1872, mipmaps=True)
+    assert a == b
+    name = a["name"]
+    view = name.split("-")[1]
+    images = [Image.open(d / (name + ".webp")).convert("RGB") for d in (root, trial)]
+    diff = ImageChops.difference(*images).crop(boxes[view]).convert("L")
+    print(name, sum(diff.histogram()[9:]), [peaks(i) for i in images] if view == "square" else "")

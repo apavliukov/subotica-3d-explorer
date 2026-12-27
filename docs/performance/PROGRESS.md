@@ -333,9 +333,15 @@ view. No timing claim. Default detail stays frozen.
 found 63 triangles, 9,828 attribute bytes and no dedicated draw.
 Every triangle contributes frontally. Offline only. No shipping change.
 
+## Stage 3.1 baked entrance
+
+[UHD 620 under Xvfb](audits/2026-12-27-portal/README.md#baked-trial-at-f127dce)
+matched twelve poses. Golden and dusk square contrast spans rose from
+4 to 14. Saved 50 triangles at one extra draw and 1.33 MiB. No timings.
+
 ## Next session
 
-Stage 3.1 build an isolated baked central arch trial using the procedural
-baseline and capture harness. Replace the four layers, preserve shared
-surroundings and record texture and batch costs. Keep default detail
-frozen. Follow build/bench/handoff.md.
+Stage 3.1 test a hybrid central arch with geometric trim and a baked
+grille on the dark opening. Reuse the isolated capture harness, compare
+all twelve views and batch costs, and check lateral gaps. Keep default
+detail frozen. Follow build/bench/handoff.md.

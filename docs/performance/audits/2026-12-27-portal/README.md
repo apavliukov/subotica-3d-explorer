@@ -108,3 +108,44 @@ of centre in frontage coordinates. Use the same masonry colours and
 scene lighting. Compare against all twelve frames above, checking
 bracket overlap, lateral depth, distant bar continuity and the lamp
 occlusion. Check shimmer during motion separately.
+
+## Baked trial at f127dce
+
+Test whether filtering a single colour map preserves the distant grille.
+Append `baked` to the capture command above, then run
+`python3 docs/performance/audits/2026-12-27-portal/compare.py baked`
+from the checkout. The [trial](baked.js) runs only in the temporary
+build. The first build tried to record browser statistics during the
+Node sky bake. Guarding that write fixed it. All twelve [records](baked/frames.json)
+match the controls in Chrome version, UHD 620 renderer under Xvfb,
+light, pose, fog and flight state.
+
+The original batch retains 6,923 triangles. One opaque arch and its
+narrower foot share a plane 7 cm out, replacing all four layers.
+The new mesh has 13 triangles and 1,872 attribute bytes, saving 50
+triangles and 7,956 bytes. It adds one visible colour draw, a shadow
+caster and one cloned material sharing the finish and grain maps.
+The 512 × 512 sRGB canvas adds no request. Estimated RGBA8 storage
+is 1,048,576 bytes at level zero and 1,398,100 through level nine,
+excluding canvas backing, driver overhead and transient uploads.
+The bake runs at scene creation. Startup cost remains unmeasured.
+
+[Comparison](compare.py) counts pixels with weighted absolute RGB
+difference above eight in fixed crops. Counts show change, not quality.
+
+| Light | Doorway | Lateral | Square | Flight |
+| --- | ---: | ---: | ---: | ---: |
+| Noon | [23652](baked/noon-doorway.webp) | [14657](baked/noon-lateral.webp) | [1609](baked/noon-square.webp) | [673](baked/noon-flight.webp) |
+| Golden | [15954](baked/golden-doorway.webp) | [13557](baked/golden-lateral.webp) | [1625](baked/golden-square.webp) | [775](baked/golden-flight.webp) |
+| Dusk | [10408](baked/dusk-doorway.webp) | [10806](baked/dusk-lateral.webp) | [1217](baked/dusk-square.webp) | [449](baked/dusk-flight.webp) |
+
+At square row 370, divide x = 601 through 656 into fourteen four-pixel
+spans. Count spans with grayscale range above eight. Noon stays at
+14. Golden and dusk rise from 4 to 14 each. This single row suggests
+better continuity. In dusk flight the lamp still obscures the grille
+and bars are faint. Noon brackets remain in front. The lateral view
+loses layer separation and the dark opening now takes the stone finish.
+
+Keep as a visual comparison only. No desktop, motion, adaptive,
+lifecycle or paired timing coverage here. The walk still misses budget.
+Keep shipping detail frozen and test a hybrid with real trim next.
