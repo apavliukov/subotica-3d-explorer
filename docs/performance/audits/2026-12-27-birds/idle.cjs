@@ -8,6 +8,8 @@ const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;
 const fixed = process.argv.includes("--fixed");
 const capture = process.argv.includes("--capture");
+const lifecycle = process.argv.includes("--lifecycle");
+if (lifecycle) assert(!pair && !fixed && !capture);
 const through = process.argv.includes("--through");
 if (through) assert(capture && trial);
 if (capture) assert(fixed && !pair);
@@ -86,6 +88,22 @@ function build() {
         window.begin = beginGamepadWalk;
         function fullRatio() {`,
     );
+    if (lifecycle) {
+        inject("src/main.js", "if (!isOverhead) frames++;", "frames++;");
+        inject(
+            "src/main.js",
+            "window.begin = beginGamepadWalk;",
+            `
+            window.begin = beginGamepadWalk;
+            window.pauseWalk = pauseWalk;
+            window.setView = setView;
+            window.state = () => ({
+                ms: performance.now(), frames, elapsed: clock.elapsed.value,
+                subscribers: clock.count, water: !!stopWater, calls: renderer.info.render.calls,
+                hidden: document.hidden, playing: isPlaying(), view: currentView
+            });`,
+        );
+    }
     if (capture) {
         inject(
             "src/main.js",
@@ -139,21 +157,28 @@ function build() {
 
 async function run() {
     build();
-    const browser = await chromium.launch({
-        channel: "chrome",
-        headless: false,
-        args: [
-            "--ozone-platform=x11",
-            "--mute-audio",
-            "--ignore-gpu-blocklist",
-            "--use-angle=gl-egl",
-        ],
-    });
+    const browser = lifecycle
+        ? await chromium.connectOverCDP(process.env.WALK_CDP, {
+              noDefaults: true,
+          })
+        : await chromium.launch({
+              channel: "chrome",
+              headless: false,
+              args: [
+                  "--ozone-platform=x11",
+                  "--mute-audio",
+                  "--ignore-gpu-blocklist",
+                  "--use-angle=gl-egl",
+              ],
+          });
     try {
-        const page = await browser.newPage({
-            viewport: { width: 1280, height: 720 },
-            deviceScaleFactor: 1,
-        });
+        const page = lifecycle
+            ? await browser.contexts()[0].newPage()
+            : await browser.newPage({
+                  viewport: { width: 1280, height: 720 },
+                  deviceScaleFactor: 1,
+              });
+        if (lifecycle) await page.setViewportSize({ width: 1280, height: 720 });
         page.on("pageerror", console.error);
         await page.route("http://localhost/**", (route) => {
             const name = new URL(route.request().url()).pathname;
@@ -190,6 +215,53 @@ async function run() {
             [-5, 15, true],
             [72, 15, true],
         ];
+        if (lifecycle) {
+            const sample = () => page.evaluate(() => window.state());
+            async function record(stage) {
+                await page.waitForTimeout(1000);
+                const start = await sample();
+                await page.waitForTimeout(2000);
+                const end = await sample();
+                rows.push({ stage, start, end });
+                console.log(
+                    stage,
+                    end.frames - start.frames,
+                    end.subscribers,
+                    end.calls,
+                );
+            }
+            await page.evaluate((p) => window.pose(p), poses[2]);
+            await record("entry");
+            await page.evaluate(() => window.pauseWalk());
+            await record("paused");
+            await page.evaluate(() => window.begin());
+            await record("continued");
+            const cover = await page.context().newPage();
+            await cover.bringToFront();
+            await page.waitForFunction(() => document.hidden, undefined, {
+                polling: 100,
+                timeout: 5000,
+            });
+            await record("hidden");
+            await page.bringToFront();
+            await record("restored");
+            await page.evaluate(() => window.setView("overhead"));
+            await record("overhead");
+            await page.evaluate(() => window.setView("walk"));
+            await record("returned");
+            const file = trial
+                ? "lifecycle-flock.json"
+                : "lifecycle-control.json";
+            fs.writeFileSync(
+                path.join(__dirname, file),
+                JSON.stringify(
+                    { chrome: browser.version(), gpu, pose: poses[2], rows },
+                    null,
+                    2,
+                ) + "\n",
+            );
+            return;
+        }
         if (capture) {
             const baseline = require("./idle.json");
             assert.equal(gpu, baseline.gpu);

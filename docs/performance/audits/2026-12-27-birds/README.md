@@ -212,3 +212,42 @@ Adjacent birds can merge and a wing can split off at the threshold
 (see the single pixel at sky step 2). Region counts cannot establish
 individual visibility. Keep the trial isolated. These stills do not
 measure motion quality, desktop pacing or lifecycle behavior.
+
+## Flock lifecycle at c700989
+
+Does one visible flock keep drawing when the walk stops? One adaptive
+pair on UHD 620 under Xvfb at noon, 1280 × 720, dry −60° / 26° with
+water enabled but out of view. Same Chrome and GPU as the baseline.
+Control started at 10:27 CET on AC with one-minute load 1.98. Second
+launch load and power unrecorded. No runtime changes.
+
+Run the idle command above with `bash docs/performance/audits/2026-12-27-birds/lifecycle.sh`
+in place of `node .../idle.cjs`, then repeat with `--flock`. The first
+setup could not open a sibling tab and a new context timed out waiting
+for document.hidden. The [launcher](lifecycle.sh) uses a dedicated
+profile and CDP with noDefaults to avoid forced focus. Replay both
+[control](lifecycle-control.json) and [trial](lifecycle-flock.json)
+with `node lifecycle.cjs` here.
+
+Use gamepad walk, internal pause and view handlers and a real second
+tab. Count completed scene frames including overhead. Wait one second
+after each transition, then sample for two seconds. Control had zero
+frames, subscribers and clock advance throughout the settled windows.
+
+| State | Flock frames | Flock subscribers | Last frame calls control / flock |
+| --- | ---: | ---: | ---: |
+| Entry | 121 | 1 | 32 / 33 |
+| Pause | 0 | 0 | 32 / 32 |
+| Continue | 121 | 1 | 32 / 33 |
+| Hidden | 0 | 1 | 32 / 33 |
+| Restored | 120 | 1 | 32 / 33 |
+| Overhead | 0 | 0 | 126 / 126 |
+| Back on foot | 121 | 1 | 32 / 33 |
+
+Pause and overhead released the flock. While hidden, Chrome suspended
+frames before the render-time visibility check could detach it. The
+last call count is stale there. The clock stayed frozen in all three
+inactive windows. Each return had one subscriber and resumed animation.
+No evidence of duplicate subscriptions or background draws. Keep the
+trial isolated. This checks settled behavior only, leaving motion
+continuity, desktop pacing and walking costs open.

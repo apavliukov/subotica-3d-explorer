@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | c700989 | [Flock lifecycle](audits/2026-12-27-birds/README.md#flock-lifecycle-at-c700989) | UHD 620 under Xvfb. Hidden tab retained one subscriber with zero frames. All returns resumed. |
 | 2026-12-27 | 025e44e | [Frozen wings](audits/2026-12-27-birds/README.md#frozen-wings-at-025e44e) | Eight UHD 620 frames under Xvfb matched without depth testing. Trial only. |
 | 2026-12-27 | 136395e | [Fixed wet returns](audits/2026-12-27-birds/README.md#fixed-wet-returns-at-136395e) | UHD 620 under Xvfb. Return loss at most three frames. Trial only. |
 | 2026-12-27 | e6988fb | [Adaptive wet returns](audits/2026-12-27-birds/README.md#wet-returns-at-e6988fb) | UHD 620 under Xvfb. One large loss in three pairs. Check fixed scale. |

@@ -530,8 +530,15 @@ loss on exit with birds offscreen. No production change.
 show birds across the roofline with no depth loss. Some silhouettes
 merge or read as triangles. Trial only.
 
+## Stage 4.1 flock lifecycle
+
+[One UHD 620 pair under Xvfb](audits/2026-12-27-birds/README.md#flock-lifecycle-at-c700989)
+slept on pause, hidden tab and overhead. Hidden retained one subscriber
+with no clock advance. All three returns resumed. Trial only.
+
 ## Next session
 
-Check flock lifecycle at dry −60° on UHD 620. Compare pause, hidden tab,
-overhead and walk resume against control for draws and subscriptions.
+Check moving flock silhouettes over a full orbit at dry −60° and −5°.
+Quantify persistent overlaps and clipping beyond the four frozen steps
+before deciding whether to retain the formation.
 Follow build/bench/handoff.md.
