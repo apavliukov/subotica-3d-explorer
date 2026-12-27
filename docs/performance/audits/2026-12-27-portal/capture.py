@@ -19,9 +19,9 @@ else:
 audit = Path(__file__).resolve().parent
 orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
 assert orbit in (None, 720, 1080)
-windows = int(sys.argv.pop()[10:]) if sys.argv[-1].startswith("--windows=") else None
+windows = sys.argv.pop()[10:] if sys.argv[-1].startswith("--windows=") else None
 if windows is not None:
-    assert orbit and windows in (6, 11) and sys.argv[1:] in (["full"], ["stripped"])
+    assert orbit and windows in ("6", "11", "close") and sys.argv[1:] in (["full"], ["stripped"], ["reordered"])
     window_variant = sys.argv.pop()
 upper = "--upper" in sys.argv
 if upper:
@@ -55,9 +55,9 @@ with tempfile.TemporaryDirectory() as tmp:
     if buffers:
         shutil.copy(site / "src" / facade, site / "src/buildings/control.js")
     if windows:
-        if window_variant == "stripped":
-            edit(facade, "rectangle(x - 0.035, sill + 0.18, 0.07, 1.87, masonry.wood, 0.07);", "")
-            edit(facade, "rectangle(x - 0.03, 9.54, 0.06, 2.17, masonry.wood, 0.08);", "")
+        if window_variant != "full":
+            subprocess.run(["node", audit.with_name("2026-12-27-windows") / "variant.mjs",
+                            site / "src" / facade, window_variant], check=True)
         edit("world.js", "if (facade) scene.add(facade);",
              "if (facade) { globalThis.portal = { triangles: facade.geometry.attributes.position.count / 3 }; scene.add(facade); }")
     if variant == "balcony":
@@ -99,7 +99,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")
-    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {windows or 6};" if orbit else "const seconds = 17.5;")
+    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {6 if windows == 'close' else windows or 6};" if orbit else "const seconds = 17.5;")
     edit("main.js", "    intro.addEventListener", """
     window.capture = (pose) => {
         window.result = null;
@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory() as tmp:
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (6 if windows == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size

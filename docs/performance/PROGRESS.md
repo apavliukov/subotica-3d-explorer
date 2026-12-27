@@ -458,9 +458,17 @@ builds. No live switch or timing claim.
 matched all finished attributes. Warm-up uploaded 1,089,816 bytes.
 Both extensions uploaded zero bytes. Offline only.
 
+## Stage 3.3 close windows
+
+[Close UHD 620 comparison](audits/2026-12-27-windows/README.md#close-comparison-at-5ff823c)
+found eight pixels changed by 1/255 at rail intersections across twelve
+reordered pairs under Xvfb. Stripped controls confirmed visibility.
+Separate builds only. No timing claim.
+
 ## Next session
 
-Stage 3.3 compare reordered full detail against production on UHD 620
-at a close walking view with visible upper windows. Include a stripped
-control to prove visibility. Check for depth ties at rail intersections
-before testing a live switch. Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 test a single live draw-range extension in a temporary build
+before the shared flight interval ends at 11.433 s. Compare against
+always-full frames around the transition on UHD 620. Check shadow
+consistency and first-extension uploads. Keep walking and default
+detail frozen. Follow build/bench/handoff.md.

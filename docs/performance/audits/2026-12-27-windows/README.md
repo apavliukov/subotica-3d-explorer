@@ -111,3 +111,49 @@ no startup bytes. Reordering coplanar strips and rails could change
 depth ties. Check full detail from a close visible angle before a
 live switch. No production change, UHD 620 run, shadow validation or
 frame timing here. The desktop budget remains unmet.
+
+## Close comparison at 5ff823c
+
+Does moving the 164 triangles to the end of the draw change the visible
+wood where the lower row's vertical and horizontal strips share depth?
+Both use the same wood and 7 cm offset. The higher row has no crossing
+rail. The [ordering transform](variant.mjs) is shared with the buffer
+probe. Use the portal's left and right balcony views at walking eye
+height (1.65 m), pitch 0.39 radians. Both show the two rows.
+The stripped build checks that these views are sensitive to omission.
+
+Run from the repository root with the portal capture dependencies.
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1920x1080x24" env PYTHONPATH=scripts/performance bash -ec '
+cat /proc/loadavg /sys/class/power_supply/*/online
+for h in 720 1080; do
+  for v in full reordered stripped; do
+    python3 docs/performance/audits/2026-12-27-portal/capture.py "$v" --windows=close --orbit="$h"
+  done
+done'
+python3 docs/performance/audits/2026-12-27-windows/close.py
+```
+
+Core i7-8550U, AC online, initial one-minute load 0.99. Chrome
+159.0.8154.112 on Mesa Intel UHD 620 via ANGLE under Xvfb. Fixed DPR 1,
+water frozen at 6 s. [Replay](close.py) verifies matching metadata and
+counts changed pixels by maximum absolute RGB channel difference.
+[720p](close/720/) and [1080p](close/1080/) include lossless frames
+for each build. Full and reordered submit 6,986 facade triangles each,
+stripped 6,822. See [pixel counts](close.txt).
+
+Seven of twelve reordered pairs matched exactly. The other five
+differed by one level out of 255 at eight pixels total (one at 720p,
+seven at 1080p). Inspection of 80 × 80 crops centered on each changed
+pixel placed all eight at rail intersections, consistent with depth
+ties. For example, the noon left pixel at (1239, 291) at 720p changed
+from RGB (135, 121, 95) to (135, 121, 94). Removing the strips changed
+at least 1,305 pixels by eight or more levels in every view. Counts
+include indirect effects such as bloom.
+
+Allow a live range trial. Close images are not bit-identical, but no
+crossing shifted by more than one channel level in these stills.
+Separate builds leave temporal stability, shadow refresh, desktop
+pacing and GPU savings untested. Keep production unchanged while the
+desktop walking budget remains unmet.

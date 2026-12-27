@@ -1,3 +1,4 @@
+import { variant } from "./variant.mjs";
 import assert from "node:assert/strict";
 import {
     mkdtempSync,
@@ -28,11 +29,6 @@ try {
         new URL("src/buildings/city-hall-facade.js", site),
         "utf8",
     ).replaceAll("../kit/", "./kit/");
-    const bars = [
-        "rectangle(x - 0.035, sill + 0.18, 0.07, 1.87, masonry.wood, 0.07);",
-        "rectangle(x - 0.03, 9.54, 0.06, 2.17, masonry.wood, 0.08);",
-    ];
-    for (const bar of bars) assert.equal(source.split(bar).length, 2);
     async function build(name, code) {
         const path = dir + "/" + name + ".mjs";
         writeFileSync(path, code);
@@ -40,43 +36,8 @@ try {
         applyFinishes(result.geometry);
         return result;
     }
-    stripped = (
-        await build(
-            "stripped",
-            bars.reduce((s, bar) => s.replace(bar, ""), source),
-        )
-    ).geometry;
-    // Collect rectangle arguments per frontage, then emit them after all elevations.
-    const trial = bars
-        .reduce(
-            (s, bar) =>
-                s.replace(bar, bar.replace("rectangle(", "rectangle.enqueue(")),
-            source,
-        )
-        .replace(
-            "const north = frontage.map",
-            `const panels = frontage.map(() => []);
-            const tail = frontage.map(([a, b], i) => [
-                a, b, (_, draw) => panels[i].forEach(args => draw(...args)),
-            ]);
-            const north = frontage.map`,
-        )
-        .replace(
-            "([start, end, bays, entrance]) =>",
-            "([start, end, bays, entrance], i) =>",
-        )
-        .replace(
-            "=> drawFrontage(length, rectangle, polygon, bays, entrance),",
-            `=> {
-                rectangle.enqueue = (...args) => panels[i].push(args);
-                drawFrontage(length, rectangle, polygon, bays, entrance);
-            },`,
-        )
-        .replace(
-            "[...north, ...elevations]",
-            "[...north, ...elevations, ...tail]",
-        );
-    mesh = await build("trial", trial);
+    stripped = (await build("stripped", variant(source, "stripped"))).geometry;
+    mesh = await build("trial", variant(source, "reordered"));
 } finally {
     rmSync(dir, { recursive: true });
 }

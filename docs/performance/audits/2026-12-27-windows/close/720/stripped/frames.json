@@ -1,0 +1,149 @@
+{
+  "chrome": "159.0.8154.112",
+  "frames": [
+    {
+      "name": "noon-left",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "noon",
+      "position": [
+        -32.58305459501729,
+        1.65,
+        -21.450712967166588
+      ],
+      "rotation": [
+        0.11652413785561977,
+        -0.7838330465707632,
+        0.15481471302285196,
+        0.5899663422876362
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    {
+      "name": "noon-right",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "noon",
+      "position": [
+        -11.35703666334006,
+        1.65,
+        -36.46591069360751
+      ],
+      "rotation": [
+        -0.005721919715241673,
+        -0.9806198301286998,
+        0.19368203248137347,
+        -0.02897030698864627
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    {
+      "name": "golden-left",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "golden",
+      "position": [
+        -32.58305459501729,
+        1.65,
+        -21.450712967166588
+      ],
+      "rotation": [
+        0.11652413785561977,
+        -0.7838330465707632,
+        0.15481471302285196,
+        0.5899663422876362
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    {
+      "name": "golden-right",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "golden",
+      "position": [
+        -11.35703666334006,
+        1.65,
+        -36.46591069360751
+      ],
+      "rotation": [
+        -0.005721919715241673,
+        -0.9806198301286998,
+        0.19368203248137347,
+        -0.02897030698864627
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    {
+      "name": "dusk-left",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "dusk",
+      "position": [
+        -32.58305459501729,
+        1.65,
+        -21.450712967166588
+      ],
+      "rotation": [
+        0.11652413785561977,
+        -0.7838330465707632,
+        0.15481471302285196,
+        0.5899663422876362
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    },
+    {
+      "name": "dusk-right",
+      "portal": {
+        "triangles": 6822
+      },
+      "time": "dusk",
+      "position": [
+        -11.35703666334006,
+        1.65,
+        -36.46591069360751
+      ],
+      "rotation": [
+        -0.005721919715241673,
+        -0.9806198301286998,
+        0.19368203248137347,
+        -0.02897030698864627
+      ],
+      "fog": {
+        "near": 120,
+        "far": 390
+      },
+      "flight": false,
+      "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)"
+    }
+  ]
+}
