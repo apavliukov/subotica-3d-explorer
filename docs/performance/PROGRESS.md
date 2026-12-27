@@ -774,8 +774,15 @@ of the rider. Both returns missed p95. Keep disabled.
 [Offline leaf fall](audits/2026-12-27-event/README.md) verified 712
 positions and a dry exit at both sizes. No production change or GPU run.
 
+## Stage 4.9 decision
+
+[Fixed UHD 620 pair under Xvfb](audits/2026-12-27-event/README.md#fixed-event-at-62634bf)
+passed all twelve idle holds. Warm p95 16.8 ms. First visible submission
+took 83.3 ms with a subsequent 133.3 ms gap. Keep disabled.
+
 ## Next session
 
-Stage 4.9. Run one fixed UHD 620 pair for the 1.85 s leaf event.
-Measure the busiest second and natural return to idle using the
-archived controls. Follow build/bench/handoff.md.
+Stage 4.10. Compare the accepted motion set with the end of stage 3.
+Verify whether any production delta warrants the combined ten-minute
+run. Record stage closure and remaining coverage, then schedule the
+dedicated Russian stage 4 report per build/bench/handoff.md.

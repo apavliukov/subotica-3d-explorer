@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 62634bf + probe | [Leaf event](audits/2026-12-27-event/README.md#fixed-event-at-62634bf) | UHD 620 under Xvfb. All holds slept. First gap reached 133.3 ms. Keep disabled. |
 | 2026-12-27 | 1deed28 | [Local event controls](audits/2026-12-27-event/README.md) | Offline. Eight falling leaves in a dry view with a dry exit. Timing pending. |
 | 2026-12-27 | a6dec94 + probe | [Cyclist passes](audits/2026-12-27-cyclist/README.md#fixed-passes-at-a6dec94) | UHD 620 under Xvfb. Both returns missed p95. Keep disabled. |
 | 2026-12-27 | 5629665 | [Cyclist controls](audits/2026-12-27-cyclist/README.md) | Offline. Clear 3 m pass and partial then full lamp occlusion at sampled points. |
