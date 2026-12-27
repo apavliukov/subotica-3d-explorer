@@ -500,8 +500,15 @@ Keep defaults frozen. Desktop pacing and compatibility checks remain open.
 New Fountain animation from the trial sphere. Theatre and sky rays
 verified. No motion or runtime change.
 
+## Stage 4.1 idle baseline
+
+[UHD 620 under Xvfb](audits/2026-12-27-birds/README.md#idle-baseline-at-f383ed7)
+confirmed zero frames in eight dry windows and 120–121 in five wet
+windows. Restoring water woke the walk. No production changes.
+
 ## Next session
 
-Measure production idle frames on UHD 620 at the four flock poses and
-same-camera dry controls before adding birds. Archive the baseline and
-reusable probe. Follow build/bench/handoff.md.
+Build an isolated 12-bird instanced trial with GPU wing phases and
+visibility gating. Compare entry, exit and return against idle.cjs at
+the four poses including the dry controls. Preserve idle.json and save
+candidate data separately. Follow build/bench/handoff.md.

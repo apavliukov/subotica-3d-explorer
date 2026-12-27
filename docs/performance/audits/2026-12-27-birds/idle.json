@@ -1,0 +1,331 @@
+{
+  "chrome": "159.0.8154.112",
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)",
+  "rows": [
+    {
+      "pose": [
+        -5,
+        15,
+        false
+      ],
+      "previous": 2,
+      "start": {
+        "ms": 3302,
+        "frames": 59,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 5303.699999988079,
+        "frames": 179,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "delta": 120
+    },
+    {
+      "pose": [
+        72,
+        15,
+        false
+      ],
+      "previous": 179,
+      "start": {
+        "ms": 6307.899999991059,
+        "frames": 239,
+        "subscribers": 1,
+        "water": true,
+        "calls": 65,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 8322.39999999106,
+        "frames": 360,
+        "subscribers": 1,
+        "water": true,
+        "calls": 65,
+        "ratio": 1
+      },
+      "delta": 121
+    },
+    {
+      "pose": [
+        -60,
+        26,
+        false
+      ],
+      "previous": 361,
+      "start": {
+        "ms": 9339.39999999106,
+        "frames": 363,
+        "subscribers": 0,
+        "water": false,
+        "calls": 32,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 11339.89999999106,
+        "frames": 363,
+        "subscribers": 0,
+        "water": false,
+        "calls": 32,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        160,
+        15,
+        false
+      ],
+      "previous": 363,
+      "start": {
+        "ms": 12348.199999988079,
+        "frames": 364,
+        "subscribers": 0,
+        "water": false,
+        "calls": 83,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 14348.5,
+        "frames": 364,
+        "subscribers": 0,
+        "water": false,
+        "calls": 83,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        -5,
+        15,
+        true
+      ],
+      "previous": 364,
+      "start": {
+        "ms": 15351.39999999106,
+        "frames": 365,
+        "subscribers": 0,
+        "water": false,
+        "calls": 34,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 17351.89999999106,
+        "frames": 365,
+        "subscribers": 0,
+        "water": false,
+        "calls": 34,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        72,
+        15,
+        true
+      ],
+      "previous": 365,
+      "start": {
+        "ms": 18363.29999999702,
+        "frames": 366,
+        "subscribers": 0,
+        "water": false,
+        "calls": 63,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 20363.89999999106,
+        "frames": 366,
+        "subscribers": 0,
+        "water": false,
+        "calls": 63,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        -5,
+        15,
+        false
+      ],
+      "previous": 366,
+      "start": {
+        "ms": 21371.39999999106,
+        "frames": 425,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 23371.69999998808,
+        "frames": 545,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "delta": 120
+    },
+    {
+      "pose": [
+        72,
+        15,
+        false
+      ],
+      "previous": 546,
+      "start": {
+        "ms": 24386.79999999702,
+        "frames": 606,
+        "subscribers": 1,
+        "water": true,
+        "calls": 65,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 26387,
+        "frames": 726,
+        "subscribers": 1,
+        "water": true,
+        "calls": 65,
+        "ratio": 1
+      },
+      "delta": 120
+    },
+    {
+      "pose": [
+        -60,
+        26,
+        false
+      ],
+      "previous": 726,
+      "start": {
+        "ms": 27389.5,
+        "frames": 728,
+        "subscribers": 0,
+        "water": false,
+        "calls": 32,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 29390,
+        "frames": 728,
+        "subscribers": 0,
+        "water": false,
+        "calls": 32,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        160,
+        15,
+        false
+      ],
+      "previous": 728,
+      "start": {
+        "ms": 30397.19999998808,
+        "frames": 729,
+        "subscribers": 0,
+        "water": false,
+        "calls": 83,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 32397.79999999702,
+        "frames": 729,
+        "subscribers": 0,
+        "water": false,
+        "calls": 83,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        -5,
+        15,
+        true
+      ],
+      "previous": 729,
+      "start": {
+        "ms": 33404.89999999106,
+        "frames": 730,
+        "subscribers": 0,
+        "water": false,
+        "calls": 34,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 35405.29999999702,
+        "frames": 730,
+        "subscribers": 0,
+        "water": false,
+        "calls": 34,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        72,
+        15,
+        true
+      ],
+      "previous": 730,
+      "start": {
+        "ms": 36413.5,
+        "frames": 731,
+        "subscribers": 0,
+        "water": false,
+        "calls": 63,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 38414,
+        "frames": 731,
+        "subscribers": 0,
+        "water": false,
+        "calls": 63,
+        "ratio": 1
+      },
+      "delta": 0
+    },
+    {
+      "pose": [
+        -5,
+        15,
+        false
+      ],
+      "previous": 731,
+      "start": {
+        "ms": 39420.39999999106,
+        "frames": 791,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 41420.59999999404,
+        "frames": 911,
+        "subscribers": 1,
+        "water": true,
+        "calls": 36,
+        "ratio": 1
+      },
+      "delta": 120
+    }
+  ]
+}
