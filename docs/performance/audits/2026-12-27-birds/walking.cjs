@@ -77,7 +77,8 @@ exports.record = async (page, chrome, gpu, trial) => {
         passes.push(await page.evaluate(() => window.walkLeg()));
         await page.evaluate(() => window.sample());
     }
-    const file = trial ? "walk-flock.json" : "walk-control.json";
+    const prefix = process.argv.includes("--fixed") ? "walk" : "walk-adaptive";
+    const file = `${prefix}-${trial ? "flock" : "control"}.json`;
     fs.writeFileSync(
         path.join(__dirname, file),
         JSON.stringify({ chrome, gpu, canvas, passes }),

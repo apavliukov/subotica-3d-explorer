@@ -560,8 +560,15 @@ Water enters after the flock and stays on after exit. No runtime change.
 cleared warm targets at 60.00 and 59.80 FPS. GPU rose 0.59 ms warm
 and fell 0.49 ms on first entry. Trial only.
 
+## Stage 4.1 adaptive walk
+
+[One UHD 620 pair under Xvfb](audits/2026-12-27-birds/README.md#adaptive-walk-at-caaf86b)
+held ratio 1 throughout. Both warm passes cleared targets. First flock
+exit window fell to 49.89 FPS against 60.00. Trial only.
+
 ## Next session
 
-Run the matched adaptive noon walk on UHD 620 under Xvfb, flock first.
-Save separate traces and report scale distributions and timing by window.
+Repeat the adaptive noon walk twice on UHD 620 under Xvfb, control
+first then flock first. Preserve all traces separately. Compare the
+three pairs for recurring first-pass exit loss and decide on 4.1.
 Follow build/bench/handoff.md.

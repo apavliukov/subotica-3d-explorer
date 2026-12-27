@@ -343,3 +343,38 @@ node "$d/walk-report.cjs"
 
 Trial only. See frozen wings and lifecycle above. No new captures,
 upload measurements or desktop coverage. Adaptive walking remains open.
+
+## Adaptive walk at caaf86b
+
+One flock-first pair on AC, 10:40–10:41 CET, one-minute load
+1.37 → 1.95 → 1.94. Same noon route, browser, UHD 620 under Xvfb and
+viewport as the fixed pair. The runner now separates adaptive files.
+All 2,369 frames returned GPU times and kept ratio 1 (1201 × 650).
+This checks whether the controller lowered resolution on this route.
+It never did, so recovery from lower resolution remains untested.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms |
+| --- | --- | --- | ---: | --- |
+| Flock first | 57.51 / 45 | 16.8 / 50.1 | 1.25 | 7.50 / 11.70 |
+| Control first | 59.70 / 59 | 16.8 / 33.3 | 1.09 | 7.62 / 11.87 |
+| Flock warm | 59.50 / 57 | 16.8 / 33.4 | 0.99 | 6.60 / 8.89 |
+| Control warm | 59.30 / 56 | 16.8 / 33.4 | 0.96 | 6.97 / 11.18 |
+
+Both warm passes cleared targets in every window. The flock added one
+draw and 72 triangles in each interior window. Warm GPU differences
+were −0.71 ms before entry, −0.55 ms with birds alone, −0.14 ms with
+water and −0.34 ms after exit. The whole-pass difference of −0.37 ms
+reverses the fixed result. No reliable GPU saving or penalty.
+
+The only gap above 35 ms preceded flock entry. After unsubscribe at
+8.366 s, the first flock run fell to 49.89 FPS over 8.5–10 s against
+60.00 control (p95 33.4 vs 16.8 ms, mean GPU 7.66 vs 7.64 ms).
+Warm returns reached 60.00 and 60.01 FPS. Repeat before attributing
+that slowdown to the trial. Keep production unchanged. No new desktop,
+upload or capture evidence.
+
+[Window timings and ratio counts](walk-adaptive-report.txt) from
+[flock](walk-adaptive-flock.json) and [control](walk-adaptive-control.json).
+Replay with `node "$d/walk-report.cjs" --adaptive` using the directory
+above. For another pair use the fixed commands without `--fixed`,
+flock first, in a separate output copy.

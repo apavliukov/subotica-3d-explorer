@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
-const control = require("./walk-control.json");
-const flock = require("./walk-flock.json");
+const adaptive = process.argv.includes("--adaptive");
+const prefix = adaptive ? "walk-adaptive" : "walk";
+const control = require(`./${prefix}-control.json`);
+const flock = require(`./${prefix}-flock.json`);
 for (const key of ["chrome", "gpu", "canvas"])
     assert.deepEqual(control[key], flock[key]);
 console.log(control.chrome, control.gpu, control.canvas);
@@ -9,7 +11,8 @@ const mean = (a) => round(a.reduce((s, x) => s + x, 0) / a.length);
 const pct = (a, p) =>
     round([...a].sort((a, b) => a - b)[Math.ceil(a.length * p) - 1]);
 console.log(
-    "pass window frames fps floor p95 p99 max >35 >100 cpuMean cpu95 gpuN gpuMean gpu95 calls triangles",
+    "pass window frames fps floor p95 p99 max >35 >100 cpuMean cpu95 gpuN gpuMean gpu95 calls triangles" +
+        (adaptive ? " ratio:frames" : ""),
 );
 for (const [name, run] of Object.entries({ control, flock })) {
     assert.equal(run.passes.length, 2);
@@ -17,7 +20,10 @@ for (const [name, run] of Object.entries({ control, flock })) {
         const id = name + "-" + (index + 1);
         const ms = (r) => r.time - rows[0].time;
         assert(ms(rows.at(-1)) >= 10000);
-        for (const r of rows) assert.equal(r.ratio, 1);
+        for (const r of rows) {
+            assert(Number.isFinite(r.ratio) && r.ratio > 0);
+            if (!adaptive) assert.equal(r.ratio, 1);
+        }
         for (const key of ["birds", "water"]) {
             const changes = rows.filter(
                 (r, i) => !i || r[key] !== rows[i - 1][key],
@@ -58,6 +64,9 @@ for (const [name, run] of Object.entries({ control, flock })) {
             assert(Number.isFinite(floor));
             const cpu = segment.map((r) => r.cpu),
                 gpu = segment.map((r) => r.gpu).filter((x) => x !== null);
+            const ratios = new Map();
+            for (const { ratio } of segment)
+                ratios.set(ratio, (ratios.get(ratio) ?? 0) + 1);
             console.log(
                 id,
                 hi === Infinity ? "all" : lo + "-" + hi,
@@ -76,6 +85,7 @@ for (const [name, run] of Object.entries({ control, flock })) {
                 ...["calls", "triangles"].map((k) =>
                     Math.max(...segment.map((r) => r[k])),
                 ),
+                ...(adaptive ? [...ratios].map(([k, n]) => `${k}:${n}`) : []),
             );
         }
     }
