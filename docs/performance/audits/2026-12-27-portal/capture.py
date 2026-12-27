@@ -17,7 +17,8 @@ if buffers:
 else:
     configure()
 audit = Path(__file__).resolve().parent
-hem = sys.argv[1:] == ["--hem"]
+tinted = sys.argv[1:] == ["--relief"]
+hem = tinted or sys.argv[1:] == ["--hem"]
 cloak = hem or sys.argv[1:] == ["--cloak"]
 nenad = cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
@@ -41,7 +42,7 @@ assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["ba
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
 if cloak:
-    dest /= "hem" if hem else "cloak"
+    dest /= "relief" if tinted else "hem" if hem else "cloak"
 if motion:
     dest = audit / ("upper" if upper else "motion") / (variant or "control")
 if orbit:
@@ -68,7 +69,8 @@ with tempfile.TemporaryDirectory() as tmp:
             source = (site / "src" / monument).read_text()
             start = source.index("        for (let i = -2;")
             end = source.index("    }\n    for (const side", start)
-            edit(monument, source[start:end], (dest.parent / "hem.js").read_text())
+            strip = (dest.parent / "hem.js").read_text()
+            edit(monument, source[start:end], strip.replace("TINTED", str(tinted).lower()))
         else:
             edit(monument, "[i * 0.12, 0.07, -0.22]",
                  "[i * 0.17, 0.07 + 0.035 * Math.abs(i) + (i % 2 ? 0.055 : 0), i % 2 ? -0.28 : -0.34]")

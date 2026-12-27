@@ -1,7 +1,11 @@
         // One closed strip with five ridges and a shallow scalloped hem.
-        const vertices = [];
-        function quad(a, b, c, d) {
+        function quad(a, b, c, d, shade = marble) {
+            const vertices = [];
             vertices.push(...a, ...b, ...c, ...a, ...c, ...d);
+            const fabric = new BufferGeometry();
+            fabric.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+            fabric.computeVertexNormals();
+            parts.push([fabric, shade]);
         }
         let previous;
         for (let i = -5; i <= 5; i++) {
@@ -17,12 +21,9 @@
             if (!previous) quad(...ring);
             else for (let j = 0; j < 4; j++) {
                 const k = (j + 1) % 4;
-                quad(previous[j], ring[j], ring[k], previous[k]);
+                quad(previous[j], ring[j], ring[k], previous[k],
+                    TINTED && j === 3 && valley ? relief : marble);
             }
             previous = ring;
         }
         quad(...previous.reverse());
-        const fabric = new BufferGeometry();
-        fabric.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-        fabric.computeVertexNormals();
-        parts.push([fabric, marble]);

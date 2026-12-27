@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | e9646d1 | [Alternating relief](audits/2026-12-27-nenad/README.md#alternating-relief-at-e9646d1) | 12 UHD 620 triples under Xvfb. Noon folds visible. Test transition. |
 | 2026-12-27 | c475a41 | [Continuous hem](audits/2026-12-27-nenad/README.md#continuous-hem-at-c475a41) | 12 UHD 620 pairs under Xvfb. 56 fewer triangles. Weak noon folds. |
 | 2026-12-27 | b42ee8d | [Flared cloak](audits/2026-12-27-nenad/README.md#flared-cloak-at-b42ee8d) | 12 UHD 620 pairs under Xvfb. No extra triangles. Reject exposed caps. |
 | 2026-12-27 | e1573a6 | [Jovan Nenad views](audits/2026-12-27-nenad/README.md#production-controls-at-e1573a6) | 18 UHD 620 frames under Xvfb. Test the cloak outline on foot. |

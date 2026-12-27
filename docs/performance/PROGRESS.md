@@ -440,9 +440,14 @@ Rejected after 12 UHD 620 pairs under Xvfb. No runtime change.
 removed the round ends and saved 56 triangles in the temporary mesh.
 Rear folds disappear at noon. 12 UHD 620 pairs under Xvfb. Trial only.
 
+## Stage 3.4 alternating relief
+
+[Tinted rear folds](audits/2026-12-27-nenad/README.md#alternating-relief-at-e9646d1)
+restored noon contrast in 12 UHD 620 comparisons under Xvfb. Front
+and 45° crops match plain. Trial only.
+
 ## Next session
 
-Stage 3.4 test alternating relief colour on the continuous rear folds.
-Compare the same 12 walking views with the plain hem and production
-controls. Decide whether to pursue a transition test. Preserve flight
-and collision. Follow build/bench/handoff.md.
+Stage 3.4 test the transition between production and tinted hem on a
+rear walking approach and retreat. Check for visible jumps in the bands
+and outline. Preserve flight and collision. Follow build/bench/handoff.md.

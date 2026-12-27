@@ -132,3 +132,33 @@ panel. Golden hour and dusk retain subtle folds. Test alternating relief
 on the same rear faces to recover noon contrast before considering a
 switch. No runtime change or timing claim. Desktop, adaptive scale,
 motion and lifecycle remain untested.
+
+## Alternating relief at e9646d1
+
+Repeat the production command with `--relief`. Five of ten rear quads
+use the existing relief colour to separate the folds at noon. The
+temporary mesh passed the 5,412 triangle check. Each quad is coloured
+before merging into the same batch. Flight and collision are untouched.
+
+All twelve [records](relief/frames.json) matched both walking references
+on UHD 620 under Xvfb. [Crops](relief/triples.png) show production,
+plain hem and tinted hem from left to right for each angle. Rows are
+noon, golden hour and dusk. Each cell counts pixels differing from
+production / plain using the same crop and 8/255 threshold as above.
+
+| Angle | Noon | Golden | Dusk |
+| --- | ---: | ---: | ---: |
+| 0° | 630 / 0 | 538 / 0 | 466 / 0 |
+| 45° | 1113 / 0 | 969 / 0 | 681 / 0 |
+| 90° | 1623 / 364 | 1083 / 375 | 901 / 386 |
+| 180° | 2992 / 2239 | 2999 / 2194 | 2907 / 2191 |
+
+No differences reached threshold outside the crop against plain.
+Against production the noon profile retains the same 98 outside pixels.
+Front and 45° crops match plain exactly. At noon the rear folds now
+separate down to the hem, with a peak change of 26/255 against plain.
+The five regular bands remain conspicuous at dusk (peak 39/255).
+Proceed to a rear approach and retreat test because the band spacing
+and outline both change from production and could pop during a switch.
+Stills only. Desktop timing, adaptive scale, motion and lifecycle remain
+untested. No runtime change.
