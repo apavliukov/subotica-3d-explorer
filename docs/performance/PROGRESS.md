@@ -769,7 +769,13 @@ No hardware run or production change.
 showed no seam stall. Six ground rays matched and the lamp hid most
 of the rider. Both returns missed p95. Keep disabled.
 
+## Stage 4.9 controls
+
+[Offline leaf fall](audits/2026-12-27-event/README.md) verified 712
+positions and a dry exit at both sizes. No production change or GPU run.
+
 ## Next session
 
-Stage 4.9. Define one short local event and a dry control view for
-measuring its busiest second and return to idle. Follow build/bench/handoff.md.
+Stage 4.9. Run one fixed UHD 620 pair for the 1.85 s leaf event.
+Measure the busiest second and natural return to idle using the
+archived controls. Follow build/bench/handoff.md.

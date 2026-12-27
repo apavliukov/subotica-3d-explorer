@@ -1,0 +1,6 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 [ 45, 1.65, 38 ] 1.85
+Centers 712 rays 71
+{ w: 1201, h: 650, exit: false, clearance: 1.2656163634429767 }
+{ w: 1201, h: 650, exit: true, clearance: 1.1903820955729927 }
+{ w: 1920, h: 1080, exit: false, clearance: 1.2656163634429767 }
+{ w: 1920, h: 1080, exit: true, clearance: 1.2619288925360692 }
