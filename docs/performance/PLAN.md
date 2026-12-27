@@ -131,7 +131,7 @@ development effort. No alternative backend was benchmarked here.
   and startup before a full trial. Native-only replacements, including
   Unreal desktop, fall outside the browser requirement.
 
-- [ ] 5.1 Freeze the same scene slice, cameras, interactions and visible quality.
+- [x] 5.1 Freeze the same scene slice, cameras, interactions and visible quality.
 - [ ] 5.2 Compare the control and one WebGPU prototype on UHD 620. Record
   fallback behavior, shader warm-up, input latency and browser coverage.
 - [ ] 5.3 Batch a stronger-laptop comparison and mobile smoke test. Expand

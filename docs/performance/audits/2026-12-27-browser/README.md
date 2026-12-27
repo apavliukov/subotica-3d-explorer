@@ -1,0 +1,56 @@
+# Stage 5.1 — browser comparison v1
+
+Compare only the backend. Both builds use the complete site at
+`1f3f5a2ff45af1b44c23864fb1066dcf99cb0666` plus the same test fixture.
+Limit the route, retain all occluders and offscreen assets. Use the
+locked dependencies. Verify these inputs from the repository root.
+
+- `sha256sum site/public/scene.json build/import/scene.json` gave
+  `38b709cf5c72c432071a156df4e410e664ae5b45dc8b3ed7f25c2a4f3fd47e09` for both.
+- `node site/scripts/scene-hash.mjs` gave 124 base meshes and
+  `ad043917be70af86af994bf83b3d2a1512d75afe5a638b8c5d8fbc822b92a10f`.
+- Add [four walkers](../2026-12-27-pedestrians/walkers.mjs) to both
+  test builds with the original paths, phase offsets, visibility gate
+  and no contact or cast shadows. No other stage 4 motion. Replaying
+  [walk-check](../2026-12-27-pedestrians/walk-check.mjs) under Node
+  24.18.0 matched [the archived output](../2026-12-27-pedestrians/walk.txt)
+  byte for byte. This includes the dry-to-wet transition at both aspects.
+
+## Replay and image checks
+
+Start directly in dusk with production loading and warm-up. Use
+[the same clock and camera schedule](slice.mjs) for both backends.
+At walk entry set water and walker elapsed time to zero. Drive both
+from active seconds, including stands. Reset together for the warm
+replay without rebuilding. Keep cuts and first draws in the trace.
+Use the canvas aspect, 1.65 m eye, vertical FOV 72°, near/far 0.15/620 m.
+Report each of the six stages separately. Exclude stands from walking FPS.
+
+In a separate deterministic replay capture lossless canvas images at
+[all 18 poses](reference.json) with motion sampled at the listed times.
+Use 1280 × 720 window at DPR 1 (1201 × 650 canvas) and native desktop
+fullscreen, fixed ratio 1 first. Log actual buffer and sample counts.
+Match the production direct path with antialiasing, PCF shadows, ACES
+filmic mapping, dusk exposure 0.76, sky, fog, finishes, animated water
+and output color space. Disable optional GTAO and lens effects on both.
+Compare paired images and moving sequences for missing reflections,
+changed brightness, edge shimmer, limb depth, grille gaps and arch relief.
+Flag any visible loss or omitted feature as unequal quality. Record
+adaptive resolution separately under the [protocol](../../README.md).
+
+## Interaction pass outside the timed route
+
+At the westbound start hold for two seconds, press W for 250 ms,
+release, then move the locked pointer 40 units right over 200 ms in ten
+equal steps. Record input timestamps, resulting poses and first changed
+frame for each action. Restore the start pose. Pause, open the overhead
+map and hide the tab in separate trials, restoring the walk after each.
+Allow one second to settle and count draws for two seconds in each state
+and after return. Repeat at New Fountain and the final facade pose.
+Check visibility and active animation before applying the idle rule.
+Switch dusk to noon and back at the portal, recording first-use gaps.
+
+Offline freeze only. No UHD 620 run, image parity claim or production
+change. For 5.2 identify the actual adapter and backend before timing.
+A fallback is a compatibility result. Keep cold load, first submissions,
+warm tails, memory, transfer and engineering effort separate.

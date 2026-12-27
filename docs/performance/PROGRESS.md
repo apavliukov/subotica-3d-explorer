@@ -785,7 +785,14 @@ took 83.3 ms with a subsequent 133.3 ms gap. Keep disabled.
 motion and no production delta from 1e52a48 to 675aca3. Skip the identical
 scene comparison. Desktop budget and compatibility remain unverified.
 
+## Stage 5.1 comparison fixture
+
+[Browser comparison v1](audits/2026-12-27-browser/README.md) freezes
+the dusk route, four test walkers, interactions and image checks.
+Offline camera checks passed. No GPU run or production change.
+
 ## Next session
 
-5.1 Freeze the same scene slice, cameras, interactions and visible
-quality for the [browser comparison](PLAN.md#5-compare-browser-rendering-technologies).
+5.2 Check WebGPU adapter availability and actual Three.js backend on
+UHD 620 alongside WebGL 2. Record browser, display and fallback evidence
+before porting shaders or timing the frozen route.
