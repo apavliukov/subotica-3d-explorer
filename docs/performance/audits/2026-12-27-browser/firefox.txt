@@ -1,0 +1,34 @@
+2026-12-27 19:11:06.005244+00:00 (uint64 1022858,) (1.7470703125, 2.15234375, 2.04248046875) 1
+2026-12-27 19:11:18.817020+00:00 (uint64 1035668,) (1.81591796875, 2.14501953125, 2.04150390625) 1
+781442 /dev/dri/renderD128 drm-driver:	i915 drm-client-id:	3519 drm-pdev:	0000:00:02.0 drm-engine-render:	0 ns
+781429 /dev/dri/renderD128 drm-driver:	i915 drm-client-id:	3520 drm-pdev:	0000:00:02.0 drm-engine-render:	26324778 ns
+781521 /dev/dri/renderD128 drm-driver:	i915 drm-client-id:	3521 drm-pdev:	0000:00:02.0 drm-engine-render:	0 ns
+781429 /dev/dri/renderD128 drm-driver:	i915 drm-client-id:	3523 drm-pdev:	0000:00:02.0 drm-engine-render:	0 ns
+[
+  {
+    "browser": "156.0",
+    "display": "wayland-0",
+    "args": [],
+    "revision": "187",
+    "secure": true,
+    "gpu": false,
+    "control": {
+      "version": "WebGL 2.0",
+      "renderer": "Intel(R) HD Graphics 400, or similar"
+    },
+    "backend": "WebGL",
+    "fallback": {
+      "version": "WebGL 2.0",
+      "renderer": "Intel(R) HD Graphics 400, or similar"
+    },
+    "adapterAvailable": false,
+    "adapter": null,
+    "warnings": [
+      "[JavaScript Warning: \"This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.\" {file: \"http://localhost/\" line: 0}]",
+      "[JavaScript Warning: \"WEBGL_debug_renderer_info is deprecated in Firefox and will be removed. Please use RENDERER.\" {file: \"debugger eval code line 368 > eval\" line: 20}]",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "[JavaScript Warning: \"WEBGL_debug_renderer_info is deprecated in Firefox and will be removed. Please use RENDERER.\" {file: \"debugger eval code line 368 > eval\" line: 20}]",
+      "[JavaScript Warning: \"WebGL context was lost.\" {file: \"http://localhost/three.webgpu.js\" line: 38346}]"
+    ]
+  }
+]

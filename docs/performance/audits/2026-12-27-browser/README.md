@@ -109,3 +109,33 @@ PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
   flock -n -E 75 build/bench/lock \
   node docs/performance/audits/2026-12-27-browser/backend.cjs --desktop
 ```
+
+## Desktop Firefox at d1fd45d
+
+[Firefox 156.0, Playwright build 1553](firefox.txt) exposed no
+navigator.gpu on secure localhost. No adapter request was possible.
+Both the control and Three.js r187 fallback initialized WebGL 2.
+The empty scene submission returned without throwing. The loss warning
+points to three.webgpu.js line 38346, the explicit loseContext call
+during disposal. This covers the automated browser only.
+
+Use the [input harness cache](../2026-12-26-firefox/README.md) on
+a quiet Wayland desktop. Omit its webgl.force-enabled override.
+
+```sh
+MOZ_ENABLE_WAYLAND=1 PLAYWRIGHT_BROWSERS_PATH="$PWD/build/bench/pw" \
+  PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
+  flock -n -E 75 build/bench/lock \
+  node docs/performance/audits/2026-12-27-browser/backend.cjs --desktop --firefox
+```
+
+The log starts with UTC, Mutter idle milliseconds, load averages and
+AC status before and after the probe. Idle advanced 12.810 s over
+12.812 s. Both contexts gave generic Intel strings. Sampling descendant
+/proc fdinfo about every 40 ms showed i915 render activity on the
+[UHD 620](../2026-12-26-firefox/README.md#desktop-wayland) at
+0000:00:02.0. Last observed counters include browser work.
+
+Neither desktop probe demonstrated native WebGPU. Defer shader work.
+Scene parity, shader warm-up, input latency and route performance
+remain unknown. No changes to the production walk.

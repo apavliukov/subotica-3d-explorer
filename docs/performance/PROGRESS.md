@@ -803,8 +803,15 @@ WebGL 2 fallback. Forced Vulkan lost both contexts. No route timing.
 confirmed no adapter and UHD 620 WebGL 2 fallback without extra flags.
 Empty scene only. No native comparison or production change.
 
+## Stage 5.2 desktop Firefox
+
+[Firefox 156 on Wayland](audits/2026-12-27-browser/README.md#desktop-firefox-at-d1fd45d)
+exposed no navigator.gpu. WebGL 2 fallback initialized with UHD 620
+activity. Neither desktop browser provided a native pair. Defer porting.
+
 ## Next session
 
-5.2 Check the same control, adapter and actual backend in desktop Firefox
-on UHD 620 during a quiet window. Use the existing Firefox harness with
-default GPU settings. Record coverage before considering a shader port.
+5.3 Prepare one portable backend availability check for the stronger
+laptop and Samsung phone using the same r187 probe. Include exact
+settings and export instructions. Keep native route timing conditional
+on adapter availability and record missing device access.

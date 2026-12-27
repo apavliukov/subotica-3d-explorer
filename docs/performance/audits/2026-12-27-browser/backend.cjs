@@ -1,13 +1,18 @@
-const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
+const { chromium, firefox } = require(process.env.PLAYWRIGHT_PACKAGE);
 const path = require('node:path');
 
-async function probe(args) {
-    const browser = await chromium.launch({
-        channel: 'chrome',
-        headless: false,
-        chromiumSandbox: true,
-        args,
-    });
+async function probe(args, useFirefox = false) {
+    const browser = useFirefox
+        ? await firefox.launch({
+              headless: false,
+              executablePath: process.env.FIREFOX_PATH,
+          })
+        : await chromium.launch({
+              channel: 'chrome',
+              headless: false,
+              chromiumSandbox: true,
+              args,
+          });
     try {
         const page = await browser.newPage({
             viewport: { width: 1280, height: 720 },
@@ -90,14 +95,14 @@ async function probe(args) {
             } catch (error) {
                 data.candidateError = error.message;
             }
-            data.adapter = describe(
-                (await navigator.gpu?.requestAdapter())?.info,
-            );
+            const adapter = await navigator.gpu?.requestAdapter();
+            data.adapterAvailable = !!adapter;
+            data.adapter = describe(adapter?.info);
             return data;
         });
         return {
             browser: browser.version(),
-            display: process.env.DISPLAY,
+            display: useFirefox ? process.env.WAYLAND_DISPLAY : process.env.DISPLAY,
             args,
             ...result,
             warnings,
@@ -109,7 +114,7 @@ async function probe(args) {
 
 (async () => {
     if (process.argv.includes('--desktop')) {
-        console.log(JSON.stringify([await probe([])], null, 2));
+        console.log(JSON.stringify([await probe([], process.argv.includes('--firefox'))], null, 2));
         return;
     }
     const results = [];
