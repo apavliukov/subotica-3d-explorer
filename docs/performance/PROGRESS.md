@@ -19,10 +19,9 @@ Autonomous work resumed in economy mode on 2026-12-27.
 ## Stage 4 motion trials, desktop budget unmet
 
 The Russian report on stages 1–3 was delivered in chat on 2026-12-27.
-Before starting 5.1, report separately in Russian on stage 4.
-Cover results against targets, decisions, evidence and
-remaining gaps. Make this the next session after 4.10
-and record delivery here before moving on.
+The separate Russian [stage 4 report](audits/2026-12-27-stage-4/README.md)
+was delivered in chat on 2026-12-27. No motion qualified for production.
+The desktop budget remains unverified.
 
 Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
 savings at equal quality. Carry noisy desktop evidence and unresolved
@@ -788,6 +787,5 @@ scene comparison. Desktop budget and compatibility remain unverified.
 
 ## Next session
 
-Deliver the dedicated Russian stage 4 report in chat. Cover measured
-results against targets, decisions, uncertainties and evidence links.
-Record delivery here before scheduling 5.1. No stage 5 work this session.
+5.1 Freeze the same scene slice, cameras, interactions and visible
+quality for the [browser comparison](PLAN.md#5-compare-browser-rendering-technologies).
