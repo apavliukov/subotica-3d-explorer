@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 85e013f | [Pedestrian paths](audits/2026-12-27-pedestrians/README.md) | Offline. Eight crossings, minimum separation 2.123 m. UHD 620 pending. |
 | 2026-12-27 | 8398889 | [Flock decision](audits/2026-12-27-birds/README.md#adaptive-repeats-at-8398889) | Three UHD 620 pairs under Xvfb. First exit loss did not recur. Warm exits slightly slower. Keep off. |
 | 2026-12-27 | caaf86b | [Adaptive flock walk](audits/2026-12-27-birds/README.md#adaptive-walk-at-caaf86b) | UHD 620 under Xvfb. Full scale throughout. Repeat first-pass exit. |
 | 2026-12-27 | 712de1f | [Fixed flock walk](audits/2026-12-27-birds/README.md#fixed-walk-at-712de1f) | UHD 620 under Xvfb. Both warm legs cleared targets. GPU cost inconclusive. |

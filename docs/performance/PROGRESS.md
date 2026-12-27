@@ -572,8 +572,14 @@ exit window fell to 49.89 FPS against 60.00. Trial only.
 showed no recurring first exit loss. Median warm exit delta −1.35 FPS.
 All warm legs met timing targets. Keep the flock out of production and 4.10.
 
+## Stage 4.2 pedestrian paths
+
+[Four offline loops](audits/2026-12-27-pedestrians/README.md) cleared
+walk and furniture checks. Eight crossings, minimum separation 2.123 m.
+Nearest turn at 3 m. No runtime change.
+
 ## Next session
 
-Start 4.2 by identifying four pedestrian paths and a close walking
-control view. Check wall clearance, crossings and turns offline before
-testing staggered clips. Follow build/bench/handoff.md.
+Test one shared walk clip with staggered phases on the four archived
+paths. Compare the close turn against production on UHD 620 and inspect
+feet and occlusion before walking benchmarks. Follow build/bench/handoff.md.
