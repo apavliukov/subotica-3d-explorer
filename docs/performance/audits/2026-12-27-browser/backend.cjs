@@ -108,6 +108,10 @@ async function probe(args) {
 }
 
 (async () => {
+    if (process.argv.includes('--desktop')) {
+        console.log(JSON.stringify([await probe([])], null, 2));
+        return;
+    }
     const results = [];
     for (const flags of process.argv.includes('--vulkan')
         ? [

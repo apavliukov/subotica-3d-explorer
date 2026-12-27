@@ -86,3 +86,26 @@ PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
 No native WebGPU pair on this display. Skip route timing and shader
 work until a real adapter is demonstrated. No scene parity, desktop,
 other browser, latency or throughput evidence from these launches.
+
+## Desktop Chrome at 27975c2
+
+[Chrome 159.0.8154.112](desktop.json) on the i7-8550U desktop exposed
+navigator.gpu on localhost but returned no adapter. Three.js r187
+selected WebGL 2 and submitted the empty scene without throwing.
+Both contexts identified Mesa Intel UHD 620 through ANGLE. This confirms
+fallback initialization only. Skip shader porting and route timing in
+this configuration. Native WebGPU, scene parity, warm-up and input
+latency remain unmeasured. Firefox backend coverage is still pending.
+
+On 2026-12-27 from 19:08:53.633 to 19:08:55.612 UTC, Mutter idle
+advanced from 890.492 to 892.471 s. AC connected, load averages
+1.73 / 2.30 / 2.06 at both endpoints. The new desktop mode launches
+one headed Chrome with Playwright defaults, sandbox enabled and no
+extra GPU or display flags. Run from a quiet graphical session after
+at least 60 seconds without input.
+
+```sh
+PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright" \
+  flock -n -E 75 build/bench/lock \
+  node docs/performance/audits/2026-12-27-browser/backend.cjs --desktop
+```

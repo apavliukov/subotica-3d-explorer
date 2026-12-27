@@ -1,0 +1,25 @@
+[
+  {
+    "browser": "159.0.8154.112",
+    "display": ":0",
+    "args": [],
+    "revision": "187",
+    "secure": true,
+    "gpu": true,
+    "control": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)"
+    },
+    "backend": "WebGL",
+    "fallback": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)"
+    },
+    "adapter": null,
+    "warnings": [
+      "No available adapters.",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "No available adapters."
+    ]
+  }
+]

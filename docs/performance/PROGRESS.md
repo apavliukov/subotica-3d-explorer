@@ -797,8 +797,14 @@ Offline camera checks passed. No GPU run or production change.
 found no adapter in three launches. Benchmark flags gave UHD 620
 WebGL 2 fallback. Forced Vulkan lost both contexts. No route timing.
 
+## Stage 5.2 desktop Chrome
+
+[Quiet desktop probe](audits/2026-12-27-browser/README.md#desktop-chrome-at-27975c2)
+confirmed no adapter and UHD 620 WebGL 2 fallback without extra flags.
+Empty scene only. No native comparison or production change.
+
 ## Next session
 
-5.2 Check adapter and actual backend on the real UHD 620 desktop in
-a quiet window using the archived probe without xvfb-run or unsafe
-flags. Record fallback and browser coverage before any shader port.
+5.2 Check the same control, adapter and actual backend in desktop Firefox
+on UHD 620 during a quiet window. Use the existing Firefox harness with
+default GPU settings. Record coverage before considering a shader port.

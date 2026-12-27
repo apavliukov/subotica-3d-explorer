@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 27975c2 + desktop probe | [Desktop Chrome](audits/2026-12-27-browser/README.md#desktop-chrome-at-27975c2) | No WebGPU adapter. Both contexts used UHD 620 WebGL 2 without extra flags. |
 | 2026-12-27 | 26695aa + probe | [Backend availability](audits/2026-12-27-browser/README.md#backend-availability-at-26695aa) | Chrome under Xvfb. No WebGPU adapter. Benchmark flags gave UHD 620 WebGL 2 fallback. |
 | 2026-12-27 | 1f3f5a2 | [Browser comparison v1](audits/2026-12-27-browser/README.md) | Offline freeze. Six stages and 18 camera samples. No backend measurements. |
 | 2026-12-27 | 675aca3 | [Stage 4 decision](audits/2026-12-27-stage-4/README.md) | No motion accepted. Production unchanged since stage 3. Offline review. |
