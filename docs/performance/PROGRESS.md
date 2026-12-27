@@ -602,9 +602,17 @@ fell from 44.15 to 28.34 FPS warm with four stalls. Control p95
 had no stalls. Four walkers reached 59.00 FPS warm against 57.14.
 Load stayed at 2.70–2.96. Order and load remain confounded. Trial only.
 
+## Stage 4.2 third fixed walk
+
+[Three fixed UHD 620 pairs under Xvfb](audits/2026-12-27-pedestrians/README.md#third-fixed-walk-at-3a283f9)
+showed median warm dry CPU +1.09 ms and wet −0.13 ms. Third pair
+load reached 10.48 with nine warm control stalls and three with four
+walkers. Keep experimental.
+
 ## Next session
 
-Run a third fixed noon westbound pair under Xvfb on UHD 620, control
-first at comparable load. Preserve both earlier pairs. Compare dry and
-wet CPU, stalls and timing spread across three pairs before adaptive
-testing. Follow build/bench/handoff.md.
+Repeat the fixed noon westbound pair control first under Xvfb on UHD
+620 when one-minute load is near 2.7–3.0 as in the reverse pair.
+Check load before launch and between runs. Compare first-entry dry
+CPU and warm stalls against all three pairs before adaptive testing.
+Follow build/bench/handoff.md.

@@ -186,3 +186,50 @@ reproduce the [reverse report](reverse/walk-report.txt). From the repo root:
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/reverse"|' walk-report.cjs | node - --west
 ```
+
+## Third fixed walk at 3a283f9
+
+Control first, same fixed noon setup and renderer. AC at 11:02:46,
+11:03:29 and 11:04:31 CET. One-minute load climbed from 4.59 through
+5.57 to 10.48, well above the reverse pair. Water entered at
+10.450–10.466 s. All 1,765 frames returned GPU timers.
+
+| Pass | FPS / floor | Interval p95 / max ms | Over 100 ms | CPU mean ms | GPU mean / p95 ms | Dry / wet FPS |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| Control first | 41.02 / 37 | 33.4 / 50.1 | 0 | 2.01 | 10.84 / 15.62 | 41.20 / 40.84 |
+| Four first | 22.28 / 6 | 83.3 / 550 | 11 | 5.63 | 18.74 / 32.53 | 18.83 / 33.82 |
+| Control warm | 25.18 / 7 | 66.7 / 300 | 9 | 3.02 | 17.82 / 27.64 | 26.24 / 23.70 |
+| Four warm | 28.70 / 16 | 66.6 / 116.7 | 3 | 3.79 | 11.13 / 16.45 | 26.65 / 35.75 |
+
+Both warm legs missed mean FPS, floor, interval p95 and stalls.
+Control also missed GPU p95. On first encounter four walkers added
+six dry stalls, two in or crossing the transition and three wet. Mean CPU went
+from 2.11 to 7.44 ms dry and 1.80 to 2.79 ms wet. Peak delta stayed
+at one draw and 528 triangles. Uploads unmeasured.
+
+Warm paired differences below use four minus control. Stall counts
+show control / four. Dry spans 0–10 s and wet spans 11–15 s.
+
+| Pair | Dry CPU ms | Wet CPU ms | Dry stalls | Wet stalls | Dry FPS | Wet FPS | Whole FPS |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: |
+| 1 | +1.31 | +5.34 | 0 / 1 | 0 / 3 | −11.90 | −23.77 | −15.81 |
+| 2 reversed | +0.07 | −0.33 | 0 / 0 | 0 / 0 | −1.10 | +9.54 | +1.86 |
+| 3 | +1.09 | −0.13 | 9 / 3 | 0 / 0 | +0.41 | +12.05 | +3.52 |
+| Median | +1.09 | −0.13 | 0 / 1 | 0 / 0 | −1.10 | +9.54 | +1.86 |
+
+Warm FPS ranged from 25.18 to 57.14 for control and 28.34 to 59.00
+for four. Median interval p95 was 33.4 vs 66.6 ms, with both starting
+at 16.8 ms in the reverse pair. Dry CPU rose in every pair, including
+first encounters (+5.00, +0.40, +5.33 ms). Both control-first runs
+showed severe first-entry losses with rising load. The third control
+also stalled heavily on return. Load and order remain confounded.
+Keep off and repeat control first near the reverse pair's load before
+adaptive testing. No desktop inference.
+
+Replay [control](third/walk-control.json) and [four](third/walk-people.json)
+against the [third report](third/walk-report.txt) from the repo root.
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/third"|' walk-report.cjs | node - --west
+```
