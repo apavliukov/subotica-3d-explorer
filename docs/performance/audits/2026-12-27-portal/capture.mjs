@@ -10,8 +10,9 @@ const live = orbitSeconds === "live";
 const close = orbit && orbitSeconds === "close";
 const height = orbit ? Number(mode.slice(6)) : 720;
 const width = height * 16 / 9;
-const nenad = mode === "nenad" || mode === "cloak";
-const monumentViews = [
+const gardens = mode === "gardens";
+const nenad = gardens || mode === "nenad" || mode === "cloak";
+const monumentViews = gardens ? [["biro"], ["s3"]] : [
     ...[0, 45, 90, 180].map(angle => ["walk-" + angle, undefined, null, angle]),
     ...(mode === "cloak" ? [] : [["flight-8.5", 8.5], ["flight-17", 17]]),
 ];
@@ -52,7 +53,16 @@ try {
                     pitch: 0.39,
                 };
             }
-            if (nenad && !seconds) {
+            if (gardens) {
+                // Fully framed walking poses from the garden inventory.
+                const [x, z, cx, cz, targetY] = view === "biro"
+                    ? [13.59, -67.109, 13.59, -68.21, 1.24885]
+                    : [57.91085, 33.41543, 57.49, 32.83, 1.65669];
+                pose = {
+                    x, z, yaw: Math.atan2(x - cx, z - cz),
+                    pitch: Math.atan2(targetY - 1.65, Math.hypot(x - cx, z - cz)),
+                };
+            } else if (nenad && !seconds) {
                 const yaw = Math.atan2(-0.61, -0.79) + stage * Math.PI / 180;
                 pose = {
                     x: 70.77 + 7 * Math.sin(yaw), z: -36.41 + 7 * Math.cos(yaw),

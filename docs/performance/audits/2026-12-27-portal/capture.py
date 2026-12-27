@@ -20,7 +20,8 @@ audit = Path(__file__).resolve().parent
 tinted = sys.argv[1:] == ["--relief"]
 hem = tinted or sys.argv[1:] == ["--hem"]
 cloak = hem or sys.argv[1:] == ["--cloak"]
-nenad = cloak or sys.argv[1:] == ["--nenad"]
+gardens = sys.argv[1:] == ["--gardens"]
+nenad = gardens or cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
     sys.argv.pop()
 orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
@@ -41,6 +42,8 @@ if motion:
 assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["balcony"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
+if gardens:
+    dest = audit.with_name("2026-12-27-gardens")
 if cloak:
     dest /= "relief" if tinted else "hem" if hem else "cloak"
 if motion:
@@ -200,11 +203,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "cloak" if cloak else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "gardens" if gardens else "cloak" if cloak else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (12 if cloak else 18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (6 if gardens else 12 if cloak else 18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size

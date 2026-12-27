@@ -458,8 +458,14 @@ directions. Keep production on foot and in flight. Offline only.
 sculptures and the fountain vessels. Bíró Károly fills 715 px vertically
 at 1.101 m. Two south busts reach 510 px. Offline only.
 
+## Stage 3.4 garden views
+
+[Six UHD 620 frames](audits/2026-12-27-gardens/README.md#production-controls-at-07bfadd)
+under Xvfb show both figures unobstructed. Bíró Károly has a flat
+shoulder line in all three lights. No runtime or timing change tested.
+
 ## Next session
 
-Stage 3.4 capture production views of Bíró Károly and S3 on UHD 620
-in all three lights. Check visibility and silhouette before choosing
-a detail trial. Follow build/bench/handoff.md.
+Stage 3.4 test sloping shoulders on Bíró Károly alone in a temporary
+build. Compare all three lights on UHD 620 with S3 unchanged using
+the garden capture driver. Follow build/bench/handoff.md.

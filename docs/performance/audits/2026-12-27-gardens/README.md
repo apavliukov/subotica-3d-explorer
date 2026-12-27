@@ -42,3 +42,35 @@ Use S3 as a separate close bust reference. S1 and S2 share the same
 mesh but project under 82 px tall at the sampled positions.
 
 Offline only. No runtime edits, UHD 620 captures or timing evidence.
+
+## Production controls at 07bfadd
+
+Reproduce from the repository root with the [capture script](../2026-12-27-portal/capture.py)
+and [camera driver](../2026-12-27-portal/capture.mjs).
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1280x720x24" env PYTHONPATH=scripts/performance python3 docs/performance/audits/2026-12-27-portal/capture.py --gardens
+```
+
+All six [camera records](frames.json) passed position, light, walking mode
+and UHD 620 checks in Chrome 159.0.8154.112 under Xvfb (ANGLE Mesa ES 3.2).
+The temporary production build uses fixed scale, DPR 1 and water time 6 s.
+Each third draw passed a lossless RGB round trip at 1280 × 720.
+
+| View | Noon | Golden hour | Dusk |
+| --- | --- | --- | --- |
+| Bíró Károly, 1.101 m | [noon](noon-biro.webp) | [golden](golden-biro.webp) | [dusk](dusk-biro.webp) |
+| S3, 0.721 m | [noon](noon-s3.webp) | [golden](golden-s3.webp) | [dusk](dusk-s3.webp) |
+
+Neither view has a foreground obstruction. Bíró Károly barely fits.
+The head meets a flat shelf above the arms, which end in straight cuts.
+Golden hour emphasizes the triangular planes. At dusk the head partly
+blends into the dark windows but the shoulder steps remain visible.
+S3 has a narrower neck and sloping shoulders. The nose catches light
+at golden hour and is hard to distinguish at noon and dusk.
+
+Test a sloped shoulder contour on Bíró Károly alone in a temporary
+build. Keep the head, limbs, material, batch and collider fixed.
+Compare these three views and use S3 as an unchanged control.
+These stills establish visibility only. No runtime changes, route
+connectivity check, desktop timing or budget claim.
