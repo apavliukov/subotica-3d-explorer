@@ -415,9 +415,15 @@ the bake. Offline only.
 put the entrance offscreen for the first 34 approach samples. After
 the turn, maximum cornice shift stayed above 4 px. Offline only.
 
+## Stage 3.3 distant entrance
+
+[Classic and flight](audits/2026-12-27-portal/README.md#stage-33-distant-entrance-at-fecdd43)
+found both shifts below one pixel only at 1.700–9.383 s in flight.
+A 9.51 px cornice span still failed on foot. Offline only.
+
 ## Next session
 
-Stage 3.3 check distant entrance transitions on the classic tour and
-flight. Find where both edge shifts fall below one pixel or the whole
-section leaves the frame before choosing a gate. Keep default detail
-frozen. Follow build/bench/handoff.md.
+Stage 3.3 test a conservative projected displacement bound for the
+entrance against all three offline routes at 720p and 1080p. Check for
+unsafe switches and usable intervals before a runtime trial. Keep
+default detail frozen. Follow build/bench/handoff.md.

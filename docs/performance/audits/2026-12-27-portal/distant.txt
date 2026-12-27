@@ -1,0 +1,26 @@
+state first_s last_s count [rim_min rim_max lip_min lip_max span_min span_max] (px)
+New Fountain, standing
+outside 0.0000 4.9990 301
+New Fountain to Blue Fountain
+outside 5.0000 5.8333 51
+partial-above 5.8500 5.8833 3
+above 5.9000 9.8500 238 1.8796 5.3432 2.1546 6.0779 73.1620 120.1549
+partial-above 9.8667 10.2000 21
+partial 10.2167 10.2167 1
+outside 10.2333 12.2000 119
+partial 12.2167 12.2167 1
+partial-above 12.2333 12.2667 3
+above 12.2833 18.1667 354 3.5998 10.0505 4.5502 17.9680 9.5104 430.6902
+partial-above 18.1833 18.5667 24
+partial 18.5833 18.5833 1
+outside 18.6000 21.0904 151
+Blue Fountain, standing
+outside 21.0914 26.0904 301
+Opening view, standing
+above 26.0914 31.0904 301 1.8268 1.8268 2.6787 2.6787 235.9328 235.9328
+Park to Strossmayerova
+outside 31.0914 50.3766 1159
+Flight
+above 0.0000 1.6833 102 0.8670 0.9566 1.0010 1.1138 33.5757 38.3756
+below 1.7000 9.3833 462 0.4534 0.8810 0.5075 0.9991 38.4333 48.8738
+above 9.4000 20.0000 637 0.8854 3.1320 1.0045 4.0063 40.9357 236.6714

@@ -384,3 +384,35 @@ Test selecting relief while the entrance is offscreen and holding it
 through the lateral pass. Check distant approaches before choosing an
 exit threshold. The tour cut between legs cannot protect a free walk.
 Offline only. No UHD 620 run, performance claim or runtime change.
+
+## Stage 3.3 distant entrance at fecdd43
+
+Can the projected cornice span identify a safe swap? Run
+`node docs/performance/audits/2026-12-27-portal/distant.mjs` from the
+checkout. The [probe](distant.mjs) repeats the two edge measurements
+above for every classic leg and the opening spline, including landing.
+[Intervals](distant.txt) give inclusive sample times at 60 Hz with one
+extra pose 1 ms before each walk leg ends. Fixed 1280 × 720, DPR 1.
+
+Outside requires all eight envelope corners (height 0.03–5.27 m)
+beyond a common frustum plane. Partial means incomplete edge coverage
+or depth clipping. Partial-above already exceeds the limit on at least
+one retained pair. Only complete samples qualify for the below test.
+Span is the screen distance between the trial lip endpoints.
+
+- Classic has 893 complete poses. All exceed one pixel. Of 54 partial
+  poses, 51 already exceed it and three remain uncertain. The envelope
+  is outside at 0–5.833, 10.233–12.200 and 18.600–26.090 s and throughout
+  the park leg. The cut to the opening view reveals a 2.68 px lip shift.
+- Flight never leaves the frame by this test. Both maxima stay below
+  one pixel for 462 samples from 1.700 to 9.383 s. The lip reaches
+  0.9991 px there. At 9.400 s it reaches 1.0045 px. At landing the
+  opening view uses a different pitch from the classic standing pose.
+
+Reject a span-only threshold. Flight spans of 38.43–48.87 px pass
+during the middle interval, yet a foreshortened 9.51 px span on the
+walk fails. Test a conservative projected depth displacement bound
+with a margin for resolution changes. Hold the selected tier through
+uncertain poses. Even passing samples say nothing about occlusion,
+shading or shadow discontinuity. Offline only, no UHD 620 measurement,
+timing claim or change to default detail.
