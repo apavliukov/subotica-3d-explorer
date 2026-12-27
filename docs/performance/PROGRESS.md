@@ -484,9 +484,14 @@ Offline only.
 differed under Xvfb at 6 and 11 s. Peak channel change 120/255.
 Keep the 32 triangles. No production change or timing claim.
 
+## Stage 3.3 tower clock
+
+[Thirty-two minor marks](audits/2026-12-27-tower/README.md) account
+for 64 triangles. Peak mark diameter stayed above 0.9 px whenever
+in frame at both resolutions. Keep all marks. Offline only.
+
 ## Next session
 
-Stage 3.3 inspect City Hall tower geometry offline. Identify one
-removable repeated detail, count triangles and bound its projected
-size on the same flight and walking routes at both resolutions.
+Stage 3.3 consolidate the four trials into a decision on retained
+tiers, first-turn uploads and remaining acceptance gaps before 3.4.
 Keep defaults and collisions frozen. Follow build/bench/handoff.md.
