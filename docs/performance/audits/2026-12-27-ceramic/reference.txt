@@ -12,9 +12,15 @@ World metres [
 ]
 Portal approach above
 Portal approach aimed [ 640, 360 ] [ 2.377, 1.422, 1.337 ] [ 19.423, 2.294, 1.8 ]
+Pixel centres { lower: 0, upper: 0, blocked: { 'City Hall facades': 41 } }
 Along the facade above
 Along the facade aimed [ 640, 360 ] [ 6.025, 1.46, 1.371 ] [ 22.637, 1.684, 1.311 ]
+Pixel centres { lower: 0, upper: 0, blocked: { 'City Hall facades': 39 } }
 Opening view, standing [ 726.466, 144.136 ] [ 9.623, 1.244, 1.219 ] [ 49.558, 1.309, 1.214 ]
+Pixel centres { lower: 7, upper: 62, blocked: { 'City Hall roof': 5 } }
 Opening view, standing aimed [ 640, 360 ] [ 7.946, 1.135, 1.103 ] [ 39.185, 1.183, 1.057 ]
+Pixel centres { lower: 6, upper: 42, blocked: { 'City Hall roof': 3 } }
 15.5 [ 422.832, 232.734 ] [ 9.707, 1.038, 1.027 ] [ 48.496, 1.05, 1.015 ]
+Pixel centres { lower: 0, upper: 0, blocked: { 'City Hall roof': 59 } }
 17.5 [ 815.067, 336.857 ] [ 7.6, 0.895, 0.882 ] [ 37.59, 0.92, 0.868 ]
+Pixel centres { lower: 7, upper: 37, blocked: {} }

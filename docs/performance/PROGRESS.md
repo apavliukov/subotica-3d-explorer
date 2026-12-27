@@ -384,8 +384,15 @@ bright facet fragmented then disappeared without returning. Trial only.
 1.21–1.31 px from the square and falls above both close frames.
 Eight triangles. Offline only. Blender 4.5.18 LTS available.
 
+## Stage 3.2 ceramic visibility
+
+[Depth probe](audits/2026-12-27-ceramic/README.md#depth-visibility-at-c6e0db0)
+found 69 visible pixel centres from the square and 44 at 17.5 s.
+Both aimed close views and flight at 15.5 s were fully blocked. Offline only.
+
 ## Next session
 
-Stage 3.2 check depth visibility of the selected rib in the square,
-flight and aimed close poses before the offline Blender comparison.
+Stage 3.2 compare the existing folded rib with a rounded profile in
+Blender offline at square and 17.5 s flight resolution. Check whether
+the normal difference survives downsampling before baking textures.
 Keep default detail frozen. Follow build/bench/handoff.md.

@@ -45,3 +45,28 @@ Check occlusion in the aimed views before treating them as close
 controls. At roughly one pixel across, test whether a rounded profile
 survives downsampling before spending texture memory on a bake.
 Offline only. No renderer changes, UHD 620 run or timing conclusion.
+
+## Depth visibility at c6e0db0
+
+The same command now casts a ray through each pixel centre in the rib's
+bounding rectangle. It matches front-facing hits on the eight candidate triangles
+by buffer offset in the generated roof and checks the nearest hit against
+all visible meshes in createWorld, including the rest of the roof.
+The canvas stub skips texture painting. Counts describe geometric coverage
+with material sidedness, before antialiasing, shader effects and lighting.
+Two runs produced identical [counts](reference.txt) and preserved the
+original projection output.
+
+| View | Lower visible | Upper visible | Blocked centres | Nearest blocker |
+| --- | ---: | ---: | ---: | --- |
+| Square | 7 | 62 | 5 | Roof |
+| Square aimed | 6 | 42 | 3 | Roof |
+| Flight 15.5 s | 0 | 0 | 59 | Roof |
+| Flight 17.5 s | 7 | 37 | 0 | None |
+| Doorway aimed | 0 | 0 | 41 | Facade |
+| Lateral aimed | 0 | 0 | 39 | Facade |
+
+Use the unmodified square and 17.5 s flight cameras for the offline
+Blender comparison. Aiming up from the doorway or lateral approach
+cannot reveal this rib through the facade. Keep the hidden views as
+negative controls. No UHD 620 measurement or production change.

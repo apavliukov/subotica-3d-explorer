@@ -9,7 +9,9 @@ import {
 } from "../../../../site/src/profile/tour.js";
 import { FLIGHT_KEYS } from "../../../../site/src/render/camera-flight.js";
 import { createWalkCamera } from "../../../../site/src/render/walk-view.js";
-import { EYE_HEIGHT } from "../../../../site/src/world.js";
+import { stubCanvas } from "../../../../site/scripts/canvas-stub.mjs";
+import { Raycaster } from "../../../../site/node_modules/three/build/three.module.js";
+import { createWorld, EYE_HEIGHT } from "../../../../site/src/world.js";
 
 const part = scene.building_parts.find((p) => p.osm_id === 21304032);
 assert.equal(part.osm_type, "relation");
@@ -24,6 +26,7 @@ camera.updateProjectionMatrix();
 const point = (i) =>
     camera.position.clone().set(p.getX(i), p.getY(i), p.getZ(i));
 // Four triangles per rib, in fan order, first hip (k = 0) on each course.
+const faces = new Map();
 function course(low, high) {
     const heights = [
         low + 0.065,
@@ -45,6 +48,7 @@ function course(low, high) {
             starts.push(i);
     }
     assert.equal(starts.length, 4);
+    for (let j = 0; j < 4; j++) faces.set(starts[0] / 3 + j, low);
     return [0, 1, 11, 5, 2, 8].map((j) => point(starts[0] + j));
 }
 const lower = course(19.35, 20.5);
@@ -61,6 +65,44 @@ console.log(
     "World metres",
     rib.map((v) => v.toArray().map(round)),
 );
+stubCanvas();
+const world = createWorld(scene);
+world.updateMatrixWorld();
+const roof = world.getObjectByName("City Hall roof");
+assert.deepEqual(roof.geometry.attributes.position.array, p.array);
+const meshes = [];
+world.traverseVisible((o) => {
+    if (o.isMesh && o !== roof) meshes.push(o);
+});
+const ray = new Raycaster();
+function visibility(pixels) {
+    const xs = pixels.map(([x]) => x);
+    const ys = pixels.map(([, y]) => y);
+    const counts = { lower: 0, upper: 0, blocked: {} };
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
+        for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) {
+            ray.setFromCamera(
+                { x: (x + 0.5) / 640 - 1, y: 1 - (y + 0.5) / 360 },
+                camera,
+            );
+            const hits = ray.intersectObject(roof, false);
+            const target = hits.find((hit) => faces.has(hit.faceIndex));
+            if (!target) continue;
+            const other = ray.intersectObjects(meshes, false)[0];
+            const first =
+                other && other.distance < hits[0].distance ? other : hits[0];
+            if (first === target) {
+                counts[
+                    faces.get(target.faceIndex) === 19.35 ? "lower" : "upper"
+                ]++;
+            } else {
+                const key = first.object.name || first.object.type;
+                counts.blocked[key] = (counts.blocked[key] ?? 0) + 1;
+            }
+        }
+    }
+    console.log("Pixel centres", counts);
+}
 function measure(label) {
     camera.updateMatrixWorld();
     const points = rib.map((v) => v.clone().project(camera));
@@ -85,6 +127,7 @@ function measure(label) {
         return [length, ...widths].map(round);
     }
     console.log(label, pixels[3].map(round), span(0, 3), span(3, 6));
+    visibility(pixels);
 }
 for (const [route, name, offset] of [
     [DETAIL_TOUR, "Portal approach", -0.001],
