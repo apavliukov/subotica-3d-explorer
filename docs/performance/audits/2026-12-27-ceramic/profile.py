@@ -51,7 +51,7 @@ def tree(eye, steps):
         if (b-a).cross(c-a).dot(eye-a) > 0:
             faces.append((i, i+1, i+2))
     cutoff = sum(i < len(strip) for i, _, _ in faces)
-    return BVHTree.FromPolygons(vertices, faces, all_triangles=True), cutoff
+    return BVHTree.FromPolygons(vertices, faces, all_triangles=True), cutoff, [i//3 for i, _, _ in faces[:cutoff]]
 
 
 def compare(view):
@@ -61,7 +61,7 @@ def compare(view):
     folded, rounded = (tree(eye, n) for n in (2, 16))
 
     def hit(model, direction):
-        mesh, cutoff = model
+        mesh, cutoff, _ = model
         _, normal, index, _ = mesh.ray_cast(eye, direction)
         return normal if index is not None and index < cutoff else None
 
@@ -100,6 +100,7 @@ def compare(view):
               (raw/shared, sum(angles)/len(angles), max(angles))))
 
 
-print("view grid shared_px lost_px gained_px majority_px raw_deg mean_deg max_deg")
-for camera in data["views"]:
-    compare(camera)
+if __name__ == "__main__":
+    print("view grid shared_px lost_px gained_px majority_px raw_deg mean_deg max_deg")
+    for camera in data["views"]:
+        compare(camera)

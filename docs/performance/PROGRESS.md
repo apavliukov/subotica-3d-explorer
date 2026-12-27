@@ -396,9 +396,15 @@ Both aimed close views and flight at 15.5 s were fully blocked. Offline only.
 retained 3.64° mean normal difference from the square and 1.88° in
 flight. Changed coverage under 0.3 pixel per view. Offline only.
 
+## Stage 3.2 ceramic mips
+
+[Filtered strips](audits/2026-12-27-ceramic/README.md#rib-mip-filtering-at-fb91b78)
+increased mean normal error in both views. Keep the fold. Avoid 248
+logical bytes and two standalone requests. Offline only.
+
 ## Next session
 
-Stage 3.2 test the rounded rib normal strip offline through mip levels
-at square and 17.5 s flight scale. Compare against the Blender reference
-and record estimated texture memory and requests. Keep default detail
-frozen. Follow build/bench/handoff.md.
+Stage 3.2 compare local ambient occlusion of the rounded and folded
+rib offline in Blender without directional light. Check whether the
+difference survives filtering in the two visible views. Keep default
+detail frozen. Follow build/bench/handoff.md.

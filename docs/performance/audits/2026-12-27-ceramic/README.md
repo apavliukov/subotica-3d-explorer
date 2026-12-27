@@ -103,3 +103,36 @@ survives, strongest from the square. This does not establish visible
 shading improvement or predict browser texture filtering. Test mip
 filtering offline before considering a runtime asset. No directional
 lighting, texture bake, production change, UHD 620 run or timing claim.
+
+## Rib mip filtering at fb91b78
+
+Can a small normal texture approximate the rounded reference on the
+existing fold? Run [mips.py](mips.py) in place of profile.py with the
+same Blender command. Two runs matched and all previous profile rows
+reproduced. [Raw results](mips.txt) include both grid sizes and peaks.
+
+Use one 16 × 1 object-space RGB normal strip per course, taking the
+first triangle of each rounded segment. Map the two planar flanks to
+equal halves. Average adjacent encoded bytes with rounding at each
+reduction. Clamp at the ends, interpolate linearly within levels and
+normalize after filtering. Auto blends adjacent levels at the clamped
+log2 of the larger absolute screen derivative of the texel coordinate,
+computed analytically on the hit plane at each shared subpixel.
+Use the same majority mask and angular comparison as above.
+
+| Mean error at 32 × 32 | Fold | 16 | 8 | 4 | 2 | 1 texel | Auto |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Square | 3.64° | 4.44° | 4.83° | 5.91° | 8.92° | 27.77° | 11.77° |
+| Flight 17.5 s | 1.88° | 4.08° | 4.47° | 5.52° | 8.28° | 23.59° | 16.17° |
+
+Auto sampled levels 2.97–4 and 3.56–4 respectively. Its mean changed
+by less than 0.02° on grid refinement. Coarse levels mix opposite
+flanks even where only one contributes to the pixel. The finest level
+reduced the square peak from 12.22° to 7.20° but increased both means.
+
+Two standalone RGBA8 strips would add two requests and 248 bytes of
+logical texels including mips (2 × 31 × 4), excluding allocation
+overhead. Inline generation would add zero requests. Keep the fold
+with zero added bytes or requests. This offline spatial estimate omits
+hardware derivatives, temporal motion and shading. No UHD 620 run,
+browser change or timing claim.
