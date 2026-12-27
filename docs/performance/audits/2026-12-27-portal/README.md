@@ -469,3 +469,43 @@ upgrade point through landing. Do not infer that the entire interval is
 safe. Separate builds cannot expose upload stalls or stale shadow maps
 during a live switch. Check warm-up and first use before introducing one.
 No desktop pacing measurement or production change.
+
+## Stage 3.3 entrance buffers at ab3d3f1
+
+Would a one-way upgrade at 6 s upload only the extra 238 triangles?
+Run from the checkout with the generated scene and installed site dependencies.
+
+```sh
+PYTHONPATH=scripts/performance python3 docs/performance/audits/2026-12-27-portal/capture.py balcony --buffers
+```
+
+The [probe](buffers.mjs) uses the same temporary balcony edits as the
+flight captures. It submits each finished geometry twice through Three.js
+r187 WebGLObjects, WebGLGeometries and WebGLAttributes with a recording GL
+stub, then disposes the control. Both are unindexed with zero groups.
+
+| Facade | Triangles | Bytes each for position, color, normal | Bytes each for uv2, uv1 | First upload bytes | Repeat bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control | 6,986 | 251,496 | 167,664 | 1,089,816 | 0 |
+| Balcony | 7,224 | 260,064 | 173,376 | 1,126,944 | 0 |
+
+[World construction](../../../../site/src/world.js) adds one relief mesh
+and applies finishes. [Warm-up](../../../../site/src/render/warm-up.js)
+disables frustum culling on the first non-overhead draw. WebGLRenderer
+and WebGLShadowMap skip invisible objects. An unattached or hidden
+replacement therefore stays cold. Ordinary depth occlusion behind the
+building does not prevent upload once the mesh passes the frustum test.
+The first qualifying submission after replacement pays for all five new
+arrays even if the material and textures are reused.
+
+Holding both tiers leaves ten buffers totalling 2,216,760 bytes. Explicit
+control disposal issued five deletes, leaving 1,126,944 bytes. Each retained
+geometry also has its CPU arrays. These are logical sizes only. The probe
+cannot establish physical residency, driver reclamation or UHD 620 timing.
+[Daylight](../../../../site/src/render/daylight.js) disables automatic sun
+shadow updates. A live change would also need shadow invalidation when lit.
+
+Skip the whole-facade switch. It would upload over 30 times the 37,128-byte
+net increase to defer only 238 triangles until mid-flight. Revisit a shared
+static mesh and separate detail meshes only if later trials justify another
+draw. No production, navigation or rendering change.

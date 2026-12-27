@@ -11,7 +11,11 @@ from pathlib import Path
 from PIL import Image, ImageChops
 from benchmark import SITE, Handler, configure
 
-configure()
+buffers = sys.argv[1:] == ["balcony", "--buffers"]
+if buffers:
+    sys.argv.pop()
+else:
+    configure()
 audit = Path(__file__).resolve().parent
 orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
 assert orbit in (None, 720, 1080)
@@ -42,6 +46,8 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_text(source.replace(before, after))
 
     facade = "buildings/city-hall-facade.js"
+    if buffers:
+        shutil.copy(site / "src" / facade, site / "src/buildings/control.js")
     if variant == "balcony":
         edit(facade, "rectangle(balconyStart, 4.65, 16.4, 0.49, masonry.stone, 0.13);",
              "block(polygon, center, 4.65, 16.4, 0.49, 0.02, 0.45, masonry.stone);")
@@ -73,6 +79,11 @@ with tempfile.TemporaryDirectory() as tmp:
             out.write((audit / "baked.js").read_text().replace("const hybrid = false;", f"const hybrid = {str(bool(trim)).lower()};"))
         edit("world.js", "    createCityHallFacade,", "    createCityHallFacade, bakedPortal,")
         edit("world.js", "if (facade) scene.add(facade);", "if (facade) scene.add(bakedPortal(facade), facade);")
+
+    if buffers:
+        shutil.copy(audit / "buffers.mjs", site)
+        subprocess.run(["node", "buffers.mjs"], cwd=site, check=True)
+        sys.exit()
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")

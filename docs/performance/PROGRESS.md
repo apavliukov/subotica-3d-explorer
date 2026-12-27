@@ -433,10 +433,16 @@ passed the 0.9 px gate at both resolutions. Offline only.
 matched pixel for pixel at 6 s under Xvfb, all lights at 720p and 1080p.
 Separate builds only. No live switch or timing claim.
 
+## Stage 3.3 entrance buffers
+
+[Offline upload probe](audits/2026-12-27-portal/README.md#stage-33-entrance-buffers-at-ab3d3f1)
+found 1,126,944 new bytes on first use and 2,216,760 with both tiers
+retained. Skip the whole-facade switch. No hardware timing.
+
 ## Next session
 
-Stage 3.3 trace the merged entrance geometry through warm-up and first
-use. Determine which buffers a one-way balcony switch at 6 s would
-upload and whether both tiers would be resident. Record the cost before
-deciding on a runtime trial. Keep default detail frozen.
+Stage 3.3 measure projected widths of the existing City Hall upper window
+mullions in addUpperWindows across walking and flight views at 720p and
+1080p. Identify whether a stable distant simplification interval exists
+before designing a window trial. Keep default detail frozen.
 Follow build/bench/handoff.md.
