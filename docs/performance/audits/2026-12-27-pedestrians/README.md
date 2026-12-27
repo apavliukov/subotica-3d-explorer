@@ -276,3 +276,46 @@ against the [report](fourth/walk-report.txt) from the repo root.
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/fourth"|' walk-report.cjs | node - --west
 ```
+
+## Adaptive walk at fe96bc0
+
+Ran four walkers first, then control at noon under Xvfb. Used the
+[fourth fixed setup](#fourth-fixed-walk-at-db241a9) without `--fixed`.
+Chrome 159.0.8154.112 on UHD 620 via ANGLE OpenGL ES 3.2 kept the
+1201 × 650 canvas at scale 1 for all 3,289 frames. All returned GPU
+timers. Peak cost increased by one draw and 528 triangles. Uploads
+unmeasured. [Samples](adaptive/samples.txt) use pair 4's columns.
+AC stayed on. One-minute load rose from 2.32 at 14:56:31 CET to 3.23
+at the switch and 3.46 at 14:57:59. GPU samples ranged from 300 to
+1150 MHz and CPU package temperatures from 63 to 72 °C including builds.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms |
+| --- | --- | --- | ---: | --- |
+| Four first | 53.42 / 44 | 33.3 / 133.3 | 1.61 | 7.93 / 9.31 |
+| Control first | 55.74 / 49 | 33.3 / 33.4 | 1.33 | 7.92 / 9.53 |
+| Four warm | 55.41 / 47 | 33.3 / 33.4 | 1.37 | 7.95 / 9.62 |
+| Control warm | 54.14 / 45 | 33.4 / 33.5 | 1.31 | 8.00 / 9.54 |
+
+First dry CPU (0–10 s) rose from 1.43 to 1.73 ms against 1.18 to
+1.66 ms in fixed pair 4. The only gap above 100 ms followed the
+first callback with walkers. That callback took 94.2 ms against
+1.2 ms in control (fixed 70.1 against 1.6). Excluding just that
+row from each dry mean leaves 1.43 versus 1.56 ms in adaptive and
+1.18 versus 1.53 ms in fixed, control first in both comparisons.
+
+Neither warm run stalled. Warm wet pacing (11–15 s) improved from
+52.69 to 58.25 FPS and p95 from 33.4 to 16.8 ms with walkers.
+Fixed pair 4 went the other way, from 58.50 to 47.95 FPS and 16.8
+to 33.4 ms. Adaptive control missed the 33.3 ms target both there
+and overall. Scale never changed, so it cannot explain the reversal.
+Load and order differed. Keep walkers experimental and reverse order
+to check first use and warm variation. Desktop full screen remains untested.
+
+Replay [control](adaptive/walk-adaptive-control.json) and
+[four](adaptive/walk-adaptive-people.json) against the
+[report](adaptive/walk-adaptive-report.txt) from the repo root.
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/adaptive"|' walk-report.cjs | node - --west --adaptive
+```

@@ -628,9 +628,16 @@ started at 2.99 and 2.94 load. First dry CPU rose 0.48 ms, close to
 the reverse pair. No stalls over 100 ms. Warm wet p95 missed at
 33.4 ms with walkers. Load reached 4.93. Trial only.
 
+## Stage 4.2 adaptive walk
+
+[Four first on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#adaptive-walk-at-fe96bc0)
+held full scale. First dry CPU rose 0.30 ms. Opening gap 133.3 ms.
+Warm wet p95 improved from 33.4 to 16.8 ms, reversing pair 4.
+Keep experimental.
+
 ## Next session
 
-Run one adaptive noon westbound pair on UHD 620 under Xvfb with
-four walkers first. Record load and power, compare scale, first dry
-CPU and warm wet pacing against control and the fourth fixed pair.
-Follow build/bench/handoff.md.
+Repeat the adaptive noon westbound pair on UHD 620 under Xvfb
+control first. Compare opening callback and gap, remaining dry CPU,
+scale and warm wet pacing against the first adaptive pair. Log load
+and power. Follow build/bench/handoff.md.
