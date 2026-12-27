@@ -346,9 +346,16 @@ matched twelve UHD 620 controls under Xvfb. No visible lateral gaps.
 Same distant contrast score as baked, softer close bars than procedural.
 Four triangles saved for one draw and 1.33 MiB extra. Keep procedural.
 
+## Stage 3.1 grille motion
+
+[Golden lateral sequence](audits/2026-12-27-portal/README.md#lateral-motion-at-e26dceb)
+on UHD 620 under Xvfb. All bars retained contrast. Procedural p95
+contrast change was 1.18 levels against 4.42 baked and 5.48 hybrid.
+Keep procedural. No playback timing claim.
+
 ## Next session
 
-Stage 3.1 check grille stability in motion. Sample a short repeatable
-lateral sequence for control, baked and hybrid under golden light using
-the isolated harness. Account for camera movement when comparing bars.
+Stage 3.2 prototype a recessed central arch in the isolated harness.
+Use the procedural grille and compare reveal visibility and gaps against
+the doorway and lateral controls. Label estimated depth explicitly.
 Keep default detail frozen. Follow build/bench/handoff.md.

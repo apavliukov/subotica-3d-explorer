@@ -13,10 +13,15 @@ from benchmark import SITE, Handler, configure
 
 configure()
 audit = Path(__file__).resolve().parent
+motion = "--motion" in sys.argv
+if motion:
+    sys.argv.remove("--motion")
 assert sys.argv[1:] in ([], ["baked"], ["hybrid"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
-dest.mkdir(exist_ok=True)
+if motion:
+    dest = audit / "motion" / (variant or "control")
+dest.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp) / "site"
     shutil.copytree(SITE, site, ignore=shutil.ignore_patterns("node_modules", "dist"))
@@ -69,14 +74,16 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, "motion" if motion else "static"], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == 12
+    assert len(frames) == (21 if motion else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == (1280, 720), frame.size
+        if motion:
+            frame = frame.crop((400, 350, 960, 370))
         target = dest / (path.stem + ".webp")
         frame.save(target, lossless=True)
         assert ImageChops.difference(frame, Image.open(target).convert("RGB")).getbbox() is None

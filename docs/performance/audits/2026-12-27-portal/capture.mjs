@@ -4,7 +4,11 @@ import { createRequire } from "node:module";
 import { createTourPath, DETAIL_TOUR, TOUR } from "../../../../site/src/profile/tour.js";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE);
-const [url, dir] = process.argv.slice(2);
+const [url, dir, mode] = process.argv.slice(2);
+const motion = mode === "motion";
+const lateral = Array.from({ length: 21 }, (_, i) => [
+    String(i).padStart(2, "0"), 31.937537 + (i - 10) / 40, DETAIL_TOUR, "Along the facade",
+]);
 const browser = await chromium.launch({
     channel: "chrome", headless: false,
     args: ["--ozone-platform=x11", "--mute-audio", "--ignore-gpu-blocklist", "--use-angle=gl-egl"],
@@ -14,11 +18,11 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const errors = [];
     page.on("pageerror", e => { console.error(e); errors.push(e); });
-    for (const time of ["noon", "golden", "dusk"]) {
+    for (const time of motion ? ["golden"] : ["noon", "golden", "dusk"]) {
         await page.goto(url + "?time=" + time);
         await page.addStyleTag({ content: ".viewport { width: 1280px; height: 720px; border: 0; }" });
         await page.waitForFunction(() => window.capture && !document.querySelector("#start").disabled);
-        for (const [view, seconds, route, stage] of [
+        for (const [view, seconds, route, stage] of motion ? lateral : [
             ["doorway", 30.936537, DETAIL_TOUR, "Portal approach"],
             ["square", 28.091393, TOUR, "Opening view, standing"],
             ["lateral", 31.937537, DETAIL_TOUR, "Along the facade"],

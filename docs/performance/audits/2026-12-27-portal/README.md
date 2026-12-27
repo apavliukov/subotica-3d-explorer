@@ -190,3 +190,35 @@ motion stability. Keep procedural detail in production. Saving four
 triangles and 756 attribute bytes gives little reason to add a draw and
 1.33 MiB while the desktop budget remains unmet. Static diagnostics only.
 No paired timings, adaptive, desktop or lifecycle coverage for this trial.
+
+## Lateral motion at e26dceb
+
+Check whether filtered bars retain contrast as the camera moves. Run
+the locked capture command above with `--motion`, then with
+`--motion baked` and `--motion hybrid`. Replay with
+`python3 docs/performance/audits/2026-12-27-portal/motion.py`.
+
+Chrome 159.0.8154.112 on UHD 620 under Xvfb sampled the golden lateral
+leg from 31.687537 through 32.187537 s every 25 ms at fixed 1280 × 720.
+These are path times. Each pose settled for three draws. The 21 poses,
+fog and renderer matched across builds. The lossless strips start at
+(400, 350) and cover 560 × 20 pixels. Each middle strip matched its
+archived lateral still pixel for pixel.
+
+[Replay](motion.py) projects each bar centre at eye height using the
+recorded camera and the variant's grille depth. Subtract the mean of
+samples 10 cm either side from the centre in 8-bit grayscale. Interpolate
+between pixel centres and average rows 359 and 360. Each series has
+294 contrasts and 280 absolute changes between consecutive poses of
+the same bar. Use nearest rank for p95.
+
+| Series | Minimum contrast | Median contrast | Median change | p95 change | Max change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Procedural](motion/control/frames.json) | 68.04 | 72.30 | 0.35 | 1.18 | 1.96 |
+| [Baked](motion/baked/frames.json) | 58.97 | 69.58 | 0.96 | 4.42 | 9.54 |
+| [Hybrid](motion/hybrid/frames.json) | 57.87 | 69.26 | 0.81 | 5.48 | 8.69 |
+
+All bars stayed above eight levels at eye height. The procedural grille
+had the steadiest centre contrast. Keep it in production. This short
+close pass cannot resolve edge shimmer, distant motion or perceived
+flicker. No desktop playback, adaptive or frame timing measurements.
