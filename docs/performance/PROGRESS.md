@@ -409,89 +409,16 @@ changed by 0.080 pp on average from the square and 0.095 pp in flight
 at 32 × 32 with 512 rays. Only one flight pixel reached 1/255. Skip
 the bake. Offline only.
 
-## Stage 3.3 entrance projection
+## Stage 3.3 trials complete
 
-[Route samples](audits/2026-12-27-portal/README.md#stage-33-entrance-projection-at-10d02ae)
-put the entrance offscreen for the first 34 approach samples. After
-the turn, maximum cornice shift stayed above 4 px. Offline only.
-
-## Stage 3.3 distant entrance
-
-[Classic and flight](audits/2026-12-27-portal/README.md#stage-33-distant-entrance-at-fecdd43)
-found both shifts below one pixel only at 1.700–9.383 s in flight.
-A 9.51 px cornice span still failed on foot. Offline only.
-
-## Stage 3.3 entrance bound
-
-[Edge bounds](audits/2026-12-27-portal/README.md#stage-33-displacement-bound-at-fb88e42)
-covered 5,924 complete pose-resolution pairs. Only flight at 4.850–7.483 s
-passed the 0.9 px gate at both resolutions. Offline only.
-
-## Stage 3.3 entrance flight comparison
-
-[Six UHD 620 pairs](audits/2026-12-27-portal/README.md#stage-33-flight-comparison-at-23c4271)
-matched pixel for pixel at 6 s under Xvfb, all lights at 720p and 1080p.
-Separate builds only. No live switch or timing claim.
-
-## Stage 3.3 entrance buffers
-
-[Offline upload probe](audits/2026-12-27-portal/README.md#stage-33-entrance-buffers-at-ab3d3f1)
-found 1,126,944 new bytes on first use and 2,216,760 with both tiers
-retained. Skip the whole-facade switch. No hardware timing.
-
-## Stage 3.3 window widths
-
-[All 82 vertical strips](audits/2026-12-27-windows/README.md) passed
-the 0.9 px gate through 11.433 s of flight at both resolutions.
-Longest shared walking interval was 1.417 s. Offline only.
-
-## Stage 3.3 window flight comparison
-
-[All twelve UHD 620 pairs](audits/2026-12-27-windows/README.md#flight-comparison-at-819767c)
-matched pixel for pixel at 6 and 11 s under Xvfb, both resolutions and
-all lights. Removing 82 strips saved 164 facade triangles in separate
-builds. No live switch or timing claim.
-
-## Stage 3.3 window buffers
-
-[Single geometry replay](audits/2026-12-27-windows/README.md#window-buffers-at-96531be)
-matched all finished attributes. Warm-up uploaded 1,089,816 bytes.
-Both extensions uploaded zero bytes. Offline only.
-
-## Stage 3.3 close windows
-
-[Close UHD 620 comparison](audits/2026-12-27-windows/README.md#close-comparison-at-5ff823c)
-found eight pixels changed by 1/255 at rail intersections across twelve
-reordered pairs under Xvfb. Stripped controls confirmed visibility.
-Separate builds only. No timing claim.
-
-## Stage 3.3 live windows
-
-[UHD 620 extension](audits/2026-12-27-windows/README.md#live-extension-at-39253e7)
-restored 164 triangles at 11.400 s with zero buffer calls. All 18
-pairs matched under Xvfb. No timing claim or production change.
-
-## Stage 3.3 roof ceramics
-
-[Four turret ribs](audits/2026-12-27-ceramic/README.md#stage-33-roof-widths-at-eb8c6b4)
-passed the 0.9 px width gate through 11.65 s of flight at both
-resolutions. Potential saving of 32 triangles. No walking interval.
-Offline only.
-
-## Stage 3.3 roof flight comparison
-
-[All twelve UHD 620 pairs](audits/2026-12-27-ceramic/README.md#flight-comparison-at-19f9d0d)
-differed under Xvfb at 6 and 11 s. Peak channel change 120/255.
-Keep the 32 triangles. No production change or timing claim.
-
-## Stage 3.3 tower clock
-
-[Thirty-two minor marks](audits/2026-12-27-tower/README.md) account
-for 64 triangles. Peak mark diameter stayed above 0.9 px whenever
-in frame at both resolutions. Keep all marks. Offline only.
+[Four City Hall trials](audits/2026-12-27-stage-3-3/README.md)
+support keeping existing geometry. Only the window extension was
+tested live. It saved no draws or startup bytes. Desktop first-turn
+timing remains unknown. No new tier or collision change.
 
 ## Next session
 
-Stage 3.3 consolidate the four trials into a decision on retained
-tiers, first-turn uploads and remaining acceptance gaps before 3.4.
+Stage 3.4 establish the Jovan Nenad control offline. Locate the existing
+mesh and collider, count submitted geometry and identify walking and
+flight views that expose the silhouette for a closer mesh comparison.
 Keep defaults and collisions frozen. Follow build/bench/handoff.md.
