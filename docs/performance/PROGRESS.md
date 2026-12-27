@@ -584,8 +584,15 @@ Nearest turn at 3 m. No runtime change.
 added one draw and 528 triangles. Stable sole patch through 0.5 s.
 Leg silhouettes overlap at 0.75 s. Trial only.
 
+## Stage 4.2 walking leg
+
+[Offline replay](audits/2026-12-27-pedestrians/README.md#walking-leg-at-b4d2551)
+cleared 901 stations and all 16 crossing sightlines at both aspects.
+Water enters after 10 s. No runtime change.
+
 ## Next session
 
-Prepare and validate one repeatable walking leg past the four loops
-for paired timing runs. Check camera clearance against moving walkers,
-crossing visibility and water activity offline. Follow build/bench/handoff.md.
+Run one fixed-scale noon UHD 620 pair under Xvfb on the 15 s westbound
+leg with and without four walkers. Reset path and gait time at each
+start. Compare first and warm passes including the dry and wet windows.
+Follow build/bench/handoff.md.

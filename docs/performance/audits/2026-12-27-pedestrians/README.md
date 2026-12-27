@@ -73,3 +73,32 @@ xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --turn --fixed --capt
 
 Keep for walking diagnostics only. No production change. No conclusion
 on timing budgets, lifecycle, desktop presentation or other lights.
+
+## Walking leg at b4d2551
+
+Use the [15 s lateral walk](walk.mjs) to time all four loops together.
+Run `node walk-check.mjs` here. Two [offline replays](walk-check.mjs)
+produced identical [results](walk.txt). The initial eastbound trial
+from X 59.5 at 1.2 m/s failed the side probe at (75.12, −11).
+At 1 m/s walker 0 obscured walker 2 at 10.261 s. Reversing that
+shorter leg clears all crossing rays.
+
+Walk west from X 74.5 to 59.5 at Z −10.5, looking toward the group.
+At both aspects all 901 stations including ±0.5 m lateral probes
+cleared walk and furniture checks. The nearest sampled walker centre
+was 6.272 m away. Even with arbitrary phase the Z gap alone is at
+least 3.5 m (17 − 3 − 10.5). The pedestrian batch stays active.
+Water starts inactive, enters at 10.450 s on the 1201 × 650 canvas
+and 10.667 s at 16:9, then stays active. Separate the wet tail when
+comparing costs.
+
+With path time starting at zero, solve both intersection points per
+overlapping circle pair and each walker’s arrival time. At all 16
+arrivals per aspect, feet and head probes fit within 0.367 of the
+frame half-extent. A ray toward the torso at 1.2 m hit the intended
+walker first among visible scene meshes and all 44 trial boxes.
+This tests one sightline per arrival. It cannot establish full
+silhouette visibility or rendered contact. Drive paths and gait from
+leg time on each pass to preserve these alignments.
+
+Offline only. No runtime change or UHD 620 timing yet.
