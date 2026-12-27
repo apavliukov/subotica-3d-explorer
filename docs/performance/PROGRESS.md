@@ -416,9 +416,14 @@ support keeping existing geometry. Only the window extension was
 tested live. It saved no draws or startup bytes. Desktop first-turn
 timing remains unknown. No new tier or collision change.
 
+## Stage 3.4 Jovan Nenad control
+
+[Offline framing](audits/2026-12-27-nenad/README.md) found 2,004 figure
+triangles and four clear walking positions. Keep the 6.5 m player
+exclusion radius and existing flight mesh. No runtime change.
+
 ## Next session
 
-Stage 3.4 establish the Jovan Nenad control offline. Locate the existing
-mesh and collider, count submitted geometry and identify walking and
-flight views that expose the silhouette for a closer mesh comparison.
-Keep defaults and collisions frozen. Follow build/bench/handoff.md.
+Stage 3.4 capture production controls on UHD 620 at the four walking
+poses and flight 8.5 and 17 s. Check occlusion and identify one visible
+silhouette defect for the close mesh trial. Follow build/bench/handoff.md.
