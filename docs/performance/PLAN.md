@@ -39,7 +39,7 @@ budget shortfall into stage 2 as the first optimization target.
 
 ## 2. Recover time at equal visual quality
 
-In progress under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
+[Experiments reviewed](audits/2026-12-27-stage-2/README.md). Desktop budget still unmet under [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
 
 - [x] 2.1 Measure the scene and effect passes separately. At golden hour
   compare lens off as a diagnostic, fewer bloom levels, then a vignette

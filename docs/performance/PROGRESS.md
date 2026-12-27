@@ -4,7 +4,7 @@ Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/suboti
 Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
 unrelated local sound brief out of commits. No merge or deployment.
 
-## Stage 2 in progress
+## Stage 2 experiments complete, desktop budget unmet
 
 Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
 savings at equal quality. Carry noisy desktop evidence and unresolved
@@ -314,8 +314,15 @@ Input stopped the candidate, then the control on retry. Warm candidate
 31.81 FPS, seven stalls, GPU 13.95 ms. No paired delta. Keep separate
 passes. Avoid further launches while the desktop is active.
 
+## Stage 2 decision
+
+[Offline review](audits/2026-12-27-stage-2/README.md) found zero combined
+savings. All six quiet fixed desktop routes and 30 legs missed p95.
+Keep default detail frozen. Avoid launches during desktop activity.
+
 ## Next session
 
-Stage 2 exit. Consolidate per-experiment savings and the combined shipping
-delta offline. Compare existing desktop results with the budget and list
-remaining acceptance gaps. Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.1 offline preparation only. Select one documented entrance bay
+and identify reproducible doorway, cross-square, lateral and flight views
+for all lights from existing sources. Record the choice and evidence.
+Leave rendering and desktop captures unchanged. Follow build/bench/handoff.md.
