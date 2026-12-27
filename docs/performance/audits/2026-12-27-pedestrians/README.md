@@ -500,3 +500,37 @@ restore the gate. Count actual mesh submissions via onAfterRender
 before and during the leg. Compare the extra frame, first west draw
 and warm return separately. No new GPU timing or desktop coverage.
 Keep production unchanged.
+
+## Submission check at 6436eb6
+
+[Probe](submission.cjs) on 6436eb6 plus harness edits, Chrome under
+Xvfb on UHD 620, noon adaptive, 1280 × 720 DPR 1, canvas 1201 × 650.
+[Short checks](submission-check.jsonl) ran cold then prior. Both start
+play, face east and arm the first frame in one evaluation. Only prior
+forces the path bounds to intersect for that frame. Both immediately
+restore normal visibility and request a follow-up frame.
+
+The first east frame had 35 calls and 123,316 triangles cold versus
+36 and 123,844 prior. The extra 528 triangles match 44 boxes.
+The mesh onAfterRender counter stayed at 0 or 1 respectively through
+the four-second hold with no pedestrian subscription remaining.
+Each [before, after] pair advanced by one on all three sampled frames
+of each pass in both arms. Two more submissions occurred between passes
+in each run while the view remained west during timer drain and sampling.
+Counters measure renderer submissions, not GPU completion or visible pixels.
+
+Run from the repository root with Node 24.
+
+```sh
+export PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright"
+for arm in cold prior; do
+  WEST_SUBMISSION=$arm xvfb-run -a -s "-screen 0 1920x1080x24" \
+    node docs/performance/audits/2026-12-27-birds/idle.cjs --walk --west --people --verify || break
+done
+```
+
+Remove `--verify` for two full 15 s passes per arm. Files under
+`submission/walk-adaptive-{cold,prior}.json` retain east callback and draw
+times plus per-frame counters and phases. Compare east, first west and
+warm west separately. Cold refers only to this mesh. Shader state is
+unknown. No performance conclusion or desktop coverage from short checks.

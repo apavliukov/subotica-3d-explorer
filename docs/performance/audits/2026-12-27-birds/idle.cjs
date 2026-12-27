@@ -11,6 +11,12 @@ const fixed = process.argv.includes("--fixed");
 const capture = process.argv.includes("--capture");
 const lifecycle = process.argv.includes("--lifecycle");
 const walk = process.argv.includes("--walk");
+const schedule = process.env.WEST_SUBMISSION;
+if (schedule) {
+    assert(["cold", "prior"].includes(schedule));
+    assert(walk && !trial && !turn && !pair && !capture && !lifecycle);
+    assert(process.argv.includes("--west") && process.argv.includes("--people"));
+}
 if (lifecycle) assert(!pair && !fixed && !capture);
 const through = process.argv.includes("--through");
 if (through) assert(capture && trial);
@@ -199,16 +205,20 @@ async function run() {
         await page.waitForFunction(
             () => window.begin && document.querySelector(".drawn"),
         );
-        const gpu = await page.evaluate(() => {
+        const gpu = await page.evaluate((schedule) => {
             const gl = document
                 .querySelector(".drawn canvas")
                 .getContext("webgl2");
             window.begin();
+            if (schedule) {
+                window.pose([0, 26, false]);
+                window.armEast(schedule === "prior");
+            }
             return gl.getParameter(
                 gl.getExtension("WEBGL_debug_renderer_info")
                     .UNMASKED_RENDERER_WEBGL,
             );
-        });
+        }, schedule);
         assert.match(gpu, /UHD Graphics 620/);
         if (turn) return await turn.record(page, browser.version(), gpu);
         if (walk) return await require("./walking.cjs").record(page, browser.version(), gpu, trial);

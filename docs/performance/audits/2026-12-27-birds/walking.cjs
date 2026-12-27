@@ -1,6 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const schedule = process.env.WEST_SUBMISSION;
+const probe = schedule && require("../2026-12-27-pedestrians/submission.cjs");
 const west = process.argv.includes("--west");
 const dir = west
     ? path.resolve(__dirname, "../2026-12-27-pedestrians")
@@ -118,13 +120,15 @@ exports.install = (root, inject) => {
         }
         if (leg || moving || turning || animating) requestFrame();`,
     );
+    if (probe) probe.install(inject, patch);
 };
 
 exports.record = async (page, chrome, gpu, trial) => {
     if (west) {
         if (trial) throw Error("Use --people with --west");
         trial = process.argv.includes("--people");
-        await page.evaluate(() => window.pose([0, 26, false]));
+        if (probe) await page.evaluate(() => window.eastDone);
+        else await page.evaluate(() => window.pose([0, 26, false]));
     } else await page.evaluate(() => window.pose([-130, 26, false]));
     await page.waitForTimeout(4000);
     const canvas = await page.evaluate(() => {
@@ -132,11 +136,13 @@ exports.record = async (page, chrome, gpu, trial) => {
         const { width, height } = document.querySelector(".drawn canvas");
         return [width, height];
     });
+    const east = probe && await page.evaluate(() => window.eastState());
     const passes = [];
     for (let i = 0; i < 2; i++) {
         passes.push(await page.evaluate(() => window.walkLeg()));
         await page.evaluate(() => window.sample());
     }
+    if (probe) return probe.save({ chrome, gpu, canvas, east, passes }, schedule);
     const prefix = process.argv.includes("--fixed") ? "walk" : "walk-adaptive";
     const file = `${prefix}-${trial ? (west ? "people" : "flock") : "control"}.json`;
     fs.writeFileSync(

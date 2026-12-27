@@ -663,8 +663,14 @@ confirmed welcome and east hold skip walkers. A frame between begin
 and pose activates all 44 instances at spawn. Prior submission in
 the slow recording is unknown. No new hardware data.
 
+## Stage 4.2 submission check
+
+[Short UHD 620 checks under Xvfb](audits/2026-12-27-pedestrians/README.md#submission-check-at-6436eb6)
+verified zero vs one prior submission and one per west frame in both
+passes. Production unchanged. Timing pending.
+
 ## Next session
 
-Implement the stage 4.2 harness-only prior submission test described
-in the audit above. Verify both schedules and submission counters
-before timing on UHD 620. Keep production unchanged. Follow build/bench/handoff.md.
+Run the full adaptive cold then prior pair on UHD 620 under Xvfb using
+the submission check command without --verify. Compare east cost,
+first west draw and warm return separately. Follow build/bench/handoff.md.
