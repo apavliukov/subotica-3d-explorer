@@ -149,3 +149,44 @@ loses layer separation and the dark opening now takes the stone finish.
 Keep as a visual comparison only. No desktop, motion, adaptive,
 lifecycle or paired timing coverage here. The walk still misses budget.
 Keep shipping detail frozen and test a hybrid with real trim next.
+
+## Hybrid trial at d456d6a
+
+Keep the two projecting borders and test whether a filtered grille
+retains the baked square contrast without flattening the trim. Pass
+`hybrid` to both commands used for the baked trial. All twelve
+[frame records](hybrid/frames.json) match the original camera, fog,
+light, flight state, Chrome version and UHD 620 renderer under Xvfb.
+
+The [trial](baked.js) cuts out the centres of the two trim layers at
+5 and 7 cm, leaving 5 cm of overlap at the sides and apex to allow
+for parallax. Each band uses twelve quads. The inner band precedes the
+outer one in the facade buffer. A separate opening at 9 cm carries
+the grille, moving the bars back 2 cm. Scene insertion order alone
+does not guarantee draw order across materials.
+
+| Portal | Triangles | Attribute bytes | Extra colour draws | Extra RGBA8 with mips |
+| --- | ---: | ---: | ---: | ---: |
+| Procedural | 63 | 9,828 | 0 | 0 |
+| Baked | 13 | 1,872 | 1 | 1,398,100 B |
+| Hybrid | 59 | 9,072 | 1 | 1,398,100 B |
+
+The hybrid facade contains 6,971 triangles including 48 for trim
+(7,488 bytes). The opening adds 11 triangles and 1,584 bytes. Both
+texture trials use one cloned material and no extra network request.
+Changed pixels against production use the same crops and threshold
+as the baked trial.
+
+| Light | Doorway | Lateral | Square | Flight |
+| --- | ---: | ---: | ---: | ---: |
+| Noon | [10599](hybrid/noon-doorway.webp) | [8361](hybrid/noon-lateral.webp) | [1028](hybrid/noon-square.webp) | [462](hybrid/noon-flight.webp) |
+| Golden | [10376](hybrid/golden-doorway.webp) | [7369](hybrid/golden-lateral.webp) | [1193](hybrid/golden-square.webp) | [564](hybrid/golden-flight.webp) |
+| Dusk | [7130](hybrid/dusk-doorway.webp) | [5662](hybrid/dusk-lateral.webp) | [949](hybrid/dusk-square.webp) | [290](hybrid/dusk-flight.webp) |
+
+All three lateral crops show continuous borders without visible gaps.
+Bars look softer up close. All fourteen square spans clear the contrast
+threshold under each light, matching the bake. This row cannot establish
+motion stability. Keep procedural detail in production. Saving four
+triangles and 756 attribute bytes gives little reason to add a draw and
+1.33 MiB while the desktop budget remains unmet. Static diagnostics only.
+No paired timings, adaptive, desktop or lifecycle coverage for this trial.

@@ -339,9 +339,16 @@ Every triangle contributes frontally. Offline only. No shipping change.
 matched twelve poses. Golden and dusk square contrast spans rose from
 4 to 14. Saved 50 triangles at one extra draw and 1.33 MiB. No timings.
 
+## Stage 3.1 hybrid entrance
+
+[Hybrid frames](audits/2026-12-27-portal/README.md#hybrid-trial-at-d456d6a)
+matched twelve UHD 620 controls under Xvfb. No visible lateral gaps.
+Same distant contrast score as baked, softer close bars than procedural.
+Four triangles saved for one draw and 1.33 MiB extra. Keep procedural.
+
 ## Next session
 
-Stage 3.1 test a hybrid central arch with geometric trim and a baked
-grille on the dark opening. Reuse the isolated capture harness, compare
-all twelve views and batch costs, and check lateral gaps. Keep default
-detail frozen. Follow build/bench/handoff.md.
+Stage 3.1 check grille stability in motion. Sample a short repeatable
+lateral sequence for control, baked and hybrid under golden light using
+the isolated harness. Account for camera movement when comparing bars.
+Keep default detail frozen. Follow build/bench/handoff.md.

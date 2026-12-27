@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | d456d6a | [Hybrid arch](audits/2026-12-27-portal/README.md#hybrid-trial-at-d456d6a) | Continuous distant grille, softer close bars. Four triangles saved for an extra draw. Keep procedural. |
 | 2026-12-27 | f127dce | [Baked arch](audits/2026-12-27-portal/README.md#baked-trial-at-f127dce) | Better distant grille contrast coverage. Extra draw and 1.33 MiB. Trial only. |
 | 2026-12-27 | df39736 | [Procedural entrance](audits/2026-12-27-portal/README.md#procedural-baseline-at-df39736) | All 63 triangles contribute frontally. Keep as control. |
 | 2026-12-27 | 4d831b1 | [Entrance controls](audits/2026-12-27-portal/README.md#production-controls-at-4d831b1) | Twelve UHD 620 frames. Distant bars drop out and a lamp partly obscures the flight view. |

@@ -13,9 +13,9 @@ from benchmark import SITE, Handler, configure
 
 configure()
 audit = Path(__file__).resolve().parent
-assert sys.argv[1:] in ([], ["baked"])
-baked = bool(sys.argv[1:])
-dest = audit / "baked" if baked else audit
+assert sys.argv[1:] in ([], ["baked"], ["hybrid"])
+variant = sys.argv[1] if len(sys.argv) > 1 else ""
+dest = audit / variant
 dest.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp) / "site"
@@ -28,11 +28,13 @@ with tempfile.TemporaryDirectory() as tmp:
         assert source.count(before) == 1, before
         path.write_text(source.replace(before, after))
 
-    if baked:
+    if variant:
         facade = "buildings/city-hall-facade.js"
-        edit(facade, "const x = center + offset;", "if (offset === 0) continue; const x = center + offset;")
+        trim = "portalTrim(center, polygon);" if variant == "hybrid" else ""
+        edit(facade, "const x = center + offset;",
+             "if (offset === 0) { " + trim + " continue; } const x = center + offset;")
         with (site / "src" / facade).open("a") as out:
-            out.write((audit / "baked.js").read_text())
+            out.write((audit / "baked.js").read_text().replace("const hybrid = false;", f"const hybrid = {str(bool(trim)).lower()};"))
         edit("world.js", "    createCityHallFacade,", "    createCityHallFacade, bakedPortal,")
         edit("world.js", "if (facade) scene.add(facade);", "if (facade) scene.add(bakedPortal(facade), facade);")
 

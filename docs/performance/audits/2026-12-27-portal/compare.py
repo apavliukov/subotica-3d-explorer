@@ -28,6 +28,8 @@ for a, b in zip(control["frames"], candidate["frames"], strict=True):
     stats = b.pop("portal")
     if trial.name == "baked":
         assert stats == dict(remaining=6923, triangles=13, bytes=1872, mipmaps=True)
+    elif trial.name == "hybrid":
+        assert stats == dict(remaining=6971, triangles=11, bytes=1584, mipmaps=True)
     assert a == b
     name = a["name"]
     view = name.split("-")[1]
