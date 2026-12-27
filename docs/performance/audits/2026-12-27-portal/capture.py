@@ -17,6 +17,9 @@ if buffers:
 else:
     configure()
 audit = Path(__file__).resolve().parent
+nenad = sys.argv[1:] == ["--nenad"]
+if nenad:
+    sys.argv.pop()
 orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
 assert orbit in (None, 720, 1080)
 roof = sys.argv[-1].startswith("--roof=")
@@ -34,7 +37,7 @@ if motion:
     sys.argv.remove("--motion")
 assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["balcony"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
-dest = audit / variant
+dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
 if motion:
     dest = audit / ("upper" if upper else "motion") / (variant or "control")
 if orbit:
@@ -130,7 +133,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")
-    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {'window.seconds' if sample == 'live' else 6 if sample == 'close' else sample or 6};" if orbit else "const seconds = 17.5;")
+    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {'window.seconds' if sample == 'live' else 6 if sample == 'close' else sample or 6};" if orbit else "const seconds = window.seconds;" if nenad else "const seconds = 17.5;")
     capture = """
     window.capture = (seconds) => {
         window.result = null;
@@ -150,6 +153,8 @@ with tempfile.TemporaryDirectory() as tmp:
         requestFrame();
     };
     """
+    if nenad:
+        capture = capture.replace("if (pose) {", "window.seconds = pose.seconds; if (!pose.seconds) {")
     edit("main.js", "    intro.addEventListener", capture + "intro.addEventListener")
     edit("main.js", "        if (!drawn) {", """
         if (window.remaining && --window.remaining === 0) {
@@ -170,11 +175,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else variant or "static", str(sample or 6)], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size

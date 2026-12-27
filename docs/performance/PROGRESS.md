@@ -422,8 +422,15 @@ timing remains unknown. No new tier or collision change.
 triangles and four clear walking positions. Keep the 6.5 m player
 exclusion radius and existing flight mesh. No runtime change.
 
+## Stage 3.4 Jovan Nenad views
+
+[18 UHD 620 controls](audits/2026-12-27-nenad/README.md#production-controls-at-e1573a6)
+under Xvfb show a straight cloak hem from behind. Branches obscure
+part of the group at 17 s. No timing claim or runtime change.
+
 ## Next session
 
-Stage 3.4 capture production controls on UHD 620 at the four walking
-poses and flight 8.5 and 17 s. Check occlusion and identify one visible
-silhouette defect for the close mesh trial. Follow build/bench/handoff.md.
+Stage 3.4 trial a flared cloak with staggered folds in a temporary
+close mesh. Compare all four walking poses against the archived controls
+on UHD 620 and record triangle cost. Preserve flight geometry and the
+collider. Follow build/bench/handoff.md.
