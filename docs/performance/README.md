@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | cb2f7e2 | [Close pedestrian turn](audits/2026-12-27-pedestrians/README.md#close-turn-at-cb2f7e2) | Eight UHD 620 phases under Xvfb. Stable sole patch through 0.5 s. One extra draw. Trial only. |
 | 2026-12-27 | 85e013f | [Pedestrian paths](audits/2026-12-27-pedestrians/README.md) | Offline. Eight crossings, minimum separation 2.123 m. UHD 620 pending. |
 | 2026-12-27 | 8398889 | [Flock decision](audits/2026-12-27-birds/README.md#adaptive-repeats-at-8398889) | Three UHD 620 pairs under Xvfb. First exit loss did not recur. Warm exits slightly slower. Keep off. |
 | 2026-12-27 | caaf86b | [Adaptive flock walk](audits/2026-12-27-birds/README.md#adaptive-walk-at-caaf86b) | UHD 620 under Xvfb. Full scale throughout. Repeat first-pass exit. |

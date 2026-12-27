@@ -578,8 +578,14 @@ All warm legs met timing targets. Keep the flock out of production and 4.10.
 walk and furniture checks. Eight crossings, minimum separation 2.123 m.
 Nearest turn at 3 m. No runtime change.
 
+## Stage 4.2 close turn
+
+[Eight phases on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#close-turn-at-cb2f7e2)
+added one draw and 528 triangles. Stable sole patch through 0.5 s.
+Leg silhouettes overlap at 0.75 s. Trial only.
+
 ## Next session
 
-Test one shared walk clip with staggered phases on the four archived
-paths. Compare the close turn against production on UHD 620 and inspect
-feet and occlusion before walking benchmarks. Follow build/bench/handoff.md.
+Prepare and validate one repeatable walking leg past the four loops
+for paired timing runs. Check camera clearance against moving walkers,
+crossing visibility and water activity offline. Follow build/bench/handoff.md.

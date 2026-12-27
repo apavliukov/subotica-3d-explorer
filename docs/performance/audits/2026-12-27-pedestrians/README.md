@@ -26,3 +26,50 @@ foot sliding or contact with the rendered paving.
 
 Offline only. No runtime changes or UHD 620 measurements. Use the
 unchanged scene as control for the staggered clip trial.
+
+## Close turn at cb2f7e2
+
+Hypothesis: one [procedural walk cycle](walkers.mjs) with 0.23 s offsets
+can keep four walkers distinct and stop the inside shoe sliding through
+the turn. A 0.56 s stance locks each shoe to its mid-stance path pose.
+The swing interpolates path time and lifts the sole up to 115 mm.
+The nominal sole bottom is 3 mm above world zero. This is a block
+mannequin trial without shadow casting or contact shadows.
+
+Compare the [production control](control0.png) with [eight phases](phases.png)
+from 0 through 0.875 s at 125 ms steps. Each row is the original
+700 × 300 region starting at (230, 200). The [pixel check](compare.py)
+verified all RGB changes fit inside it. The nearest planted shoe's
+35 × 4 interior patch stayed identical through 0.5 s. Its outline
+stays put as the other leg swings past. At 0.75 s the legs merge in
+projection and the red walker hides most of the green one. Green
+reappears behind red on the right. No obvious reversed depth or missing
+shoe at the near turn. The plain ground and absent shadows make exact
+contact ambiguous. These samples cannot exclude sliding between frames
+or clipping elsewhere on the loops.
+
+One sequential pair plus a repeated control for counters. i7-8550U on
+external power, one-minute load 0.94–1.42 at run boundaries. Chrome
+159.0.8154.112, ANGLE Mesa Intel UHD Graphics 620 (KBL GT2), OpenGL ES
+3.2 under Xvfb. Noon, 1280 × 720 viewport, 1201 × 650 canvas, DPR and
+fixed ratio 1, same [snapshot](check.txt). Water inactive in both.
+
+| Frozen view | Calls | Triangles | Clock subscribers |
+| --- | ---: | ---: | ---: |
+| Control repeat | 43 | 135025 | 0 |
+| All eight phases | 44 | 135553 | 1 |
+
+44 boxes add 528 triangles and one draw. Matrix payload is 2816 bytes
+per update, colours 528 bytes once. Actual uploads unmeasured.
+The [capture hook](turn.cjs) freezes time in temporary builds. From root:
+
+```sh
+export PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright"
+d=docs/performance/audits/2026-12-27-birds
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --turn --fixed --capture
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --turn --fixed --capture --people
+(cd docs/performance/audits/2026-12-27-pedestrians && python3 compare.py)
+```
+
+Keep for walking diagnostics only. No production change. No conclusion
+on timing budgets, lifecycle, desktop presentation or other lights.

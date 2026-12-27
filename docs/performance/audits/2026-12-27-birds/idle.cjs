@@ -4,6 +4,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
+const turn = process.argv.includes("--turn") ? require("../2026-12-27-pedestrians/turn.cjs") : null;
 const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;
 const fixed = process.argv.includes("--fixed");
@@ -123,6 +124,7 @@ function build() {
             "const fixed = Boolean(profiler?.touring);",
             "const fixed = true;",
         );
+    if (turn) turn.install(root, inject);
     if (trial) {
         fs.copyFileSync(
             path.join(__dirname, "flock.mjs"),
@@ -208,6 +210,7 @@ async function run() {
             );
         });
         assert.match(gpu, /UHD Graphics 620/);
+        if (turn) return await turn.record(page, browser.version(), gpu);
         if (walk) return await require("./walking.cjs").record(page, browser.version(), gpu, trial);
         const rows = [];
         const poses = [
