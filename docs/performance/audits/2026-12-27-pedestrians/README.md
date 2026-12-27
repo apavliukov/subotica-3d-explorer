@@ -596,3 +596,48 @@ through 15:21:12, switching at 15:20:26. AC throughout, load 4.86–6.21,
 GPU 300–1150 MHz, package 67–74 °C. One pair under changing load
 cannot establish a warm gain. No desktop, memory or upload coverage.
 Keep walkers off and reject forced east submission as a stall fix.
+
+## Lifecycle at 354af88
+
+Do four walkers release the clock when they leave the view and resume
+without duplicate subscriptions? Two adaptive noon pairs on AC, Chrome
+159.0.8154.112, Intel UHD 620 via ANGLE GL EGL under Xvfb. The viewport
+was 1280 × 720 on a 1920 × 1080 virtual display. No production edits.
+
+Use the [flock lifecycle launcher](../2026-12-27-birds/lifecycle.sh)
+with the [same setup](../2026-12-27-birds/README.md#flock-lifecycle-at-c700989).
+Pass `--west`, then `--west --people`. Repeat in reverse order adding
+`--dry-east` to both. Start at the west route's opening pose. After
+returning from the map, use the east hold at (78, −18), bearing 0°,
+pitch 26°, then restore the west pose. The dry diagnostic hides the New
+Fountain jets and splashes and excludes its water bound only during
+the east hold. Wait one second per transition before sampling two
+seconds. A second tab covers the walk for the hidden sample.
+
+Replay [control](lifecycle-control.json) and [four](lifecycle-people.json)
+with `node lifecycle.cjs` here. Add `--dry-east` for the
+[dry control](lifecycle-dry-control.json) and [dry four](lifecycle-dry-people.json).
+
+All sampled buffers were 1201 × 650. One-minute launch loads were
+2.54 and 2.48 for the wet pair and 2.69 for dry four. Dry control
+load was not retained. Counts cover settled windows only.
+
+| State | Wet control / four frames | Dry control / four frames | Four subscribers wet / dry |
+| --- | ---: | ---: | ---: |
+| West entry | 0 / 95 | 0 / 81 | 1 / 1 |
+| Pause | 0 / 0 | 0 / 0 | 0 / 0 |
+| Continue | 0 / 106 | 0 / 112 | 1 / 1 |
+| Hidden | 0 / 0 | 0 / 0 | 1 / 1 |
+| Restored | 0 / 114 | 0 / 113 | 1 / 1 |
+| Map | 0 / 0 | 0 / 0 | 0 / 0 |
+| Back from map | 0 / 113 | 0 / 113 | 1 / 1 |
+| East | 108 / 120 | 0 / 0 | 1 / 0 |
+| West again | 0 / 92 | 0 / 109 | 1 / 1 |
+
+The hidden tab retained one walker subscription with zero clock
+advance and zero frames. Every return resumed with one subscriber
+and 67 calls against 66 in control. Only water subscribed facing
+east, with 35 calls in both builds. Removing the streams left 33 calls
+on the last frame and no further draws. Both pairs meet the idle target.
+Keep walkers disabled given the earlier first-use stalls. This check
+does not establish desktop pacing or visual continuity on resume.

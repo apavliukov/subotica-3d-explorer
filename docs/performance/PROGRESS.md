@@ -682,9 +682,16 @@ reproduced the slow first draw at scale 1 (109.2 ms east or 135.7 ms
 west). Both warm passes missed mean FPS and p95. Reject forced east
 submission as a fix. Keep walkers off.
 
+## Stage 4.2 lifecycle
+
+[Two UHD 620 pairs under Xvfb](audits/2026-12-27-pedestrians/README.md#lifecycle-at-354af88)
+passed pause, map and dry offscreen idle. Hidden retained one
+subscriber without frames or clock advance. All returns resumed.
+Only water remained active in the original east hold. Keep walkers off.
+
 ## Next session
 
-Check stage 4.2 lifecycle on UHD 620 under Xvfb. Adapt the flock
-lifecycle probe for four walkers on the dry west view and the empty
-east hold. Verify pause, hidden tab, map, resume and offscreen idle
-draws and subscriptions. Follow build/bench/handoff.md.
+Verify stage 4.2 cached sun shadow exclusion for four walkers.
+Check for stale silhouettes across motion and exit, then record
+the stage 4.2 decision before increasing the count. Follow
+build/bench/handoff.md.

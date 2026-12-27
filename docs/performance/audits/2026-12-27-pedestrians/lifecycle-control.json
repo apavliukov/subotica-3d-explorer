@@ -1,0 +1,315 @@
+{
+  "chrome": "159.0.8154.112",
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)",
+  "pose": [
+    -123.6900675259798,
+    -10,
+    false,
+    74.5,
+    -10.5
+  ],
+  "east": [
+    0,
+    26,
+    false
+  ],
+  "rows": [
+    {
+      "stage": "entry",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 4052.0999999940395,
+        "frames": 4,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 6056.5,
+        "frames": 4,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "paused",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 7068.5,
+        "frames": 5,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": false,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 9071.89999999106,
+        "frames": 5,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": false,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "continued",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 10078.29999999702,
+        "frames": 6,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 12082.79999999702,
+        "frames": 6,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "hidden",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 13149.699999988079,
+        "frames": 6,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": true,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 15157.39999999106,
+        "frames": 6,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": true,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "restored",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 16173.39999999106,
+        "frames": 7,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 18192.29999999702,
+        "frames": 7,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "overhead",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 19198,
+        "frames": 8,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 126,
+        "hidden": false,
+        "playing": true,
+        "view": "overhead"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 21208.29999999702,
+        "frames": 8,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 126,
+        "hidden": false,
+        "playing": true,
+        "view": "overhead"
+      }
+    },
+    {
+      "stage": "returned",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 22217.5,
+        "frames": 9,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 24221.79999999702,
+        "frames": 9,
+        "elapsed": 0,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "east",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 25228.89999999106,
+        "frames": 54,
+        "elapsed": 0.9832000000000004,
+        "subscribers": 1,
+        "water": true,
+        "calls": 35,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 27244.79999999702,
+        "frames": 162,
+        "elapsed": 3.016499999999998,
+        "subscribers": 1,
+        "water": true,
+        "calls": 35,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    },
+    {
+      "stage": "reentered",
+      "start": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 28250.5,
+        "frames": 164,
+        "elapsed": 3.016499999999998,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      },
+      "end": {
+        "canvas": [
+          1201,
+          650
+        ],
+        "ms": 30255.59999999404,
+        "frames": 164,
+        "elapsed": 3.016499999999998,
+        "subscribers": 0,
+        "water": false,
+        "calls": 66,
+        "hidden": false,
+        "playing": true,
+        "view": "walk"
+      }
+    }
+  ]
+}

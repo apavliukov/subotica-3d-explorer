@@ -10,6 +10,8 @@ const pair = process.env.WET_PAIR;
 const fixed = process.argv.includes("--fixed");
 const capture = process.argv.includes("--capture");
 const lifecycle = process.argv.includes("--lifecycle");
+const westLife = lifecycle && process.argv.includes("--west");
+if (westLife) assert(!trial && !turn && !process.argv.includes("--walk"));
 const walk = process.argv.includes("--walk");
 const schedule = process.env.WEST_SUBMISSION;
 if (schedule) {
@@ -79,7 +81,7 @@ function build() {
         const streams = ['jets','splashes'].map(kind => scene.getObjectByName('New Fountain ' + kind));
         if (otherWater.length !== waterBounds.length - 1 || !streams.every(m => m.visible))
             throw Error('Unexpected fountain layout');
-        window.pose = ([bearing, pitch, off]) => {
+        window.pose = ([bearing, pitch, off, x = 78, z = -18]) => {
             dry = off;
             for (const mesh of streams) mesh.visible = !off;
             const a = bearing * Math.PI / 180, p = pitch * Math.PI / 180;
@@ -111,6 +113,13 @@ function build() {
                 hidden: document.hidden, playing: isPlaying(), view: currentView
             });`,
         );
+    }
+    if (westLife) {
+        require("../2026-12-27-pedestrians/turn.cjs").installPeople(root, inject);
+        inject("src/main.js", "walking.position.set(78, 1.65, -18);", "walking.position.set(x, 1.65, z);");
+        inject("src/main.js", "walking.lookAt(78 +", "walking.lookAt(x +");
+        inject("src/main.js", "-18 + Math.sin(a)", "z + Math.sin(a)");
+        inject("src/main.js", "ms: performance.now(), frames, elapsed:", "canvas: [renderer.domElement.width, renderer.domElement.height], ms: performance.now(), frames, elapsed:");
     }
     if (capture) {
         inject(
@@ -246,7 +255,15 @@ async function run() {
                     end.calls,
                 );
             }
-            await page.evaluate((p) => window.pose(p), poses[2]);
+            let pose = poses[2];
+            const dryEast = process.argv.includes("--dry-east");
+            const east = [0, 26, dryEast];
+            if (westLife) {
+                const route = await import("../2026-12-27-pedestrians/walk.mjs");
+                const { bearing, pitch, x, z } = route.pose(0);
+                pose = [bearing, pitch, false, x, z];
+            }
+            await page.evaluate((p) => window.pose(p), pose);
             await record("entry");
             await page.evaluate(() => window.pauseWalk());
             await record("paused");
@@ -265,13 +282,21 @@ async function run() {
             await record("overhead");
             await page.evaluate(() => window.setView("walk"));
             await record("returned");
-            const file = trial
+            if (westLife) {
+                await page.evaluate((p) => window.pose(p), east);
+                await record("east");
+                await page.evaluate((p) => window.pose(p), pose);
+                await record("reentered");
+            }
+            const file = westLife
+                ? "../2026-12-27-pedestrians/lifecycle-" + (dryEast ? "dry-" : "") + (process.argv.includes("--people") ? "people" : "control") + ".json"
+                : trial
                 ? "lifecycle-flock.json"
                 : "lifecycle-control.json";
             fs.writeFileSync(
                 path.join(__dirname, file),
                 JSON.stringify(
-                    { chrome: browser.version(), gpu, pose: poses[2], rows },
+                    { chrome: browser.version(), gpu, pose, ...(westLife ? { east } : {}), rows },
                     null,
                     2,
                 ) + "\n",
