@@ -112,3 +112,39 @@ Keep isolated. The wet return lost 17 frames in one window. This single
 sequential comparison cannot establish cost. Repeat that pose with
 alternating controls before drawing a timing conclusion. Pixel coverage,
 lifecycle, walking budgets and real desktop presentation remain open.
+
+## Wet returns at e6988fb
+
+Does the 17-frame loss recur with the fountain running? Repeat the
+baseline command with `WET_PAIR` exported as 1, 2 and 3. Run both variants
+for each pair, adding `--flock` second, first and second respectively.
+Each process rebuilds and launches fresh Chrome. Same browser, renderer,
+noon, viewport and adaptive settings as above. After one second settling,
+record two seconds each at −5°, 72° and −5° in sequence. The shorter
+route excludes the dry poses of the original trial.
+
+Each wet JSON stores [rAF timestamp in ms, pixel ratio] per rendered frame.
+Run `node wet.cjs` here to replay [the results](wet.txt) in launch order.
+Columns give build, view, frames, mean FPS, trailing one-second floor,
+interval p95 / p99 / max in ms, counts over 35 / 100 ms and frames by
+ratio. Only intervals with both endpoints in the window count. These are
+stationary Xvfb diagnostics. Desktop presentation, walking, CPU and GPU
+time, uploads and memory remain unmeasured.
+
+AC at all six launches, 10:15–10:17 CET. One-minute load at launch
+was 0.74, 0.88, 2.98, 2.78, 3.33 and 3.49. Calls stayed at 36 versus
+37 inside and 65 each outside at both endpoints. All windows had water.
+
+| Pair | Entry frames C/F | Exit frames C/F | Return frames C/F | Return p95 ms C/F | Return ratio C/F |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 119 / 76 | 120 / 103 | 117 / 101 | 16.7 / 33.3 | 1 / 0.843 |
+| 2 | 108 / 119 | 110 / 107 | 121 / 118 | 16.8 / 16.8 | 1 / 1 |
+| 3 | 90 / 114 | 118 / 121 | 117 / 120 | 16.8 / 16.8 | 1 / 1 |
+
+Median return FPS was 58.49 control and 58.99 flock. The large loss
+recurred once (−16 frames), then shrank to −3 and reversed to +3.
+Only flock 1 dropped scale, down to 0.7225 during entry and exit.
+Its entry missed 40 FPS and 33.3 ms p95. Control entries 2 and 3
+also missed p95. No interval exceeded 100 ms. With slow frames even
+outside the flock and changing resolution, attribution is inconclusive.
+Keep the trial isolated and repeat at fixed scale for equal pixel cost.

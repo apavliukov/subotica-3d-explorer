@@ -5,6 +5,8 @@ const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
 const trial = process.argv.includes("--flock");
+const pair = process.env.WET_PAIR;
+if (pair) assert.match(pair, /^[123]$/);
 const root = fs.mkdtempSync("build/bench/flock-");
 function inject(file, anchor, replacement) {
     const source = fs.readFileSync(path.join(root, file), "utf8");
@@ -47,12 +49,15 @@ function build() {
     inject(
         "src/main.js",
         "if (!drawn) {",
-        "if (!isOverhead) frames++; if (!drawn) {",
+        pair
+            ? "if (!isOverhead) {frames++; trace.push([time, renderer.getPixelRatio()]);} if (!drawn) {"
+            : "if (!isOverhead) frames++; if (!drawn) {",
     );
     inject(
         "src/main.js",
         "function fullRatio() {",
         `
+        const trace = []; window.trace = trace;
         let frames = 0, dry = false;
         const otherWater = waterBounds.filter(s => s.radius !== 7);
         const streams = ['jets','splashes'].map(kind => scene.getObjectByName('New Fountain ' + kind));
@@ -155,7 +160,9 @@ async function run() {
             [-5, 15, true],
             [72, 15, true],
         ];
-        for (const pose of [...poses, ...poses, poses[0]]) {
+        for (const pose of pair
+            ? [poses[0], poses[1], poses[0]]
+            : [...poses, ...poses, poses[0]]) {
             const row = await page.evaluate(async (pose) => {
                 const wait = (ms) =>
                     new Promise((done) => setTimeout(done, ms));
@@ -165,8 +172,10 @@ async function run() {
                 const start = window.sample();
                 await wait(2000);
                 const end = window.sample();
+                const samples = window.trace.slice(start.frames, end.frames);
                 return {
                     pose,
+                    ...(samples.length ? { samples } : {}),
                     previous,
                     start,
                     end,
@@ -178,7 +187,14 @@ async function run() {
         }
         const result = { chrome: browser.version(), gpu, rows };
         fs.writeFileSync(
-            path.join(__dirname, trial ? "candidate.json" : "idle.json"),
+            path.join(
+                __dirname,
+                pair
+                    ? `wet-${pair}-${trial ? "flock" : "control"}.json`
+                    : trial
+                      ? "candidate.json"
+                      : "idle.json",
+            ),
             JSON.stringify(result, null, 2) + "\n",
         );
         const control = JSON.parse(
@@ -188,7 +204,9 @@ async function run() {
         assert.equal(result.chrome, control.chrome);
         assert.deepEqual(
             rows.map((r) => r.pose),
-            control.rows.map((r) => r.pose),
+            pair
+                ? [poses[0], poses[1], poses[0]]
+                : control.rows.map((r) => r.pose),
         );
         for (const [
             index,
@@ -202,13 +220,15 @@ async function run() {
         ] of rows.entries()) {
             const inside = trial && [-5, -60].includes(angle);
             const wet = !dry && [-5, 72].includes(angle);
+            if (pair) assert.equal(rows[index].samples.length, delta);
             assert(start.frames > previous);
             for (const sample of [start, end]) {
                 assert.equal(sample.water, wet);
                 assert.equal(sample.subscribers, Number(wet) + Number(inside));
                 assert.equal(
                     sample.calls,
-                    control.rows[index].end.calls + Number(inside),
+                    control.rows[pair && index === 2 ? 0 : index].end.calls +
+                        Number(inside),
                 );
             }
             assert(wet || inside ? delta > 1 : delta === 0);
