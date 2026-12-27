@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | e797117 | [Garden sculptures](audits/2026-12-27-gardens/README.md) | Ten sculptures and fountain vessels. Check Bíró Károly and S3 first. Offline only. |
 | 2026-12-27 | 0225bbb | [Rear transition](audits/2026-12-27-nenad/README.md#rear-transition-at-0225bbb) | Reject hard switch at all 214 sampled distances. Offline only. |
 | 2026-12-27 | e9646d1 | [Alternating relief](audits/2026-12-27-nenad/README.md#alternating-relief-at-e9646d1) | 12 UHD 620 triples under Xvfb. Noon folds visible. Test transition. |
 | 2026-12-27 | c475a41 | [Continuous hem](audits/2026-12-27-nenad/README.md#continuous-hem-at-c475a41) | 12 UHD 620 pairs under Xvfb. 56 fewer triangles. Weak noon folds. |

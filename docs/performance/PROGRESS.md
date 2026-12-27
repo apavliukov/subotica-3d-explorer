@@ -452,8 +452,14 @@ and 45° crops match plain. Trial only.
 found at least four extra outline samples on every switch in both
 directions. Keep production on foot and in flight. Offline only.
 
+## Stage 3.4 garden inventory
+
+[Walking projections](audits/2026-12-27-gardens/README.md) cover ten
+sculptures and the fountain vessels. Bíró Károly fills 715 px vertically
+at 1.101 m. Two south busts reach 510 px. Offline only.
+
 ## Next session
 
-Stage 3.4 inventory garden sculptures separately. Identify the nearest
-walkable view and projected size for each before choosing a detail trial.
-Follow build/bench/handoff.md.
+Stage 3.4 capture production views of Bíró Károly and S3 on UHD 620
+in all three lights. Check visibility and silhouette before choosing
+a detail trial. Follow build/bench/handoff.md.
