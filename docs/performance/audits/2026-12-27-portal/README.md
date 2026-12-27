@@ -445,3 +445,27 @@ frame and hold through partial views. No eligible sample reached one pixel
 on either measured edge. Other geometry, shading and shadows could still
 pop. Check matched frames before adding runtime logic. Offline only.
 No UHD 620 coverage, timing claim or production change.
+
+## Stage 3.3 flight comparison at 23c4271
+
+Hypothesis: selecting the projected entrance at 6 s inside the shared
+bound could hide the change in relief, including any shadow footprint.
+Repeated the locked capture above with a 1920×1080 Xvfb screen, first
+with `--orbit=720`, then `balcony --orbit=720`, then both at 1080.
+Fixed scale, DPR 1, Chrome 159.0.8154.112, Mesa Intel UHD 620 via ANGLE.
+Each pair used the same pose, aerial fog and light. The trial reported
+7,224 facade triangles (+238). Run `python3 orbit.py` here to verify
+metadata and compare the lossless RGB frames.
+
+| Frames | Noon changed pixels | Golden | Dusk | Max channel delta |
+| --- | ---: | ---: | ---: | ---: |
+| [720p control](orbit/720/control/) / [trial](orbit/720/balcony/) | 0 | 0 | 0 | 0 |
+| [1080p control](orbit/1080/control/) / [trial](orbit/1080/balcony/) | 0 | 0 | 0 | 0 |
+
+No visible shading or shadow difference anywhere in these frames.
+The camera is on the far side of City Hall. Occlusion could explain the
+match even with larger displacements. Keep 6 s as a possible one-way
+upgrade point through landing. Do not infer that the entire interval is
+safe. Separate builds cannot expose upload stalls or stale shadow maps
+during a live switch. Check warm-up and first use before introducing one.
+No desktop pacing measurement or production change.

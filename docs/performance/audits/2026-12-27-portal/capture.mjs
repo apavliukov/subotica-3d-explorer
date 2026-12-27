@@ -5,6 +5,9 @@ import { createTourPath, DETAIL_TOUR, TOUR } from "../../../../site/src/profile/
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE);
 const [url, dir, mode] = process.argv.slice(2);
+const orbit = mode.startsWith("orbit-");
+const height = orbit ? Number(mode.slice(6)) : 720;
+const width = height * 16 / 9;
 const motion = mode === "motion";
 const lateral = Array.from({ length: 21 }, (_, i) => [
     String(i).padStart(2, "0"), 31.937537 + (i - 10) / 40, DETAIL_TOUR, "Along the facade",
@@ -15,14 +18,14 @@ const browser = await chromium.launch({
 });
 try {
     const frames = [];
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     const errors = [];
     page.on("pageerror", e => { console.error(e); errors.push(e); });
     for (const time of motion ? ["golden"] : ["noon", "golden", "dusk"]) {
         await page.goto(url + "?time=" + time);
-        await page.addStyleTag({ content: ".viewport { width: 1280px; height: 720px; border: 0; }" });
+        await page.addStyleTag({ content: `.viewport { width: ${width}px; height: ${height}px; border: 0; }` });
         await page.waitForFunction(() => window.capture && !document.querySelector("#start").disabled);
-        for (const [view, seconds, route, stage] of motion ? lateral : [
+        for (const [view, seconds, route, stage] of orbit ? [["orbit", 6]] : motion ? lateral : [
             ["doorway", 30.936537, DETAIL_TOUR, "Portal approach"],
             ["square", 28.091393, TOUR, "Opening view, standing"],
             ["lateral", 31.937537, DETAIL_TOUR, "Along the facade"],
@@ -47,7 +50,8 @@ try {
             const { image, ...data } = await page.evaluate(() => window.result);
             assert.equal(data.time, time);
             assert.equal(data.flight, !pose);
-            if (!pose) assert.deepEqual(data.position, [-33, 6, -80]);
+            if (orbit) assert.ok(data.position[1] > 92 && data.position[1] < 98);
+            else if (!pose) assert.deepEqual(data.position, [-33, 6, -80]);
             const name = time + "-" + view;
             console.log(name, data.gpu, data.position);
             writeFileSync(dir + "/" + name + ".png", Buffer.from(image.split(",")[1], "base64"));

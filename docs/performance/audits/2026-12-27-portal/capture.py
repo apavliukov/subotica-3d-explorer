@@ -13,6 +13,8 @@ from benchmark import SITE, Handler, configure
 
 configure()
 audit = Path(__file__).resolve().parent
+orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
+assert orbit in (None, 720, 1080)
 upper = "--upper" in sys.argv
 if upper:
     sys.argv[sys.argv.index("--upper")] = "--motion"
@@ -24,6 +26,9 @@ variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
 if motion:
     dest = audit / ("upper" if upper else "motion") / (variant or "control")
+if orbit:
+    assert not motion and variant in ("", "balcony")
+    dest = audit / "orbit" / str(orbit) / (variant or "control")
 dest.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp) / "site"
@@ -71,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")
-    edit("render/camera-flight.js", "const seconds = elapsed - from;", "const seconds = 17.5;")
+    edit("render/camera-flight.js", "const seconds = elapsed - from;", "const seconds = 6;" if orbit else "const seconds = 17.5;")
     edit("main.js", "    intro.addEventListener", """
     window.capture = (pose) => {
         window.result = null;
@@ -100,14 +105,14 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, "motion" if motion else variant or "static"], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else variant or "static"], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
-        assert frame.size == (1280, 720), frame.size
+        assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size
         if motion:
             frame = frame.crop((320, 40, 1080, 270) if upper else (400, 350, 960, 370))
         target = dest / (path.stem + ".webp")

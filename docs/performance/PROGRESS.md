@@ -427,9 +427,16 @@ A 9.51 px cornice span still failed on foot. Offline only.
 covered 5,924 complete pose-resolution pairs. Only flight at 4.850–7.483 s
 passed the 0.9 px gate at both resolutions. Offline only.
 
+## Stage 3.3 entrance flight comparison
+
+[Six UHD 620 pairs](audits/2026-12-27-portal/README.md#stage-33-flight-comparison-at-23c4271)
+matched pixel for pixel at 6 s under Xvfb, all lights at 720p and 1080p.
+Separate builds only. No live switch or timing claim.
+
 ## Next session
 
-Stage 3.3 compare matched production and balcony trial frames on UHD 620
-near the minimum flight bound (around 6 s) at 720p and 1080p. Check
-visible shading and shadow changes before deciding on a runtime switch.
-Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 trace the merged entrance geometry through warm-up and first
+use. Determine which buffers a one-way balcony switch at 6 s would
+upload and whether both tiers would be resident. Record the cost before
+deciding on a runtime trial. Keep default detail frozen.
+Follow build/bench/handoff.md.
