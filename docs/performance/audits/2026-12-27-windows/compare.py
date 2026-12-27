@@ -1,15 +1,23 @@
-"""Verify window trial metadata and compare all lossless RGB pairs."""
+"""Verify window or roof trial metadata and compare all lossless RGB pairs."""
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops
 
+assert sys.argv[1:] in ([], ["--roof"])
+audit = Path(__file__).resolve().parent
+counts = (6986, 6822)
+if sys.argv[1:]:
+    audit = audit.with_name("2026-12-27-ceramic")
+    counts = (1488, 1456)
+
 for seconds in (6, 11):
     for height in (720, 1080):
-        root = Path(__file__).resolve().parent / str(seconds) / str(height)
+        root = audit / str(seconds) / str(height)
         full, stripped = root / "full", root / "stripped"
         runs = []
-        for directory, triangles in ((full, 6986), (stripped, 6822)):
+        for directory, triangles in zip((full, stripped), counts):
             run = json.loads((directory / "frames.json").read_text())
             assert [f["time"] for f in run["frames"]] == ["noon", "golden", "dusk"]
             for frame in run["frames"]:

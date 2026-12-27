@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 19f9d0d | [Roof flight comparison](audits/2026-12-27-ceramic/README.md#flight-comparison-at-19f9d0d) | All 12 UHD 620 pairs differed under Xvfb. Peak 120/255. Keep all ribs. |
 | 2026-12-27 | eb8c6b4 | [Roof rib widths](audits/2026-12-27-ceramic/README.md#stage-33-roof-widths-at-eb8c6b4) | 32 triangles eligible through 11.65 s of flight at both resolutions. Offline only. |
 | 2026-12-27 | 39253e7 | [Live window extension](audits/2026-12-27-windows/README.md#live-extension-at-39253e7) | 18 identical UHD 620 pairs under Xvfb. Zero buffer calls on extension. Trial only. |
 | 2026-12-27 | 5ff823c | [Close window comparison](audits/2026-12-27-windows/README.md#close-comparison-at-5ff823c) | Eight pixels changed by 1/255 across twelve UHD 620 pairs under Xvfb. Proceed to live trial only. |

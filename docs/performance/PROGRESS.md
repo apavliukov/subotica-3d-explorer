@@ -478,9 +478,15 @@ passed the 0.9 px width gate through 11.65 s of flight at both
 resolutions. Potential saving of 32 triangles. No walking interval.
 Offline only.
 
+## Stage 3.3 roof flight comparison
+
+[All twelve UHD 620 pairs](audits/2026-12-27-ceramic/README.md#flight-comparison-at-19f9d0d)
+differed under Xvfb at 6 and 11 s. Peak channel change 120/255.
+Keep the 32 triangles. No production change or timing claim.
+
 ## Next session
 
-Stage 3.3 compare production and rib-free roof flight frames at 6
-and 11 s on UHD 620 at both resolutions and all three lights. Use
-separate builds as in the window comparison. Keep defaults frozen.
-Follow build/bench/handoff.md.
+Stage 3.3 inspect City Hall tower geometry offline. Identify one
+removable repeated detail, count triangles and bound its projected
+size on the same flight and walking routes at both resolutions.
+Keep defaults and collisions frozen. Follow build/bench/handoff.md.

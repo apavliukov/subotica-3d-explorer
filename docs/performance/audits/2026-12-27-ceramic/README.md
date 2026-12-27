@@ -203,3 +203,46 @@ passed, with 1080p maxima of 0.8648 and 0.8973 px. Neither walking
 route had an eligible in-view sample. Keep walking detail. Compare
 flight frames at 6 and 11 s before considering a switch. Offline
 only, no UHD 620 capture, timing or production change.
+
+## Flight comparison at 19f9d0d
+
+Does a width below 0.9 px preserve the flight image when all four
+pale ribs disappear? The [capture harness](../2026-12-27-portal/capture.py)
+skips only the rib fans on the rectangular turret courses ending at
+20.5 and 26.5 m in a temporary copy. The roof drops from 1,488 to
+1,456 triangles. Both builds use the scene hash above, fixed scale,
+DPR 1 and water frozen at 6 s. Run from the repository root.
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1920x1080x24" env PYTHONPATH=scripts/performance bash -ec '
+  cat /proc/loadavg /sys/class/power_supply/*/online || true
+  for s in 6 11; do
+    for h in 720 1080; do
+      for v in full stripped; do
+        echo "$s $h $v"
+        python3 docs/performance/audits/2026-12-27-portal/capture.py "$v" --roof="$s" --orbit="$h"
+      done
+    done
+  done'
+python3 docs/performance/audits/2026-12-27-windows/compare.py --roof
+```
+
+Core i7-8550U, AC online, starting one-minute load 0.78. Chrome
+159.0.8154.112 under Xvfb, ANGLE on Mesa Intel UHD 620. The
+[replay](../2026-12-27-windows/compare.py) verifies triangle counts,
+matching frame metadata and dimensions before comparing lossless RGB.
+[Raw differences](diff.txt) include bounding boxes and counts with
+at least eight levels of change on any channel.
+
+| Flight | Frames | Changed pixels (noon / golden / dusk) | Peak channel difference out of 255 |
+| --- | --- | --- | --- |
+| 6 s | [720p](6/720/) | 50 / 53 / 22 | 50 / 118 / 62 |
+| 6 s | [1080p](6/1080/) | 120 / 147 / 67 | 51 / 120 / 63 |
+| 11 s | [720p](11/720/) | 60 / 61 / 28 | 74 / 87 / 84 |
+| 11 s | [1080p](11/1080/) | 116 / 108 / 85 | 86 / 107 / 94 |
+
+Reject the rib-free tier. Even the least affected pair has 18 pixels
+changing by at least eight levels. Width alone misses the contrast
+of these long lines. Keep the full roof throughout flight and walking.
+Separate builds do not measure live transitions, uploads, desktop
+pacing or GPU time. The walking budget remains unmet.
