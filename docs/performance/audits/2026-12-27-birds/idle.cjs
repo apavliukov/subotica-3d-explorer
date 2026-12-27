@@ -9,11 +9,12 @@ const pair = process.env.WET_PAIR;
 const fixed = process.argv.includes("--fixed");
 const capture = process.argv.includes("--capture");
 const lifecycle = process.argv.includes("--lifecycle");
+const walk = process.argv.includes("--walk");
 if (lifecycle) assert(!pair && !fixed && !capture);
 const through = process.argv.includes("--through");
 if (through) assert(capture && trial);
 if (capture) assert(fixed && !pair);
-else if (fixed) assert(pair);
+else if (fixed) assert(pair || walk);
 if (pair) assert.match(pair, /^[123]$/);
 const root = fs.mkdtempSync("build/bench/flock-");
 function inject(file, anchor, replacement) {
@@ -143,6 +144,7 @@ function build() {
             "watchBirds(view, currentView === 'walk' && playing && !document.hidden); if (shown && !stopWater)",
         );
     }
+    if (walk) require("./walking.cjs").install(root, inject);
     if (through)
         inject(
             "src/flock.mjs",
@@ -206,6 +208,7 @@ async function run() {
             );
         });
         assert.match(gpu, /UHD Graphics 620/);
+        if (walk) return await require("./walking.cjs").record(page, browser.version(), gpu, trial);
         const rows = [];
         const poses = [
             [-5, 15, false],

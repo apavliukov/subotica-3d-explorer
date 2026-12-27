@@ -553,8 +553,14 @@ Keep formation for walking tests. No production change.
 cleared 601 stations. Five birds crossed the roofline at both aspects.
 Water enters after the flock and stays on after exit. No runtime change.
 
+## Stage 4.1 fixed walk
+
+[One UHD 620 pair under Xvfb](audits/2026-12-27-birds/README.md#fixed-walk-at-712de1f)
+cleared warm targets at 60.00 and 59.80 FPS. GPU rose 0.59 ms warm
+and fell 0.49 ms on first entry. Trial only.
+
 ## Next session
 
-Run a paired UHD 620 fixed-scale noon walking diagnostic with and
-without the trial flock using walk.mjs. Compare first entry and warm
-return, keeping transition frames. Follow build/bench/handoff.md.
+Run the matched adaptive noon walk on UHD 620 under Xvfb, flock first.
+Save separate traces and report scale distributions and timing by window.
+Follow build/bench/handoff.md.

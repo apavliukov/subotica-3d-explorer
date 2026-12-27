@@ -301,3 +301,45 @@ centres find no nearer obstruction. At 5 s eight centres have the theatre
 behind them and four have sky. Five birds switch backgrounds in both
 aspects. This checks framing only. Live clock phase, wing pixels and
 UHD 620 pacing remain unverified. No production change.
+
+## Fixed walk at 712de1f
+
+One control-first diagnostic on AC, 10:35–10:36 CET, one-minute load
+1.25 → 1.81 → 2.20. Chrome 159.0.8154.112, ANGLE Mesa UHD 620 under
+Xvfb, noon, 1280 × 720 DPR 1, canvas 1201 × 650. The [runner](walking.cjs)
+drives the camera before visibility checks, after four seconds facing
+away. Two consecutive legs per build, with GPU queries drained between
+legs. First encounter follows scene warm-up. No input or flight.
+All 2,364 frames used ratio 1 and returned GPU times.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms |
+| --- | --- | --- | ---: | --- |
+| Control first | 56.21 / 44 | 33.3 / 83.3 | 1.31 | 7.42 / 11.66 |
+| Flock first | 59.60 / 58 | 16.8 / 33.4 | 1.25 | 6.93 / 9.69 |
+| Control warm | 60.00 / 60 | 16.7 / 16.8 | 0.99 | 7.07 / 11.16 |
+| Flock warm | 59.80 / 59 | 16.7 / 33.3 | 0.97 | 7.66 / 11.84 |
+
+Both warm legs cleared walking targets. No gap exceeded 100 ms.
+Both gaps over 35 ms occurred on the first control after 8.5 s.
+The flock subscribed at 1.983 s and left at 8.366 s on both passes.
+Water started at 3.800 s in all four. Both interior windows added one
+peak draw and 72 triangles each. Whole-leg peaks stayed at 69 calls
+and 198,618 triangles. Warm mean GPU rose 0.59 ms, including increases
+of 0.38 and 0.39 ms outside the flock windows. First-pass direction
+reversed. This pair cannot isolate the cost of wing motion.
+
+[Full timings and windows](walk-report.txt) retain transitions in all
+whole-leg rows. Replay [control](walk-control.json) and [trial](walk-flock.json)
+with [walk-report.cjs](walk-report.cjs). To collect again from the repo root
+use a separate output copy to preserve this pair.
+
+```sh
+export PLAYWRIGHT_PACKAGE=$(npm root -g)/@playwright/cli/node_modules/playwright
+d=docs/performance/audits/2026-12-27-birds
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --fixed
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --fixed --flock
+node "$d/walk-report.cjs"
+```
+
+Trial only. See frozen wings and lifecycle above. No new captures,
+upload measurements or desktop coverage. Adaptive walking remains open.

@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 712de1f | [Fixed flock walk](audits/2026-12-27-birds/README.md#fixed-walk-at-712de1f) | UHD 620 under Xvfb. Both warm legs cleared targets. GPU cost inconclusive. |
 | 2026-12-27 | 84a90c2 | [Flock walk](audits/2026-12-27-birds/README.md#walking-leg-at-84a90c2) | Offline. Clear route with five roof crossings by distinct birds. UHD 620 pending. |
 | 2026-12-27 | c6d03af | [Full orbit](audits/2026-12-27-birds/README.md#full-orbit-at-c6d03af) | Brief overlaps, no viewport clipping. Offline only. Keep formation for walking tests. |
 | 2026-12-27 | c700989 | [Flock lifecycle](audits/2026-12-27-birds/README.md#flock-lifecycle-at-c700989) | UHD 620 under Xvfb. Hidden tab retained one subscriber with zero frames. All returns resumed. |
