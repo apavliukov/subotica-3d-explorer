@@ -809,9 +809,14 @@ Empty scene only. No native comparison or production change.
 exposed no navigator.gpu. WebGL 2 fallback initialized with UHD 620
 activity. Neither desktop browser provided a native pair. Defer porting.
 
+## Stage 5.3 device preparation
+
+[Portable r187 check](audits/2026-12-27-browser/README.md#portable-check-v1)
+passed local JSON download checks. UHD 620 fallback reproduced under Xvfb.
+Stronger laptop and Samsung unavailable. No native timing or mobile smoke.
+
 ## Next session
 
-5.3 Prepare one portable backend availability check for the stronger
-laptop and Samsung phone using the same r187 probe. Include exact
-settings and export instructions. Keep native route timing conditional
-on adapter availability and record missing device access.
+5.4 Record the browser keep or migrate decision in an ADR with costs,
+fallback, rollback and evidence gaps. Include the conditions for reopening
+the comparison after device exports. No production change or new timing.

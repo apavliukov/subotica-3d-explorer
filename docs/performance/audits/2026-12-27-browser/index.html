@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subotica backend check</title>
+<style>
+body { font: 1rem/1.5 system-ui; max-width: 48rem; margin: 2rem auto; padding: 0 1rem }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+a { display: inline-block; padding: .75rem 0 }
+[hidden] { display: none }
+</style>
+<h1>Subotica backend check</h1>
+<p id="status" role="status">Checking Three.js r187…</p>
+<a hidden id="save" download="subotica-backend-v1.json">Download JSON</a>
+<pre id="output"></pre>
+<script type="importmap">{"imports":{"three/webgpu":"/three.webgpu.js"}}</script>
+<script type="module">
+const report = {
+    probe: 'subotica-backend-v1',
+    utc: new Date().toISOString(),
+    browser: navigator.userAgent,
+    viewport: [innerWidth, innerHeight],
+    dpr: devicePixelRatio,
+    secure: isSecureContext,
+    warnings: [],
+};
+for (const level of ['warn', 'error']) {
+    const original = console[level];
+    console[level] = (...args) => {
+        report.warnings.push(args.join(' '));
+        original.apply(console, args);
+    };
+}
+try {
+    if (!isSecureContext) throw new Error('Use localhost or HTTPS.');
+    const { probeBackend } = await import('./probe.js');
+    Object.assign(report, await probeBackend());
+    if (report.revision !== '187') throw new Error('Expected Three.js r187.');
+} catch (error) {
+    report.error = error.message;
+}
+document.querySelector('#status').textContent = report.error ||
+    report.candidateError || ('Selected backend: ' + report.backend);
+const json = JSON.stringify(report, null, 2);
+document.querySelector('#output').textContent = json;
+const save = document.querySelector('#save');
+save.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+save.hidden = false;
+</script>
+</html>

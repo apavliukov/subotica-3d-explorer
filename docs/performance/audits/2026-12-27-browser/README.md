@@ -139,3 +139,51 @@ AC status before and after the probe. Idle advanced 12.810 s over
 Neither desktop probe demonstrated native WebGPU. Defer shader work.
 Scene parity, shader warm-up, input latency and route performance
 remain unknown. No changes to the production walk.
+
+## Portable check v1
+
+The [page](index.html) and desktop runner use [one probe](probe.js).
+Build from the repository root with the locked site dependencies installed.
+Use a fresh output directory containing only the six listed files.
+
+```sh
+audit=docs/performance/audits/2026-12-27-browser
+out=build/bench/backend-v1
+mkdir -p "$out"
+cp "$audit/index.html" "$audit/probe.js" "$out/"
+cp site/node_modules/three/build/three.{core,module,webgpu,tsl}.js "$out/"
+(cd "$out" && sha256sum -c "../../../$audit/portable.sha256")
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$out"
+```
+
+Use the stronger laptop as host. In stable Chrome at default GPU settings
+(no flags), 100% zoom, native display scale and resolution, maximize the
+window on AC power. Open <http://127.0.0.1:8765/> once. Select **Download
+JSON** and save as `laptop.json`. If downloads fail, copy the entire
+displayed JSON. No upload occurs.
+
+For the Samsung use a trusted USB debugging connection to that host.
+Run `adb reverse tcp:8765 tcp:8765` in another terminal. Open the same
+loopback URL in stable Android Chrome in portrait, default mobile view,
+normal power mode and usual refresh setting. Save as `samsung.json`.
+Remove the mapping with `adb reverse --remove tcp:8765` and stop the
+server. Restore prior debugging settings. Record model, OS, Chrome
+version, power and refresh setting alongside each file. Review device
+identifiers before sharing.
+
+Require secure r187, working WebGL 2 control, WebGPU backend, available
+adapter, no errors and confirmed hardware acceleration before scheduling
+the v1 route above. Check device and adapter identity, including fallback
+flags. Treat missing hardware identification as unresolved. This empty
+scene cannot verify touch, sustained refresh, heat or visual parity.
+
+### Local verification at 612afa3 plus portable check
+
+Chrome 159 under Xvfb with intercepted local files at 390 × 844 DPR 1
+downloaded JSON identical to the displayed text on both secure localhost
+(SwiftShader WebGL 2 fallback) and an insecure test origin (explicit
+error before probing). The [desktop runner recheck](recheck.json) under
+Xvfb reproduced SwiftShader and UHD 620 fallback with the two original
+flag sets. Neither returned an adapter. No access to the stronger laptop
+or Samsung in this session. USB transport, both device exports, mobile
+smoke tests and native route timing remain unverified.
