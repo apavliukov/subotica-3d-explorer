@@ -307,8 +307,15 @@ merged relief. No shipping changes.
 isolated cost for fully hidden cells. Defer the trial. Flight and
 overhead unchanged. No stage 2 variant has shipped.
 
+## Stage 2 desktop vignette
+
+[Reversed order](audits/2026-12-27-vignette/desktop/README.md) on UHD 620.
+Input stopped the candidate, then the control on retry. Warm candidate
+31.81 FPS, seven stalls, GPU 13.95 ms. No paired delta. Keep separate
+passes. Avoid further launches while the desktop is active.
+
 ## Next session
 
-Stage 2 exit. Check whether the experimental merged vignette survives
-a reversed-order desktop UHD 620 pair at golden hour. Preserve desktop
-input diagnostics and report missing coverage. Follow build/bench/handoff.md.
+Stage 2 exit. Consolidate per-experiment savings and the combined shipping
+delta offline. Compare existing desktop results with the budget and list
+remaining acceptance gaps. Keep default detail frozen. Follow build/bench/handoff.md.
