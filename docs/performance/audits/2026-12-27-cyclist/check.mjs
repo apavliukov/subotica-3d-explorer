@@ -125,3 +125,15 @@ for (const [x, z, pass] of [
         );
     }
 }
+
+// Compare the two tyre bottoms (local y = 0) with the rendered surface.
+ray.far = 0.5;
+for (const offset of [-0.25, 0, 0.25]) {
+    for (const hub of [-0.55, 0.55]) {
+        ray.set(point(period + offset, hub, 0, 0.25), new Vector3(0, -1, 0));
+        const surface = ray.intersectObjects(meshes, false)[0];
+        assert(surface);
+        assert(Math.abs(surface.point.y) < 1e-6);
+        console.log("surface", offset, hub, surface.object.name, surface.point.y);
+    }
+}

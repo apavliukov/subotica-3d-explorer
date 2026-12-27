@@ -4,7 +4,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
-const wind = process.argv.includes("--flag") ? require("../2026-12-27-flag/probe.cjs") : process.argv.includes("--wind") ? require("../2026-12-27-wind/probe.cjs") : null;
+const wind = process.argv.includes("--cyclist") ? require("../2026-12-27-cyclist/probe.cjs") : process.argv.includes("--flag") ? require("../2026-12-27-flag/probe.cjs") : process.argv.includes("--wind") ? require("../2026-12-27-wind/probe.cjs") : null;
 const turn = process.argv.includes("--turn") ? require("../2026-12-27-pedestrians/turn.cjs") : null;
 const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;

@@ -15,3 +15,9 @@
 0 [ 'Square lamps', 'Square lamps', 'Square lamps', 'Square lamps' ]
 0.25 [ 'Square lamps', 'Square lamps', 'Square lamps', 'Square lamps' ]
 1 [ 'clear', 'clear', 'clear', 'clear' ]
+surface -0.25 -0.55  8.049116928532385e-16
+surface -0.25 0.55  8.049116928532385e-16
+surface 0 -0.55  8.049116928532385e-16
+surface 0 0.55  8.049116928532385e-16
+surface 0.25 -0.55  8.049116928532385e-16
+surface 0.25 0.55  7.771561172376096e-16

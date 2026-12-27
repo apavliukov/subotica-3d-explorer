@@ -763,8 +763,13 @@ drawing 102 and 119 frames in two seconds. Keep the flag out.
 720 steps, a clear 3 m pass and a lamp crossing. Both views dry.
 No hardware run or production change.
 
+## Stage 4.8 decision
+
+[Fixed UHD 620 pair under Xvfb](audits/2026-12-27-cyclist/README.md#fixed-passes-at-a6dec94)
+showed no seam stall. Six ground rays matched and the lamp hid most
+of the rider. Both returns missed p95. Keep disabled.
+
 ## Next session
 
-Stage 4.8. Run one focused fixed UHD 620 control and single cyclist
-trial using both windows. Check timing through wrap, close wheel
-contact and lamp occlusion. Follow build/bench/handoff.md.
+Stage 4.9. Define one short local event and a dry control view for
+measuring its busiest second and return to idle. Follow build/bench/handoff.md.
