@@ -17,7 +17,8 @@ if buffers:
 else:
     configure()
 audit = Path(__file__).resolve().parent
-cloak = sys.argv[1:] == ["--cloak"]
+hem = sys.argv[1:] == ["--hem"]
+cloak = hem or sys.argv[1:] == ["--cloak"]
 nenad = cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
     sys.argv.pop()
@@ -40,7 +41,7 @@ assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["ba
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
 if cloak:
-    dest /= "cloak"
+    dest /= "hem" if hem else "cloak"
 if motion:
     dest = audit / ("upper" if upper else "motion") / (variant or "control")
 if orbit:
@@ -61,15 +62,23 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_text(source.replace(before, after))
 
     if cloak:
-        edit("environment/jovan-nenad.js", "[i * 0.12, 0.07, -0.22]",
-             "[i * 0.17, 0.07 + 0.035 * Math.abs(i) + (i % 2 ? 0.055 : 0), i % 2 ? -0.28 : -0.34]")
+        monument = "environment/jovan-nenad.js"
+        if hem:
+            edit(monument, "    BoxGeometry,", "    BoxGeometry, BufferGeometry,")
+            source = (site / "src" / monument).read_text()
+            start = source.index("        for (let i = -2;")
+            end = source.index("    }\n    for (const side", start)
+            edit(monument, source[start:end], (dest.parent / "hem.js").read_text())
+        else:
+            edit(monument, "[i * 0.12, 0.07, -0.22]",
+                 "[i * 0.17, 0.07 + 0.035 * Math.abs(i) + (i % 2 ? 0.055 : 0), i % 2 ? -0.28 : -0.34]")
         subprocess.run(["node", "--input-type=module", "-e", """
             import { addMonument } from './src/environment/jovan-nenad.js';
             addMonument({ add: ({ geometry }) => {
-                if (geometry.index || geometry.attributes.position.count !== 5468 * 3)
+                if (geometry.index || geometry.attributes.position.count !== EXPECTED * 3)
                     throw Error('Unexpected monument triangle count');
             }});
-        """], cwd=site, check=True)
+        """.replace("EXPECTED", "5412" if hem else "5468")], cwd=site, check=True)
 
     facade = "buildings/city-hall-facade.js"
     if buffers:

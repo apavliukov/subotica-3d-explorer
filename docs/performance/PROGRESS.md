@@ -434,8 +434,15 @@ part of the group at 17 s. No timing claim or runtime change.
 cost zero extra triangles but expose round ends in all three lights.
 Rejected after 12 UHD 620 pairs under Xvfb. No runtime change.
 
+## Stage 3.4 continuous hem
+
+[Closed folds](audits/2026-12-27-nenad/README.md#continuous-hem-at-c475a41)
+removed the round ends and saved 56 triangles in the temporary mesh.
+Rear folds disappear at noon. 12 UHD 620 pairs under Xvfb. Trial only.
+
 ## Next session
 
-Stage 3.4 test a continuous folded cloak hem in the temporary walking
-mesh. Compare with the same 12 controls and record triangle cost and
-cap visibility. Preserve flight and collision. Follow build/bench/handoff.md.
+Stage 3.4 test alternating relief colour on the continuous rear folds.
+Compare the same 12 walking views with the plain hem and production
+controls. Decide whether to pursue a transition test. Preserve flight
+and collision. Follow build/bench/handoff.md.

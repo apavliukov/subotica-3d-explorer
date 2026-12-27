@@ -104,3 +104,31 @@ from the figure counts.
 Reject the exposed caps in all three lights. Try a continuous folded
 hem before considering a switch. These stills establish visibility only.
 Desktop timing, adaptive scale, transitions and lifecycle remain untested.
+
+## Continuous hem at c475a41
+
+The [closed strip](hem.js) replaces five capped rods (140 triangles)
+with ten sections of eight triangles and four end triangles. The
+temporary build asserted 5,412 monument triangles, down 56 in the same
+batch. Repeat the production control command with `--hem`. All twelve
+[walking records](hem/frames.json) matched the archived camera, light,
+Chrome and UHD 620 metadata under Xvfb. Flight and collision unchanged.
+
+[Paired crops](hem/pairs.png) use the flared trial layout and threshold.
+Only the noon profile changed outside the crop, with 98 pixels reaching
+the threshold outside it. Those pixels are excluded below.
+
+| Angle | Noon | Golden | Dusk |
+| --- | ---: | ---: | ---: |
+| 0° | 630 | 538 | 466 |
+| 45° | 1113 | 969 | 681 |
+| 90° | 1623 | 1106 | 952 |
+| 180° | 2276 | 2635 | 2357 |
+
+The sword and guard remain clear. No round tips appear in any light.
+The profile shows a thick underside and a narrow gap behind the legs.
+The rear hem is continuous, but at noon the ridges merge into a flat
+panel. Golden hour and dusk retain subtle folds. Test alternating relief
+on the same rear faces to recover noon contrast before considering a
+switch. No runtime change or timing claim. Desktop, adaptive scale,
+motion and lifecycle remain untested.
