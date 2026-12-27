@@ -566,3 +566,33 @@ cold finished at 15:16:55 and fell to 5.18 by the prior finish at
 15:17:44. Treat these as independent diagnostics. No matched speedup,
 desktop acceptance, memory or upload measurement. Keep walkers off.
 Repeat at fixed scale in reverse order to remove resolution drift.
+
+## Fixed submission at 2292691
+
+Repeated the submission check with `--fixed` replacing `--verify`,
+[prior](submission/walk-prior.json) then [cold](submission/walk-cold.json).
+Chrome 159 on UHD 620 under Xvfb, noon, 1280 × 720 DPR 1. Both canvases
+were 1201 × 650 after the hold. Scale stayed at 1 on both west passes.
+Replay the [per-leg report](submission/fixed-report.txt) here with
+`node ../2026-12-27-birds/walk-report.cjs --west --submission`.
+
+| Arm | East draw / callback ms | First west draw / callback / next gap ms | Warm opening draw ms | Warm FPS / floor | Warm p95 ms / gaps >100 ms |
+| --- | --- | --- | --- | --- | --- |
+| Prior | 109.2 / 112.9 | 2.0 / 3.0 / 33.4 | 1.8 | 37.03 / 30 | 33.4 / 0 |
+| Cold | 2.9 / 3.4 | 135.7 / 139.5 / 200.0 | 3.5 | 34.16 / 24 | 50.0 / 0 |
+
+The slow draw again coincided with the first pedestrian submission,
+even with fixed resolution and reversed order. Prior moved the cost
+into the east frame. Cold's first west GPU timer measured 17.2 ms.
+The CPU draw duration alone cannot identify compilation or driver waits.
+Both arms submitted the batch once per west frame.
+
+Both warm passes missed mean FPS and p95. Only prior met the floor.
+Dry floors were 30 and 24, wet floors 36 and 37. Both passed warm
+CPU mean, GPU mean and p95, and stall targets. First-pass floors
+went the other way (22 prior, 28 cold). [Host samples](submission/fixed-host.txt)
+use the adaptive log columns and cover both launches from 15:19:41 CET
+through 15:21:12, switching at 15:20:26. AC throughout, load 4.86–6.21,
+GPU 300–1150 MHz, package 67–74 °C. One pair under changing load
+cannot establish a warm gain. No desktop, memory or upload coverage.
+Keep walkers off and reject forced east submission as a stall fix.

@@ -675,10 +675,16 @@ passes. Production unchanged. Timing pending.
 showed slow first submission west (280.1 ms) or east (126.6 ms).
 Both warm floors missed. Resolution and load differed. Trial only.
 
+## Stage 4.2 fixed submission
+
+[Prior then cold on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#fixed-submission-at-2292691)
+reproduced the slow first draw at scale 1 (109.2 ms east or 135.7 ms
+west). Both warm passes missed mean FPS and p95. Reject forced east
+submission as a fix. Keep walkers off.
+
 ## Next session
 
-Run one fixed submission pair on UHD 620 under Xvfb. Use the submission
-check command with prior then cold and replace --verify with --fixed.
-Log host samples from before launch. Replay walk-report.cjs --west
---submission and compare east, first west and warm return separately.
-Follow build/bench/handoff.md.
+Check stage 4.2 lifecycle on UHD 620 under Xvfb. Adapt the flock
+lifecycle probe for four walkers on the dry west view and the empty
+east hold. Verify pause, hidden tab, map, resume and offscreen idle
+draws and subscriptions. Follow build/bench/handoff.md.
