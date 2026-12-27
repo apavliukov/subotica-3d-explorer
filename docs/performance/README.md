@@ -130,6 +130,11 @@ results so warm numbers cannot hide a first-use stall.
 | Warm intervals over 100 ms | 0 |
 | Additional draws in two settled seconds with no visible animation | 0 |
 
+The primary 30 FPS floor check is a full-screen walk on the real UHD 620
+desktop with normal adaptive settings. Report the display and actual buffer
+sizes together. Keep native fixed scale and windowed results separate.
+Neither a windowed pass nor Xvfb alone establishes full-screen acceptance.
+
 Use the smallest count of renders in a complete trailing second ending
 at each render as the initial sustained-floor check. Report gaps separately.
 Use total intervals divided by elapsed seconds for mean FPS. Keep 33.4 ms

@@ -609,6 +609,18 @@ showed median warm dry CPU +1.09 ms and wet −0.13 ms. Third pair
 load reached 10.48 with nine warm control stalls and three with four
 walkers. Keep experimental.
 
+## Full-screen priority clarified on 27 December
+
+At the next desktop acceptance check, prioritize the [30 FPS floor](README.md#budget-agreed-on-26-december-2026)
+in adaptive full screen. Revisit the [manual hotspots](../PERFORMANCE.md#manual-walk-on-the-slow-laptop-and-hotspots).
+Compare normal Chrome launch with the benchmark's forced X11 and ANGLE
+settings on the same route under similar load. Verify actual compositing
+in each case. [Software Viz](audits/2026-12-26-noon-trace/README.md#desktop-comparison)
+was observed in the harness. The user's browser path is unknown.
+A spot check at 11:05 CET showed balanced power and a 1150 MHz GPU
+maximum matching RP0. No settings changed. Record clocks and thermals
+during the walk before drawing conclusions about throttling.
+
 ## Next session
 
 Repeat the fixed noon westbound pair control first under Xvfb on UHD
