@@ -1,0 +1,11 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501
+0 noon -> golden -> dusk -> noon {"clearByShoe":{"3":10,"7":10,"14":10,"25":8,"40":6},"planted":5,"exposed":44,"covered":0,"unsupported":0,"heights":[0]}
+0.125 noon -> golden -> dusk -> noon {"clearByShoe":{"3":10,"14":10,"29":2,"40":9},"planted":4,"exposed":31,"covered":0,"unsupported":0,"heights":[0]}
+0.25 noon -> golden -> dusk -> noon {"clearByShoe":{"3":10,"14":10,"29":10,"40":9},"planted":4,"exposed":39,"covered":0,"unsupported":0,"heights":[0]}
+0.375 noon -> golden -> dusk -> noon {"clearByShoe":{"3":10,"18":11,"29":10,"36":12},"planted":4,"exposed":43,"covered":0,"unsupported":0,"heights":[0]}
+0.5 noon -> golden -> dusk -> noon {"clearByShoe":{"3":10,"7":8,"18":11,"29":0,"36":12},"planted":5,"exposed":41,"covered":1,"unsupported":0,"heights":[0]}
+0.625 noon -> golden -> dusk -> noon {"clearByShoe":{"7":8,"18":11,"25":0,"36":12},"planted":4,"exposed":31,"covered":1,"unsupported":0,"heights":[0]}
+0.75 noon -> golden -> dusk -> noon {"clearByShoe":{"7":7,"18":11,"25":0,"36":12},"planted":4,"exposed":30,"covered":1,"unsupported":0,"heights":[0]}
+0.875 noon -> golden -> dusk -> noon {"clearByShoe":{"7":8,"14":9,"25":0,"40":10},"planted":4,"exposed":27,"covered":1,"unsupported":0,"heights":[0]}
+1.559 fade weight 0.9999999791383744 sole mm 3.000000417232515 exposed samples 8
+1.561 fade weight 0.9997068202836223 sole mm 3.0058640241622943 exposed samples off

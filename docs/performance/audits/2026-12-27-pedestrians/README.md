@@ -749,3 +749,30 @@ bytes. Repacking colours could add work. The replay derives endpoints
 from full poses and measures no CPU or GPU savings. Reject this hard
 switch on silhouette loss. Skip UHD 620 timing and lifecycle runs for
 this offline trial. Keep production unchanged and walkers disabled.
+
+## Contact patches at 2fde1aa
+
+Stage 4.5. Could a small ellipse under each planted shoe ground the
+original four walkers without a moving sun shadow? Run
+`node contact.mjs` here with the generated scene and site dependencies.
+See the [probe](contact.mjs) and [results](contact.txt).
+
+At the close turn, project a 340 × 200 mm ellipse along the shoe axes
+1 mm above zero whenever sole height is at most 3.001 mm. Probe the
+centre and 16 points each at 55% and 90% radius. Across eight frozen
+phases, all 1,122 probes on 34 planted shoes found paving at zero
+within 0.01 mm. At each phase switch noon → golden → dusk → noon.
+All 24 switches preserved instance matrices and per-shoe counts.
+Walker geometry blocked every sampled point on four patches, all on
+the third walker behind the first. Counts measure rays, not pixel area.
+
+Reject the abrupt cutoff. At 1.559 s eight probes cleared the walkers
+on shoe 3. Two milliseconds later the patch disappeared with just
+0.00586 mm of additional lift. A quadratic weight falling to zero over
+40 mm of lift stayed above 0.999 at both times. This only checks
+continuity near toe-off. Keep the fade as a reference if walkers return.
+
+Offline geometry only. No /dev/dri device, UHD 620 timings, rasterized
+contrast, depth precision or browser lifecycle checks. Rays to the
+camera test walkers only. No production changes. Keep contact shadows
+off with the rejected walkers.

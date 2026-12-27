@@ -725,8 +725,13 @@ warm mean and both missed p95. Keep off. No further count runs.
 rejected straight legs at 12 m. At the worst switch 307 changed pixels
 cleared the world at 1201 × 650. No hardware run. Keep walkers off.
 
+## Stage 4.5 decision
+
+[Offline contact probes](audits/2026-12-27-pedestrians/README.md#contact-patches-at-2fde1aa)
+held through 24 light switches. Reject abrupt cutoff after 0.006 mm
+of lift. Keep off with walkers. No UHD 620 or raster checks.
+
 ## Next session
 
-Stage 4.5. Test small contact shadows with the original articulated
-pedestrian fixture. Check grounding across all lights and after time
-switches. Keep the trial isolated. Follow build/bench/handoff.md.
+Stage 4.6. Isolate wind on one tree group. Check edges, shimmer and
+idle away from water. Follow build/bench/handoff.md.
