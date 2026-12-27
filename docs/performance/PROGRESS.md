@@ -815,8 +815,14 @@ activity. Neither desktop browser provided a native pair. Defer porting.
 passed local JSON download checks. UHD 620 fallback reproduced under Xvfb.
 Stronger laptop and Samsung unavailable. No native timing or mobile smoke.
 
-## Next session
+## Stage 5.4 decision
 
-5.4 Record the browser keep or migrate decision in an ADR with costs,
-fallback, rollback and evidence gaps. Include the conditions for reopening
-the comparison after device exports. No production change or new timing.
+[ADR 0008](../adr/0008-keep-webgl-2.md) retains Three.js WebGL 2.
+No production changes or new measurements. The desktop budget remains
+unverified. Step 5.2 needs a native UHD 620 adapter.
+
+## Next step pending device access
+
+Resume 5.3 when the stronger laptop and Samsung are available. Review
+[the two exports](audits/2026-12-27-browser/README.md#portable-check-v1)
+before scheduling a native pair. No further autonomous runs queued.

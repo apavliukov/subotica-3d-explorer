@@ -136,8 +136,11 @@ development effort. No alternative backend was benchmarked here.
   fallback behavior, shader warm-up, input latency and browser coverage.
 - [ ] 5.3 Batch a stronger-laptop comparison and mobile smoke test. Expand
   to other candidates only for a measured limitation the prototype leaves open.
-- [ ] 5.4 Record a keep or migrate decision with costs, evidence, browser
-  fallback and rollback plan in an ADR.
+- [x] 5.4 Record a keep or migrate decision with costs, evidence, browser
+  fallback and rollback plan in [ADR 0008](../adr/0008-keep-webgl-2.md).
+
+The [backend probes](audits/2026-12-27-browser/README.md) leave 5.2 open
+until native WebGPU is available on UHD 620. Step 5.3 awaits device access.
 
 **Exit** — retain the current browser walk unless a candidate shows
 repeatable benefits at equivalent quality and preserves access by URL.

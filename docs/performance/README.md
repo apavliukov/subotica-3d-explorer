@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 230c111 | [ADR 0008](../adr/0008-keep-webgl-2.md) | Keep WebGL 2. No native pair on UHD 620. Offline review. |
 | 2026-12-27 | 612afa3 + portable check | [Device export](audits/2026-12-27-browser/README.md#portable-check-v1) | JSON verified locally. Laptop and Samsung pending. |
 | 2026-12-27 | d1fd45d + desktop probe | [Desktop Firefox](audits/2026-12-27-browser/README.md#desktop-firefox-at-d1fd45d) | No navigator.gpu. WebGL 2 fallback initialized with UHD 620 activity. |
 | 2026-12-27 | 27975c2 + desktop probe | [Desktop Chrome](audits/2026-12-27-browser/README.md#desktop-chrome-at-27975c2) | No WebGPU adapter. Both contexts used UHD 620 WebGL 2 without extra flags. |
