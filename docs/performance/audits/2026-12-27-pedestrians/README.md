@@ -233,3 +233,46 @@ against the [third report](third/walk-report.txt) from the repo root.
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/third"|' walk-report.cjs | node - --west
 ```
+
+## Fourth fixed walk at db241a9
+
+Repeated control first at noon under Xvfb on AC with the same UHD 620,
+Chrome, canvas and fixed scale as pair 1. Both launches were close to
+pair 2's load. One-minute load was 2.99 at 11:08:55 CET, 2.94 at the
+switch and 4.93 by 11:10:23. [Samples](fourth/samples.txt) list CET,
+phase, load, AC online, GPU actual MHz and CPU package millidegrees C.
+Two-second samples during both commands including builds ranged from
+300 to 1150 MHz and 63 to 76 °C. These cannot establish throttling.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms |
+| --- | --- | --- | ---: | --- |
+| Control first | 59.47 / 54 | 16.8 / 33.4 | 1.11 | 7.78 / 9.29 |
+| Four first | 55.01 / 42 | 33.3 / 100 | 1.45 | 8.31 / 10.87 |
+| Control warm | 57.27 / 45 | 16.8 / 50 | 1.16 | 8.10 / 10.20 |
+| Four warm | 53.41 / 38 | 33.3 / 50.1 | 1.42 | 8.50 / 12.46 |
+
+All 3,385 frames returned timers. Water entered at 10.450 s throughout.
+Peak delta remained one draw and 528 triangles. Uploads unmeasured.
+
+| Pair | First 0–10 s CPU mean ms, control / four | Difference ms | Whole warm intervals over 100 ms, control / four |
+| --- | --- | ---: | --- |
+| 1 | 1.56 / 6.56 | +5.00 | 0 / 4 |
+| 2 reversed | 1.12 / 1.52 | +0.40 | 0 / 0 |
+| 3 | 2.11 / 7.44 | +5.33 | 9 / 3 |
+| 4 | 1.18 / 1.66 | +0.48 | 0 / 0 |
+
+Control-first order alone did not reproduce the severe losses. First
+dry CPU rose in all pairs. The two with comparable launch loads agree
+within 0.08 ms on the increase. Load diverged later, so attribution
+remains uncertain. Both complete warm passes cleared timing targets,
+but four lost 3.86 FPS overall and the wet window fell from 58.50 to
+47.95 FPS with p95 33.4 ms, over budget. Keep experimental and test
+adaptive scale. No desktop acceptance claim.
+
+Replay [control](fourth/walk-control.json) and [four](fourth/walk-people.json)
+against the [report](fourth/walk-report.txt) from the repo root.
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/fourth"|' walk-report.cjs | node - --west
+```

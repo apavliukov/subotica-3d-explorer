@@ -621,10 +621,16 @@ A spot check at 11:05 CET showed balanced power and a 1150 MHz GPU
 maximum matching RP0. No settings changed. Record clocks and thermals
 during the walk before drawing conclusions about throttling.
 
+## Stage 4.2 fourth fixed walk
+
+[Control first on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#fourth-fixed-walk-at-db241a9)
+started at 2.99 and 2.94 load. First dry CPU rose 0.48 ms, close to
+the reverse pair. No stalls over 100 ms. Warm wet p95 missed at
+33.4 ms with walkers. Load reached 4.93. Trial only.
+
 ## Next session
 
-Repeat the fixed noon westbound pair control first under Xvfb on UHD
-620 when one-minute load is near 2.7–3.0 as in the reverse pair.
-Check load before launch and between runs. Compare first-entry dry
-CPU and warm stalls against all three pairs before adaptive testing.
+Run one adaptive noon westbound pair on UHD 620 under Xvfb with
+four walkers first. Record load and power, compare scale, first dry
+CPU and warm wet pacing against control and the fourth fixed pair.
 Follow build/bench/handoff.md.
