@@ -428,9 +428,14 @@ exclusion radius and existing flight mesh. No runtime change.
 under Xvfb show a straight cloak hem from behind. Branches obscure
 part of the group at 17 s. No timing claim or runtime change.
 
+## Stage 3.4 cloak trial
+
+[Flared folds](audits/2026-12-27-nenad/README.md#flared-cloak-at-b42ee8d)
+cost zero extra triangles but expose round ends in all three lights.
+Rejected after 12 UHD 620 pairs under Xvfb. No runtime change.
+
 ## Next session
 
-Stage 3.4 trial a flared cloak with staggered folds in a temporary
-close mesh. Compare all four walking poses against the archived controls
-on UHD 620 and record triangle cost. Preserve flight geometry and the
-collider. Follow build/bench/handoff.md.
+Stage 3.4 test a continuous folded cloak hem in the temporary walking
+mesh. Compare with the same 12 controls and record triangle cost and
+cap visibility. Preserve flight and collision. Follow build/bench/handoff.md.

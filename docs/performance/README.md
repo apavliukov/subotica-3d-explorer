@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | b42ee8d | [Flared cloak](audits/2026-12-27-nenad/README.md#flared-cloak-at-b42ee8d) | 12 UHD 620 pairs under Xvfb. No extra triangles. Reject exposed caps. |
 | 2026-12-27 | e1573a6 | [Jovan Nenad views](audits/2026-12-27-nenad/README.md#production-controls-at-e1573a6) | 18 UHD 620 frames under Xvfb. Test the cloak outline on foot. |
 | 2026-12-27 | 055854a | [Jovan Nenad control](audits/2026-12-27-nenad/README.md) | 2,004 figure triangles in one 5,468-triangle mesh. Offline only. |
 | 2026-12-27 | dd29b17 | [City Hall tier decisions](audits/2026-12-27-stage-3-3/README.md) | Keep existing geometry in all four sections. No demonstrated walking gain. |

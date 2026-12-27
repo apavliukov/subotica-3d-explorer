@@ -74,3 +74,33 @@ height. Test a flared outline with staggered folds on the close mesh.
 Use rear and profile for the outline and front and 45° to check sword
 clearance. Keep flight geometry and collision unchanged. This is a
 visual hypothesis only. No desktop pacing data or runtime change.
+
+## Flared cloak at b42ee8d
+
+The temporary walking build fans the five lower fold centres from
+0.12 to 0.17 m spacing, varies their height and alternates their depth.
+The mesh check passed at 5,468 triangles, a delta of zero. No extra
+batch or material. Reproduce with the control command above replacing
+`--nenad` with `--cloak`. Flight is excluded. No runtime or collider edits.
+
+All twelve [camera and GPU records](cloak/frames.json) matched the
+walking controls exactly, including Chrome version and UHD 620 under
+Xvfb. [Paired crops](cloak/pairs.png) show control then trial at each
+angle, with noon, golden hour and dusk from top to bottom. Counts below
+use the maximum absolute RGB channel difference ≥ 8/255 in the 120 × 220
+crop starting at (580, 170) in each lossless frame.
+
+| Angle | Noon | Golden | Dusk | Observation |
+| --- | ---: | ---: | ---: | --- |
+| 0° | 669 | 484 | 494 | Wider edges beside legs. Sword stays clear. |
+| 45° | 1308 | 1044 | 1005 | Rear edge projects past the base. Guard remains visible. |
+| 90° | 1645 | 1037 | 1024 | Gap behind legs and exposed outer cap. |
+| 180° | 1812 | 1979 | 1955 | Stronger taper but distinct round ends along the hem. |
+
+Only noon at 90° also changed outside the crop, with 184 pixels at
+x 1052–1115 and y 688–700, peak 32/255. Cause unverified. Excluded
+from the figure counts.
+
+Reject the exposed caps in all three lights. Try a continuous folded
+hem before considering a switch. These stills establish visibility only.
+Desktop timing, adaptive scale, transitions and lifecycle remain untested.

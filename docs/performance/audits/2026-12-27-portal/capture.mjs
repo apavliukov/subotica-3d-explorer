@@ -10,10 +10,10 @@ const live = orbitSeconds === "live";
 const close = orbit && orbitSeconds === "close";
 const height = orbit ? Number(mode.slice(6)) : 720;
 const width = height * 16 / 9;
-const nenad = mode === "nenad";
+const nenad = mode === "nenad" || mode === "cloak";
 const monumentViews = [
     ...[0, 45, 90, 180].map(angle => ["walk-" + angle, undefined, null, angle]),
-    ["flight-8.5", 8.5], ["flight-17", 17],
+    ...(mode === "cloak" ? [] : [["flight-8.5", 8.5], ["flight-17", 17]]),
 ];
 const motion = mode === "motion";
 const lateral = Array.from({ length: 21 }, (_, i) => [

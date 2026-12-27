@@ -17,7 +17,8 @@ if buffers:
 else:
     configure()
 audit = Path(__file__).resolve().parent
-nenad = sys.argv[1:] == ["--nenad"]
+cloak = sys.argv[1:] == ["--cloak"]
+nenad = cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
     sys.argv.pop()
 orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
@@ -38,6 +39,8 @@ if motion:
 assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["balcony"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
+if cloak:
+    dest /= "cloak"
 if motion:
     dest = audit / ("upper" if upper else "motion") / (variant or "control")
 if orbit:
@@ -56,6 +59,17 @@ with tempfile.TemporaryDirectory() as tmp:
         source = path.read_text()
         assert source.count(before) == 1, before
         path.write_text(source.replace(before, after))
+
+    if cloak:
+        edit("environment/jovan-nenad.js", "[i * 0.12, 0.07, -0.22]",
+             "[i * 0.17, 0.07 + 0.035 * Math.abs(i) + (i % 2 ? 0.055 : 0), i % 2 ? -0.28 : -0.34]")
+        subprocess.run(["node", "--input-type=module", "-e", """
+            import { addMonument } from './src/environment/jovan-nenad.js';
+            addMonument({ add: ({ geometry }) => {
+                if (geometry.index || geometry.attributes.position.count !== 5468 * 3)
+                    throw Error('Unexpected monument triangle count');
+            }});
+        """], cwd=site, check=True)
 
     facade = "buildings/city-hall-facade.js"
     if buffers:
@@ -175,11 +189,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "cloak" if cloak else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (12 if cloak else 18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size
