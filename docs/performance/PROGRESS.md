@@ -536,9 +536,14 @@ merge or read as triangles. Trial only.
 slept on pause, hidden tab and overhead. Hidden retained one subscriber
 with no clock advance. All three returns resumed. Trial only.
 
+## Stage 4.1 full orbit
+
+[Offline projections](audits/2026-12-27-birds/README.md#full-orbit-at-c6d03af)
+show brief overlaps in both dry views and no viewport clipping.
+Keep formation for walking tests. No production change.
+
 ## Next session
 
-Check moving flock silhouettes over a full orbit at dry −60° and −5°.
-Quantify persistent overlaps and clipping beyond the four frozen steps
-before deciding whether to retain the formation.
-Follow build/bench/handoff.md.
+Prepare a repeatable walking leg through flock entry, roof crossing
+and exit. Verify visibility and collision clearance offline before
+paired UHD 620 walking measurements. Follow build/bench/handoff.md.

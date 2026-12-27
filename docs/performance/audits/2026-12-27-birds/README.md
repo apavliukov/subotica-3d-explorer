@@ -251,3 +251,32 @@ inactive windows. Each return had one subscriber and resumed animation.
 No evidence of duplicate subscriptions or background draws. Keep the
 trial isolated. This checks settled behavior only, leaving motion
 continuity, desktop pacing and walking costs open.
+
+## Full orbit at c6d03af
+
+Keep the formation for walking tests. Both dry views show brief crossings
+without sustained merging. No vertex left the canvas. The closest sampled
+edge was 149 px away in the theatre view and 179 px in the sky view.
+
+Run `node orbit.mjs` here to reproduce [the log](orbit.txt).
+The [offline replay](orbit.mjs) reads the trial mesh, mirrors its vertex
+shader and projects one 3.696 s orbit from time zero onto the frozen
+1201 × 650 canvas. Projected bounds agreed within two pixels per edge
+with all eight UHD 620 stills. Count shared pixel centres between
+individual triangle masks before depth testing. Half means at least
+50% of the smaller mask, a diagnostic for near mergers. Count each
+affected sample once and consecutive samples per pair separately.
+
+| Dry view | Hz | Samples | Any overlap | Half | Longest run any / half |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Theatre −5° | 60 | 222 | 50 | 13 | 9 / 3 |
+| Sky −60° | 60 | 222 | 50 | 13 | 8 / 3 |
+| Theatre −5° | 240 | 888 | 207 | 48 | 35 / 9 |
+| Sky −60° | 240 | 888 | 205 | 50 | 32 / 11 |
+
+At 240 Hz the worst pairs shared 11 of 12 and 17 of 20 pixels
+respectively. Half-mask runs lasted at most about 46 ms. Wing phase
+does not repeat at the orbit boundary. No wraparound assumed.
+This excludes viewport clipping at sampled times only. Roof occlusion,
+antialiasing and perceived motion need rendered frames. No GPU device
+available here, no new hardware timing or production change.

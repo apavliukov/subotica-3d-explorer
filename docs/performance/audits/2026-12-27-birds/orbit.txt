@@ -1,0 +1,16 @@
+theatre 0 [ 432, 154, 541, 277 ] vs observed [ 433, 154, 541, 276 ]
+theatre 1 [ 433, 158, 544, 275 ] vs observed [ 434, 158, 544, 275 ]
+theatre 2 [ 431, 160, 544, 276 ] vs observed [ 432, 160, 543, 276 ]
+theatre 3 [ 433, 157, 546, 279 ] vs observed [ 434, 157, 545, 278 ]
+{"name":"theatre","hz":60,"frames":222,"threshold":0,"affected":50,"distinctPairs":10,"longest":9,"worst":{"pair":[2,5],"shared":10,"fraction":0.8333333333333334,"i":203},"minArea":7,"margin":149.10260932868505}
+{"name":"theatre","hz":60,"frames":222,"threshold":0.5,"affected":13,"distinctPairs":7,"longest":3,"worst":{"pair":[2,5],"shared":10,"fraction":0.8333333333333334,"i":203},"minArea":7,"margin":149.10260932868505}
+{"name":"theatre","hz":240,"frames":888,"threshold":0,"affected":207,"distinctPairs":10,"longest":35,"worst":{"pair":[2,5],"shared":11,"fraction":0.9166666666666666,"i":814},"minArea":6,"margin":149.09187236070449}
+{"name":"theatre","hz":240,"frames":888,"threshold":0.5,"affected":48,"distinctPairs":8,"longest":9,"worst":{"pair":[2,5],"shared":11,"fraction":0.9166666666666666,"i":814},"minArea":6,"margin":149.09187236070449}
+sky 0 [ 857, 202, 982, 320 ] vs observed [ 859, 203, 982, 320 ]
+sky 1 [ 859, 201, 980, 322 ] vs observed [ 860, 201, 980, 321 ]
+sky 2 [ 859, 195, 979, 325 ] vs observed [ 860, 195, 979, 325 ]
+sky 3 [ 857, 195, 976, 329 ] vs observed [ 857, 195, 976, 328 ]
+{"name":"sky","hz":60,"frames":222,"threshold":0,"affected":50,"distinctPairs":10,"longest":8,"worst":{"pair":[9,11],"shared":14,"fraction":0.7777777777777778,"i":89},"minArea":11,"margin":179.43150386562453}
+{"name":"sky","hz":60,"frames":222,"threshold":0.5,"affected":13,"distinctPairs":7,"longest":3,"worst":{"pair":[9,11],"shared":14,"fraction":0.7777777777777778,"i":89},"minArea":11,"margin":179.43150386562453}
+{"name":"sky","hz":240,"frames":888,"threshold":0,"affected":205,"distinctPairs":10,"longest":32,"worst":{"pair":[9,11],"shared":17,"fraction":0.85,"i":358},"minArea":11,"margin":179.37437321929482}
+{"name":"sky","hz":240,"frames":888,"threshold":0.5,"affected":50,"distinctPairs":9,"longest":11,"worst":{"pair":[9,11],"shared":17,"fraction":0.85,"i":358},"minArea":11,"margin":179.37437321929482}
