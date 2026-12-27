@@ -1,0 +1,10 @@
+view grid rays shared_px majority_px fold_pct rounded_pct mean_abs_pp peak_abs_pp px_ge_1_byte
+Opening view, standing 16 128 69.02 69 0.01577 0.22128 0.16037 0.354 0
+Opening view, standing 16 512 69.02 69 0.02285 0.11672 0.07981 0.16174 0
+Opening view, standing 32 512 69.028 69 0.02408 0.11652 0.0802 0.16842 0
+17.5 16 128 40.105 44 0.07562 0.21507 0.1666 1.27563 1
+17.5 16 512 40.105 44 0.07958 0.12315 0.09764 1.28937 1
+17.5 32 512 40.056 44 0.07421 0.12367 0.09511 1.15376 1
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+
+Blender quit

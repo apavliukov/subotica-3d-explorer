@@ -402,9 +402,16 @@ flight. Changed coverage under 0.3 pixel per view. Offline only.
 increased mean normal error in both views. Keep the fold. Avoid 248
 logical bytes and two standalone requests. Offline only.
 
+## Stage 3.2 ceramic occlusion
+
+[Blender local occlusion](audits/2026-12-27-ceramic/README.md#local-occlusion-at-3a7496b)
+changed by 0.080 pp on average from the square and 0.095 pp in flight
+at 32 × 32 with 512 rays. Only one flight pixel reached 1/255. Skip
+the bake. Offline only.
+
 ## Next session
 
-Stage 3.2 compare local ambient occlusion of the rounded and folded
-rib offline in Blender without directional light. Check whether the
-difference survives filtering in the two visible views. Keep default
-detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 measure projected size of the trial entrance relief along
+the approach and lateral routes. Identify where a switch to the
+production bay could hide the transition before implementing a gate.
+Keep default detail frozen. Follow build/bench/handoff.md.

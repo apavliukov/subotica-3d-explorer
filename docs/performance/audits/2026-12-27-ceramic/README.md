@@ -136,3 +136,39 @@ overhead. Inline generation would add zero requests. Keep the fold
 with zero added bytes or requests. This offline spatial estimate omits
 hardware derivatives, temporal motion and shading. No UHD 620 run,
 browser change or timing claim.
+
+## Local occlusion at 3a7496b
+
+Would rounding add enough local shading on the rib to justify a bake?
+Run [ao.py](ao.py) instead of profile.py with the same Blender command.
+Use the previous camera hits and shared majority mask. At each shared
+sample, offset the hit 0.1 mm along its face normal. Count the fraction
+of cosine-weighted hemisphere rays blocked within 18 cm (twice the flank
+width). Use a deterministic equal-area disk spiral and the corresponding
+profile plus the rest of the roof as two-sided blockers. No directional
+light, distance falloff or material response.
+
+In [the output](ao.txt), fold and rounded are mean blocked percentages
+over majority pixels, each normalized by its own shared sample count.
+For the absolute change, subtract blocked counts within each pixel and
+divide by all N² × rays trials, treating unshared areas as unchanged.
+Report mean and peak in percentage points. The last column counts
+changes of at least 1/255 of unit linear intensity. This scale is a
+reference for an 8-bit map, not a display visibility threshold.
+
+| 32 × 32, 512 rays | Mean change (pp) | Peak (pp) | Pixels ≥ 1/255 |
+| --- | ---: | ---: | ---: |
+| Square | 0.080 | 0.168 | 0 of 69 |
+| Flight 17.5 s | 0.095 | 1.154 | 1 of 44 |
+
+Shared areas match the normal probe at both grid sizes. At 512 rays,
+doubling grid resolution changed means by less than 0.003 pp. Angular
+sampling matters more. At 16 × 16 the 128-ray means were 0.160 and
+0.167 pp, so the precise magnitude remains uncertain. All three settings
+put only one flight pixel and no square pixels above the reference step.
+
+A small signal survives filtering. Keep the fold and skip a dedicated
+occlusion map (zero added bytes or requests). This measures the rib
+only. It excludes shadows cast onto adjacent tiles, motion and final
+display shading. Offline only. No browser change, UHD 620 run or timing
+claim.
