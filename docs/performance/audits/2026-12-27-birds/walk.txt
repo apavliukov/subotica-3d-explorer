@@ -1,0 +1,38 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501
+aspect 1.8476923076923077
+0.000 flock water false false
+1.983 flock water true false
+2 {}
+2.5 { 'National Theatre': 5, sky: 2 }
+3 { 'National Theatre': 10, sky: 2 }
+3.5 { 'National Theatre': 8, sky: 4 }
+3.800 flock water true true
+4 { 'National Theatre': 9, sky: 3 }
+4.5 { 'National Theatre': 7, sky: 5 }
+5 { 'National Theatre': 8, sky: 4 }
+5.5 { 'National Theatre': 7, sky: 5 }
+6 { 'National Theatre': 7, sky: 5 }
+6.5 { 'National Theatre': 8, sky: 4 }
+7 { 'National Theatre': 7, sky: 5 }
+7.5 { 'National Theatre': 5, sky: 4 }
+8 { sky: 1 }
+8.367 flock water false true
+Crossing IDs 1, 2, 5, 9, 10
+aspect 1.7777777777777777
+0.000 flock water false false
+2.033 flock water true false
+2.5 { 'National Theatre': 5, sky: 2 }
+3 { 'National Theatre': 10, sky: 2 }
+3.5 { 'National Theatre': 8, sky: 4 }
+3.867 flock water true true
+4 { 'National Theatre': 9, sky: 3 }
+4.5 { 'National Theatre': 7, sky: 5 }
+5 { 'National Theatre': 8, sky: 4 }
+5.5 { 'National Theatre': 7, sky: 5 }
+6 { 'National Theatre': 7, sky: 5 }
+6.5 { 'National Theatre': 8, sky: 4 }
+7 { 'National Theatre': 7, sky: 5 }
+7.5 { 'National Theatre': 5, sky: 4 }
+8 { sky: 1 }
+8.317 flock water false true
+Crossing IDs 1, 2, 5, 9, 10

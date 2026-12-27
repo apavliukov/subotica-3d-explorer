@@ -280,3 +280,24 @@ does not repeat at the orbit boundary. No wraparound assumed.
 This excludes viewport clipping at sampled times only. Roof occlusion,
 antialiasing and perceived motion need rendered frames. No GPU device
 available here, no new hardware timing or production change.
+
+## Walking leg at 84a90c2
+
+Run `node docs/performance/audits/2026-12-27-birds/walk-check.mjs`.
+The [leg](walk.mjs) moves along +X from 70 to 86 at Z −18 in
+10 s while turning from −130° to +90° at pitch 26°. Use eye height
+1.65 m and elapsed seconds for both builds. The [check](walk-check.mjs)
+samples both production collision predicates at 60 Hz along the centre
+and parallel tracks 0.5 m either side. All 601 stations passed.
+
+[Replay](walk.txt) at 1201 × 650 first intersects the flock sphere at
+1.983 s, admits water at 3.800 s and drops the flock at 8.367 s. At
+16:9 these times are 2.033, 3.867 and 8.317 s. Water remains active.
+Compare 0–1.8, 2.2–3.7, 4–8 and 8.5–10 s separately and keep transition
+frames in the full trace. The sphere enters before the birds do.
+
+With orbit time equal to route time, half-second rays to in-frame body
+centres find no nearer obstruction. At 5 s eight centres have the theatre
+behind them and four have sky. Five birds switch backgrounds in both
+aspects. This checks framing only. Live clock phase, wing pixels and
+UHD 620 pacing remain unverified. No production change.

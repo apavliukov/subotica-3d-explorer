@@ -547,8 +547,14 @@ with no clock advance. All three returns resumed. Trial only.
 show brief overlaps in both dry views and no viewport clipping.
 Keep formation for walking tests. No production change.
 
+## Stage 4.1 walking leg
+
+[Offline replay](audits/2026-12-27-birds/README.md#walking-leg-at-84a90c2)
+cleared 601 stations. Five birds crossed the roofline at both aspects.
+Water enters after the flock and stays on after exit. No runtime change.
+
 ## Next session
 
-Prepare a repeatable walking leg through flock entry, roof crossing
-and exit. Verify visibility and collision clearance offline before
-paired UHD 620 walking measurements. Follow build/bench/handoff.md.
+Run a paired UHD 620 fixed-scale noon walking diagnostic with and
+without the trial flock using walk.mjs. Compare first entry and warm
+return, keeping transition frames. Follow build/bench/handoff.md.
