@@ -21,7 +21,7 @@ orbit = int(sys.argv.pop()[8:]) if sys.argv[-1].startswith("--orbit=") else None
 assert orbit in (None, 720, 1080)
 windows = sys.argv.pop()[10:] if sys.argv[-1].startswith("--windows=") else None
 if windows is not None:
-    assert orbit and windows in ("6", "11", "close") and sys.argv[1:] in (["full"], ["stripped"], ["reordered"])
+    assert orbit and windows in ("6", "11", "close", "live") and sys.argv[1:] in (["full"], ["stripped"], ["reordered"])
     window_variant = sys.argv.pop()
 upper = "--upper" in sys.argv
 if upper:
@@ -60,6 +60,28 @@ with tempfile.TemporaryDirectory() as tmp:
                             site / "src" / facade, window_variant], check=True)
         edit("world.js", "if (facade) scene.add(facade);",
              "if (facade) { globalThis.portal = { triangles: facade.geometry.attributes.position.count / 3 }; scene.add(facade); }")
+    if windows == "live":
+        assert window_variant in ("full", "reordered")
+        edit("world.js", "globalThis.portal =", "globalThis.facade = facade; globalThis.portal =")
+        edit("main.js", "        renderer.info.reset();", """
+        const gl = renderer.getContext();
+        if (!window.probe) {
+            window.probe = { warm: [], draws: [], uploads: 0 };
+            for (const key of ['drawArrays', 'bufferData', 'bufferSubData']) {
+                const original = gl[key].bind(gl);
+                gl[key] = (...args) => {
+                    if (key !== 'drawArrays') probe.uploads++;
+                    else if ([6986*3, 6822*3].includes(args[2]))
+                        (flight ? probe.draws : probe.warm).push(args[2]/3);
+                    return original(...args);
+                };
+            }
+        }
+        probe.draws = [];
+        probe.uploads = 0;
+        if (flight) facade.geometry.setDrawRange(0,
+            (TRIAL && window.seconds < 11.4 ? 6822 : 6986) * 3);
+        renderer.info.reset();""".replace("TRIAL", str(window_variant == "reordered").lower()))
     if variant == "balcony":
         edit(facade, "rectangle(balconyStart, 4.65, 16.4, 0.49, masonry.stone, 0.13);",
              "block(polygon, center, 4.65, 16.4, 0.49, 0.02, 0.45, masonry.stone);")
@@ -99,8 +121,16 @@ with tempfile.TemporaryDirectory() as tmp:
 
     edit("main.js", "const fixed = Boolean(profiler?.touring);", "const fixed = true;")
     edit("main.js", "waterTime.value = elapsed;", "waterTime.value = 6;")
-    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {6 if windows == 'close' else windows or 6};" if orbit else "const seconds = 17.5;")
-    edit("main.js", "    intro.addEventListener", """
+    edit("render/camera-flight.js", "const seconds = elapsed - from;", f"const seconds = {'window.seconds' if windows == 'live' else 6 if windows == 'close' else windows or 6};" if orbit else "const seconds = 17.5;")
+    capture = """
+    window.capture = (seconds) => {
+        window.result = null;
+        window.seconds = seconds;
+        window.remaining = 1;
+        if (!flight) startFlight();
+        requestFrame();
+    };
+    """ if windows == "live" else """
     window.capture = (pose) => {
         window.result = null;
         window.remaining = 3;
@@ -110,7 +140,8 @@ with tempfile.TemporaryDirectory() as tmp:
         } else startFlight();
         requestFrame();
     };
-    intro.addEventListener""")
+    """
+    edit("main.js", "    intro.addEventListener", capture + "intro.addEventListener")
     edit("main.js", "        if (!drawn) {", """
         if (window.remaining && --window.remaining === 0) {
             const gl = renderer.getContext();
@@ -123,6 +154,8 @@ with tempfile.TemporaryDirectory() as tmp:
             };
         } else if (window.remaining) requestFrame();
         if (!drawn) {""")
+    if windows == "live":
+        edit("main.js", "portal: window.portal,", "portal: window.portal, probe: structuredClone(window.probe),")
     subprocess.run(["node_modules/.bin/vite", "build", "--logLevel", "error"], cwd=site, check=True)
     handler = functools.partial(Handler, directory=site / "dist")
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -132,7 +165,7 @@ with tempfile.TemporaryDirectory() as tmp:
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (6 if windows == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (9 if windows == "live" else 6 if windows == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size

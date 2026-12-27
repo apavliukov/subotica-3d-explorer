@@ -157,3 +157,54 @@ crossing shifted by more than one channel level in these stills.
 Separate builds leave temporal stability, shadow refresh, desktop
 pacing and GPU savings untested. Keep production unchanged while the
 desktop walking budget remains unmet.
+
+## Live extension at 39253e7
+
+Test whether restoring the 164 vertical-strip triangles at 11.400 s
+changes the image or uploads buffers. Keep the initial full draw for
+the cached sun shadow (daylight disables automatic shadow updates).
+Only shorten the camera draw during flight. Dusk disables sun shadows.
+No walking, collision or default detail changes.
+
+Run the [temporary builds](../2026-12-27-portal/capture.py) from the
+repository root with the same dependencies as the close comparison.
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1920x1080x24" env PYTHONPATH=scripts/performance bash -ec '
+cat /proc/loadavg /sys/class/power_supply/*/online
+for h in 720 1080; do
+  for v in full reordered; do
+    python3 docs/performance/audits/2026-12-27-portal/capture.py "$v" --windows=live --orbit="$h"
+  done
+done'
+python3 docs/performance/audits/2026-12-27-windows/live.py
+```
+
+Chrome 159.0.8154.112, ANGLE Mesa Intel UHD 620 on Core i7-8550U
+under Xvfb, AC online. Initial one-minute load 1.03, repeat 1.59.
+The first full controls at [720p](initial-720-full.json) and
+[1080p](initial-1080-full.json) started dusk before warm-up with 559
+buffer calls. Discard both controls and repeat with an explicit wait
+for a full facade draw. Both candidates already had full warm-up draws.
+
+Each light uses one page and one flight per build. Hold each pose
+until readback, stepping through ticks 683, 684 and 685 at 60 Hz
+route time. Record the first render of each pose with water frozen
+at 6 s, fixed scale and DPR 1. The WebGL probe identifies facade
+drawArrays calls by vertex count and counts all bufferData and
+bufferSubData calls during each sampled draw. Warm lists include
+all matching preflight draws. The [replay](live.py) checks camera,
+fog, browser, renderer, light, draw counts and lossless RGB frames
+at [720p](live/720/) and [1080p](live/1080/).
+
+[All 18 pairs](live.txt) matched pixel for pixel, including visible
+shadows. Each candidate submitted 6,822 then 6,986 then 6,986 facade
+triangles in one matching draw per sample. Both builds made seven
+buffer calls on entry and zero on extension and the following frame.
+This checks the final image with a full cached shadow. It does not
+compare raw shadow maps or cover a light change during flight.
+
+Keep this as a trial only. Saving 164 triangles for part of the intro
+removes no draws or startup bytes. Stepped captures cannot establish
+GPU savings, desktop frame pacing or adaptive behavior. The walking
+budget remains unmet. Proceed to roof ceramics.

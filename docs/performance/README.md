@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 39253e7 | [Live window extension](audits/2026-12-27-windows/README.md#live-extension-at-39253e7) | 18 identical UHD 620 pairs under Xvfb. Zero buffer calls on extension. Trial only. |
 | 2026-12-27 | 5ff823c | [Close window comparison](audits/2026-12-27-windows/README.md#close-comparison-at-5ff823c) | Eight pixels changed by 1/255 across twelve UHD 620 pairs under Xvfb. Proceed to live trial only. |
 | 2026-12-27 | 96531be | [Window buffers](audits/2026-12-27-windows/README.md#window-buffers-at-96531be) | Full payload at warm-up, zero extra bytes on extension. Offline only. |
 | 2026-12-27 | 819767c | [Window flight comparison](audits/2026-12-27-windows/README.md#flight-comparison-at-819767c) | All 12 UHD 620 pairs identical under Xvfb at 6 and 11 s. Keep full detail pending buffer checks. |

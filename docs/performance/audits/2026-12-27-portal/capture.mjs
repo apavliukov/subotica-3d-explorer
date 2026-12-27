@@ -6,6 +6,7 @@ import { createTourPath, DETAIL_TOUR, TOUR } from "../../../../site/src/profile/
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE);
 const [url, dir, mode, orbitSeconds = "6"] = process.argv.slice(2);
 const orbit = mode.startsWith("orbit-");
+const live = orbitSeconds === "live";
 const close = orbit && orbitSeconds === "close";
 const height = orbit ? Number(mode.slice(6)) : 720;
 const width = height * 16 / 9;
@@ -26,7 +27,8 @@ try {
         await page.goto(url + "?time=" + time);
         await page.addStyleTag({ content: `.viewport { width: ${width}px; height: ${height}px; border: 0; }` });
         await page.waitForFunction(() => window.capture && !document.querySelector("#start").disabled);
-        for (const [view, seconds, route, stage] of close ? [["left"], ["right"]] : orbit ? [["orbit", Number(orbitSeconds)]] : motion ? lateral : [
+        if (live) await page.waitForFunction(() => window.probe?.warm.length > 0);
+        for (const [view, seconds, route, stage] of live ? [683, 684, 685].map(i => [String(i), i / 60]) : close ? [["left"], ["right"]] : orbit ? [["orbit", Number(orbitSeconds)]] : motion ? lateral : [
             ["doorway", 30.936537, DETAIL_TOUR, "Portal approach"],
             ["square", 28.091393, TOUR, "Opening view, standing"],
             ["lateral", 31.937537, DETAIL_TOUR, "Along the facade"],
@@ -46,12 +48,13 @@ try {
                 };
             }
             assert.equal(pose?.stage, stage);
-            await page.evaluate(p => window.capture(p), pose);
+            await page.evaluate(p => window.capture(p), live ? seconds : pose);
             await page.waitForFunction(() => !!window.result);
             const { image, ...data } = await page.evaluate(() => window.result);
             assert.equal(data.time, time);
             assert.equal(data.flight, !pose);
-            if (orbit && seconds === 11) assert.ok(data.position[1] > 56 && data.position[1] < 64);
+            if (live) assert.ok(data.position[1] > 40 && data.position[1] < 65);
+            else if (orbit && seconds === 11) assert.ok(data.position[1] > 56 && data.position[1] < 64);
             else if (orbit && !close) assert.ok(data.position[1] > 92 && data.position[1] < 98);
             else if (!pose) assert.deepEqual(data.position, [-33, 6, -80]);
             const name = time + "-" + view;

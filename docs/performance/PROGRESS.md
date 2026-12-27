@@ -465,10 +465,15 @@ found eight pixels changed by 1/255 at rail intersections across twelve
 reordered pairs under Xvfb. Stripped controls confirmed visibility.
 Separate builds only. No timing claim.
 
+## Stage 3.3 live windows
+
+[UHD 620 extension](audits/2026-12-27-windows/README.md#live-extension-at-39253e7)
+restored 164 triangles at 11.400 s with zero buffer calls. All 18
+pairs matched under Xvfb. No timing claim or production change.
+
 ## Next session
 
-Stage 3.3 test a single live draw-range extension in a temporary build
-before the shared flight interval ends at 11.433 s. Compare against
-always-full frames around the transition on UHD 620. Check shadow
-consistency and first-extension uploads. Keep walking and default
-detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 measure projected size of City Hall roof ceramic relief
+along the flight and walking routes at both resolutions. Identify
+a possible shared distant interval and triangle saving before any
+visual trial. Keep defaults frozen. Follow build/bench/handoff.md.
