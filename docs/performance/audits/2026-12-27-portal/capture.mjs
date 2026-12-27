@@ -26,9 +26,21 @@ try {
             ["doorway", 30.936537, DETAIL_TOUR, "Portal approach"],
             ["square", 28.091393, TOUR, "Opening view, standing"],
             ["lateral", 31.937537, DETAIL_TOUR, "Along the facade"],
+            ...(mode === "balcony" && time === "golden" ? [["left"], ["right"]] : []),
             ["flight", 17.5],
         ]) {
-            const pose = route ? createTourPath(route).at(seconds) : null;
+            let pose = route ? createTourPath(route).at(seconds) : null;
+            if (view === "left" || view === "right") {
+                const side = view === "left" ? -1 : 1;
+                const angle = 2 * Math.atan2(0.953, 0.303);
+                const u = Math.sin(angle), v = Math.cos(angle);
+                pose = {
+                    x: -18.505 + side * 13 * -v - 6 * u,
+                    z: -24.06 + side * 13 * -u + 6 * v,
+                    yaw: -angle - Math.atan2(side * 4.8, 6),
+                    pitch: 0.39,
+                };
+            }
             assert.equal(pose?.stage, stage);
             await page.evaluate(p => window.capture(p), pose);
             await page.waitForFunction(() => !!window.result);

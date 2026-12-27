@@ -11,6 +11,12 @@ baseline = root / sys.argv[2] if len(sys.argv) > 2 else root
 control, candidate = [json.loads((d / "frames.json").read_text()) for d in (baseline, trial)]
 assert control["chrome"] == candidate["chrome"]
 assert len(control["frames"]) == 12
+if trial.name == "balcony":
+    for name in ("golden-left", "golden-right"):
+        frame, = [f for f in candidate["frames"] if f["name"] == name]
+        assert frame["portal"] == dict(triangles=7224)
+        assert frame["gpu"] == control["frames"][0]["gpu"]
+        candidate["frames"].remove(frame)
 boxes = {
     "doorway": (400, 130, 880, 510),
     "square": (580, 310, 680, 390),
@@ -33,6 +39,10 @@ for a, b in zip(control["frames"], candidate["frames"], strict=True):
         assert stats == dict(remaining=6971, triangles=11, bytes=1584, mipmaps=True)
     elif trial.name == "recess":
         assert stats == dict(triangles=7084)
+    elif trial.name == "balcony":
+        assert stats == dict(triangles=7224)
+        if baseline.name == "cornice":
+            assert a.pop("portal") == dict(triangles=7204)
     elif trial.name == "cornice":
         assert stats == dict(triangles=7204)
         if baseline.name == "recess":
@@ -42,7 +52,7 @@ for a, b in zip(control["frames"], candidate["frames"], strict=True):
     view = name.split("-")[1]
     images = [Image.open(d / (name + ".webp")).convert("RGB") for d in (baseline, trial)]
     box = boxes[view]
-    if trial.name == "cornice" and view in ("doorway", "lateral"):
+    if trial.name in ("cornice", "balcony") and view in ("doorway", "lateral"):
         box = (440, 55, 840, 235)
     diff = ImageChops.difference(*images).crop(box).convert("L")
     print(name, sum(diff.histogram()[9:]), [peaks(i) for i in images] if view == "square" else "")

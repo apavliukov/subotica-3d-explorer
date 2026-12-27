@@ -16,7 +16,7 @@ audit = Path(__file__).resolve().parent
 motion = "--motion" in sys.argv
 if motion:
     sys.argv.remove("--motion")
-assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"])
+assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["balcony"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
 if motion:
@@ -34,14 +34,21 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_text(source.replace(before, after))
 
     facade = "buildings/city-hall-facade.js"
-    if variant == "cornice":
+    if variant == "balcony":
+        edit(facade, "rectangle(balconyStart, 4.65, 16.4, 0.49, masonry.stone, 0.13);",
+             "block(polygon, center, 4.65, 16.4, 0.49, 0.02, 0.45, masonry.stone);")
+        edit(facade, "rectangle(balconyStart, 5.14, 16.4, 0.13, masonry.trim, 0.14);",
+             "block(polygon, center, 5.14, 16.4, 0.13, 0.02, 0.46, masonry.trim);")
+        edit(facade, "rectangle(bay, 4.77, 0.19, 0.24, masonry.plinth, 0.15);",
+             "rectangle(bay, 4.77, 0.19, 0.24, masonry.plinth, 0.47);")
+    if variant in ("cornice", "balcony"):
         # Estimated projections. Seat the middle bracket on the arch face.
         edit(facade, "rectangle(balconyStart, 4.38, 16.4, 0.27, masonry.plinth, 0.13);",
              "block(polygon, center, 4.38, 16.4, 0.27, 0.02, 0.49, masonry.plinth);")
         edit(facade, "rectangle(bracket, 4.15, 0.28, 0.26, masonry.trim, 0.14);",
              "block(polygon, bracket + 0.14, 4.15, 0.28, 0.23, "
              "Math.abs(bracket - center) < 0.2 ? 0.37 : 0.02, 0.45, masonry.trim);")
-    if variant in ("recess", "cornice"):
+    if variant in ("recess", "cornice", "balcony"):
         edit(facade, "        polygon(arch(x, 0.59, width + 1.08",
              "        if (offset === 0) recess(x, polygon);\n        else {\n        polygon(arch(x, 0.59, width + 1.08")
         edit(facade, "        polygon(arch(x, 0.045, width,",
@@ -90,11 +97,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, "motion" if motion else "static"], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, "motion" if motion else variant or "static"], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (21 if motion else 12)
+    assert len(frames) == (21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == (1280, 720), frame.size

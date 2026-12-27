@@ -366,9 +366,14 @@ No timing claim or production change.
 restored the middle bracket but clipped the balcony openings on UHD 620
 under Xvfb. +120 triangles over recess. No timing or production change.
 
+## Stage 3.2 balcony clearance
+
+[Projected parapet](audits/2026-12-27-portal/README.md#stage-32-balcony-at-95af495)
+cleared the lip in six close views. Both returns looked closed on
+UHD 620 under Xvfb. +20 triangles over cornice. No timing claim.
+
 ## Next session
 
-Stage 3.2 test moving the balcony face and its inset pattern forward
-together behind the cornice lip in the isolated harness. Check that
-the openings stay separate from the band and inspect the end returns
-from the side. Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.2 check the bright arch rim and balcony gaps in golden lateral
+motion against production. Use a separate upper crop so the archived
+grille strips survive. Keep default detail frozen. Follow build/bench/handoff.md.

@@ -293,3 +293,37 @@ views show the bracket sides and a continuous soffit. However, the lip
 hides the bottoms of the dark balcony rectangles, merging them into the
 band at noon and golden hour. Compare the [production](golden-lateral.webp)
 and [recess](recess/golden-lateral.webp) gaps. Keep this isolated.
+
+## Stage 3.2 balcony at 95af495
+
+Test whether moving the parapet forward clears the lip. Append
+`balcony` to the locked capture command. The local server needed
+permission outside the sandbox. From this directory run
+`python3 compare.py balcony` and `python3 compare.py balcony cornice`.
+All twelve shared [poses](balcony/frames.json) matched both references
+in Chrome 159 on UHD 620 under Xvfb. Two additional golden views
+look back at the ends from 13 m either side and 6 m out.
+
+Estimated depths from the wall are 45 cm for stone, 46 cm for trim
+and 47 cm for the dark rectangles, all behind the 49 cm lip. These
+remain flat markings. Two closed blocks replace two quads, bringing
+the facade to 7,224 triangles (+20 over cornice, +238 over production).
+That adds 3,120 attribute bytes over cornice at the baseline stride.
+Batch, textures and requests unchanged.
+
+Changed pixels against production / cornice in the same upper crop
+and threshold as the cornice trial.
+
+| Light | Doorway | Lateral |
+| --- | ---: | ---: |
+| Noon | [44473 / 8613](balcony/noon-doorway.webp) | [37534 / 12572](balcony/noon-lateral.webp) |
+| Golden | [39845 / 9207](balcony/golden-doorway.webp) | [34502 / 12558](balcony/golden-lateral.webp) |
+| Dusk | [30060 / 8404](balcony/dusk-doorway.webp) | [24817 / 11963](balcony/dusk-lateral.webp) |
+
+A visible strip of stone separates the rectangles from the band in
+all six close crops. The centre bracket remains visible. Both
+[negative](balcony/golden-left.webp) and [positive](balcony/golden-right.webp)
+offset views show closed returns with no visible gaps at the red wall.
+Square grille scores stayed at 14, 4 and 4. Retain for motion checks
+only. No desktop, adaptive, lifecycle or walking measurements.
+Desktop p95 still misses budget.
