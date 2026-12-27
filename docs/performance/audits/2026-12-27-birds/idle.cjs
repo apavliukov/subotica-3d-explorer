@@ -7,7 +7,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;
 const fixed = process.argv.includes("--fixed");
-if (fixed) assert(pair);
+const capture = process.argv.includes("--capture");
+const through = process.argv.includes("--through");
+if (through) assert(capture && trial);
+if (capture) assert(fixed && !pair);
+else if (fixed) assert(pair);
 if (pair) assert.match(pair, /^[123]$/);
 const root = fs.mkdtempSync("build/bench/flock-");
 function inject(file, anchor, replacement) {
@@ -82,6 +86,18 @@ function build() {
         window.begin = beginGamepadWalk;
         function fullRatio() {`,
     );
+    if (capture) {
+        inject(
+            "src/main.js",
+            "if (animating) clock.advance(seconds);",
+            "clock.elapsed.value = window.phase ?? 0;",
+        );
+        inject(
+            "src/main.js",
+            "if (!drawn) {",
+            "if (window.snap) { window.snap(renderer.domElement.toDataURL()); window.snap = null; } if (!drawn) {",
+        );
+    }
     if (fixed)
         inject(
             "src/main.js",
@@ -109,6 +125,12 @@ function build() {
             "watchBirds(view, currentView === 'walk' && playing && !document.hidden); if (shown && !stopWater)",
         );
     }
+    if (through)
+        inject(
+            "src/flock.mjs",
+            "side: DoubleSide,",
+            "side: DoubleSide, depthTest: false,",
+        );
     execFileSync("node", ["node_modules/vite/bin/vite.js", "build"], {
         cwd: root,
         stdio: "inherit",
@@ -168,6 +190,45 @@ async function run() {
             [-5, 15, true],
             [72, 15, true],
         ];
+        if (capture) {
+            const baseline = require("./idle.json");
+            assert.equal(gpu, baseline.gpu);
+            assert.equal(browser.version(), baseline.chrome);
+            for (const i of [4, 2]) {
+                const pose = poses[i];
+                await page.evaluate((p) => window.pose(p), pose);
+                await page.waitForTimeout(1000);
+                for (const step of trial ? [0, 1, 2, 3] : [0]) {
+                    const data = await page.evaluate(
+                        ([p, step]) =>
+                            new Promise((resolve) => {
+                                window.phase = (step * Math.PI) / 58;
+                                window.snap = resolve;
+                                window.pose(p);
+                            }),
+                        [pose, step],
+                    );
+                    const sample = await page.evaluate(() => window.sample());
+                    assert.equal(sample.ratio, 1);
+                    assert.equal(sample.water, false);
+                    assert.equal(
+                        sample.calls,
+                        baseline.rows[i].end.calls + Number(trial),
+                    );
+                    const name =
+                        (i === 4 ? "theatre" : "sky") +
+                        "-" +
+                        (trial ? step : "control");
+                    console.log(name, sample);
+                    const file = path.join(__dirname, name + ".png");
+                    const bytes = Buffer.from(data.split(",")[1], "base64");
+                    if (through)
+                        assert(bytes.equals(fs.readFileSync(file)), name);
+                    else fs.writeFileSync(file, bytes);
+                }
+            }
+            return;
+        }
         for (const pose of pair
             ? [poses[0], poses[1], poses[0]]
             : [...poses, ...poses, poses[0]]) {
@@ -230,7 +291,8 @@ async function run() {
             const wet = !dry && [-5, 72].includes(angle);
             if (pair) assert.equal(rows[index].samples.length, delta);
             if (fixed)
-                for (const [, ratio] of rows[index].samples) assert.equal(ratio, 1);
+                for (const [, ratio] of rows[index].samples)
+                    assert.equal(ratio, 1);
             assert(start.frames > previous);
             for (const sample of [start, end]) {
                 assert.equal(sample.water, wet);

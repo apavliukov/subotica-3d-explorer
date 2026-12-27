@@ -175,3 +175,40 @@ remained 36 / 37. The large adaptive return loss did not recur at equal
 resolution. Separate runs under varying load cannot identify its cause.
 Keep the flock experimental. These stationary windows leave desktop
 walking, CPU/GPU timing, memory, lifecycle and visual quality open.
+
+## Frozen wings at 025e44e
+
+Can the flock be seen against both sky and theatre without losing birds
+behind the roof? Run the idle command above three times with these flags
+in order. Use no WET_PAIR. Only temporary builds change.
+
+1. `--fixed --capture` saves one dry control per pose.
+2. `--fixed --capture --flock` freezes the clock at step × π/58 seconds,
+   a quarter wing cycle per step. The orbit advances with the wings.
+3. `--fixed --capture --flock --through` disables depth testing on the
+   flock alone and requires byte-identical PNGs to step 2.
+
+Same Chrome and UHD 620 under Xvfb as the idle baseline, noon, AC,
+10:23–10:24 CET. One-minute load 1.31 at control and 1.59 at depth
+replay. Intermediate launch load unavailable. The 1280 × 720 viewport
+contains a **1201 × 650 canvas** at ratio 1. Calls rose from 34 to 35
+at −5° with jets disabled and from 32 to 33 at −60°.
+
+| View | Control | Quarter-cycle steps | Pixels changed by ≥16/255 | Connected regions |
+| --- | --- | --- | --- | --- |
+| Theatre | [Dry](theatre-control.png) | [0](theatre-0.png) [1](theatre-1.png) [2](theatre-2.png) [3](theatre-3.png) | 247, 247, 244, 262 | 11, 10, 10, 11 |
+| Sky | [Dry](sky-control.png) | [0](sky-0.png) [1](sky-1.png) [2](sky-2.png) [3](sky-3.png) | 364, 370, 353, 395 | 11, 10, 11, 12 |
+
+Run [pixels.py](pixels.py) here with NumPy and Pillow to reproduce
+[pixels.txt](pixels.txt). Columns are view, step, inclusive bounding
+box of all changes (left, top, right, bottom), changed pixels, peak
+absolute RGB channel difference, pixels reaching the threshold in any
+channel, eight-connected region count and sorted areas in pixels.
+
+All eight depth replays matched. Neither view is pure sky. The flock
+spans the roofline in both and the roof hides no sampled pixels.
+Some silhouettes look like small triangles while others show two wings.
+Adjacent birds can merge and a wing can split off at the threshold
+(see the single pixel at sky step 2). Region counts cannot establish
+individual visibility. Keep the trial isolated. These stills do not
+measure motion quality, desktop pacing or lifecycle behavior.

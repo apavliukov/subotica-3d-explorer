@@ -524,8 +524,14 @@ run reduced scale. Inconclusive. No production change.
 verified ratio 1 in all 2,134 frames. Return deltas 0, −3, 0. Largest
 loss on exit with birds offscreen. No production change.
 
+## Stage 4.1 frozen wings
+
+[Eight UHD 620 comparisons under Xvfb](audits/2026-12-27-birds/README.md#frozen-wings-at-025e44e)
+show birds across the roofline with no depth loss. Some silhouettes
+merge or read as triangles. Trial only.
+
 ## Next session
 
-Capture matched control and flock frames at the theatre and sky poses
-on UHD 620. Freeze trial time at several wing phases to check visibility,
-roof occlusion and silhouette. Follow build/bench/handoff.md.
+Check flock lifecycle at dry −60° on UHD 620. Compare pause, hidden tab,
+overhead and walk resume against control for draws and subscriptions.
+Follow build/bench/handoff.md.
