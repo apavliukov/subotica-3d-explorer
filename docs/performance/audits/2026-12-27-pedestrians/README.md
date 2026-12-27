@@ -688,3 +688,29 @@ Add `--crowd` to the existing `--people` turn or west trial to reuse
 the clip, palette and camera with 132 instances. Expected matrix data
 rises from 2816 to 8448 bytes per update. Actual uploads, calls and CPU
 remain unmeasured. Offline only, no UHD 620 here. Production unchanged.
+
+## Population at c52bd06
+
+Stage 4.3 checks whether tripling the population keeps one batch and
+enough headroom for busier crossings. One fixed pair, four then twelve,
+on AC under Xvfb (1920 × 1080, Chrome viewport 1280 × 720, canvas
+1201 × 650, DPR 1, noon, i7-8550U, UHD 620). One-minute loads
+3.17, 3.48, 2.86. Same [scene](crowd.txt), clip and west camera.
+Use the west walk commands above with `--people --fixed --uploads`
+on both and add `--crowd` only on the second. Replay from here with
+`node ../2026-12-27-birds/walk-report.cjs --west --population`.
+
+[Four](population/walk-people.json) and [twelve](population/walk-crowd.json)
+with [first and warm splits](population/report.txt). The WebGL probe
+matches the mesh arrays by identity. Matrix bytes submitted per frame
+rose from 2816 to 8448. Warm animation CPU averaged 0.09 vs 0.19 ms,
+whole callback 2.01 vs 2.23 ms. Peak calls held at 68 with 1056 more
+triangles. Only four uploaded colours during the recorded walk, so
+opening callbacks (69.4 vs 3.7 ms) cannot compare first use.
+
+Warm FPS 41.82 vs 38.91, floors 36 vs 30. Both missed p95 at 33.4 ms.
+No warm gaps above 100 ms. Warm GPU mean/p95 9.31/14.26 vs 9.52/14.63 ms.
+Dry FPS nearly matched, wet FPS 45.19 vs 37.66. One pair cannot assign
+this drop to count. Keep both off given existing first-use stalls and
+the missed budget. No repeat, adaptive or desktop acceptance, or visual
+sign-off. Use the twelve-person fixture for the distant pose test.

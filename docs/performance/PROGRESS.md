@@ -6,7 +6,7 @@ unrelated local sound brief out of commits. No merge or deployment.
 
 ## Session and measurement policy
 
-Automatic work is paused until the user resumes it.
+Autonomous work resumed in economy mode on 2026-12-27.
 
 - Group related tasks, fixes and verification in one session.
 - Reuse existing evidence. Run focused benchmarks only for substantial
@@ -713,8 +713,15 @@ retained one. Offline only. Keep four disabled due to first-use stalls.
 passed separation and clearance for twelve. First four unchanged.
 No hardware run.
 
+## Stage 4.3 decision
+
+[One fixed UHD 620 pair](audits/2026-12-27-pedestrians/README.md#population-at-c52bd06)
+confirmed triple matrix bytes and equal peak calls. Twelve missed
+warm mean and both missed p95. Keep off. No further count runs.
+
 ## Next session
 
-On resumption, compare four and twelve on the same west walk for
-CPU, actual uploads and calls. Keep the crowded view. Follow
-build/bench/handoff.md.
+Stage 4.4. Compare simplified distant poses against the same twelve.
+Group gait, switch visibility and cost assessment in one session.
+Reuse the population evidence. Skip timing if visible errors already
+rule out the change. Follow build/bench/handoff.md.

@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | c52bd06 + probe | [Population](audits/2026-12-27-pedestrians/README.md#population-at-c52bd06) | UHD 620 under Xvfb. Twelve missed warm mean and p95. Keep off. |
 | 2026-12-27 | 7f71eb7 + fixture | [Crowd paths](audits/2026-12-27-pedestrians/README.md#crowd-paths-at-7f71eb7) | Offline. Minimum separation 1.170 m. Timing pending. |
 | 2026-12-27 | 4284512 | [Walker shadow cache](audits/2026-12-27-pedestrians/README.md#shadow-cache-at-4284512) | Offline. Zero walker shadow draws. Keep four disabled due to first-use stalls. |
 | 2026-12-27 | 354af88 + harness | [Walker lifecycle](audits/2026-12-27-pedestrians/README.md#lifecycle-at-354af88) | UHD 620 under Xvfb. Zero dry idle frames offscreen. All returns resumed. Keep off. |

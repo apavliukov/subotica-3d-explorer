@@ -4,10 +4,12 @@ const prefix = adaptive ? "walk-adaptive" : "walk";
 const west = process.argv.includes("--west");
 const submission = process.argv.includes("--submission");
 if (submission) assert(west);
+const population = process.argv.includes("--population");
+if (population) assert(west && !submission);
 const dir = west ? "../2026-12-27-pedestrians" : ".";
-const feature = submission ? "prior" : west ? "people" : "flock";
-const folder = submission ? dir + "/submission" : dir;
-const baseline = submission ? "cold" : "control";
+const feature = population ? "crowd" : submission ? "prior" : west ? "people" : "flock";
+const folder = population ? dir + "/population" : submission ? dir + "/submission" : dir;
+const baseline = population ? "people" : submission ? "cold" : "control";
 const control = require(`${folder}/${prefix}-${baseline}.json`);
 const candidate = require(`${folder}/${prefix}-${feature}.json`);
 for (const key of ["chrome", "gpu"])
@@ -41,6 +43,14 @@ for (const [name, run] of Object.entries({ [baseline]: control, [feature]: candi
     assert.equal(run.passes.length, 2);
     for (const [index, rows] of run.passes.entries()) {
         const id = name + "-" + (index + 1);
+        if (population) {
+            const count = name === "people" ? 44 : 132;
+            for (const r of rows) assert.equal(r.matrix, count * 64);
+            const colors = rows.reduce((sum, r) => sum + r.color, 0);
+            assert([0, count * 12].includes(colors));
+            console.log(id, "matrix/frame", rows[0].matrix, "color/pass", colors,
+                "mean animation", mean(rows.map(r => r.phases.animation)));
+        }
         const ms = (r) => r.time - rows[0].time;
         assert(ms(rows.at(-1)) >= (west ? 15000 : 10000));
         if (measured) {

@@ -3,6 +3,7 @@ const path = require("node:path");
 
 const schedule = process.env.WEST_SUBMISSION;
 const probe = schedule && require("../2026-12-27-pedestrians/submission.cjs");
+const uploads = process.argv.includes("--uploads");
 const west = process.argv.includes("--west");
 const dir = west
     ? path.resolve(__dirname, "../2026-12-27-pedestrians")
@@ -120,6 +121,34 @@ exports.install = (root, inject) => {
         }
         if (leg || moving || turning || animating) requestFrame();`,
     );
+    if (uploads) {
+        if (!west || !process.argv.includes("--people") || probe)
+            throw Error("Use --uploads with --west --people only");
+        inject("src/walkers.mjs", "scene.add(mesh);", "scene.add(mesh); window.walkerMesh = mesh;");
+        patch("let leg = null;", `
+            let leg = null;
+            const gl = renderer.getContext();
+            const bytes = { matrix: 0, color: 0 };
+            for (const method of ["bufferData", "bufferSubData"]) {
+                const original = gl[method];
+                gl[method] = function (...args) {
+                    const data = args[method === "bufferData" ? 1 : 2];
+                    const mesh = window.walkerMesh;
+                    if (leg && data && mesh) {
+                        const size = method === "bufferSubData" && args[4]
+                            ? args[4] * data.BYTES_PER_ELEMENT : data.byteLength;
+                        if (data === mesh.instanceMatrix.array) bytes.matrix += size;
+                        if (data === mesh.instanceColor?.array) bytes.color += size;
+                    }
+                    return original.apply(this, args);
+                };
+            }`);
+        patch("leg.samples.push(sample);", `
+            sample.matrix = bytes.matrix;
+            sample.color = bytes.color;
+            bytes.matrix = bytes.color = 0;
+            leg.samples.push(sample);`);
+    }
     if (probe) probe.install(inject, patch);
 };
 
@@ -147,7 +176,7 @@ exports.record = async (page, chrome, gpu, trial) => {
     const group = process.argv.includes("--crowd") ? "crowd" : "people";
     const file = `${prefix}-${trial ? (west ? group : "flock") : "control"}.json`;
     fs.writeFileSync(
-        path.join(dir, file),
+        path.join(dir, uploads ? "population" : ".", file),
         JSON.stringify({ chrome, gpu, canvas, passes }),
     );
 };
