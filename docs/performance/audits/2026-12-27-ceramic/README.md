@@ -172,3 +172,34 @@ occlusion map (zero added bytes or requests). This measures the rib
 only. It excludes shadows cast onto adjacent tiles, motion and final
 display shading. Offline only. No browser change, UHD 620 run or timing
 claim.
+
+## Stage 3.3 roof widths at eb8c6b4
+
+Can all four turret ribs share a distant tier? Removing the four
+triangles per hip per course would take the roof from 1,488 to 1,456
+triangles in the same draw. Keep the roof surfaces and finials intact.
+
+Run `node docs/performance/audits/2026-12-27-ceramic/widths.mjs` from
+the root. The [probe](widths.mjs) checks both courses and all four
+shared bends in the production mesh. It uses the [window route
+samples](../2026-12-27-windows/README.md) at 60 Hz, full scale and
+DPR 1. Reject only whole fans outside a common frustum plane. Ignore
+occlusion and facing. A near crossing forces hold.
+
+Bound the folded width by adding both crest-to-flank bounds. Each
+half has a diagonal from the low crest to the high flank. At fraction
+t up the course, the two section vectors are t times the top edge
+and (1−t) times the bottom edge. For each edge, the perspective
+numerator divided by diagonal depth is a depth-weighted interpolation
+of the endpoint vectors, so its norm cannot exceed the larger endpoint
+norm. Divide by minimum depth on the opposite side and multiply by
+focal length. The larger edge bound covers the weighted sum. Check
+projected chords at foot, midpoint and tip. This measures width,
+not contrast or the length of a pale line.
+
+[Sample runs](widths.txt) stayed below 0.9 px from takeoff through
+14.4667 s at 720p and 11.6500 s at 1080p. All 700 shared samples
+passed, with 1080p maxima of 0.8648 and 0.8973 px. Neither walking
+route had an eligible in-view sample. Keep walking detail. Compare
+flight frames at 6 and 11 s before considering a switch. Offline
+only, no UHD 620 capture, timing or production change.

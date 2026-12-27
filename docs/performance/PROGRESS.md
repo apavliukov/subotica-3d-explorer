@@ -471,9 +471,16 @@ Separate builds only. No timing claim.
 restored 164 triangles at 11.400 s with zero buffer calls. All 18
 pairs matched under Xvfb. No timing claim or production change.
 
+## Stage 3.3 roof ceramics
+
+[Four turret ribs](audits/2026-12-27-ceramic/README.md#stage-33-roof-widths-at-eb8c6b4)
+passed the 0.9 px width gate through 11.65 s of flight at both
+resolutions. Potential saving of 32 triangles. No walking interval.
+Offline only.
+
 ## Next session
 
-Stage 3.3 measure projected size of City Hall roof ceramic relief
-along the flight and walking routes at both resolutions. Identify
-a possible shared distant interval and triangle saving before any
-visual trial. Keep defaults frozen. Follow build/bench/handoff.md.
+Stage 3.3 compare production and rib-free roof flight frames at 6
+and 11 s on UHD 620 at both resolutions and all three lights. Use
+separate builds as in the window comparison. Keep defaults frozen.
+Follow build/bench/handoff.md.
