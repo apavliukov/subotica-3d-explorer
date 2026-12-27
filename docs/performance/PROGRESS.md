@@ -372,8 +372,14 @@ under Xvfb. +120 triangles over recess. No timing or production change.
 cleared the lip in six close views. Both returns looked closed on
 UHD 620 under Xvfb. +20 triangles over cornice. No timing claim.
 
+## Stage 3.2 upper motion
+
+[Golden pass](audits/2026-12-27-portal/README.md#stage-32-upper-motion-at-d54b625)
+on UHD 620 under Xvfb. All 189 sampled gaps retained contrast. The
+bright facet fragmented then disappeared without returning. Trial only.
+
 ## Next session
 
-Stage 3.2 check the bright arch rim and balcony gaps in golden lateral
-motion against production. Use a separate upper crop so the archived
-grille strips survive. Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.2 select one City Hall ceramic relief motif and establish its
+procedural reference and projected sizes for an offline Blender trial.
+Keep default detail frozen. Follow build/bench/handoff.md.

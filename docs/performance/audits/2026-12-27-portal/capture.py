@@ -13,6 +13,9 @@ from benchmark import SITE, Handler, configure
 
 configure()
 audit = Path(__file__).resolve().parent
+upper = "--upper" in sys.argv
+if upper:
+    sys.argv[sys.argv.index("--upper")] = "--motion"
 motion = "--motion" in sys.argv
 if motion:
     sys.argv.remove("--motion")
@@ -20,7 +23,7 @@ assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"], ["cornice"], ["ba
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
 if motion:
-    dest = audit / "motion" / (variant or "control")
+    dest = audit / ("upper" if upper else "motion") / (variant or "control")
 dest.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp) / "site"
@@ -106,7 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
         frame = Image.open(path).convert("RGB")
         assert frame.size == (1280, 720), frame.size
         if motion:
-            frame = frame.crop((400, 350, 960, 370))
+            frame = frame.crop((320, 40, 1080, 270) if upper else (400, 350, 960, 370))
         target = dest / (path.stem + ".webp")
         frame.save(target, lossless=True)
         assert ImageChops.difference(frame, Image.open(target).convert("RGB")).getbbox() is None

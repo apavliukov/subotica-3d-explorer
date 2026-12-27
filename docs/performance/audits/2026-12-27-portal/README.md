@@ -327,3 +327,29 @@ offset views show closed returns with no visible gaps at the red wall.
 Square grille scores stayed at 14, 4 and 4. Retain for motion checks
 only. No desktop, adaptive, lifecycle or walking measurements.
 Desktop p95 still misses budget.
+
+## Stage 3.2 upper motion at d54b625
+
+Does the projecting stone flash or close the parapet gaps during the
+golden lateral pass? Append `--upper` and then `--upper balcony` to the
+locked command above. Run [upper.py](upper.py) here. Chrome 159 on UHD
+620 under Xvfb required host GPU and loopback access. Both sequences
+([control](upper/control/frames.json), [trial](upper/balcony/frames.json))
+match the 21 grille poses and metadata. The 760 × 230 lossless crops
+start at (320, 40). Both middle crops match their static views exactly.
+
+At nine central markings per pose, sample the stone at 4.71 m against
+the brighter of the marking and band centres on their respective planes.
+Minimum grayscale separation across 189 samples was 30 levels in
+production and 26 in the trial. No sampled gap closed.
+
+Scan ±10 pixels around the projected right outer facet (0–18 degrees)
+per visible row, excluding endpoints. No control row reached 175/255.
+Trial rows reaching 175 fell from [39/39](upper/balcony/golden-09.webp)
+to [34/39](upper/balcony/golden-10.webp), [14/39](upper/balcony/golden-11.webp)
+and [0/40](upper/balcony/golden-12.webp). At 190 the highlight disappears
+two poses earlier. Neither threshold shows a return through pose 20.
+The narrowing sunlit side becomes intermittent near grazing incidence.
+This leaves a potential shimmer risk. Keep the +238 triangles experimental.
+No desktop playback, adaptive, lifecycle or timing evidence. Desktop p95
+remains over budget.

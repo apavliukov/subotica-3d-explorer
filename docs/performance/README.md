@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | d54b625 | [Arch and balcony motion](audits/2026-12-27-portal/README.md#stage-32-upper-motion-at-d54b625) | Sampled gaps stayed open. Bright edge fragmented before disappearing. Trial only. |
 | 2026-12-27 | 95af495 | [Balcony clearance](audits/2026-12-27-portal/README.md#stage-32-balcony-at-95af495) | Clear pattern and closed returns. Trial only. |
 | 2026-12-27 | 1d81eea | [Balcony cornice](audits/2026-12-27-portal/README.md#stage-32-cornice-at-1d81eea) | Bracket visible, balcony openings clipped. Trial only. |
 | 2026-12-27 | f12290b | [Projected arch](audits/2026-12-27-portal/README.md#stage-32-reveal-at-f12290b) | Visible reveals, +98 triangles. Crown obscures a bracket. Trial only. |
