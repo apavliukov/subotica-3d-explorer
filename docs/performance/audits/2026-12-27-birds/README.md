@@ -81,3 +81,34 @@ Use all four views for the flock trial. The two diagnostic overrides
 isolate water at identical angles. These counts establish idle behavior
 only. Desktop frame pacing, lifecycle checks and candidate costs remain
 unmeasured here. No change to the shipped walk.
+
+## Flock idle trial at 4ed3792
+
+Append `--flock` to the baseline command to inject [the trial](flock.mjs)
+only in the temporary build and write [candidate.json](candidate.json).
+Same scene hash, browser, GPU, Xvfb, viewport and settings as the baseline.
+AC at 10:13 CET, load averages 0.86 / 0.86 / 0.78. Pose replay matched.
+The goal is motion across the theatre roof and sky with no extra work
+after exit. Twelve instances share six triangles each and one clock
+uniform. The vertex shader orbits each body and phases the wings by
+instance ID. The largest centre radius is bounded by hypot(2.94, 3.3) m
+and vertices extend less than 0.35 m, within the 5 m sphere. No shadows.
+
+| Bearing | Fountain | Control frames | Trial frames | Trial subscribers | Calls control → trial |
+| ---: | --- | --- | --- | ---: | --- |
+| −5° | Visible | 120 / 120 | 114 / 103 | 2 | 36 → 37 |
+| 72° | Visible | 121 / 120 | 120 / 121 | 1 | 65 → 65 |
+| −60° | Outside | 0 / 0 | 120 / 120 | 1 | 32 → 33 |
+| 160° | Outside | 0 / 0 | 0 / 0 | 0 | 83 → 83 |
+| −5° | Disabled | 0 / 0 | 112 / 119 | 1 | 34 → 35 |
+| 72° | Disabled | 0 / 0 | 0 / 0 | 0 | 63 → 63 |
+
+All 13 windows passed the subscription and call checks. Restoring water
+at −5° gave 120 frames in both builds. All four dry exits slept and both
+wet exits kept water running. The sphere test can still run when only
+empty space within the sphere intersects the view.
+
+Keep isolated. The wet return lost 17 frames in one window. This single
+sequential comparison cannot establish cost. Repeat that pose with
+alternating controls before drawing a timing conclusion. Pixel coverage,
+lifecycle, walking budgets and real desktop presentation remain open.

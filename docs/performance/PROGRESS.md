@@ -506,9 +506,15 @@ verified. No motion or runtime change.
 confirmed zero frames in eight dry windows and 120–121 in five wet
 windows. Restoring water woke the walk. No production changes.
 
+## Stage 4.1 flock idle trial
+
+[UHD 620 under Xvfb](audits/2026-12-27-birds/README.md#flock-idle-trial-at-4ed3792)
+confirmed one extra draw inside and none outside. Four dry exits slept.
+Wet −5° returned 103 frames against 120. Trial only.
+
 ## Next session
 
-Build an isolated 12-bird instanced trial with GPU wing phases and
-visibility gating. Compare entry, exit and return against idle.cjs at
-the four poses including the dry controls. Preserve idle.json and save
-candidate data separately. Follow build/bench/handoff.md.
+Repeat wet −5° entry and return via 72° with alternating control and
+flock builds on UHD 620. Record intervals and scale separately to check
+whether the shortfall repeats. Preserve idle.json and candidate.json.
+Follow build/bench/handoff.md.

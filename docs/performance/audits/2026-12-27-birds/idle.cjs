@@ -4,6 +4,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
+const trial = process.argv.includes("--flock");
 const root = fs.mkdtempSync("build/bench/flock-");
 function inject(file, anchor, replacement) {
     const source = fs.readFileSync(path.join(root, file), "utf8");
@@ -74,6 +75,27 @@ function build() {
         window.begin = beginGamepadWalk;
         function fullRatio() {`,
     );
+    if (trial) {
+        fs.copyFileSync(
+            path.join(__dirname, "flock.mjs"),
+            path.join(root, "src/flock.mjs"),
+        );
+        inject(
+            "src/main.js",
+            "import { Euler,",
+            "import { makeFlock } from './flock.mjs'; import { Euler,",
+        );
+        inject(
+            "src/main.js",
+            "let stopWater = null;",
+            "let stopWater = null; const watchBirds = makeFlock(scene, clock);",
+        );
+        inject(
+            "src/main.js",
+            "if (shown && !stopWater)",
+            "watchBirds(view, currentView === 'walk' && playing && !document.hidden); if (shown && !stopWater)",
+        );
+    }
     execFileSync("node", ["node_modules/vite/bin/vite.js", "build"], {
         cwd: root,
         stdio: "inherit",
@@ -156,23 +178,40 @@ async function run() {
         }
         const result = { chrome: browser.version(), gpu, rows };
         fs.writeFileSync(
-            path.join(__dirname, "idle.json"),
+            path.join(__dirname, trial ? "candidate.json" : "idle.json"),
             JSON.stringify(result, null, 2) + "\n",
         );
-        for (const {
-            pose: [angle, , dry],
-            previous,
-            start,
-            end,
-            delta,
-        } of rows) {
+        const control = JSON.parse(
+            fs.readFileSync(path.join(__dirname, "idle.json")),
+        );
+        assert.equal(gpu, control.gpu);
+        assert.equal(result.chrome, control.chrome);
+        assert.deepEqual(
+            rows.map((r) => r.pose),
+            control.rows.map((r) => r.pose),
+        );
+        for (const [
+            index,
+            {
+                pose: [angle, , dry],
+                previous,
+                start,
+                end,
+                delta,
+            },
+        ] of rows.entries()) {
+            const inside = trial && [-5, -60].includes(angle);
             const wet = !dry && [-5, 72].includes(angle);
             assert(start.frames > previous);
             for (const sample of [start, end]) {
                 assert.equal(sample.water, wet);
-                assert.equal(sample.subscribers, Number(wet));
+                assert.equal(sample.subscribers, Number(wet) + Number(inside));
+                assert.equal(
+                    sample.calls,
+                    control.rows[index].end.calls + Number(inside),
+                );
             }
-            assert(wet ? delta > 1 : delta === 0);
+            assert(wet || inside ? delta > 1 : delta === 0);
         }
     } finally {
         await browser.close();
