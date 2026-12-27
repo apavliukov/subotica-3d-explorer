@@ -1,0 +1,7 @@
+color normal position uv1 uv2 exact prefix and full triangle multiset
+phase triangles buffers uploaded_bytes
+warm-up 6822 5 1089816
+repeat 6822 5 0
+extend 6986 5 0
+return 6822 5 0
+extend-again 6986 5 0

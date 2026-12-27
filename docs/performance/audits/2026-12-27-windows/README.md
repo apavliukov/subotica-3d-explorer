@@ -81,3 +81,33 @@ shorter draw range with the same buffers and unchanged attributes for
 the remaining triangles. Reject a second facade allocation. Separate
 builds give no evidence about live shadow updates, stalls, desktop
 pacing or GPU savings. The walking budget remains unmet.
+
+## Window buffers at 96531be
+
+Can the flight draw omit 164 triangles without a second facade or an
+upload on approach? Run from the repository root with site dependencies
+installed and the existing scene snapshot.
+
+```sh
+node docs/performance/audits/2026-12-27-windows/buffers.mjs
+```
+
+The [probe](buffers.mjs) builds temporary variants. Each north frontage
+queues just the two vertical rectangle calls per pane and emits them
+after all elevations using the original frontage coordinates. After
+applyFinishes, the first 6,822 triangles match the independent stripped
+build in order. All 6,986 match production as a multiset, preserving
+vertex order within triangles, duplicate counts and every float bit
+across position, normal, color, uv1 and uv2.
+
+[Replay output](buffers.txt) uses the installed Three.js WebGL object,
+geometry and attribute updates with a recording GL stub. Even with the
+short range, warm-up uploads all five buffers (1,089,816 bytes, equal
+to the full attribute payload). Both extensions and the intervening
+return upload zero bytes. Disposal releases all five buffers.
+
+Keep the single geometry for trials only. The shorter range saves
+no startup bytes. Reordering coplanar strips and rails could change
+depth ties. Check full detail from a close visible angle before a
+live switch. No production change, UHD 620 run, shadow validation or
+frame timing here. The desktop budget remains unmet.

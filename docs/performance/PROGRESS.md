@@ -452,9 +452,15 @@ matched pixel for pixel at 6 and 11 s under Xvfb, both resolutions and
 all lights. Removing 82 strips saved 164 facade triangles in separate
 builds. No live switch or timing claim.
 
+## Stage 3.3 window buffers
+
+[Single geometry replay](audits/2026-12-27-windows/README.md#window-buffers-at-96531be)
+matched all finished attributes. Warm-up uploaded 1,089,816 bytes.
+Both extensions uploaded zero bytes. Offline only.
+
 ## Next session
 
-Stage 3.3 test a single facade buffer offline with the 164 vertical
-mullion triangles ordered last. Verify finished attributes against full
-and stripped builds and check warm-up and first-use uploads when extending
-the draw range. Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 compare reordered full detail against production on UHD 620
+at a close walking view with visible upper windows. Include a stripped
+control to prove visibility. Check for depth ties at rail intersections
+before testing a live switch. Keep default detail frozen. Follow build/bench/handoff.md.
