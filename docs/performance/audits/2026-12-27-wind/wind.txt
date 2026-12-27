@@ -1,0 +1,23 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 [ 29, 1.65, 42 ]
+Dry view -1 visible bounds 0
+Dry view 1 visible bounds 6
+{
+  w: 1201,
+  h: 650,
+  rest: 27337,
+  changes: 21550,
+  peak: 295,
+  flashes: 51,
+  confirmed: 51
+}
+Dry view -1 visible bounds 0
+Dry view 1 visible bounds 6
+{
+  w: 1920,
+  h: 1080,
+  rest: 75527,
+  changes: 59528,
+  peak: 818,
+  flashes: 130,
+  confirmed: 130
+}

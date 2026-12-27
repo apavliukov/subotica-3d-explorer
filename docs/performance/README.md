@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | c7b53b1 | [South garden wind](audits/2026-12-27-wind/README.md) | Offline. 51 and 130 single-sample reversals. Dry exit excludes all six trees. Keep off pending browser check. |
 | 2026-12-27 | 2fde1aa | [Contact patches](audits/2026-12-27-pedestrians/README.md#contact-patches-at-2fde1aa) | Offline. Stable through 24 light switches. Reject abrupt cutoff at toe-off. |
 | 2026-12-27 | 4c2d61b | [Distant poses](audits/2026-12-27-pedestrians/README.md#distant-poses-at-4c2d61b) | Offline. Reject straight legs at 12 m. Silhouette changed on 14 of 15 switch frames. |
 | 2026-12-27 | c52bd06 + probe | [Population](audits/2026-12-27-pedestrians/README.md#population-at-c52bd06) | UHD 620 under Xvfb. Twelve missed warm mean and p95. Keep off. |
