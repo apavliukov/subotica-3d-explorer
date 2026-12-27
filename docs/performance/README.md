@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | f12290b | [Projected arch](audits/2026-12-27-portal/README.md#stage-32-reveal-at-f12290b) | Visible reveals, +98 triangles. Crown obscures a bracket. Trial only. |
 | 2026-12-27 | e26dceb | [Lateral grille motion](audits/2026-12-27-portal/README.md#lateral-motion-at-e26dceb) | Procedural bars had the smallest contrast changes across 21 poses. Keep procedural. |
 | 2026-12-27 | d456d6a | [Hybrid arch](audits/2026-12-27-portal/README.md#hybrid-trial-at-d456d6a) | Continuous distant grille, softer close bars. Four triangles saved for an extra draw. Keep procedural. |
 | 2026-12-27 | f127dce | [Baked arch](audits/2026-12-27-portal/README.md#baked-trial-at-f127dce) | Better distant grille contrast coverage. Extra draw and 1.33 MiB. Trial only. |

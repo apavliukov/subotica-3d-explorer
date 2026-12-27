@@ -222,3 +222,39 @@ All bars stayed above eight levels at eye height. The procedural grille
 had the steadiest centre contrast. Keep it in production. This short
 close pass cannot resolve edge shimmer, distant motion or perceived
 flicker. No desktop playback, adaptive or frame timing measurements.
+
+## Stage 3.2 reveal at f12290b
+
+Test whether a deeper arch makes the opening legible from the side
+without gaps around the procedural grille. Append `recess` to the locked
+capture command above and replay with `python3 docs/performance/audits/2026-12-27-portal/compare.py recess`.
+The initial build tried to write browser telemetry during the Node sky
+bake. Using globalThis fixed the build. All twelve [records](recess/frames.json)
+matched the controls for Chrome, UHD 620 under Xvfb, camera, light and fog.
+
+The [prototype](recess.js) projects the surround out from the intact wall.
+The **estimated 30 cm** runs from the inner lip at 39 cm to the existing
+back at 9 cm. The bars remain at 11 cm. Five strips of twelve quads
+replace two filled arches. The stone legs now extend down to 4.5 cm
+instead of 59 cm, covering part of the plinth. This also changes the
+silhouette. The threshold stays open. Returns disable automatic depth
+sorting on this frontage. The facade grows from 6,986 to 7,084 triangles
+(+15,288 attribute bytes at the baseline stride), with no extra material,
+draw, texture or request.
+
+Changed pixels in the original crops above eight grayscale levels of
+absolute RGB difference converted to luma follow the same replay as 3.1.
+
+| Light | Doorway | Lateral | Square | Flight |
+| --- | ---: | ---: | ---: | ---: |
+| Noon | [39070](recess/noon-doorway.webp) | [22838](recess/noon-lateral.webp) | [1072](recess/noon-square.webp) | [399](recess/noon-flight.webp) |
+| Golden | [48587](recess/golden-doorway.webp) | [24291](recess/golden-lateral.webp) | [1831](recess/golden-square.webp) | [720](recess/golden-flight.webp) |
+| Dusk | [33544](recess/dusk-doorway.webp) | [17817](recess/dusk-lateral.webp) | [580](recess/dusk-square.webp) | [276](recess/dusk-flight.webp) |
+
+The soffit and left jamb are visible in all six close frames, clearest
+at golden hour. No visible cracks along the inner edge. The projected
+crown hides the middle balcony bracket head-on and the thin bright
+outer edge on the golden lateral frame needs a motion check. Square
+contrast counts stayed at 14, 4 and 4. Keep this trial isolated.
+No walking timings, adaptive, desktop or lifecycle coverage. The
+desktop p95 deficit remains unresolved.

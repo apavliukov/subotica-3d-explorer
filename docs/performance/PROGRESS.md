@@ -353,9 +353,16 @@ on UHD 620 under Xvfb. All bars retained contrast. Procedural p95
 contrast change was 1.18 levels against 4.42 baked and 5.48 hybrid.
 Keep procedural. No playback timing claim.
 
+## Stage 3.2 central arch
+
+[Estimated 30 cm reveal](audits/2026-12-27-portal/README.md#stage-32-reveal-at-f12290b)
+on UHD 620 under Xvfb matched twelve controls. No visible inner cracks.
+The projecting crown obscures the centre bracket. +98 triangles.
+No timing claim or production change.
+
 ## Next session
 
-Stage 3.2 prototype a recessed central arch in the isolated harness.
-Use the procedural grille and compare reveal visibility and gaps against
-the doorway and lateral controls. Label estimated depth explicitly.
+Stage 3.2 test the balcony cornice and bracket clearance against the
+projecting arch in the isolated harness. Compare doorway and lateral
+silhouettes with production and the reveal trial. Label estimated depths.
 Keep default detail frozen. Follow build/bench/handoff.md.

@@ -16,7 +16,7 @@ audit = Path(__file__).resolve().parent
 motion = "--motion" in sys.argv
 if motion:
     sys.argv.remove("--motion")
-assert sys.argv[1:] in ([], ["baked"], ["hybrid"])
+assert sys.argv[1:] in ([], ["baked"], ["hybrid"], ["recess"])
 variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit / variant
 if motion:
@@ -33,8 +33,17 @@ with tempfile.TemporaryDirectory() as tmp:
         assert source.count(before) == 1, before
         path.write_text(source.replace(before, after))
 
-    if variant:
-        facade = "buildings/city-hall-facade.js"
+    facade = "buildings/city-hall-facade.js"
+    if variant == "recess":
+        edit(facade, "        polygon(arch(x, 0.59, width + 1.08",
+             "        if (offset === 0) recess(x, polygon);\n        else {\n        polygon(arch(x, 0.59, width + 1.08")
+        edit(facade, "        polygon(arch(x, 0.045, width,",
+             "        }\n        polygon(arch(x, 0.045, width,")
+        with (site / "src" / facade).open("a") as out:
+            out.write((audit / "recess.js").read_text())
+        edit("world.js", "if (facade) scene.add(facade);",
+             "if (facade) { globalThis.portal = { triangles: facade.geometry.attributes.position.count / 3 }; scene.add(facade); }")
+    elif variant:
         trim = "portalTrim(center, polygon);" if variant == "hybrid" else ""
         edit(facade, "const x = center + offset;",
              "if (offset === 0) { " + trim + " continue; } const x = center + offset;")

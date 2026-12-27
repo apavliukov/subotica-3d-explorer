@@ -30,6 +30,8 @@ for a, b in zip(control["frames"], candidate["frames"], strict=True):
         assert stats == dict(remaining=6923, triangles=13, bytes=1872, mipmaps=True)
     elif trial.name == "hybrid":
         assert stats == dict(remaining=6971, triangles=11, bytes=1584, mipmaps=True)
+    elif trial.name == "recess":
+        assert stats == dict(triangles=7084)
     assert a == b
     name = a["name"]
     view = name.split("-")[1]
