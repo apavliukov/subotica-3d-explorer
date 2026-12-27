@@ -34,3 +34,50 @@ rules out duplicating the facade for this saving.
 
 Offline projection only. No UHD 620 frames, timing, uploads or visual
 acceptance in this step. The desktop budget remains unmet.
+
+## Flight comparison at 819767c
+
+Hypothesis: omitting only the two vertical wood rectangles per pane
+preserves the image at 6 s and near the end of the shared interval at
+11 s. The [capture script](../2026-12-27-portal/capture.py) builds
+temporary site copies. Both report facade geometry counts. Full has
+6,986 triangles and stripped has 6,822. Horizontal rails, navigation
+and production sources remain unchanged.
+
+Run from the repository root with the portal capture dependencies.
+The lock covers all eight builds. Each records noon, golden and dusk
+at fixed scale, DPR 1, with water frozen at 6 s in both poses.
+
+```sh
+flock -n build/bench/lock xvfb-run -a -s "-screen 0 1920x1080x24" env PYTHONPATH=scripts/performance bash -ec '
+  for s in 6 11; do
+    for h in 720 1080; do
+      for v in full stripped; do
+        python3 docs/performance/audits/2026-12-27-portal/capture.py "$v" --windows="$s" --orbit="$h"
+      done
+    done
+  done'
+python3 docs/performance/audits/2026-12-27-windows/compare.py
+```
+
+Core i7-8550U, AC online, one-minute load 0.84 sampled during capture.
+Chrome 159.0.8154.112 on Mesa Intel UHD 620 via ANGLE under Xvfb.
+[Replay](compare.py) checks matching camera, fog, light, browser and
+GPU metadata before comparing every RGB pixel. [Results](diff.txt)
+include the largest absolute channel difference on a 0–255 scale and
+counts at or above eight levels as a descriptive contrast measure.
+
+All twelve pairs matched exactly, including shadows in the final image.
+
+| Flight | 720p | 1080p | Changed pixels across all lights |
+| --- | --- | --- | ---: |
+| 6 s | [Full](6/720/full/) / [Stripped](6/720/stripped/) | [Full](6/1080/full/) / [Stripped](6/1080/stripped/) | 0 |
+| 11 s | [Full](11/720/full/) / [Stripped](11/720/stripped/) | [Full](11/1080/full/) / [Stripped](11/1080/stripped/) | 0 |
+
+Occlusion could account for the matches. Neither pose establishes
+visibility between samples. Keep full detail by default. Before testing
+a live switch, check whether putting all 164 triangles last allows a
+shorter draw range with the same buffers and unchanged attributes for
+the remaining triangles. Reject a second facade allocation. Separate
+builds give no evidence about live shadow updates, stalls, desktop
+pacing or GPU savings. The walking budget remains unmet.

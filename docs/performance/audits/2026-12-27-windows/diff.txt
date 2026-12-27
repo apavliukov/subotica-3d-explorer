@@ -1,0 +1,12 @@
+6 720 noon changed 0 delta>=8 0 max 0 bounds None
+6 720 golden changed 0 delta>=8 0 max 0 bounds None
+6 720 dusk changed 0 delta>=8 0 max 0 bounds None
+6 1080 noon changed 0 delta>=8 0 max 0 bounds None
+6 1080 golden changed 0 delta>=8 0 max 0 bounds None
+6 1080 dusk changed 0 delta>=8 0 max 0 bounds None
+11 720 noon changed 0 delta>=8 0 max 0 bounds None
+11 720 golden changed 0 delta>=8 0 max 0 bounds None
+11 720 dusk changed 0 delta>=8 0 max 0 bounds None
+11 1080 noon changed 0 delta>=8 0 max 0 bounds None
+11 1080 golden changed 0 delta>=8 0 max 0 bounds None
+11 1080 dusk changed 0 delta>=8 0 max 0 bounds None

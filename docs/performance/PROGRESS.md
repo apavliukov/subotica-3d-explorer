@@ -445,10 +445,16 @@ retained. Skip the whole-facade switch. No hardware timing.
 the 0.9 px gate through 11.433 s of flight at both resolutions.
 Longest shared walking interval was 1.417 s. Offline only.
 
+## Stage 3.3 window flight comparison
+
+[All twelve UHD 620 pairs](audits/2026-12-27-windows/README.md#flight-comparison-at-819767c)
+matched pixel for pixel at 6 and 11 s under Xvfb, both resolutions and
+all lights. Removing 82 strips saved 164 facade triangles in separate
+builds. No live switch or timing claim.
+
 ## Next session
 
-Stage 3.3 compare isolated production and trial flight frames at 6 and
-11 s on UHD 620 at 720p and 1080p under all lights. Omit only the two
-vertical mullion rectangles in addUpperWindows for the trial. Check
-pixel differences before considering a switch. Keep default detail frozen.
-Follow build/bench/handoff.md.
+Stage 3.3 test a single facade buffer offline with the 164 vertical
+mullion triangles ordered last. Verify finished attributes against full
+and stripped builds and check warm-up and first-use uploads when extending
+the draw range. Keep default detail frozen. Follow build/bench/handoff.md.
