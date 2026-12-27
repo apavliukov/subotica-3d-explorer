@@ -17,12 +17,44 @@ console.log(
     "pass window frames fps floor p95 p99 max >35 >100 cpuMean cpu95 gpuN gpuMean gpu95 calls triangles" +
         (adaptive ? " ratio:frames" : ""),
 );
+// Archived walks before the opening probe have no phase timings.
+const measured = [control, candidate].some((run) =>
+    run.passes.some((rows) => rows.some((r) => r.phases)),
+);
 for (const [name, run] of Object.entries({ control, [feature]: candidate })) {
     assert.equal(run.passes.length, 2);
     for (const [index, rows] of run.passes.entries()) {
         const id = name + "-" + (index + 1);
         const ms = (r) => r.time - rows[0].time;
         assert(ms(rows.at(-1)) >= (west ? 15000 : 10000));
+        if (measured) {
+            const [first, next] = rows;
+            assert(rows.slice(1).every((r) => !r.phases));
+            const keys = [
+                "setup",
+                "visibility",
+                "animation",
+                "prepare",
+                "draw",
+                "finish",
+            ];
+            const times = keys.map((key) => first.phases[key]);
+            assert(times.every((t) => Number.isFinite(t) && t >= 0));
+            assert(
+                Math.abs(times.reduce((sum, t) => sum + t, 0) - first.cpu) <
+                    1e-6,
+            );
+            console.log(
+                id,
+                "opening",
+                keys.join(" "),
+                "cpu gap gpu",
+                ...times.map(round),
+                round(first.cpu),
+                round(ms(next)),
+                first.gpu === null ? null : round(first.gpu),
+            );
+        }
         for (const r of rows) {
             if (west) assert.equal(r.elapsed, Math.min(15, ms(r) / 1000));
             assert(Number.isFinite(r.ratio) && r.ratio > 0);

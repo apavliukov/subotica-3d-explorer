@@ -362,3 +362,50 @@ Replay [control](adaptive-reverse/walk-adaptive-control.json) and
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/adaptive-reverse"|' walk-report.cjs | node - --west --adaptive
 ```
+
+## Opening phases at 546212b
+
+Added wall-clock probes to the [westbound harness](../2026-12-27-birds/walking.cjs)
+only. Test whether first visibility and pose updates explain the previous
+65.6–94.2 ms opening callbacks. Control first, then four. Same adaptive
+noon setup as the [reverse pair](#reverse-adaptive-walk-at-3f4d29a).
+Each pass measures its first callback only. Setup includes the GPU query
+start and camera pose. Visibility includes subscription and the initial
+pose update on entry. Animation includes the clock tick. Preparation
+covers movement, map and scale work. Draw measures CPU time inside
+renderer reset and submission, including any synchronous waits. Finish
+includes query end. GPU time overlaps these phases. Values in ms.
+
+| Opening | Setup | Visibility | Animation | Prepare | Draw | Finish | CPU | Gap | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control first | 0.4 | 0.1 | 0 | 0.1 | 1.7 | 0.1 | 2.4 | 16.7 | 11.58 |
+| Four first | 0.6 | 0.4 | 0.4 | 0.2 | 2.9 | 0.2 | 4.7 | 16.7 | 10.63 |
+| Control warm | 0.1 | 0 | 0 | 0.1 | 2.1 | 0 | 2.3 | 16.6 | 8.98 |
+| Four warm | 0.1 | 0 | 0.1 | 0.1 | 1.3 | 0 | 1.6 | 16.6 | 8.34 |
+
+The opening spike did not recur. Draw accounted for 1.2 ms of the
+2.3 ms first-frame increase. Neither the initial update nor submission
+can be blamed for the earlier stalls from this pair. The worst callback
+with four occurred at 9.3329 s, the first scale change from 1 to 0.85.
+It took 67 ms with a 78.96 ms GPU query and a 100.1 ms following gap.
+That frame lacks phase timings. The two earlier opening spikes occurred
+at scale 1 with GPU queries of 15.54 and 8.82 ms.
+
+Chrome 159.0.8154.112, UHD 620 via ANGLE OpenGL ES 3.2 under Xvfb,
+1201 × 650 initial canvas. [AC samples](opening/samples.txt) include
+builds, load 2.44 at start, 3.31 at switch, 3.26 at end, GPU 300–1150
+MHz and CPU package 66–74 °C. First FPS / floor was 46.75 / 37 vs
+44.69 / 29. Warm was 45.48 / 33 vs 50.01 / 44 with no warm stalls.
+All four passes missed p95 at 33.4 ms. Scale fell to 0.7225 in both
+runs. Four never reached full scale warm, so the FPS gain is inconclusive.
+Peak delta +1 draw and +528 triangles. Uploads unmeasured. Keep experimental.
+Desktop full screen remains open.
+
+Replay [control](opening/walk-adaptive-control.json) and
+[four](opening/walk-adaptive-people.json) to validate phase sums and
+regenerate the [per-leg report](opening/walk-adaptive-report.txt).
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/opening"|' walk-report.cjs | node - --west --adaptive
+```

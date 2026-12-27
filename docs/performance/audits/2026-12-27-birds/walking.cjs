@@ -41,6 +41,27 @@ exports.install = (root, inject) => {
             }`,
     );
     if (west) {
+        // Probe only the opening callback of each westbound pass.
+        patch(
+            "const started = performance.now();",
+            `const started = performance.now();
+            const opening = leg && !leg.samples.length;
+            let beforeWatch, afterWatch, afterClock, beforeDraw, afterDraw;`,
+        );
+        patch(
+            "watchWater();",
+            `if (opening) beforeWatch = performance.now();
+            watchWater();
+            if (opening) afterWatch = performance.now();`,
+        );
+        patch(
+            "renderer.info.reset();",
+            "if (opening) beforeDraw = performance.now(); renderer.info.reset();",
+        );
+        patch(
+            "if (!drawn) {",
+            "if (opening) afterDraw = performance.now(); if (!drawn) {",
+        );
         require("../2026-12-27-pedestrians/turn.cjs").installPeople(
             root,
             inject,
@@ -51,7 +72,7 @@ exports.install = (root, inject) => {
         );
         patch(
             "if (animating) clock.advance(seconds);",
-            "if (animating) clock.advance(leg ? 0 : seconds);",
+            "if (animating) clock.advance(leg ? 0 : seconds); if (opening) afterClock = performance.now();",
         );
     }
     patch("previous = moving ||", "previous = leg || moving ||");
@@ -66,6 +87,14 @@ exports.install = (root, inject) => {
                 elapsed: clock.elapsed.value, cpu: 0 };
             timer.end(sample);
             sample.cpu = performance.now() - started;
+            ${west ? `if (opening) sample.phases = {
+                setup: beforeWatch - started,
+                visibility: afterWatch - beforeWatch,
+                animation: afterClock - afterWatch,
+                prepare: beforeDraw - afterClock,
+                draw: afterDraw - beforeDraw,
+                finish: started + sample.cpu - afterDraw
+            };` : ""}
             leg.samples.push(sample);
             if (time - leg.start >= duration * 1000) {
                 const { samples, resolve } = leg;

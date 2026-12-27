@@ -642,9 +642,16 @@ reproduced the costly opening callback (65.6 ms, gap 100 ms).
 Remaining dry CPU differed by 0.003 ms. Both warm wet p95 values
 were 33.3 ms at full scale. Keep experimental.
 
+## Stage 4.2 opening phases
+
+[Control first on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#opening-phases-at-546212b)
+opened in 2.4 ms vs 4.7 ms with four. Warm 2.3 vs 1.6 ms.
+Earlier opening spike unresolved. Four hit a 100.1 ms gap after the
+first scale drop at 9.3329 s. Both warm p95 values missed at 33.4 ms.
+
 ## Next session
 
-Isolate the first callback cost in the stage 4.2 westbound harness.
-Time setup, animation and rendering separately for control and four
-on adaptive noon UHD 620 under Xvfb. Compare first use with warm
-return before changing production. Follow build/bench/handoff.md.
+Repeat the stage 4.2 adaptive noon westbound phase probe with four
+first on UHD 620 under Xvfb. Include scale transitions and separate
+useRatio from other preparation to locate any recurring stall.
+Keep production unchanged. Follow build/bench/handoff.md.
