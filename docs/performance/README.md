@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 9b046f8 | [Blender rib normals](audits/2026-12-27-ceramic/README.md#blender-normals-at-9b046f8) | Filtered mean difference 3.64° square and 1.88° flight. Offline only. |
 | 2026-12-27 | c6e0db0 | [Ceramic rib visibility](audits/2026-12-27-ceramic/README.md#depth-visibility-at-c6e0db0) | Visible from the square and at 17.5 s. Both aimed close views blocked. Offline only. |
 | 2026-12-27 | 3931c1e | [Ceramic rib projection](audits/2026-12-27-ceramic/README.md) | Eight triangles. About one pixel across from the square. Offline only. |
 | 2026-12-27 | d54b625 | [Arch and balcony motion](audits/2026-12-27-portal/README.md#stage-32-upper-motion-at-d54b625) | Sampled gaps stayed open. Bright edge fragmented before disappearing. Trial only. |

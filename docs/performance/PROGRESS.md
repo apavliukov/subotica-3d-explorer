@@ -390,9 +390,15 @@ Eight triangles. Offline only. Blender 4.5.18 LTS available.
 found 69 visible pixel centres from the square and 44 at 17.5 s.
 Both aimed close views and flight at 15.5 s were fully blocked. Offline only.
 
+## Stage 3.2 ceramic normals
+
+[Blender comparison](audits/2026-12-27-ceramic/README.md#blender-normals-at-9b046f8)
+retained 3.64° mean normal difference from the square and 1.88° in
+flight. Changed coverage under 0.3 pixel per view. Offline only.
+
 ## Next session
 
-Stage 3.2 compare the existing folded rib with a rounded profile in
-Blender offline at square and 17.5 s flight resolution. Check whether
-the normal difference survives downsampling before baking textures.
-Keep default detail frozen. Follow build/bench/handoff.md.
+Stage 3.2 test the rounded rib normal strip offline through mip levels
+at square and 17.5 s flight scale. Compare against the Blender reference
+and record estimated texture memory and requests. Keep default detail
+frozen. Follow build/bench/handoff.md.

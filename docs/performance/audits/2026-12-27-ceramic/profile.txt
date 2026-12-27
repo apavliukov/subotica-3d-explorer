@@ -1,0 +1,12 @@
+view grid shared_px lost_px gained_px majority_px raw_deg mean_deg max_deg
+Opening view, standing 1 69.0 0.0 0.0 69 15.51 15.51 36.574
+Opening view, standing 8 69.0 0.0 0.266 70 15.015 3.869 12.501
+Opening view, standing 16 69.02 0.0 0.273 69 15.019 3.673 12.216
+Opening view, standing 32 69.028 0.0 0.264 69 15.02 3.644 12.218
+17.5 1 44.0 0.0 0.0 44 16.079 16.079 35.937
+17.5 8 40.141 0.0 0.094 44 14.962 1.951 4.993
+17.5 16 40.105 0.023 0.113 44 14.987 1.901 5.176
+17.5 32 40.056 0.028 0.122 44 15.0 1.876 5.193
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+
+Blender quit

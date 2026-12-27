@@ -70,3 +70,36 @@ Use the unmodified square and 17.5 s flight cameras for the offline
 Blender comparison. Aiming up from the doorway or lateral approach
 cannot reveal this rib through the facade. Keep the hidden views as
 negative controls. No UHD 620 measurement or production change.
+
+## Blender normals at 9b046f8
+
+Hypothesis: rounding the fold could preserve a different surface normal
+even after filtering to one pixel across. Run [profile.py](profile.py)
+with Blender 4.5.18 LTS from this directory.
+
+```sh
+blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 1 -P profile.py
+```
+
+The probe reads unrounded positions and camera rays from the Node
+reference. It replaces the eight triangles with 64 flat triangles
+following a quadratic through both flanks and the crest at each height.
+The bend stays sharp. This is a trial shape. Only the front faces of
+the generated roof participate in Blender BVH depth tests. At one ray
+per pixel the folded counts must match the full scene in both views.
+
+[Results](profile.txt) use regular N × N subpixel grids at 1280 × 720.
+Shared, lost and gained areas count samples divided by N². Raw angles
+average over all shared samples. To isolate normals from silhouette
+changes, sum each profile's normals over identical shared samples in
+each pixel, then measure the angle between the sums. Mean and maximum
+use pixels with at least half shared coverage, weighted equally.
+
+At 32 × 32 the roughly 15° raw difference fell to 3.64° across 69
+square pixels (peak 12.22°) and 1.88° across 44 flight pixels (peak
+5.19°). Both means changed by less than 0.03° from 16 × 16. Total
+changed coverage stayed under 0.3 pixel per view. A normal signal
+survives, strongest from the square. This does not establish visible
+shading improvement or predict browser texture filtering. Test mip
+filtering offline before considering a runtime asset. No directional
+lighting, texture bake, production change, UHD 620 run or timing claim.

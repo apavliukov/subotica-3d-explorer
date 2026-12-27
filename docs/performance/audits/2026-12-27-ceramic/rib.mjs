@@ -103,6 +103,7 @@ function visibility(pixels) {
     }
     console.log("Pixel centres", counts);
 }
+const views = [];
 function measure(label) {
     camera.updateMatrixWorld();
     const points = rib.map((v) => v.clone().project(camera));
@@ -113,6 +114,16 @@ function measure(label) {
         label,
     );
     const pixels = points.map((v) => [(1 + v.x) * 640, (1 - v.y) * 360]);
+    if (label === "Opening view, standing" || label === 17.5) {
+        const direction = (x, y) => {
+            ray.setFromCamera({ x, y }, camera);
+            return ray.ray.direction.toArray();
+        };
+        views.push({
+            label, pixels, eye: camera.position.toArray(),
+            corners: [direction(-1, 1), direction(1, 1), direction(-1, -1)],
+        });
+    }
     function span(i, j) {
         const [x, y] = pixels[i],
             dx = pixels[j][0] - x,
@@ -147,4 +158,12 @@ for (const key of FLIGHT_KEYS.filter((k) => k.time >= 15.5)) {
     camera.position.fromArray(key.position);
     camera.lookAt(...key.target);
     measure(key.time);
+}
+if (process.argv.includes("--blender")) {
+    console.log(JSON.stringify({
+        views,
+        rib: rib.map((v) => v.toArray()),
+        roof: Array.from({ length: p.count }, (_, i) => point(i).toArray())
+            .filter((_, i) => !faces.has(Math.floor(i / 3))),
+    }));
 }
