@@ -1,0 +1,55 @@
+159.0.8154.112 ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2) independent adaptive runs
+post-hold canvas cold [ 1020, 552 ] prior [ 1201, 650 ]
+pass window frames fps floor p95 p99 max >35 >100 cpuMean cpu95 gpuN gpuMean gpu95 calls triangles ratio:frames
+cold east draw cpu 1.7 2.4
+cold-1 opening setup visibility animation prepare useRatio draw finish cpu gap gpu 0.6 6.7 0.5 0.1 0 280.1 0.2 288.2 383.2 354.26
+cold-1 533.3ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 1.5 0.2 0 72.2 0.1 74.2 183.2 14.21
+cold-1 783.2ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 2.1 3.3 0.1 31.9 0.4 38 83.4 14.83
+cold-1 999.9ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0.5 0.2 0 63.8 0.1 64.7 166.7 14.29
+cold-1 1166.6ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0.1 20.4 0.2 0 23.5 0.2 44.5 99.9 13.7
+cold-1 1266.5ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 0.5 0 0.1 52.2 0 53 133.4 12.55
+cold-1 1399.9ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0.6 0.1 0 32.8 0 33.6 150 11.59
+cold-1 1549.9ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 0.4 0.2 0 54.5 0 55.3 83.3 12.21
+cold-1 1733.2ms setup visibility animation prepare useRatio draw finish cpu gap gpu 1.2 0.1 0.2 0.1 0 4.5 0 6.1 133.3 11.54
+cold-1 2016.5ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 21.6 0.2 0 26 0 47.9 100 14.31
+cold-1 2183.1ms 0.7224999999999999->0.6141249999999999 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 0.4 0.2 56.6 4.5 0 61.9 83.4 56.58
+cold-1 2683.2ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0.1 0.3 0.2 0 34.5 0 35.2 83.3 11.25
+cold-1 3199.8ms 0.6141249999999999->0.55 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0.2 0.3 0.2 32.5 5.5 0.1 38.9 50 51.39
+cold-1 5366.3ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0 0.1 0.2 0 19.6 1 20.9 100.1 9.03
+cold-1 6749.6ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0.1 0 0.2 0 18.2 0.1 18.7 166.7 8.69
+cold-1 6949.6ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0 0.2 0.1 0 8.9 0 9.2 116.7 8.53
+cold-1 people [ [ 0, 1 ] ]
+cold-1 water [ [ 0, false ], [ 10449.5, true ] ]
+cold-1 all 379 25.17 9 83.3 166.7 383.2 103 9 6.4 17.5 379 10.33 13.1 68 212873 0.7224999999999999:20 0.6141249999999999:19 0.55:340
+cold-1 0-10000 226 22.5 9 100 166.7 383.2 81 9 8.59 33.6 226 11.59 14.16 68 212873 0.7224999999999999:20 0.6141249999999999:19 0.55:187
+cold-1 11000-15000 117 29.24 23 50.1 66.7 66.7 20 0 3.26 8 117 8.5 11.2 43 153073 0.55:117
+cold-2 opening setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0.1 0.1 0.2 0 4.4 0.1 4.9 50 9.84
+cold-2 1999.9ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0.2 0 0 5.8 0 6.1 133.4 9.36
+cold-2 2466.6ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 0.1 0.2 0 34.1 0 34.6 66.6 10.77
+cold-2 2533.2ms setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0.1 0.1 0 12.9 0 13.2 150 10.65
+cold-2 people [ [ 0, 1 ] ]
+cold-2 water [ [ 0, false ], [ 10449.6, true ] ]
+cold-2 all 616 40.91 15 33.4 66.6 150 24 2 2.31 4 616 8.35 10.66 68 212873 0.55:616
+cold-2 0-10000 374 37.3 15 50 83.3 150 24 2 2.72 5.6 374 8.61 10.94 68 212873 0.55:374
+cold-2 11000-15000 197 49.21 45 33.4 33.4 33.4 0 0 1.66 2.3 197 7.98 9.97 43 153081 0.55:197
+prior east draw cpu 126.6 129.2
+prior-1 opening setup visibility animation prepare useRatio draw finish cpu gap gpu 0.5 0.5 0.3 0.1 0 3.3 0.1 4.8 33.3 15.09
+prior-1 1066.6ms 1->0.85 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0 0.2 0.2 59.9 2.2 0.1 62.8 83.3 77.66
+prior-1 2083.2ms 0.85->0.7224999999999999 setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0 0.1 0.1 28.7 2.7 0.1 31.7 50 46.05
+prior-1 people [ [ 0, 1 ] ]
+prior-1 water [ [ 0, false ], [ 10449.6, true ] ]
+prior-1 all 646 42.95 31 33.4 50 83.4 9 0 2.38 3.8 646 9.3 12.97 68 212873 1:37 0.85:36 0.7224999999999999:573
+prior-1 0-10000 415 41.4 31 33.4 50 83.4 9 0 2.7 4 415 9.66 13.78 68 212873 1:37 0.85:36 0.7224999999999999:342
+prior-1 11000-15000 180 45.13 38 33.4 33.4 33.4 0 0 1.84 2.4 180 8.77 11.84 43 153073 0.7224999999999999:180
+prior-2 opening setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0.2 0.1 0.2 0 4 0 4.5 33.3 18.07
+prior-2 700.0ms 0.6141249999999999->0.55 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.2 0.1 0 0.2 15.2 2.3 0 18 33.3 30.29
+prior-2 9899.6ms 0.55->0.5940000000000001 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0 0.1 20.4 1.5 0 22.1 33.3 31.09
+prior-2 11932.8ms 0.5940000000000001->0.6415200000000001 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0 0.2 7.5 0.8 0 8.6 16.7 18.92
+prior-2 12949.4ms 0.6415200000000001->0.6928416000000002 setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0 0.2 0.1 14.6 1.2 0 16.1 33.4 26.67
+prior-2 13966.1ms 0.6928416000000002->0.7482689280000002 setup visibility animation prepare useRatio draw finish cpu gap gpu 0 0 0.1 0 15.3 1.1 0 16.5 33.3 27.93
+prior-2 14982.7ms 0.7482689280000002->0.8081304422400003 setup visibility animation prepare useRatio draw finish cpu gap gpu 0.1 0 0.1 0.1 21 1.4 0 22.7 50 35.06
+prior-2 people [ [ 0, 1 ] ]
+prior-2 water [ [ 0, false ], [ 10449.6, true ] ]
+prior-2 all 728 48.36 29 33.4 49.9 66.7 8 0 2.04 3.3 728 8.45 11.51 68 212873 0.6141249999999999:19 0.55:431 0.5940000000000001:106 0.6415200000000001:59 0.6928416000000002:54 0.7482689280000002:57 0.8081304422400003:2
+prior-2 0-10000 454 45.38 29 33.4 50 66.7 5 0 2.23 3.4 454 8.73 12.23 68 212873 0.6141249999999999:19 0.55:431 0.5940000000000001:4
+prior-2 11000-15000 223 55.97 52 33.3 33.4 66.7 2 0 1.74 1.9 223 8.1 9.76 43 153081 0.5940000000000001:52 0.6415200000000001:59 0.6928416000000002:54 0.7482689280000002:57 0.8081304422400003:1

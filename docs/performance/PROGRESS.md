@@ -669,8 +669,16 @@ the slow recording is unknown. No new hardware data.
 verified zero vs one prior submission and one per west frame in both
 passes. Production unchanged. Timing pending.
 
+## Stage 4.2 adaptive submission
+
+[Cold then prior on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#adaptive-submission-at-8d59da4)
+showed slow first submission west (280.1 ms) or east (126.6 ms).
+Both warm floors missed. Resolution and load differed. Trial only.
+
 ## Next session
 
-Run the full adaptive cold then prior pair on UHD 620 under Xvfb using
-the submission check command without --verify. Compare east cost,
-first west draw and warm return separately. Follow build/bench/handoff.md.
+Run one fixed submission pair on UHD 620 under Xvfb. Use the submission
+check command with prior then cold and replace --verify with --fixed.
+Log host samples from before launch. Replay walk-report.cjs --west
+--submission and compare east, first west and warm return separately.
+Follow build/bench/handoff.md.

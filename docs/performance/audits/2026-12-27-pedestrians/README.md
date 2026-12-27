@@ -534,3 +534,35 @@ Remove `--verify` for two full 15 s passes per arm. Files under
 times plus per-frame counters and phases. Compare east, first west and
 warm west separately. Cold refers only to this mesh. Shader state is
 unknown. No performance conclusion or desktop coverage from short checks.
+
+## Adaptive submission at 8d59da4
+
+Ran the submission check above without `--verify`, same settings,
+[cold](submission/walk-adaptive-cold.json) then
+[prior](submission/walk-adaptive-prior.json). Both had exactly one
+submission per recorded west frame. Replay the [report](submission/report.txt)
+from this directory with
+`node ../2026-12-27-birds/walk-report.cjs --adaptive --west --submission`.
+Draw is elapsed time inside the draw call, distinct from GPU timing.
+
+| Arm | East draw / callback ms | First west draw / callback / next gap ms | Warm opening draw ms | Warm FPS / floor | Warm p95 ms / gaps >100 ms |
+| --- | --- | --- | --- | --- | --- |
+| Cold | 1.7 / 2.4 | 280.1 / 288.2 / 383.2 | 4.4 | 40.91 / 15 | 33.4 / 2 |
+| Prior | 126.6 / 129.2 | 3.3 / 4.8 / 33.3 | 4.0 | 48.36 / 29 | 33.4 / 0 |
+
+Both east draws ran at scale 1. The slow draw followed first submission
+in each run, consistent with moving the stall earlier. Shader compilation
+was not measured. Cold also had eight further gaps over 100 ms on the
+first pass. Post-hold buffers differed (1020 × 552 vs 1201 × 650).
+West started at 0.7225 vs 1. Cold stayed at 0.55 throughout the return.
+Prior spent 431 of 728 warm frames at 0.55 before recovering to 0.808.
+Both warm passes missed the floor and p95 despite passing mean FPS,
+CPU and GPU targets. Both floor misses occurred on the dry section.
+
+[Partial host samples](submission/host.txt) begin during cold, after
+its opening. Columns are CET, one-minute load, AC online, GPU MHz and
+package temperature in millidegrees Celsius. Load peaked at 7.71 before
+cold finished at 15:16:55 and fell to 5.18 by the prior finish at
+15:17:44. Treat these as independent diagnostics. No matched speedup,
+desktop acceptance, memory or upload measurement. Keep walkers off.
+Repeat at fixed scale in reverse order to remove resolution drift.

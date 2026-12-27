@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 8d59da4 | [Adaptive submission](audits/2026-12-27-pedestrians/README.md#adaptive-submission-at-8d59da4) | UHD 620 under Xvfb. Slow first submission in both views. Warm floors 15 and 29 FPS. Scale and load differed. |
 | 2026-12-27 | 6436eb6 + harness | [Submission check](audits/2026-12-27-pedestrians/README.md#submission-check-at-6436eb6) | UHD 620 under Xvfb. Verified zero vs one prior pedestrian submission. Timing pending. |
 | 2026-12-27 | 6985cda | [Pedestrian warm-up](audits/2026-12-27-pedestrians/README.md#warm-up-coverage-at-6985cda) | Offline. Welcome skips walkers. Active spawn may submit them before the hold. |
 | 2026-12-27 | ebd008b | [Scale phases](audits/2026-12-27-pedestrians/README.md#scale-phases-at-ebd008b) | UHD 620 under Xvfb. Opening draw 111.6 ms with four. Both runs spent over 33 ms resizing warm. Trial only. |

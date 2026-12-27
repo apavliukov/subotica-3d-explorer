@@ -2,13 +2,24 @@ const assert = require("node:assert/strict");
 const adaptive = process.argv.includes("--adaptive");
 const prefix = adaptive ? "walk-adaptive" : "walk";
 const west = process.argv.includes("--west");
+const submission = process.argv.includes("--submission");
+if (submission) assert(west);
 const dir = west ? "../2026-12-27-pedestrians" : ".";
-const feature = west ? "people" : "flock";
-const control = require(`${dir}/${prefix}-control.json`);
-const candidate = require(`${dir}/${prefix}-${feature}.json`);
-for (const key of ["chrome", "gpu", "canvas"])
+const feature = submission ? "prior" : west ? "people" : "flock";
+const folder = submission ? dir + "/submission" : dir;
+const baseline = submission ? "cold" : "control";
+const control = require(`${folder}/${prefix}-${baseline}.json`);
+const candidate = require(`${folder}/${prefix}-${feature}.json`);
+for (const key of ["chrome", "gpu"])
     assert.deepEqual(control[key], candidate[key]);
-console.log(control.chrome, control.gpu, control.canvas);
+if (submission) {
+    if (!adaptive) assert.deepEqual(control.canvas, candidate.canvas);
+    console.log(control.chrome, control.gpu, adaptive ? "independent adaptive runs" : "fixed runs");
+    console.log("post-hold canvas", baseline, control.canvas, feature, candidate.canvas);
+} else {
+    assert.deepEqual(control.canvas, candidate.canvas);
+    console.log(control.chrome, control.gpu, control.canvas);
+}
 const round = (x) => Number(x.toFixed(2));
 const mean = (a) => round(a.reduce((s, x) => s + x, 0) / a.length);
 const pct = (a, p) =>
@@ -22,7 +33,11 @@ const measured = [control, candidate].some((run) =>
     run.passes.some((rows) => rows.some((r) => r.phases)),
 );
 const detailed = control.passes[0][0].initialRatio !== undefined;
-for (const [name, run] of Object.entries({ control, [feature]: candidate })) {
+for (const [name, run] of Object.entries({ [baseline]: control, [feature]: candidate })) {
+    if (submission) {
+        assert.equal(run.schedule, name);
+        console.log(name, "east draw cpu", round(run.east.draw), round(run.east.cpu));
+    }
     assert.equal(run.passes.length, 2);
     for (const [index, rows] of run.passes.entries()) {
         const id = name + "-" + (index + 1);
