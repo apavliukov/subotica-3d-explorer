@@ -649,9 +649,16 @@ opened in 2.4 ms vs 4.7 ms with four. Warm 2.3 vs 1.6 ms.
 Earlier opening spike unresolved. Four hit a 100.1 ms gap after the
 first scale drop at 9.3329 s. Both warm p95 values missed at 33.4 ms.
 
+## Stage 4.2 scale phases
+
+[Four first on UHD 620 under Xvfb](audits/2026-12-27-pedestrians/README.md#scale-phases-at-ebd008b)
+opened with 111.6 ms inside draw at scale 1. Warm first drops spent
+42.6 vs 33.7 ms in useRatio. Both warm p95 values missed at 33.4 ms.
+Four dropped further to 0.7225. Keep experimental.
+
 ## Next session
 
-Repeat the stage 4.2 adaptive noon westbound phase probe with four
-first on UHD 620 under Xvfb. Include scale transitions and separate
-useRatio from other preparation to locate any recurring stall.
-Keep production unchanged. Follow build/bench/handoff.md.
+Isolate the stage 4.2 first draw delay with four walkers. Check what
+the existing warm-up draws and whether it covers the pedestrian mesh
+and shader before the westbound leg. Record evidence and choose a
+focused test if needed. Keep production unchanged. Follow build/bench/handoff.md.

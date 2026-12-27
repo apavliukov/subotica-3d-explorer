@@ -41,26 +41,34 @@ exports.install = (root, inject) => {
             }`,
     );
     if (west) {
-        // Probe only the opening callback of each westbound pass.
+        // Time every westbound callback so transitions and stalls retain context.
         patch(
             "const started = performance.now();",
             `const started = performance.now();
-            const opening = leg && !leg.samples.length;
-            let beforeWatch, afterWatch, afterClock, beforeDraw, afterDraw;`,
+            const initialRatio = leg && renderer.getPixelRatio();
+            let beforeWatch, afterWatch, afterClock, beforeRatio, afterRatio, beforeDraw, afterDraw;`,
         );
         patch(
             "watchWater();",
-            `if (opening) beforeWatch = performance.now();
+            `if (leg) beforeWatch = performance.now();
             watchWater();
-            if (opening) afterWatch = performance.now();`,
+            if (leg) afterWatch = performance.now();`,
+        );
+        const scale = "useRatio(busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio());";
+        patch(
+            scale,
+            `const targetRatio = busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio();
+            if (leg) beforeRatio = performance.now();
+            useRatio(targetRatio);
+            if (leg) afterRatio = performance.now();`,
         );
         patch(
             "renderer.info.reset();",
-            "if (opening) beforeDraw = performance.now(); renderer.info.reset();",
+            "if (leg) beforeDraw = performance.now(); renderer.info.reset();",
         );
         patch(
             "if (!drawn) {",
-            "if (opening) afterDraw = performance.now(); if (!drawn) {",
+            "if (leg) afterDraw = performance.now(); if (!drawn) {",
         );
         require("../2026-12-27-pedestrians/turn.cjs").installPeople(
             root,
@@ -72,7 +80,7 @@ exports.install = (root, inject) => {
         );
         patch(
             "if (animating) clock.advance(seconds);",
-            "if (animating) clock.advance(leg ? 0 : seconds); if (opening) afterClock = performance.now();",
+            "if (animating) clock.advance(leg ? 0 : seconds); if (leg) afterClock = performance.now();",
         );
     }
     patch("previous = moving ||", "previous = leg || moving ||");
@@ -87,11 +95,12 @@ exports.install = (root, inject) => {
                 elapsed: clock.elapsed.value, cpu: 0 };
             timer.end(sample);
             sample.cpu = performance.now() - started;
-            ${west ? `if (opening) sample.phases = {
+            ${west ? `sample.initialRatio = initialRatio; sample.phases = {
                 setup: beforeWatch - started,
                 visibility: afterWatch - beforeWatch,
                 animation: afterClock - afterWatch,
-                prepare: beforeDraw - afterClock,
+                prepare: beforeRatio - afterClock + (beforeDraw - afterRatio),
+                useRatio: afterRatio - beforeRatio,
                 draw: afterDraw - beforeDraw,
                 finish: started + sample.cpu - afterDraw
             };` : ""}

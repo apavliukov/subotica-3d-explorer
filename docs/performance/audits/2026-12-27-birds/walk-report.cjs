@@ -21,6 +21,7 @@ console.log(
 const measured = [control, candidate].some((run) =>
     run.passes.some((rows) => rows.some((r) => r.phases)),
 );
+const detailed = control.passes[0][0].initialRatio !== undefined;
 for (const [name, run] of Object.entries({ control, [feature]: candidate })) {
     assert.equal(run.passes.length, 2);
     for (const [index, rows] of run.passes.entries()) {
@@ -28,32 +29,49 @@ for (const [name, run] of Object.entries({ control, [feature]: candidate })) {
         const ms = (r) => r.time - rows[0].time;
         assert(ms(rows.at(-1)) >= (west ? 15000 : 10000));
         if (measured) {
-            const [first, next] = rows;
-            assert(rows.slice(1).every((r) => !r.phases));
             const keys = [
                 "setup",
                 "visibility",
                 "animation",
                 "prepare",
+                ...(detailed ? ["useRatio"] : []),
                 "draw",
                 "finish",
             ];
-            const times = keys.map((key) => first.phases[key]);
-            assert(times.every((t) => Number.isFinite(t) && t >= 0));
-            assert(
-                Math.abs(times.reduce((sum, t) => sum + t, 0) - first.cpu) <
-                    1e-6,
-            );
-            console.log(
-                id,
-                "opening",
-                keys.join(" "),
-                "cpu gap gpu",
-                ...times.map(round),
-                round(first.cpu),
-                round(ms(next)),
-                first.gpu === null ? null : round(first.gpu),
-            );
+            for (const [i, row] of rows.entries()) {
+                if (!detailed && i) {
+                    assert(!row.phases);
+                    continue;
+                }
+                if (detailed) {
+                    assert(
+                        Number.isFinite(row.initialRatio) &&
+                            row.initialRatio > 0,
+                    );
+                    if (i) assert.equal(row.initialRatio, rows[i - 1].ratio);
+                }
+                const times = keys.map((key) => row.phases[key]);
+                assert(times.every((t) => Number.isFinite(t) && t >= 0));
+                assert(
+                    Math.abs(times.reduce((sum, t) => sum + t, 0) - row.cpu) <
+                        1e-6,
+                );
+                const next = rows[i + 1];
+                const gap = next ? next.time - row.time : null;
+                const changed = detailed && row.initialRatio !== row.ratio;
+                if (i && !changed && row.cpu <= 33.3 && gap <= 100) continue;
+                console.log(
+                    id,
+                    i ? ms(row).toFixed(1) + "ms" : "opening",
+                    ...(changed ? [row.initialRatio + "->" + row.ratio] : []),
+                    keys.join(" "),
+                    "cpu gap gpu",
+                    ...times.map(round),
+                    round(row.cpu),
+                    gap === null ? null : round(gap),
+                    row.gpu === null ? null : round(row.gpu),
+                );
+            }
         }
         for (const r of rows) {
             if (west) assert.equal(r.elapsed, Math.min(15, ms(r) / 1000));

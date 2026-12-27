@@ -409,3 +409,48 @@ regenerate the [per-leg report](opening/walk-adaptive-report.txt).
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/opening"|' walk-report.cjs | node - --west --adaptive
 ```
+
+## Scale phases at ebd008b
+
+Four first, then control, adaptive noon westbound under Xvfb on UHD 620.
+Same setup as [opening](#opening-phases-at-546212b). The diagnostic now
+times every callback, isolates useRatio from preparation (including
+target calculation) and records the incoming ratio. Replay checks ratio
+continuity and phase sums. Extra clock reads affect both runs.
+
+The first callback with four took 115.1 ms at unchanged scale 1.
+Draw accounted for 111.6 ms, visibility 2.4 ms, animation 0.3 ms and
+useRatio 0 ms. The next frame arrived 149.9 ms later. The GPU query
+was 13.36 ms. Control opened in 1.9 ms and four opened warm in 2.7 ms.
+This isolates the observed opening delay to CPU time inside draw,
+including possible waits. It does not establish which operation blocked.
+
+All eight scale changes occurred warm. On the first drop to 0.85,
+useRatio took 42.6 of 45.5 ms with four and 33.7 of 35.3 ms in control.
+Following gaps were 66.7 and 50.1 ms. Other transitions took 8.7–30.8 ms
+inside useRatio. Both runs show resize cost. Neither reproduced a gap
+over 100 ms on resize. The earlier 9.3329 s event remains unattributed.
+
+| Pass | FPS | Floor | p95 ms | Max ms | Minimum scale |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Four first | 50.02 | 38 | 33.4 | 149.9 | 1 |
+| Control first | 46.15 | 39 | 33.4 | 33.4 | 1 |
+| Four warm | 45.70 | 31 | 33.4 | 66.7 | 0.7225 |
+| Control warm | 45.29 | 35 | 33.4 | 50.1 | 0.85 |
+
+Both warm passes met mean, floor, CPU, GPU and stall targets but missed
+p95 by 0.1 ms. Four ran at reduced scale for 530 of 688 warm frames
+vs 322 of 681 in control. Similar mean FPS cannot establish equal cost.
+Peak +1 draw and +528 triangles. Uploads unmeasured. Keep experimental.
+Desktop full screen remains unverified.
+
+Chrome 159.0.8154.112, ANGLE OpenGL ES 3.2, initial canvas 1201 × 650.
+[AC samples](scale/samples.txt) show load 1.43 / 2.58 / 2.92 at start,
+switch and end, GPU 300–1017 MHz and CPU package 66–75 °C.
+Replay [four](scale/walk-adaptive-people.json) and
+[control](scale/walk-adaptive-control.json) for the [per-leg report](scale/walk-adaptive-report.txt).
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/scale"|' walk-report.cjs | node - --west --adaptive
+```
