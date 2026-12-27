@@ -4,6 +4,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE);
 
+const wind = process.argv.includes("--wind") ? require("../2026-12-27-wind/probe.cjs") : null;
 const turn = process.argv.includes("--turn") ? require("../2026-12-27-pedestrians/turn.cjs") : null;
 const trial = process.argv.includes("--flock");
 const pair = process.env.WET_PAIR;
@@ -139,6 +140,7 @@ function build() {
             "const fixed = Boolean(profiler?.touring);",
             "const fixed = true;",
         );
+    if (wind) wind.install(root, inject);
     if (turn) turn.install(root, inject);
     if (trial) {
         fs.copyFileSync(
@@ -229,6 +231,7 @@ async function run() {
             );
         }, schedule);
         assert.match(gpu, /UHD Graphics 620/);
+        if (wind) return await wind.record(page, browser.version(), gpu);
         if (turn) return await turn.record(page, browser.version(), gpu);
         if (walk) return await require("./walking.cjs").record(page, browser.version(), gpu, trial);
         const rows = [];

@@ -737,8 +737,14 @@ of lift. Keep off with walkers. No UHD 620 or raster checks.
 found 51 and 130 single-sample edge reversals with clear rays.
 Dry exit excludes all six bounds. Offline only. Keep wind off.
 
+## Stage 4.6 decision
+
+[Fixed UHD 620 pair under Xvfb](audits/2026-12-27-wind/README.md#dry-holds-at-4256c88)
+confirmed zero exit draws. Visible sway drew 60 and 92 frames in
+two-second holds and produced 1,275 green-channel reversals of at
+least 16/255 per cycle. Keep trees static.
+
 ## Next session
 
-Stage 4.6. Compare static and swaying trees on UHD 620 at the two
-dry poses above. Check consecutive branch edges and settled idle
-draws on exit. Follow build/bench/handoff.md.
+Stage 4.7. Locate one flag and establish near, far and dry exit
+controls for fabric motion and idle checks. Follow build/bench/handoff.md.
