@@ -1,0 +1,113 @@
+{
+  "chrome": "159.0.8154.112",
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)",
+  "rows": [
+    {
+      "sign": 1,
+      "start": {
+        "ms": 4052.800000011921,
+        "frames": 55,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 6065.20000000298,
+        "frames": 147,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "draws": 92
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 7090.600000008941,
+        "frames": 150,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 9096.70000000298,
+        "frames": 150,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "draws": 0
+    },
+    {
+      "sign": 1,
+      "start": {
+        "ms": 10140.70000000298,
+        "frames": 175,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 12158.300000011921,
+        "frames": 218,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "draws": 43
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 13170,
+        "frames": 220,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 15176.5,
+        "frames": 220,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "draws": 0
+    }
+  ],
+  "stats": {
+    "size": [
+      1201,
+      650
+    ],
+    "changes": 4049,
+    "count": 4,
+    "peak": 33,
+    "event": {
+      "frame": 4,
+      "x": 572,
+      "y": 354,
+      "green": [
+        97,
+        130,
+        97
+      ]
+    }
+  }
+}

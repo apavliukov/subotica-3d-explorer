@@ -1,0 +1,103 @@
+{
+  "chrome": "159.0.8154.112",
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)",
+  "rows": [
+    {
+      "sign": 1,
+      "start": {
+        "ms": 4157.0999999940395,
+        "frames": 4,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 6166.0999999940395,
+        "frames": 4,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "draws": 0
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 7171.899999991059,
+        "frames": 5,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 9178.09999999404,
+        "frames": 5,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "draws": 0
+    },
+    {
+      "sign": 1,
+      "start": {
+        "ms": 10192.29999999702,
+        "frames": 6,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 12198.199999988079,
+        "frames": 6,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 142599,
+        "calls": 55,
+        "ratio": 1
+      },
+      "draws": 0
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 13209.89999999106,
+        "frames": 7,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 15215.79999999702,
+        "frames": 7,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 149661,
+        "calls": 51,
+        "ratio": 1
+      },
+      "draws": 0
+    }
+  ],
+  "stats": {
+    "size": [
+      1201,
+      650
+    ],
+    "changes": 0,
+    "count": 0,
+    "peak": 0
+  }
+}

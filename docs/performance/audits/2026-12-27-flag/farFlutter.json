@@ -1,0 +1,103 @@
+{
+  "chrome": "159.0.8154.112",
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)",
+  "rows": [
+    {
+      "sign": 1,
+      "start": {
+        "ms": 17966.10000000894,
+        "frames": 337,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 150046,
+        "calls": 59,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 19975.10000000894,
+        "frames": 439,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 150046,
+        "calls": 59,
+        "ratio": 1
+      },
+      "draws": 102
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 20997.80000001192,
+        "frames": 442,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 161958,
+        "calls": 58,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 23002.60000000894,
+        "frames": 442,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 161958,
+        "calls": 58,
+        "ratio": 1
+      },
+      "draws": 0
+    },
+    {
+      "sign": 1,
+      "start": {
+        "ms": 24012.5,
+        "frames": 503,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 150046,
+        "calls": 59,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 26020.90000000596,
+        "frames": 622,
+        "subscribers": 1,
+        "water": false,
+        "triangles": 150046,
+        "calls": 59,
+        "ratio": 1
+      },
+      "draws": 119
+    },
+    {
+      "sign": -1,
+      "start": {
+        "ms": 27027.70000000298,
+        "frames": 624,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 161958,
+        "calls": 58,
+        "ratio": 1
+      },
+      "end": {
+        "ms": 29031.80000001192,
+        "frames": 624,
+        "subscribers": 0,
+        "water": false,
+        "triangles": 161958,
+        "calls": 58,
+        "ratio": 1
+      },
+      "draws": 0
+    }
+  ],
+  "stats": {
+    "size": [
+      1201,
+      650
+    ],
+    "changes": 30,
+    "count": 0,
+    "peak": 0
+  }
+}

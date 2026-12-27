@@ -750,8 +750,14 @@ least 16/255 per cycle. Keep trees static.
 sightlines and exits at both sizes. Synthetic lamp attachment only.
 No hardware run or production change.
 
+## Stage 4.7 decision
+
+[Fixed UHD 620 pair under Xvfb](audits/2026-12-27-flag/README.md#dry-holds-at-6253098)
+passed all eight exits. Far motion produced 30 green-channel steps
+of at least 16/255 and no qualifying reversals per cycle but kept
+drawing 102 and 119 frames in two seconds. Keep the flag out.
+
 ## Next session
 
-Stage 4.7. Compare static and moving cloth at the archived lamp views
-on UHD 620. Check distant shimmer and settled exit draws. Keep the
-trial isolated and follow build/bench/handoff.md.
+Stage 4.8. Establish an isolated single cyclist path and offline
+controls for timing, occlusion and close passes. Follow build/bench/handoff.md.
