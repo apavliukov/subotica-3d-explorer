@@ -656,9 +656,15 @@ opened with 111.6 ms inside draw at scale 1. Warm first drops spent
 42.6 vs 33.7 ms in useRatio. Both warm p95 values missed at 33.4 ms.
 Four dropped further to 0.7225. Keep experimental.
 
+## Stage 4.2 warm-up coverage
+
+[Offline replay](audits/2026-12-27-pedestrians/README.md#warm-up-coverage-at-6985cda)
+confirmed welcome and east hold skip walkers. A frame between begin
+and pose activates all 44 instances at spawn. Prior submission in
+the slow recording is unknown. No new hardware data.
+
 ## Next session
 
-Isolate the stage 4.2 first draw delay with four walkers. Check what
-the existing warm-up draws and whether it covers the pedestrian mesh
-and shader before the westbound leg. Record evidence and choose a
-focused test if needed. Keep production unchanged. Follow build/bench/handoff.md.
+Implement the stage 4.2 harness-only prior submission test described
+in the audit above. Verify both schedules and submission counters
+before timing on UHD 620. Keep production unchanged. Follow build/bench/handoff.md.

@@ -1,5 +1,7 @@
 971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501
 aspect 1.8476923076923077
+first activation without spawn frame: west 44
+first activation with spawn frame: spawn 44
 0 water false
 10.45 water true
 { near: 6.2723373950197985, bound: 3.5 }
@@ -21,6 +23,8 @@ aspect 1.8476923076923077
 14.011 0/2/1 2 first hit 2
 { peak: 0.35266772150073905 }
 aspect 1.7777777777777777
+first activation without spawn frame: west 44
+first activation with spawn frame: spawn 44
 0 water false
 10.666666666666666 water true
 { near: 6.2723373950197985, bound: 3.5 }

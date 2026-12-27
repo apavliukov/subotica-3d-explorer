@@ -454,3 +454,49 @@ Replay [four](scale/walk-adaptive-people.json) and
 cd docs/performance/audits/2026-12-27-birds
 sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/scale"|' walk-report.cjs | node - --west --adaptive
 ```
+
+## Warm-up coverage at 6985cda
+
+The welcome draw skips the pedestrian batch. [drawEverything](../../../../site/src/render/warm-up.js)
+only disables frustum culling. The [trial](turn.cjs) gates visibility on
+active play and the path bounds. [walkers](walkers.mjs) already disables
+frustum culling and creates instance colors only on first activation.
+Three r187 skips invisible objects in WebGLRenderer.projectObject and
+includes instancingColor in the program key (WebGLPrograms). The welcome
+draw therefore cannot upload this mesh or request a program through it.
+Another mesh could share the program. Compilation time is unknown.
+
+The [launcher](../2026-12-27-birds/idle.cjs) calls beginGamepadWalk after
+the welcome draw. This requests a frame. A separate page evaluation in
+[the recording](../2026-12-27-birds/walking.cjs) turns east before a
+four-second hold. A frame can run between those evaluations.
+[Offline replay](walk-check.mjs) at 1201/650 and 16/9 found the same
+[result](walk.txt) for both aspects.
+
+| Camera | Active spawn frame | No intervening frame |
+| --- | --- | --- |
+| Welcome | Hidden, no colors | Hidden, no colors |
+| Active spawn | 44 instances initialized | Skipped |
+| East hold | Hidden | Hidden |
+| West entry | Matrix version 2 | Matrix version 1, first colors |
+
+Versions count initializations in the replay, excluding clock ticks.
+Visibility means eligible for submission even if buildings obscure the
+walkers. Archived samples start at west entry. They cannot distinguish
+these schedules or attribute the 111.6 ms draw to shader compilation.
+
+Run from the repository root with Node 24.
+
+```sh
+d=docs/performance/audits/2026-12-27-pedestrians
+node "$d/walk-check.mjs" | diff -u "$d/walk.txt" -
+node --test site/test/render/warm-up.test.js
+```
+
+Next isolate prior submission in the harness. Start play and set the
+east pose in one evaluation for both arms. In one arm only, submit
+the initialized batch for one east-facing frame before the hold, then
+restore the gate. Count actual mesh submissions via onAfterRender
+before and during the leg. Compare the extra frame, first west draw
+and warm return separately. No new GPU timing or desktop coverage.
+Keep production unchanged.

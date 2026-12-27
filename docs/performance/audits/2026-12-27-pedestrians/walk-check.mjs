@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import scene from "../../../../site/public/scene.json" with { type: "json" };
-import { createWalkCamera } from "../../../../site/src/render/walk-view.js";
+import { drawEverything } from "../../../../site/src/render/warm-up.js";
+import {
+    createWalkCamera,
+    OPENING_TARGET,
+} from "../../../../site/src/render/walk-view.js";
 import { stubCanvas } from "../../../../site/scripts/canvas-stub.mjs";
 import {
     Frustum,
@@ -34,17 +38,20 @@ const source = readFileSync(new URL("walkers.mjs", import.meta.url), "utf8")
 const { walkers } = await import(
     "data:text/javascript," + encodeURIComponent(source)
 );
-let people, update;
-const gate = walkers(
-    { add: (m) => (people = m) },
-    {
-        elapsed: { value: 0 },
-        add: (clip) => {
-            update = clip.update;
-            return () => {};
+function createTrial() {
+    let people, update;
+    const gate = walkers(
+        { add: (m) => (people = m) },
+        {
+            elapsed: { value: 0 },
+            add: (clip) => {
+                update = clip.update;
+                return () => {};
+            },
         },
-    },
-);
+    );
+    return { people, gate, update: (...args) => update(...args) };
+}
 assert.equal(duration, period);
 const events = [];
 for (const [i, [x, z]] of centres.entries()) {
@@ -87,6 +94,7 @@ const ray = new Raycaster();
 const rad = Math.PI / 180;
 console.log(scene.source_sha256);
 for (const aspect of [1201 / 650, 16 / 9]) {
+    const { people, gate, update } = createTrial();
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     console.log("aspect", aspect);
@@ -94,6 +102,46 @@ for (const aspect of [1201 / 650, 16 / 9]) {
     let near = Infinity,
         bound = Infinity,
         peak = 0;
+    // Replay the welcome frame, a possible active spawn frame and the
+    // four-second east-facing hold in idle.cjs and walking.cjs.
+    function refreshView() {
+        camera.updateMatrixWorld();
+        view.setFromProjectionMatrix(
+            new Matrix4().multiplyMatrices(
+                camera.projectionMatrix,
+                camera.matrixWorldInverse,
+            ),
+        );
+    }
+    const [x, z] = scene.spawn;
+    camera.position.set(x, EYE_HEIGHT, z);
+    camera.lookAt(...OPENING_TARGET);
+    refreshView();
+    gate(view, false);
+    drawEverything(people, () => {
+        assert.equal(people.visible, false);
+        assert.equal(people.instanceColor, null);
+    });
+    const spawn = createTrial();
+    spawn.gate(view, true);
+    assert.equal(spawn.people.visible, true, "active spawn");
+    assert.equal(spawn.people.instanceColor.count, 44);
+    camera.position.set(78, EYE_HEIGHT, -18);
+    camera.lookAt(79, EYE_HEIGHT + Math.tan(26 * rad), -18);
+    refreshView();
+    gate(view, true);
+    spawn.gate(view, true);
+    assert.equal(spawn.people.visible, false);
+    assert.equal(people.visible, false, "east-facing hold");
+    assert.equal(people.instanceColor, null);
+    station(0);
+    assert.equal(people.instanceColor.count, 44);
+    assert.equal(people.instanceMatrix.version, 1);
+    spawn.gate(view, true);
+    assert.equal(spawn.people.visible, true);
+    assert.equal(spawn.people.instanceMatrix.version, 2);
+    console.log("first activation without spawn frame: west", people.count);
+    console.log("first activation with spawn frame: spawn", spawn.people.count);
     function station(t) {
         const { x, z, bearing, pitch } = pose(t);
         for (const dz of [-0.5, 0, 0.5])
@@ -113,13 +161,7 @@ for (const aspect of [1201 / 650, 16 / 9]) {
                     ),
                 ),
         );
-        camera.updateMatrixWorld();
-        view.setFromProjectionMatrix(
-            new Matrix4().multiplyMatrices(
-                camera.projectionMatrix,
-                camera.matrixWorldInverse,
-            ),
-        );
+        refreshView();
         gate(view, true);
         assert(people.visible);
     }
