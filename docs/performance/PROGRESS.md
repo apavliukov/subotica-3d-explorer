@@ -744,7 +744,14 @@ confirmed zero exit draws. Visible sway drew 60 and 92 frames in
 two-second holds and produced 1,275 green-channel reversals of at
 least 16/255 per cycle. Keep trees static.
 
+## Stage 4.7 controls
+
+[Offline flag views](audits/2026-12-27-flag/README.md) verify two dry
+sightlines and exits at both sizes. Synthetic lamp attachment only.
+No hardware run or production change.
+
 ## Next session
 
-Stage 4.7. Locate one flag and establish near, far and dry exit
-controls for fabric motion and idle checks. Follow build/bench/handoff.md.
+Stage 4.7. Compare static and moving cloth at the archived lamp views
+on UHD 620. Check distant shimmer and settled exit draws. Keep the
+trial isolated and follow build/bench/handoff.md.

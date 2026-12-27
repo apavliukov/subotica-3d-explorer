@@ -1,0 +1,77 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 [ 42, 0, 42 ]
+{
+  x: 45,
+  z: 38,
+  w: 1201,
+  h: 650,
+  exit: false,
+  water: false,
+  flag: true
+}
+Rest span 100.3 76.6
+{
+  x: 45,
+  z: 38,
+  w: 1201,
+  h: 650,
+  exit: true,
+  water: false,
+  flag: false
+}
+{
+  x: 45,
+  z: 38,
+  w: 1920,
+  h: 1080,
+  exit: false,
+  water: false,
+  flag: true
+}
+Rest span 166.6 127.3
+{
+  x: 45,
+  z: 38,
+  w: 1920,
+  h: 1080,
+  exit: true,
+  water: false,
+  flag: false
+}
+{
+  x: 48,
+  z: 12,
+  w: 1201,
+  h: 650,
+  exit: false,
+  water: false,
+  flag: true
+}
+Rest span 17.3 10.4
+{
+  x: 48,
+  z: 12,
+  w: 1201,
+  h: 650,
+  exit: true,
+  water: false,
+  flag: false
+}
+{
+  x: 48,
+  z: 12,
+  w: 1920,
+  h: 1080,
+  exit: false,
+  water: false,
+  flag: true
+}
+Rest span 28.8 17.2
+{
+  x: 48,
+  z: 12,
+  w: 1920,
+  h: 1080,
+  exit: true,
+  water: false,
+  flag: false
+}
