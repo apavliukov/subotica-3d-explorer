@@ -102,3 +102,47 @@ silhouette visibility or rendered contact. Drive paths and gait from
 leg time on each pass to preserve these alignments.
 
 Offline only. No runtime change or UHD 620 timing yet.
+
+## Fixed walk at 758105e
+
+Test whether one animated batch keeps the westbound crossings in budget.
+One control-first pair, 10:55–10:57 CET on AC, i7-8550U, Chrome
+159.0.8154.112, ANGLE Mesa UHD 620 under Xvfb. Noon, 1280 × 720 DPR 1,
+1201 × 650 canvas, fixed ratio 1. One-minute load rose from 1.65 to
+2.51 between builds and reached 6.50 by the end. The [runner](../2026-12-27-birds/walking.cjs)
+waits four seconds facing away, then drives both scene clocks from leg
+time, including water. Each pass starts at zero and ends at 15 s.
+This bypasses normal clock delta clamping on long frames. First means
+first encounter after scene startup. No changes to the shipped scene.
+
+| Pass | FPS / floor | Interval p95 / max ms | >100 ms | CPU mean ms | GPU mean / p95 ms | Dry / wet FPS |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| Control first | 51.41 / 31 | 33.4 / 83.4 | 0 | 1.47 | 8.58 / 13.69 | 51.50 / 49.92 |
+| Four first | 29.57 / 15 | 66.7 / 233.3 | 3 | 4.26 | 10.47 / 16.80 | 22.54 / 44.12 |
+| Control warm | 44.15 / 37 | 33.4 / 50.0 | 0 | 1.62 | 10.24 / 16.11 | 44.20 / 42.68 |
+| Four warm | 28.34 / 13 | 66.6 / 216.7 | 4 | 3.70 | 10.82 / 15.95 | 32.30 / 18.91 |
+
+The warm control missed 33.3 ms p95. Four walkers also missed mean FPS,
+floor and stalls. Whole-leg CPU and GPU means and GPU p95 passed.
+All 2,310 frames returned timers. Water entered at 10.450–10.483 s.
+Dry (0–10 s) contained all three first trial stalls. Wet (11–15 s)
+contained three of four warm stalls and reached 6.86 ms mean CPU.
+Whole legs include the transition. Trial subscription stayed active.
+Peak cost rose by one draw and 528 triangles across the full leg.
+Matrix payload remains 2,816 bytes per update. Uploads unmeasured.
+
+Keep off. The loss switched windows as load rose. Repeat in reverse
+order under steadier load before attributing it to animation. Desktop,
+adaptive scale, other lights and lifecycle remain untested on this leg.
+
+Replay [control](walk-control.json) and [four walkers](walk-people.json)
+to reproduce the [window report](walk-report.txt) from the repo root.
+Collect in a separate copy to avoid overwriting the archived pair.
+
+```sh
+d=docs/performance/audits/2026-12-27-birds
+node "$d/walk-report.cjs" --west
+export PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwright"
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --west --fixed
+xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --west --fixed --people
+```

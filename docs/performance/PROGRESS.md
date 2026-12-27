@@ -590,9 +590,15 @@ Leg silhouettes overlap at 0.75 s. Trial only.
 cleared 901 stations and all 16 crossing sightlines at both aspects.
 Water enters after 10 s. No runtime change.
 
+## Stage 4.2 fixed walk
+
+[One fixed UHD 620 pair under Xvfb](audits/2026-12-27-pedestrians/README.md#fixed-walk-at-758105e)
+fell from 44.15 to 28.34 FPS warm with four stalls. Control p95
+33.4 ms. Load rose to 6.50. Attribution unresolved. Trial only.
+
 ## Next session
 
-Run one fixed-scale noon UHD 620 pair under Xvfb on the 15 s westbound
-leg with and without four walkers. Reset path and gait time at each
-start. Compare first and warm passes including the dry and wet windows.
-Follow build/bench/handoff.md.
+Repeat the fixed noon westbound pair under Xvfb on UHD 620 with four
+walkers first, then control, under steadier load. Preserve the first
+pair in place. Compare stalls and CPU in dry and wet windows across
+both orders. Follow build/bench/handoff.md.

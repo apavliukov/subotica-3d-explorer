@@ -1,10 +1,13 @@
 const assert = require("node:assert/strict");
 const adaptive = process.argv.includes("--adaptive");
 const prefix = adaptive ? "walk-adaptive" : "walk";
-const control = require(`./${prefix}-control.json`);
-const flock = require(`./${prefix}-flock.json`);
+const west = process.argv.includes("--west");
+const dir = west ? "../2026-12-27-pedestrians" : ".";
+const feature = west ? "people" : "flock";
+const control = require(`${dir}/${prefix}-control.json`);
+const candidate = require(`${dir}/${prefix}-${feature}.json`);
 for (const key of ["chrome", "gpu", "canvas"])
-    assert.deepEqual(control[key], flock[key]);
+    assert.deepEqual(control[key], candidate[key]);
 console.log(control.chrome, control.gpu, control.canvas);
 const round = (x) => Number(x.toFixed(2));
 const mean = (a) => round(a.reduce((s, x) => s + x, 0) / a.length);
@@ -14,17 +17,18 @@ console.log(
     "pass window frames fps floor p95 p99 max >35 >100 cpuMean cpu95 gpuN gpuMean gpu95 calls triangles" +
         (adaptive ? " ratio:frames" : ""),
 );
-for (const [name, run] of Object.entries({ control, flock })) {
+for (const [name, run] of Object.entries({ control, [feature]: candidate })) {
     assert.equal(run.passes.length, 2);
     for (const [index, rows] of run.passes.entries()) {
         const id = name + "-" + (index + 1);
         const ms = (r) => r.time - rows[0].time;
-        assert(ms(rows.at(-1)) >= 10000);
+        assert(ms(rows.at(-1)) >= (west ? 15000 : 10000));
         for (const r of rows) {
+            if (west) assert.equal(r.elapsed, Math.min(15, ms(r) / 1000));
             assert(Number.isFinite(r.ratio) && r.ratio > 0);
             if (!adaptive) assert.equal(r.ratio, 1);
         }
-        for (const key of ["birds", "water"]) {
+        for (const key of [west ? "people" : "birds", "water"]) {
             const changes = rows.filter(
                 (r, i) => !i || r[key] !== rows[i - 1][key],
             );
@@ -39,17 +43,28 @@ for (const [name, run] of Object.entries({ control, flock })) {
                     ? [false, true]
                     : name === "control"
                       ? [0]
-                      : [0, 1, 0],
+                      : west
+                        ? [1]
+                        : [0, 1, 0],
             );
         }
         for (const [lo, hi] of [
             [0, Infinity],
-            [0, 1800],
-            [2200, 3700],
-            [4000, 8000],
-            [8500, 10000],
+            ...(west
+                ? [
+                      [0, 10000],
+                      [11000, 15000],
+                  ]
+                : [
+                      [0, 1800],
+                      [2200, 3700],
+                      [4000, 8000],
+                      [8500, 10000],
+                  ]),
         ]) {
             const segment = rows.filter((r) => ms(r) >= lo && ms(r) <= hi);
+            if (west && hi !== Infinity)
+                assert(segment.every((r) => r.water === (lo === 11000)));
             const times = segment.map(ms);
             const gaps = times.slice(1).map((t, i) => t - times[i]);
             assert(Math.min(...gaps) > 0);

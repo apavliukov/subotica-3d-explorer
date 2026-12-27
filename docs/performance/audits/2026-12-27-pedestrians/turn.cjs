@@ -19,6 +19,16 @@ exports.install = (root, inject) => {
         "calls: renderer.info.render.calls",
         "triangles: renderer.info.render.triangles, calls: renderer.info.render.calls",
     );
+    exports.installPeople(root, inject);
+    if (!trial) return;
+    inject(
+        main,
+        "clock.elapsed.value = window.phase ?? 0;",
+        "clock.elapsed.value = window.phase ?? 0; if(animating) clock.advance(0);",
+    );
+};
+exports.installPeople = (root, inject) => {
+    const main = "src/main.js";
     if (!trial) return;
     for (const file of ["walkers.mjs", "paths.mjs"])
         fs.copyFileSync(
@@ -39,11 +49,6 @@ exports.install = (root, inject) => {
         main,
         "if (shown && !stopWater)",
         "watchPeople(view,currentView==='walk' && playing && !document.hidden); if (shown && !stopWater)",
-    );
-    inject(
-        main,
-        "clock.elapsed.value = window.phase ?? 0;",
-        "clock.elapsed.value = window.phase ?? 0; if(animating) clock.advance(0);",
     );
 };
 exports.record = async (page, chrome, gpu) => {

@@ -1,9 +1,13 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const west = process.argv.includes("--west");
+const dir = west
+    ? path.resolve(__dirname, "../2026-12-27-pedestrians")
+    : __dirname;
 exports.install = (root, inject) => {
     fs.copyFileSync(
-        path.join(__dirname, "walk.mjs"),
+        path.join(dir, "walk.mjs"),
         path.join(root, "src/walk.mjs"),
     );
     const patch = (anchor, replacement) =>
@@ -36,6 +40,20 @@ exports.install = (root, inject) => {
                 walking.lookAt(x + Math.cos(a)*Math.cos(p), 1.65 + Math.sin(p), z + Math.sin(a)*Math.cos(p));
             }`,
     );
+    if (west) {
+        require("../2026-12-27-pedestrians/turn.cjs").installPeople(
+            root,
+            inject,
+        );
+        patch(
+            "const { x, z, bearing, pitch } = pose(t);",
+            "clock.elapsed.value = t; const { x, z, bearing, pitch } = pose(t);",
+        );
+        patch(
+            "if (animating) clock.advance(seconds);",
+            "if (animating) clock.advance(leg ? 0 : seconds);",
+        );
+    }
     patch("previous = moving ||", "previous = leg || moving ||");
     patch("const busy = moving ||", "const busy = !!leg || moving ||");
     patch(
@@ -44,7 +62,7 @@ exports.install = (root, inject) => {
         if (leg) {
             const { calls, triangles } = renderer.info.render;
             const sample = { time, calls, triangles, gpu: null, water: !!stopWater,
-                birds: clock.count - Number(!!stopWater), ratio: renderer.getPixelRatio(),
+                ${west ? "people" : "birds"}: clock.count - Number(!!stopWater), ratio: renderer.getPixelRatio(),
                 elapsed: clock.elapsed.value, cpu: 0 };
             timer.end(sample);
             sample.cpu = performance.now() - started;
@@ -65,7 +83,11 @@ exports.install = (root, inject) => {
 };
 
 exports.record = async (page, chrome, gpu, trial) => {
-    await page.evaluate(() => window.pose([-130, 26, false]));
+    if (west) {
+        if (trial) throw Error("Use --people with --west");
+        trial = process.argv.includes("--people");
+        await page.evaluate(() => window.pose([0, 26, false]));
+    } else await page.evaluate(() => window.pose([-130, 26, false]));
     await page.waitForTimeout(4000);
     const canvas = await page.evaluate(() => {
         window.sample();
@@ -78,9 +100,9 @@ exports.record = async (page, chrome, gpu, trial) => {
         await page.evaluate(() => window.sample());
     }
     const prefix = process.argv.includes("--fixed") ? "walk" : "walk-adaptive";
-    const file = `${prefix}-${trial ? "flock" : "control"}.json`;
+    const file = `${prefix}-${trial ? (west ? "people" : "flock") : "control"}.json`;
     fs.writeFileSync(
-        path.join(__dirname, file),
+        path.join(dir, file),
         JSON.stringify({ chrome, gpu, canvas, passes }),
     );
 };
