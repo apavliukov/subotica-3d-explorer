@@ -30,6 +30,12 @@ exports.install = (root, inject) => {
 exports.installPeople = (root, inject) => {
     const main = "src/main.js";
     if (!trial) return;
+    if (process.argv.includes("--crowd")) {
+        fs.copyFileSync(
+            path.join(__dirname, "crowd.mjs"),
+            path.join(root, "src/crowd.mjs"),
+        );
+    }
     for (const file of ["walkers.mjs", "paths.mjs"])
         fs.copyFileSync(
             path.join(__dirname, file),
@@ -38,7 +44,8 @@ exports.installPeople = (root, inject) => {
     inject(
         main,
         "import { Euler,",
-        "import {walkers} from './walkers.mjs'; import { Euler,",
+        (process.argv.includes("--crowd") ? "import './crowd.mjs'; " : "") +
+            "import {walkers} from './walkers.mjs'; import { Euler,",
     );
     inject(
         main,
@@ -71,7 +78,16 @@ exports.record = async (page, chrome, gpu) => {
         assert.equal(sample.ratio, 1);
         console.log(step, JSON.stringify(sample));
         fs.writeFileSync(
-            path.join(__dirname, (trial ? "turn" : "control") + step + ".png"),
+            path.join(
+                __dirname,
+                (trial
+                    ? process.argv.includes("--crowd")
+                        ? "crowd"
+                        : "turn"
+                    : "control") +
+                    step +
+                    ".png",
+            ),
             Buffer.from(data.split(",")[1], "base64"),
         );
         if (!trial && !sample.water) break;

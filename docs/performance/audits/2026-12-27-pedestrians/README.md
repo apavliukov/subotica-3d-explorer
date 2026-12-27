@@ -673,3 +673,18 @@ warm means fell below 40 FPS and both p95 values exceeded 33.3 ms.
 Control variation prevents attributing all warm misses to walkers.
 Desktop acceptance remains unverified. Keep the twelve-person test
 isolated from production and the flock.
+
+## Crowd paths at 7f71eb7
+
+Stage 4.3 isolates count with [eight additional centres](crowd.mjs).
+Run `node --import ./crowd.mjs check.mjs` here. The [output](crowd.txt)
+starts with the exact [four-person control](check.txt). All 66 pairs
+remain at least 1.170 m apart over the loop (closest pair 0 and 10).
+The walkable boundary bound remains 2.189 m. All nine probes passed at
+901 samples per person and the fixed camera peak stayed below 0.869
+at both aspects. No moving-camera occlusion or limb clearance claim.
+
+Add `--crowd` to the existing `--people` turn or west trial to reuse
+the clip, palette and camera with 132 instances. Expected matrix data
+rises from 2816 to 8448 bytes per update. Actual uploads, calls and CPU
+remain unmeasured. Offline only, no UHD 620 here. Production unchanged.

@@ -695,9 +695,14 @@ Only water remained active in the original east hold. Keep walkers off.
 found zero cached walker draws through motion and exit. Forced casting
 retained one. Offline only. Keep four disabled due to first-use stalls.
 
+## Stage 4.3 crowd paths
+
+[Offline fixture](audits/2026-12-27-pedestrians/README.md#crowd-paths-at-7f71eb7)
+passed separation and clearance for twelve. First four unchanged.
+No hardware run. Automatic handoffs paused following a usage concern.
+
 ## Next session
 
-Stage 4.3. Prepare and validate twelve paths for the crowded view
-against the four-walker fixture. Preserve the first four, clip and
-camera. Check separation and clearance before timing. Follow
+On resumption, compare four and twelve on the same west walk for
+CPU, actual uploads and calls. Keep the crowded view. Follow
 build/bench/handoff.md.

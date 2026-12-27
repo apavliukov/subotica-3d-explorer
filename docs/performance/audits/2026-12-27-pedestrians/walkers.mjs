@@ -70,7 +70,7 @@ export function walkers(scene, clock) {
             const across = new Vector3(-forward.z, 0, forward.x);
             const phase = 2 * Math.PI * (t + i * 0.23);
             const y = 0.892 - 0.018 * Math.cos(2 * phase);
-            const coat = [0xa24832, 0x33597b, 0x34816b, 0xc99345][i];
+            const coat = [0xa24832, 0x33597b, 0x34816b, 0xc99345][i % 4];
             const point = (h, s = 0, f = 0) =>
                 new Vector3(x, y + h, z)
                     .addScaledVector(across, s)

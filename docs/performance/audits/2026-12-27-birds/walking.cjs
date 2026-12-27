@@ -144,7 +144,8 @@ exports.record = async (page, chrome, gpu, trial) => {
     }
     if (probe) return probe.save({ chrome, gpu, canvas, east, passes }, schedule);
     const prefix = process.argv.includes("--fixed") ? "walk" : "walk-adaptive";
-    const file = `${prefix}-${trial ? (west ? "people" : "flock") : "control"}.json`;
+    const group = process.argv.includes("--crowd") ? "crowd" : "people";
+    const file = `${prefix}-${trial ? (west ? group : "flock") : "control"}.json`;
     fs.writeFileSync(
         path.join(dir, file),
         JSON.stringify({ chrome, gpu, canvas, passes }),
