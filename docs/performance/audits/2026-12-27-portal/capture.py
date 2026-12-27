@@ -20,7 +20,8 @@ audit = Path(__file__).resolve().parent
 tinted = sys.argv[1:] == ["--relief"]
 hem = tinted or sys.argv[1:] == ["--hem"]
 cloak = hem or sys.argv[1:] == ["--cloak"]
-gardens = sys.argv[1:] == ["--gardens"]
+shoulders = sys.argv[1:] == ["--shoulders"]
+gardens = shoulders or sys.argv[1:] == ["--gardens"]
 nenad = gardens or cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
     sys.argv.pop()
@@ -44,6 +45,8 @@ variant = sys.argv[1] if len(sys.argv) > 1 else ""
 dest = audit.with_name("2026-12-27-nenad") if nenad else audit / variant
 if gardens:
     dest = audit.with_name("2026-12-27-gardens")
+if shoulders:
+    dest /= "shoulders"
 if cloak:
     dest /= "relief" if tinted else "hem" if hem else "cloak"
 if motion:
@@ -64,6 +67,12 @@ with tempfile.TemporaryDirectory() as tmp:
         source = path.read_text()
         assert source.count(before) == 1, before
         path.write_text(source.replace(before, after))
+
+    if shoulders:
+        garden = "environment/northwest-garden.js"
+        edit(garden, "import { BoxGeometry,", "import { Float32BufferAttribute, BoxGeometry,")
+        head = "        oval(x, 1.8, z, 0.14, 0.19, 0.16, color);"
+        edit(garden, head, (dest.parent / "shoulders.js").read_text() + head)
 
     if cloak:
         monument = "environment/jovan-nenad.js"

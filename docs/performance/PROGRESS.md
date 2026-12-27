@@ -464,8 +464,14 @@ at 1.101 m. Two south busts reach 510 px. Offline only.
 under Xvfb show both figures unobstructed. Bíró Károly has a flat
 shoulder line in all three lights. No runtime or timing change tested.
 
+## Stage 3.4 shoulder trial
+
+[Sloping shoulders](audits/2026-12-27-gardens/README.md#sloping-shoulders-at-093109b)
+remove the flat shelf for two extra triangles. Three UHD 620 front pairs
+under Xvfb, three identical S3 controls. Trial only.
+
 ## Next session
 
-Stage 3.4 test sloping shoulders on Bíró Károly alone in a temporary
-build. Compare all three lights on UHD 620 with S3 unchanged using
-the garden capture driver. Follow build/bench/handoff.md.
+Stage 3.4 compare the Bíró Károly head and shoulder junction in profile
+against production at a walkable pose under all three lights on UHD 620.
+Decide whether to keep testing the ridge. Follow build/bench/handoff.md.

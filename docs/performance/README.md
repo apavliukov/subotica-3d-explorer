@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 093109b | [Sloping shoulders](audits/2026-12-27-gardens/README.md#sloping-shoulders-at-093109b) | Three UHD 620 pairs per figure under Xvfb. S3 unchanged. Check the profile. |
 | 2026-12-27 | 07bfadd | [Garden views](audits/2026-12-27-gardens/README.md#production-controls-at-07bfadd) | Six UHD 620 frames under Xvfb. Test Bíró Károly’s shoulder contour. |
 | 2026-12-27 | e797117 | [Garden sculptures](audits/2026-12-27-gardens/README.md) | Ten sculptures and fountain vessels. Check Bíró Károly and S3 first. Offline only. |
 | 2026-12-27 | 0225bbb | [Rear transition](audits/2026-12-27-nenad/README.md#rear-transition-at-0225bbb) | Reject hard switch at all 214 sampled distances. Offline only. |

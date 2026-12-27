@@ -74,3 +74,27 @@ build. Keep the head, limbs, material, batch and collider fixed.
 Compare these three views and use S3 as an unchanged control.
 These stills establish visibility only. No runtime changes, route
 connectivity check, desktop timing or budget claim.
+
+## Sloping shoulders at 093109b
+
+Repeat the production command above with `--shoulders` in place of
+`--gardens`. The [temporary edit](shoulders.js) lowers both ends of the
+torso's top edge from about 1.656 to 1.59 m and inserts a centre vertex
+at 1.69 m. Splitting the two adjacent faces takes the figure from 136 to
+138 triangles in the same batch. Head, limbs, material and collider stay
+fixed. The aim is to remove the shelf visible from 1.101 m.
+
+The [camera records](shoulders/frames.json) match production byte for
+byte on UHD 620 under Xvfb. Count a pixel once if any decoded RGB channel
+differs from its production frame above.
+
+| Light | Changed Bíró Károly pixels | Changed S3 pixels |
+| --- | ---: | ---: |
+| Noon | [19,819](shoulders/noon-biro.webp) | [0](shoulders/noon-s3.webp) |
+| Golden hour | [22,818](shoulders/golden-biro.webp) | [0](shoulders/golden-s3.webp) |
+| Dusk | [18,260](shoulders/dusk-biro.webp) | [0](shoulders/dusk-s3.webp) |
+
+Both shoulders slope down from the head in all three front views.
+The middle rises into a visible point below the chin, clearest at golden
+hour. Check the head junction in profile before retaining the shape.
+Diagnostic stills only. No runtime change, desktop timing or FPS claim.
