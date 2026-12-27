@@ -566,9 +566,14 @@ and fell 0.49 ms on first entry. Trial only.
 held ratio 1 throughout. Both warm passes cleared targets. First flock
 exit window fell to 49.89 FPS against 60.00. Trial only.
 
+## Stage 4.1 decision
+
+[Three adaptive pairs on UHD 620 under Xvfb](audits/2026-12-27-birds/README.md#adaptive-repeats-at-8398889)
+showed no recurring first exit loss. Median warm exit delta −1.35 FPS.
+All warm legs met timing targets. Keep the flock out of production and 4.10.
+
 ## Next session
 
-Repeat the adaptive noon walk twice on UHD 620 under Xvfb, control
-first then flock first. Preserve all traces separately. Compare the
-three pairs for recurring first-pass exit loss and decide on 4.1.
-Follow build/bench/handoff.md.
+Start 4.2 by identifying four pedestrian paths and a close walking
+control view. Check wall clearance, crossings and turns offline before
+testing staggered clips. Follow build/bench/handoff.md.

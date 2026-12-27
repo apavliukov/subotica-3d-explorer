@@ -378,3 +378,40 @@ upload or capture evidence.
 Replay with `node "$d/walk-report.cjs" --adaptive` using the directory
 above. For another pair use the fixed commands without `--fixed`,
 flock first, in a separate output copy.
+
+## Adaptive repeats at 8398889
+
+Two more alternating pairs on AC at 10:43–10:45 CET. One-minute load
+2.03 → 2.26 → 1.84 → 1.79 → 1.73. Same noon walk and Chrome 159
+on UHD 620 under Xvfb as pair 1. All 7,093 frames across three pairs
+had GPU samples and kept ratio 1. Each cell shows control / flock.
+Exit covers 8.5–10 s, after the flock stopped at 8.366 s with water active.
+
+| Pair and order | First exit FPS | Warm exit FPS | Warm leg FPS | Warm leg mean GPU ms |
+| --- | --- | --- | --- | --- |
+| [1 flock first](walk-adaptive-report.txt) | 60.00 / 49.89 | 60.01 / 60.00 | 59.30 / 59.50 | 6.97 / 6.60 |
+| [2 control first](pair-2/walk-adaptive-report.txt) | 57.98 / 60.00 | 60.00 / 57.98 | 58.90 / 59.10 | 6.86 / 7.00 |
+| [3 flock first](pair-3/walk-adaptive-report.txt) | 59.33 / 59.33 | 59.33 / 57.98 | 58.31 / 59.50 | 7.08 / 7.02 |
+
+First exit deltas ranged from −10.11 to +2.02 FPS, median zero.
+The large loss did not recur even with the same order. Warm exits
+were slower in both repeats by three and two frames. Median paired
+loss was 1.35 FPS, larger than the 0.68 FPS control range. Warm exit
+p95 stayed at or below 16.8 ms and GPU deltas changed sign.
+Keep this small deficit open. The traces cannot establish its cause.
+
+All six warm legs met timing targets. Minimum floor was 48 FPS,
+p95 interval 16.8 ms, maximum mean CPU 1.03 ms, maximum GPU mean
+7.08 ms and p95 11.18 ms. Only pair 3 control had warm gaps above
+35 ms (five, maximum 66.6 ms). Median paired warm GPU delta was
+−0.06 ms (−0.37 to +0.14). No consistent whole-leg GPU gain.
+
+**4.1 decision** Keep the flock off in production and out of the
+combined trial. The warm exit deficit, occasional merged silhouettes
+and unresolved desktop budget make acceptance premature. No new
+captures or upload data. Native desktop, other lights and adaptive
+recovery remain unverified.
+
+Raw traces for pair [2](pair-2/) and [3](pair-3/) are separate.
+Copy [walk-report.cjs](walk-report.cjs) beside each pair in a scratch
+directory and run `node walk-report.cjs --adaptive` to replay.
