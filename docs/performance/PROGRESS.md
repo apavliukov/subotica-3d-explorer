@@ -446,8 +446,14 @@ Rear folds disappear at noon. 12 UHD 620 pairs under Xvfb. Trial only.
 restored noon contrast in 12 UHD 620 comparisons under Xvfb. Front
 and 45° crops match plain. Trial only.
 
+## Stage 3.4 rear transition
+
+[Rear sweep](audits/2026-12-27-nenad/README.md#rear-transition-at-0225bbb)
+found at least four extra outline samples on every switch in both
+directions. Keep production on foot and in flight. Offline only.
+
 ## Next session
 
-Stage 3.4 test the transition between production and tinted hem on a
-rear walking approach and retreat. Check for visible jumps in the bands
-and outline. Preserve flight and collision. Follow build/bench/handoff.md.
+Stage 3.4 inventory garden sculptures separately. Identify the nearest
+walkable view and projected size for each before choosing a detail trial.
+Follow build/bench/handoff.md.

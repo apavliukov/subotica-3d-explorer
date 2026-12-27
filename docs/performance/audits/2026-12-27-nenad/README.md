@@ -162,3 +162,35 @@ Proceed to a rear approach and retreat test because the band spacing
 and outline both change from production and could pop during a switch.
 Stills only. Desktop timing, adaptive scale, motion and lifecycle remain
 untested. No runtime change.
+
+## Rear transition at 0225bbb
+
+Can distance alone hide a hard switch to the tinted hem? Run
+`node docs/performance/audits/2026-12-27-nenad/transition.mjs` from
+the root. Two runs of the [probe](transition.mjs) produced identical
+[results](transition.txt). All 216 rear positions from 7 to 17.75 m
+passed both collision checks. Use the control aim and eye height.
+
+At each interior position compare the previous pose 5 cm away with
+the new pose, once switching meshes and once keeping the previous mesh.
+Approach starts with production, retreat with tinted. Test each possible
+switch independently. On a horizontal line through the projected axis
+at 6.55 m elevation, resolve the nearest ruler triangle at pixel centres.
+Count coverage changes at the outline and red vertex colour changes
+inside shared coverage separately. Subtract the corresponding count
+for ordinary motion at the same step. Minima are independent.
+
+| Resolution | Direction | Switch positions | Minimum extra outline samples | Minimum extra shade samples |
+| --- | --- | ---: | ---: | ---: |
+| 1280 × 720 | Approach | 214 | 4 | 9 |
+| 1280 × 720 | Retreat | 214 | 4 | 9 |
+| 1920 × 1080 | Approach | 214 | 4 | 15 |
+| 1920 × 1080 | Retreat | 214 | 4 | 14 |
+
+Reject a hard switch on this stretch. Even at 17.7 m, both directions
+change four outline and eleven shade samples at 720p against zero for
+ordinary motion. Keep production on foot and in flight. Collision and
+runtime unchanged. This isolates a geometric discontinuity on one line.
+It excludes scene occlusion, lighting, antialiasing and presentation.
+No perceptual or timing claim. No UHD 620 device exposed in this session
+(`/dev/dri` absent), desktop or adaptive coverage.
