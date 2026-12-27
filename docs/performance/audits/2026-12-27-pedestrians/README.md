@@ -146,3 +146,43 @@ export PLAYWRIGHT_PACKAGE="$(npm root -g)/@playwright/cli/node_modules/playwrigh
 xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --west --fixed
 xvfb-run -a -s "-screen 0 1920x1080x24" node "$d/idle.cjs" --walk --west --fixed --people
 ```
+
+## Reverse fixed walk at 09b7693
+
+Repeated the same fixed noon route with four walkers first, then control.
+AC at 10:59:26, 11:00:08 and 11:00:49 CET. One-minute load was 2.70,
+2.96 and 2.93. Same Chrome, UHD 620, Xvfb and canvas as above.
+All 3,510 frames returned timers. Water entered at 10.450 s on each pass.
+
+| Pass | FPS / floor | Interval p95 / max ms | CPU mean ms | GPU mean / p95 ms | Dry / wet FPS |
+| --- | --- | --- | ---: | --- | --- |
+| Four first | 57.87 / 50 | 16.8 / 83.3 | 1.34 | 7.74 / 9.36 | 57.10 / 59.25 |
+| Four warm | 59.00 / 54 | 16.8 / 33.4 | 1.13 | 7.67 / 8.93 | 58.50 / 60.00 |
+| Control first | 59.40 / 54 | 16.7 / 33.4 | 1.05 | 7.66 / 9.10 | 59.20 / 59.75 |
+| Control warm | 57.14 / 35 | 16.8 / 50.0 | 1.17 | 7.95 / 9.47 | 59.60 / 50.46 |
+
+Each cell below gives mean CPU ms and count of intervals over 100 ms.
+Dry covers 0–10 s and wet covers 11–15 s.
+
+| Order and pass | Control dry | Four dry | Control wet | Four wet |
+| --- | --- | --- | --- | --- |
+| Control first, entry | 1.56 / 0 | 6.56 / 3 | 1.35 / 0 | 1.85 / 0 |
+| Control first, warm | 1.68 / 0 | 2.99 / 1 | 1.52 / 0 | 6.86 / 3 |
+| Four first, entry | 1.12 / 0 | 1.52 / 0 | 0.96 / 0 | 1.01 / 0 |
+| Four first, warm | 1.15 / 0 | 1.22 / 0 | 1.31 / 0 | 0.98 / 0 |
+
+Both reverse warm legs cleared timing targets. The seven trial stalls
+did not recur. Warm dry CPU overhead fell from 1.31 to 0.07 ms and
+wet delta reversed from +5.34 to −0.33 ms. The control slowed near
+water in the repeat. Load and order changed together, so neither
+explains the difference conclusively. Peak delta stayed at one draw
+and 528 triangles. No upload measurement. Keep experimental and
+repeat control first under comparable load before adaptive testing.
+
+[Four](reverse/walk-people.json) and [control](reverse/walk-control.json)
+reproduce the [reverse report](reverse/walk-report.txt). From the repo root:
+
+```sh
+cd docs/performance/audits/2026-12-27-birds
+sed 's|../2026-12-27-pedestrians"|../2026-12-27-pedestrians/reverse"|' walk-report.cjs | node - --west
+```

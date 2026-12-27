@@ -596,9 +596,15 @@ Water enters after 10 s. No runtime change.
 fell from 44.15 to 28.34 FPS warm with four stalls. Control p95
 33.4 ms. Load rose to 6.50. Attribution unresolved. Trial only.
 
+## Stage 4.2 reverse fixed walk
+
+[Reverse UHD 620 pair under Xvfb](audits/2026-12-27-pedestrians/README.md#reverse-fixed-walk-at-09b7693)
+had no stalls. Four walkers reached 59.00 FPS warm against 57.14.
+Load stayed at 2.70–2.96. Order and load remain confounded. Trial only.
+
 ## Next session
 
-Repeat the fixed noon westbound pair under Xvfb on UHD 620 with four
-walkers first, then control, under steadier load. Preserve the first
-pair in place. Compare stalls and CPU in dry and wet windows across
-both orders. Follow build/bench/handoff.md.
+Run a third fixed noon westbound pair under Xvfb on UHD 620, control
+first at comparable load. Preserve both earlier pairs. Compare dry and
+wet CPU, stalls and timing spread across three pairs before adaptive
+testing. Follow build/bench/handoff.md.

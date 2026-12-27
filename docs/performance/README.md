@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 09b7693 | [Reverse pedestrian walk](audits/2026-12-27-pedestrians/README.md#reverse-fixed-walk-at-09b7693) | UHD 620 under Xvfb. No stalls in reverse order. Load also changed. Trial only. |
 | 2026-12-27 | 758105e | [Fixed pedestrian walk](audits/2026-12-27-pedestrians/README.md#fixed-walk-at-758105e) | UHD 620 under Xvfb. Four warm stalls with walkers as load rose. Repeat in reverse order. |
 | 2026-12-27 | b4d2551 | [Pedestrian walk](audits/2026-12-27-pedestrians/README.md#walking-leg-at-b4d2551) | Offline. All 16 crossing rays clear on the westbound leg. UHD 620 timing pending. |
 | 2026-12-27 | cb2f7e2 | [Close pedestrian turn](audits/2026-12-27-pedestrians/README.md#close-turn-at-cb2f7e2) | Eight UHD 620 phases under Xvfb. Stable sole patch through 0.5 s. One extra draw. Trial only. |
