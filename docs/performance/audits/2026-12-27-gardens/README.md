@@ -127,3 +127,30 @@ mostly as a wider silhouette below the chin. Keep the ridge for one
 oblique comparison to see whether the point visible from the front
 projects beyond the head as the viewer moves sideways. Production stays
 unchanged. No desktop timing, motion or budget evidence.
+
+## Oblique shoulders at 0ce696c
+
+Test whether the centre point protrudes past the chin halfway from
+front to profile. Run the inventory with `--oblique` for the +X, +Z
+diagonal. Both collision checks pass at (14.45338, −67.34662), 1.221 m
+from the centre. Aiming at 1.184 m gives a 265.6 × 715.2 px production
+figure. The check establishes local standing space only.
+
+Run the production command above with `--oblique` and then
+`--oblique-shoulders` instead of `--gardens`. The [control](oblique/frames.json)
+and [trial](shoulders/oblique/frames.json) records match byte for byte
+in Chrome 159.0.8154.112 on UHD 620 under Xvfb. Count pixels with any
+decoded RGB difference at 1280 × 720.
+
+| Light | Production | Sloping shoulders | Changed pixels |
+| --- | --- | --- | ---: |
+| Noon | [control](oblique/noon-oblique.webp) | [trial](shoulders/oblique/noon-oblique.webp) | 11,708 |
+| Golden hour | [control](oblique/golden-oblique.webp) | [trial](shoulders/oblique/golden-oblique.webp) | 14,182 |
+| Dusk | [control](oblique/dusk-oblique.webp) | [trial](shoulders/oblique/dusk-oblique.webp) | 11,347 |
+
+The point meets the underside of the head inside its outline in all
+three lights. The lit left facet ends at the chin at golden hour.
+Neither shoulder forms a spike against the background and no gap opens.
+Keep the ridge for transition testing. The three sampled angles cannot
+establish continuity during motion. No production change, desktop timing
+or budget claim.

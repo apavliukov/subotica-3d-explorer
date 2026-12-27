@@ -20,9 +20,10 @@ audit = Path(__file__).resolve().parent
 tinted = sys.argv[1:] == ["--relief"]
 hem = tinted or sys.argv[1:] == ["--hem"]
 cloak = hem or sys.argv[1:] == ["--cloak"]
-profile = sys.argv[1:] in (["--profile"], ["--profile-shoulders"])
-shoulders = sys.argv[1:] == ["--profile-shoulders"] or sys.argv[1:] == ["--shoulders"]
-gardens = profile or shoulders or sys.argv[1:] == ["--gardens"]
+garden_view = next((view for view in ("profile", "oblique")
+                    if sys.argv[1:] in ([f"--{view}"], [f"--{view}-shoulders"])), None)
+shoulders = sys.argv[1:] == ["--shoulders"] or (garden_view and sys.argv[1].endswith("-shoulders"))
+gardens = garden_view or shoulders or sys.argv[1:] == ["--gardens"]
 nenad = gardens or cloak or sys.argv[1:] == ["--nenad"]
 if nenad:
     sys.argv.pop()
@@ -48,8 +49,8 @@ if gardens:
     dest = audit.with_name("2026-12-27-gardens")
 if shoulders:
     dest /= "shoulders"
-if profile:
-    dest /= "profile"
+if garden_view:
+    dest /= garden_view
 if cloak:
     dest /= "relief" if tinted else "hem" if hem else "cloak"
 if motion:
@@ -215,11 +216,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else "profile" if profile else "gardens" if gardens else "cloak" if cloak else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
+            subprocess.run(["node", audit / "capture.mjs", f"http://127.0.0.1:{server.server_port}/", tmp, f"orbit-{orbit}" if orbit else "motion" if motion else garden_view if garden_view else "gardens" if gardens else "cloak" if cloak else "nenad" if nenad else variant or "static", str(sample or 6)], check=True)
         finally:
             server.shutdown()
     frames = sorted(Path(tmp).glob("*.png"))
-    assert len(frames) == (3 if profile else 6 if gardens else 12 if cloak else 18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
+    assert len(frames) == (3 if garden_view else 6 if gardens else 12 if cloak else 18 if nenad else 9 if sample == "live" else 6 if sample == "close" else 3 if orbit else 21 if motion else 14 if variant == "balcony" else 12)
     for path in frames:
         frame = Image.open(path).convert("RGB")
         assert frame.size == ((1920, 1080) if orbit == 1080 else (1280, 720)), frame.size

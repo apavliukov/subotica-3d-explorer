@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | 0ce696c | [Oblique shoulders](audits/2026-12-27-gardens/README.md#oblique-shoulders-at-0ce696c) | Three UHD 620 pairs under Xvfb. No protruding tip at 45°. Test transition. |
 | 2026-12-27 | 16ad018 | [Shoulder profile](audits/2026-12-27-gardens/README.md#shoulder-profile-at-16ad018) | Three UHD 620 pairs under Xvfb. No gap below the head. Check the oblique view. |
 | 2026-12-27 | 093109b | [Sloping shoulders](audits/2026-12-27-gardens/README.md#sloping-shoulders-at-093109b) | Three UHD 620 pairs per figure under Xvfb. S3 unchanged. Check the profile. |
 | 2026-12-27 | 07bfadd | [Garden views](audits/2026-12-27-gardens/README.md#production-controls-at-07bfadd) | Six UHD 620 frames under Xvfb. Test Bíró Károly’s shoulder contour. |

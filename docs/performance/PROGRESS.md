@@ -476,9 +476,15 @@ under Xvfb, three identical S3 controls. Trial only.
 on UHD 620 under Xvfb show a wider join without a gap or spike at
 1.261 m. A lighter facet appears at noon. Trial only.
 
+## Stage 3.4 oblique shoulders
+
+[Three 45° pairs](audits/2026-12-27-gardens/README.md#oblique-shoulders-at-0ce696c)
+on UHD 620 under Xvfb show no exposed point or gap at 1.221 m.
+Keep the ridge for transition testing only.
+
 ## Next session
 
-Stage 3.4 compare the Bíró Károly ridge against production at a walkable
-45° view between front and profile in three lights on UHD 620. Decide
-whether the point below the chin warrants rejecting the trial.
+Stage 3.4 bound the projected outline change from switching Bíró Károly
+between production and sloping shoulders at walkable distances. Check
+front, 45° and profile at 720p and 1080p before considering a live tier.
 Follow build/bench/handoff.md.

@@ -10,10 +10,10 @@ const live = orbitSeconds === "live";
 const close = orbit && orbitSeconds === "close";
 const height = orbit ? Number(mode.slice(6)) : 720;
 const width = height * 16 / 9;
-const profile = mode === "profile";
-const gardens = profile || mode === "gardens";
+const singleView = mode === "profile" || mode === "oblique";
+const gardens = singleView || mode === "gardens";
 const nenad = gardens || mode === "nenad" || mode === "cloak";
-const monumentViews = profile ? [["profile"]] : gardens ? [["biro"], ["s3"]] : [
+const monumentViews = singleView ? [[mode]] : gardens ? [["biro"], ["s3"]] : [
     ...[0, 45, 90, 180].map(angle => ["walk-" + angle, undefined, null, angle]),
     ...(mode === "cloak" ? [] : [["flight-8.5", 8.5], ["flight-17", 17]]),
 ];
@@ -56,7 +56,9 @@ try {
             }
             if (gardens) {
                 // Fully framed walking poses from the garden inventory.
-                const [x, z, cx, cz, targetY] = profile
+                const [x, z, cx, cz, targetY] = view === "oblique"
+                    ? [14.45338, -67.34662, 13.59, -68.21, 1.184]
+                    : view === "profile"
                     ? [14.851, -68.21, 13.59, -68.21, 1.15968]
                     : view === "biro"
                     ? [13.59, -67.109, 13.59, -68.21, 1.24885]
