@@ -9,6 +9,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-27 | fb88e42 | [Entrance displacement bound](audits/2026-12-27-portal/README.md#stage-33-displacement-bound-at-fb88e42) | Flight only at both resolutions. Hold on foot. Offline only. |
 | 2026-12-27 | fecdd43 | [Distant entrance](audits/2026-12-27-portal/README.md#stage-33-distant-entrance-at-fecdd43) | Both shifts below one pixel only in mid-flight. Reject span alone. Offline only. |
 | 2026-12-27 | 10d02ae | [Entrance projection](audits/2026-12-27-portal/README.md#stage-33-entrance-projection-at-10d02ae) | First 34 approach samples offscreen. Keep the tier stable during both legs. Offline only. |
 | 2026-12-27 | 3a7496b | [Local rib occlusion](audits/2026-12-27-ceramic/README.md#local-occlusion-at-3a7496b) | One flight pixel and no square pixels reached 1/255. Skip the bake. Offline only. |

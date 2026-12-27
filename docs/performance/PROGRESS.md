@@ -421,9 +421,15 @@ the turn, maximum cornice shift stayed above 4 px. Offline only.
 found both shifts below one pixel only at 1.700–9.383 s in flight.
 A 9.51 px cornice span still failed on foot. Offline only.
 
+## Stage 3.3 entrance bound
+
+[Edge bounds](audits/2026-12-27-portal/README.md#stage-33-displacement-bound-at-fb88e42)
+covered 5,924 complete pose-resolution pairs. Only flight at 4.850–7.483 s
+passed the 0.9 px gate at both resolutions. Offline only.
+
 ## Next session
 
-Stage 3.3 test a conservative projected displacement bound for the
-entrance against all three offline routes at 720p and 1080p. Check for
-unsafe switches and usable intervals before a runtime trial. Keep
-default detail frozen. Follow build/bench/handoff.md.
+Stage 3.3 compare matched production and balcony trial frames on UHD 620
+near the minimum flight bound (around 6 s) at 720p and 1080p. Check
+visible shading and shadow changes before deciding on a runtime switch.
+Keep default detail frozen. Follow build/bench/handoff.md.

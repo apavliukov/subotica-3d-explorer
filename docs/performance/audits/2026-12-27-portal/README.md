@@ -416,3 +416,32 @@ with a margin for resolution changes. Hold the selected tier through
 uncertain poses. Even passing samples say nothing about occlusion,
 shading or shadow discontinuity. Offline only, no UHD 620 measurement,
 timing claim or change to default detail.
+
+## Stage 3.3 displacement bound at fb88e42
+
+Run `node docs/performance/audits/2026-12-27-portal/distant.mjs --bounds`
+for the [intervals](bounds.txt). Same poses and clipping rules as above,
+plus the detail tour. At fixed 16:9 and DPR 1, 1080p multiplies all
+720p displacements by 1.5.
+
+For camera-space transverse position p and positive depth z, the shift
+to (q, w) is focal length in pixels times ‖pw − qz‖ / (zw). A constant
+translation makes the numerator vector affine along each edge. Take the
+larger endpoint norm and divide by the product of the separate minimum
+depths. Use the larger bound across rim and lip. This can overestimate
+strongly at grazing angles. Reject incomplete views for visible swaps.
+
+The bound covered direct samples in all 5,924 complete pose-resolution
+pairs. With a 0.1 px reserve, neither walk qualified. Flight alone passed.
+
+| Height | Inclusive seconds | Samples | Peak bound px | Peak observed px |
+| --- | --- | ---: | ---: | ---: |
+| 720 | 2.6000–8.7333 | 369 | 0.8991 | 0.8243 |
+| 1080 | 4.8500–7.4833 | 159 | 0.8995 | 0.8657 |
+
+Use the higher resolution for both when testing a single flight upgrade.
+Hold through landing. For walking, select before the entrance enters the
+frame and hold through partial views. No eligible sample reached one pixel
+on either measured edge. Other geometry, shading and shadows could still
+pop. Check matched frames before adding runtime logic. Offline only.
+No UHD 620 coverage, timing claim or production change.
