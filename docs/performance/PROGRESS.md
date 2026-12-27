@@ -6,9 +6,10 @@ unrelated local sound brief out of commits. No merge or deployment.
 
 ## Stage 4 motion trials, desktop budget unmet
 
-Before starting 5.1, deliver a detailed Russian report in chat on
-stages 1–4. Cover results against targets, decisions, evidence and
-remaining gaps for each stage. Make this the next session after 4.10
+The Russian report on stages 1–3 was delivered in chat on 2026-12-27.
+Before starting 5.1, report separately in Russian on stage 4.
+Cover results against targets, decisions, evidence and
+remaining gaps. Make this the next session after 4.10
 and record delivery here before moving on.
 
 Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
