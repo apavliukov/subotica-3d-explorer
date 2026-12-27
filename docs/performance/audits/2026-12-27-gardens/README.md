@@ -98,3 +98,32 @@ Both shoulders slope down from the head in all three front views.
 The middle rises into a visible point below the chin, clearest at golden
 hour. Check the head junction in profile before retaining the shape.
 Diagnostic stills only. No runtime change, desktop timing or FPS claim.
+
+## Shoulder profile at 16ad018
+
+Check whether the raised centre leaves a gap or a projecting spike
+under the head when seen along the shoulder line. Run the inventory
+with `--profile` to restrict the search to +X. Both collision checks
+pass at (14.851, −68.21), 1.261 m from the centre. The production
+figure spans 190.3 × 718.8 px when aimed at 1.15968 m. This verifies
+local standing room only.
+
+Repeat the production capture command above with `--profile`, then
+`--profile-shoulders`, replacing `--gardens` each time. The [control](profile/frames.json)
+and [trial](shoulders/profile/frames.json) records match byte for byte
+in Chrome 159.0.8154.112 on UHD 620 under Xvfb. Same RGB comparison as
+the front views.
+
+| Light | Production | Sloping shoulders | Changed pixels |
+| --- | --- | --- | ---: |
+| Noon | [control](profile/noon-profile.webp) | [trial](shoulders/profile/noon-profile.webp) | 9,984 |
+| Golden hour | [control](profile/golden-profile.webp) | [trial](shoulders/profile/golden-profile.webp) | 10,369 |
+| Dusk | [control](profile/dusk-profile.webp) | [trial](shoulders/profile/dusk-profile.webp) | 8,380 |
+
+The head meets the torso across a wider strip in profile. No background
+gap or exposed tip appears at the junction in any light. Noon reveals a
+lighter triangular facet on the right shoulder. At dusk the change reads
+mostly as a wider silhouette below the chin. Keep the ridge for one
+oblique comparison to see whether the point visible from the front
+projects beyond the head as the viewer moves sideways. Production stays
+unchanged. No desktop timing, motion or budget evidence.

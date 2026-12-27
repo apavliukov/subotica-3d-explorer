@@ -16,6 +16,7 @@ import {
     EYE_HEIGHT,
 } from "../../../../site/src/world.js";
 
+const profile = process.argv.includes("--profile");
 const camera = createWalkCamera();
 camera.aspect = 16 / 9;
 camera.updateProjectionMatrix();
@@ -36,7 +37,7 @@ function survey(id, [x, z, r2], geometry, start, count, front = 0) {
     let nearest = false;
     for (let cm = 0; cm <= 500; cm++) {
         const distance = Math.sqrt(r2) + 0.001 + cm / 100;
-        for (let i = 0; i < 360; i++) {
+        for (let i = 0; i < (profile ? 1 : 360); i++) {
             const offset = (i % 2 ? 1 : -1) * Math.ceil(i / 2) || 0;
             const angle = front + (offset * Math.PI) / 180;
             const dx = Math.sin(angle),
@@ -83,6 +84,7 @@ function survey(id, [x, z, r2], geometry, start, count, front = 0) {
 }
 const south = gardenObstacles(scene.player_radius_m).slice(-gardenBusts.length);
 for (const [i, [x, z]] of gardenBusts.entries()) {
+    if (profile) break;
     const angle = Math.atan2(60.84 - x, 37.49 - z);
     const g = gardenBustGeometry().rotateY(angle).translate(x, 0, z);
     // Skip foot, plinth and bronze mounting disc.
@@ -119,6 +121,7 @@ const parts = [
 assert.equal(parts.length, obstacles.length);
 for (const [i, [id, base, count]] of parts.entries()) {
     start += base;
-    survey(id, obstacles[i], garden, start, count);
+    if (!profile) survey(id, obstacles[i], garden, start, count);
+    else if (id === "Biro") survey(id, obstacles[i], garden, start, count, Math.PI / 2);
     start += count;
 }

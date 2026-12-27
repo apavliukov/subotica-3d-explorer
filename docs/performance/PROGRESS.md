@@ -470,8 +470,15 @@ shoulder line in all three lights. No runtime or timing change tested.
 remove the flat shelf for two extra triangles. Three UHD 620 front pairs
 under Xvfb, three identical S3 controls. Trial only.
 
+## Stage 3.4 shoulder profile
+
+[Three profile pairs](audits/2026-12-27-gardens/README.md#shoulder-profile-at-16ad018)
+on UHD 620 under Xvfb show a wider join without a gap or spike at
+1.261 m. A lighter facet appears at noon. Trial only.
+
 ## Next session
 
-Stage 3.4 compare the Bíró Károly head and shoulder junction in profile
-against production at a walkable pose under all three lights on UHD 620.
-Decide whether to keep testing the ridge. Follow build/bench/handoff.md.
+Stage 3.4 compare the Bíró Károly ridge against production at a walkable
+45° view between front and profile in three lights on UHD 620. Decide
+whether the point below the chin warrants rejecting the trial.
+Follow build/bench/handoff.md.
