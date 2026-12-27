@@ -1,0 +1,16 @@
+971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501 [ 78, 1.65, -18 ] [
+  [ -40.82, 1, -58.8 ],
+  [ -46.55576436351046, 1, -66.99152044288991 ],
+  [ -35.08423563648954, 1, -50.60847955711008 ],
+  [ 96.16, 1, -9.37 ],
+  [ -99.06, 0.2, -33.94 ]
+]
+Jet sample [ 96.69348907470703, 1.6200000351915755, -9.357866923014322 ] Flock centre [ 102.49311385449542, 14.362763256883245, -26.914764387529466 ]
+Elevation 22 National Theatre 40.03
+Elevation 26 National Theatre 41.30
+Elevation 32 sky -
+bearing pitch water flock minimumPlaneMetres
+-5 15 true true 11.57
+-60 26 false true 8.34
+72 15 true false -14.04
+160 15 false false -28.26

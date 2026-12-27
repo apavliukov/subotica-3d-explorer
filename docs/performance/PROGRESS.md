@@ -4,7 +4,7 @@ Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/suboti
 Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
 unrelated local sound brief out of commits. No merge or deployment.
 
-## Stage 3 experiments complete, desktop budget unmet
+## Stage 4 motion trials, desktop budget unmet
 
 Stage 1 closed by maintainer decision on 2026-12-26. Prioritize measured
 savings at equal quality. Carry noisy desktop evidence and unresolved
@@ -494,9 +494,14 @@ found at least 1.46 px of frontal displacement at 720p and 2.19 px at
 without accepting new detail. Navigation and rendering are unchanged.
 Keep defaults frozen. Desktop pacing and compatibility checks remain open.
 
+## Stage 4.1 flock framing
+
+[Four offline controls](audits/2026-12-27-birds/README.md) separate
+New Fountain animation from the trial sphere. Theatre and sky rays
+verified. No motion or runtime change.
+
 ## Next session
 
-Start stage 4.1 by identifying reproducible sky, rooftop and out-of-view
-poses for one flock of 12 birds. Record the production control and how
-to isolate idle draws with and without visible water before adding motion.
-Follow build/bench/handoff.md.
+Measure production idle frames on UHD 620 at the four flock poses and
+same-camera dry controls before adding birds. Archive the baseline and
+reusable probe. Follow build/bench/handoff.md.
