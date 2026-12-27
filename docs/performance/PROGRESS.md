@@ -327,9 +327,15 @@ on UHD 620 under Xvfb. Close views show the full grille. Distant bars
 drop out at golden hour and dusk. A lamp partially covers the flight
 view. No timing claim. Default detail stays frozen.
 
+## Stage 3.1 procedural entrance
+
+[Buffer inspection](audits/2026-12-27-portal/README.md#procedural-baseline-at-df39736)
+found 63 triangles, 9,828 attribute bytes and no dedicated draw.
+Every triangle contributes frontally. Offline only. No shipping change.
+
 ## Next session
 
-Stage 3.1 isolate the procedural central arch as the comparison baseline.
-Inspect face order and covered surfaces, record geometry and material
-costs and define the common visible features for baked and hybrid trials.
-Keep shipping code unchanged. Follow build/bench/handoff.md.
+Stage 3.1 build an isolated baked central arch trial using the procedural
+baseline and capture harness. Replace the four layers, preserve shared
+surroundings and record texture and batch costs. Keep default detail
+frozen. Follow build/bench/handoff.md.

@@ -67,3 +67,44 @@ part of the lower grille and the remaining bars look broken. Use that
 frame for the arch silhouette and surrounding trim. Use the square for
 distant grille continuity. Static frames cannot establish shimmer,
 frame pacing or desktop presentation. No change to shipping detail.
+
+## Procedural baseline at df39736
+
+Run `node docs/performance/audits/2026-12-27-portal/baseline.mjs` from
+the checkout with site dependencies installed. The [probe](baseline.mjs)
+reads the generated scene and selects the central opening in the actual
+facade buffer after finishes. Keep the shared backing, plinth courses,
+balcony, brackets and both smaller arches outside the replacement.
+
+The opening contributes 63 of 6,986 facade triangles, 189 unindexed
+vertices and 9,828 bytes of attribute data. Each vertex carries three
+float triples (position, normal, colour) and two float pairs (finish
+and grain). The shared MeshStandardMaterial uses vertex colours, a
+normal map and one finish texture for both roughness and metalness.
+There is no separate portal draw, material, texture or request. Count
+any extra batch and mip chain against that baseline.
+
+| Buffer order, outward cm | Triangles | Submitted m² | Exposed m² |
+| --- | ---: | ---: | ---: |
+| Grille 11 | 30 | 1.935 | 1.891 |
+| Dark opening 9 | 11 | 14.810 | 12.919 |
+| Inner border 7 | 11 | 16.393 | 1.582 |
+| Outer stone 5 | 11 | 18.095 | 4.142 |
+
+A 2 mm grid normal to the wall counts each cell once for exposure,
+including three foreground brackets at 14 cm in the mask. Equal-depth
+overlap counts once. The rail overlaps the tops of 14 bars by 7 cm.
+Every triangle contributes samples. Removing whole triangles would
+leave gaps. Trim bars at the rail and cut covered interiors when
+rebuilding layers, checking lateral parallax before accepting cuts.
+Keep projecting faces first. These areas estimate overlap only.
+No GPU timing or new hardware run for this offline inspection.
+
+For both trials preserve the ten-segment curves, outer stone starting
+at 0.59 m, inner border down to 0.045 m and the dark opening. Match
+the three apex heights (4.34, 3.93 and 3.77 m), the 4.30 m rail at
+2.48–2.57 m and 45 mm bars on 280 mm centres starting 1.92 m left
+of centre in frontage coordinates. Use the same masonry colours and
+scene lighting. Compare against all twelve frames above, checking
+bracket overlap, lateral depth, distant bar continuity and the lamp
+occlusion. Check shimmer during motion separately.
