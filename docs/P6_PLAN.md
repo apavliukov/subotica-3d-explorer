@@ -371,3 +371,26 @@ the continuous window surrounds deferred.
   touch screens. Pressing outside the tools or Escape folds the menu.
   Tab opens and folds it during a walk, since the folded buttons hide
   their key badges.
+
+## December 28 — next changes
+
+- [ ] **Winter fair on Liberty Square.** Shown only with the winter season.
+  - Huts in three variations, instanced, with string lights, standing
+    visitors and steam. No brand names. Keep the walking routes open and add
+    collisions.
+  - Waits for the owner's reference frames of the fair: photos and stills
+    from public videos. Keep them outside the repository and record sources.
+  - Also needs the season mode and the night preset in `main`.
+  - New module `environment/winter-fair.js`. The two
+    [food kiosks](DATA_SOURCES.md#food-kiosks-by-city-hall) are done and stay
+    in every season.
+- [ ] **Events for the night.** The daytime events below stop at night. Think
+  of a few scenes that belong to the dark square.
+
+### When events run
+
+Staged events run in the morning, by day and in the evening: the kiosk
+workers and the local finds, such as the wedding, the balloon, the selfie and
+the busker. At night they are off, and the kiosks close their shutters.
+Passers-by keep walking. This is more natural and makes night the lighter mode.
+`environment/square-events.js` holds the rule. New events must follow it.

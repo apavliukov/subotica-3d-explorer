@@ -12,6 +12,7 @@ import {
     RedFormat,
     UnsignedByteType,
 } from 'three';
+import { chainShader } from '../kit/chain-shader.js';
 
 /**
  * The volume: samples every `cell` metres across a square of `extent` metres
@@ -61,10 +62,7 @@ const FRAGMENT = /* glsl */ `#include <aomap_fragment>
 }`;
 
 function shade(material, uniforms, state) {
-    const compile = material.onBeforeCompile;
-    const key = material.customProgramCacheKey();
-    material.onBeforeCompile = (shader, renderer) => {
-        compile.call(material, shader, renderer);
+    const edit = (shader) => {
         // Always, because Three.js keeps the uniforms of the last compile when it
         // goes back to a program it already has.
         Object.assign(shader.uniforms, uniforms);
@@ -81,8 +79,7 @@ uniform mediump sampler3D skyVolume;`,
             )
             .replace('#include <aomap_fragment>', FRAGMENT);
     };
-    material.customProgramCacheKey = () => (state.enabled ? `sky-shading ${key}` : key);
-    material.needsUpdate = true;
+    chainShader(material, () => (state.enabled ? 'sky-shading ' : ''), edit);
 }
 
 /**

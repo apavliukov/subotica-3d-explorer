@@ -298,7 +298,20 @@
                         >Could not save the photo.</span
                     >
                 </div>
+                <div id="sign-hint" class="place-caption" role="status" hidden>
+                    <strong id="sign-name" data-i18n="cityHall">City Hall</strong>
+                    <span data-i18n="readMore">Read more</span>
+                </div>
+                <dialog id="place-card" aria-labelledby="place-name">
+                    <h2 id="place-name" data-i18n="cityHall">City Hall</h2>
+                    <p id="place-story"></p>
+                    <a id="place-source" target="_blank" rel="noopener noreferrer"
+                        ><span data-i18n="readMore">Read more</span> ↗</a
+                    >
+                    <button id="place-close" autofocus data-i18n="close">Close</button>
+                </dialog>
                 <div id="reticle" aria-hidden="true" hidden></div>
+                <div id="map-places" hidden></div>
                 <svg id="map-marker" viewBox="-14 -14 28 28" aria-hidden="true" hidden>
                     <path d="M0-11 8 9 0 5-8 9z" />
                 </svg>
@@ -482,9 +495,6 @@
                                 <dt><kbd id="close-map-key">M</kbd></dt>
                                 <dd data-i18n="closeMap">Close map</dd>
                             </dl>
-                            <p data-i18n="overheadHelp">
-                                North is up. The outline marks the 300 m study square.
-                            </p>
                         </div>
                     </div>
                     <div class="controls-row">

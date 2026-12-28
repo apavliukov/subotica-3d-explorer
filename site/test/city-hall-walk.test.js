@@ -343,6 +343,9 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Jovan Nenad monument',
         'Square trees',
         'Square lamps',
+        'Entrance lamps',
+        'Road lamps',
+        'Street lamps',
         'Square benches',
         'Street bollards',
     ]) {

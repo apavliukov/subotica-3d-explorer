@@ -1,9 +1,9 @@
 # Comparing two walk builds
 
 The existing Linux runner defaults to UHD 620 for historical comparisons.
-Use the standard column for Iris Xe and compatibility for Samsung. Phone
-and Windows measurements require device exports. A local replay does not
-verify either target.
+Use the standard column for Iris Xe and compatibility for Samsung. Record
+both with [DEVICE](#other-devices). A local replay does not verify either
+target.
 
 Run from the repository root on the Linux laptop with an active
 desktop and AC power. Leave Chrome visible. Use Node and pnpm from
@@ -39,6 +39,41 @@ close views of City Hall. SCREENS=full requests native full screen.
 PAIRS=3 reverses order for the middle pair. Use the full protocol before
 accepting rendering work. Use ALLOW_OTHER_GPU=1 on the Iris Xe host and verify the recorded GPU.
 The flag only bypasses the UHD 620 hardware guard. Keep Xvfb results separate from desktop evidence.
+
+## Other devices
+
+Only the dispatcher thread runs these. Others send a request to the
+[run queue](RUN-QUEUE.md).
+
+```sh
+make benchmark DEVICE=iris SCREENS=full
+make benchmark DEVICE=samsung
+```
+
+Builds, server, pairs and reports stay on the development machine. The
+device only runs Chrome. The walk reaches it through the SSH or adb
+connection as 127.0.0.1, so no port opens and the network carries only the
+initial load. [device-walk.mjs](../../site/scripts/device-walk.mjs) starts
+Auto walk over the DevTools protocol and takes the JSON back.
+[devices.py](../../scripts/performance/devices.py) checks the device before
+every recording, stores its conditions in the manifest and cleans up.
+Different devices can record at the same time.
+
+**Iris Xe laptop.** Run [windows-setup.ps1](../../scripts/performance/windows-setup.ps1)
+once as administrator. Add the same public key to `.ssh/authorized_keys` of
+the ordinary user who sits at the desktop, and name that user in the `iris`
+host of `~/.ssh/config` (or `IRIS_SSH=user@host`). The runner refuses an
+administrator. A temporary scheduled task opens Chrome on the desktop with
+a fresh profile. Keep the laptop on AC power, signed in and unlocked.
+`window` is 1280 × 720 at DPR 1. `full` is native full screen.
+
+**Samsung phone.** Turn on wireless debugging and Stay awake, then
+`adb pair` once and `adb connect IP:PORT`. The port can change after a
+restart. Keep other developer options off. The phone uses its own Chrome
+in the normal viewport, `SCREENS=window` only, so its shader cache is warm
+between recordings. Leave it unlocked on the charger. Each recording waits
+until the battery is at most 33 °C without thermal throttling. Chrome there
+has no GPU timer: GPU columns stay unknown.
 
 ## Reading results
 

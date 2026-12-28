@@ -14,3 +14,14 @@ measurements and owner review are pending.
   occupied y = 123–161 and 446–536 px. At heights up to 460 px the find
   takes priority while its note is visible.
 - The first-frame fingerprint matched. No poster regeneration was needed.
+
+## With place signs, kiosks and night
+
+`feature/seasons-interface` 0b05118 and `main` bdd4879 merged. The City Hall
+sign stood 0.5 m in front of a wedding trumpeter, so two musicians now stand on
+each side of it, at least 1 m away. The cyclist passes 0.9 m behind the nearest
+one. The finds stay in view behind an open sign card.
+
+Functional checks at 1100 × 700 in muted Chrome: the cat and the glove are
+found at night and the wedding is absent, and the sign opens its card. No
+timing. Iris Xe and Samsung have not measured this revision.

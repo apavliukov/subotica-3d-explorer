@@ -1,7 +1,7 @@
 import { hiddenYard, passagePlan } from '../buildings/street-rows.js';
 import { CITY_HALL, polygons } from '../world.js';
 
-// All maps use metres east and south and the same drawing order. Keep each
+// The plan of the sound and places pages, in metres east and south. Keep each
 // polygon with its own holes so overlaps between buildings stay filled.
 const land = '#fffdf8';
 const colors = {

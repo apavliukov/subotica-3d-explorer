@@ -91,7 +91,7 @@ export const SAMPLES = {
 // The brass and drums that greet newlyweds at the City Hall entrance.
 export const WEDDING_BAND = {
     name: 'Wedding band',
-    position: [-22.6, 1.3, -25.2],
+    position: [-22.9, 1.3, -25.1],
     level: 1.4,
     refDistance: 4,
     maxDistance: 35,

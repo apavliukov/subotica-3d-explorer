@@ -11,6 +11,7 @@ import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.j
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
+import { streetLampRadius, streetLamps } from './street-lamps.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 
@@ -338,7 +339,7 @@ function addInstances(scene, name, placements, geometry) {
     const mesh = new InstancedMesh(geometry, detailMaterial, placements.length);
     mesh.name = name;
     const matrix = new Matrix4();
-    for (const [index, [x, z, angle]] of placements.entries()) {
+    for (const [index, [x, z, angle = 0]] of placements.entries()) {
         matrix.makeRotationY(angle).setPosition(x, 0, z);
         mesh.setMatrixAt(index, matrix);
     }
@@ -370,6 +371,8 @@ export function addStreetFurniture(scene, data) {
             );
     }
     addInstances(scene, 'Street bollards', bollards, detailGeometry(bollardParts()));
+    for (const { name, places, parts } of streetLamps)
+        addInstances(scene, name, places, detailGeometry(parts()));
     const bench = detailGeometry(benchParts());
     const parkTree = detailGeometry(treeParts(true));
     const plazaTree = detailGeometry(treeParts(false));
@@ -388,6 +391,8 @@ export function createFurnitureCollisionCheck(data) {
         ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
         ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
     ]);
+    for (const { places } of streetLamps)
+        for (const [x, z] of places) supports.push([x, z, (radius + streetLampRadius) ** 2]);
     for (const [x, z] of bollards) supports.push([x, z, (radius + bollardRadius) ** 2]);
     supports.push(
         monumentObstacle(radius),

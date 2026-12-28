@@ -3,11 +3,17 @@
 The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [living square](LIVING-SQUARE.md). The [city research brief](PETERSBURG.md) runs separately. The [five-stage plan](PLAN.md) records earlier work.
 Keep new measurements, trade-offs and decisions in this directory.
 See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
+Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 ## Audit archive
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 0b05118 + bdd4879 + finds | [Signs, kiosks and night](audits/2026-12-28-finds-interface/README.md#with-place-signs-kiosks-and-night) | Functional checks. Iris Xe and Samsung pending. |
+| 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
+| 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
+| 2026-12-28 | 934f001 + kiosks | [Food kiosks](audits/2026-12-28-food-kiosks/README.md) | Visual check. Four meshes. Timing is in both device batches above. |
+| 2026-12-28 | e3b1fd1 + plan and signs | [Shared plan and six signs](audits/2026-12-28-plan-sign/README.md) | Desktop and emulated touch checks. Iris Xe and Samsung pending. |
 | 2026-12-28 | f37aa2a + ba79271 | [Finds and interface](audits/2026-12-28-finds-interface/README.md) | UHD 620 functional checks. Samsung and Iris Xe pending. |
 | 2026-12-28 | 4473d9c + flags | [Four entrance flags](audits/2026-12-28-four-flags/README.md) | Two UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | 0a76ee9 + alignment | [Centred pair](audits/2026-12-28-angled-flags/README.md#centred-pair) | UHD 620 front view. Samsung and Iris Xe pending. |
@@ -218,13 +224,17 @@ triangles is a reference point only. Keep startup within the existing
 
 ## Routine for each rendering change
 
+Device runs in steps 2 and 3 happen once, as the last check before a release and
+after the owner accepts the work. They do not follow each change. See the
+[run queue](RUN-QUEUE.md#when-a-run-happens).
+
 1. State the hypothesis, expected visible gain, affected views and one
    change to test. Use a production control and candidate with the same
    snapshot, route version, settings, viewport, power and browser backend.
    This applies to materials, textures, geometry, shadows, postprocessing,
    animation, visibility and optimizations. Documentation alone needs no run.
-2. On the Samsung and Iris Xe run a focused before/after comparison for each meaningful
-   change. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
+2. Before the release, run a focused before/after comparison on the Samsung and
+   Iris Xe. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
    for fixed scale and a matched adaptive recording for actual use.
    Until stage 1 lands, also record the affected location by hand.
    Capture first entry and warm returns. Keep both results and matching

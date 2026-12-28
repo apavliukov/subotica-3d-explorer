@@ -14,6 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from benchmark_report import report, validate_configuration
+from devices import open_device
 
 SITE = Path("site").resolve()
 ENV = os.environ
@@ -116,6 +117,19 @@ def record(directory, path, mode, screen, trace=None, *, thermal=False):
             server.shutdown()
 
 
+def record_on(device, directory, path, mode, screen):
+    with ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(Handler, directory=directory)
+    ) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        route = ENV.get("ROUTE", "classic")
+        query = f"?profile=1&repeat=1&scale={mode}&route={route}"
+        try:
+            device.record(server.server_port, query, path, screen)
+        finally:
+            server.shutdown()
+
+
 def run(dest):
     dirty = bool(output("git", "status", "--porcelain", "--", "site"))
     base = ENV.get("BASE") or ("HEAD" if dirty else "HEAD^")
@@ -129,6 +143,12 @@ def run(dest):
     modes = ENV.get("MODES", "fixed adaptive").split()
     screens = ENV.get("SCREENS", "window").split()
     validate_configuration(pairs, modes, screens)
+    device = open_device(ENV)
+    if device:
+        if unsupported := set(screens) - set(device.screens):
+            raise ValueError(f"{device.name} cannot record SCREENS={unsupported.pop()}")
+        # Fail before the builds when the device is locked or unplugged.
+        device.ready()
     data = {
         "control": revision,
         "candidate": output("git", "rev-parse", "HEAD"),
@@ -140,14 +160,20 @@ def run(dest):
         "screens": screens,
         "runs": [],
     }
+    if device:
+        data["device"] = device.name
+        data["budget"] = device.budget
 
     def save():
         (dest / "manifest.json").write_text(json.dumps(data, indent=2))
 
     save()
-    configure()
-    data["display"] = ENV.get("DISPLAY")
-    data["xvfb"] = ENV.get("XVFB_SESSION") == "1"
+    if not device:
+        configure()
+        data["display"] = ENV.get("DISPLAY")
+        data["xvfb"] = ENV.get("XVFB_SESSION") == "1"
+    measure = device.conditions if device else conditions
+    expected = device.gpu if device else "UHD Graphics 620"
     with tempfile.TemporaryDirectory() as tmp:
         builds = build(Path(tmp), revision)
         data["bundles"] = {
@@ -164,22 +190,26 @@ def run(dest):
                     for side in order:
                         name = f"{screen}-{mode}-{i + 1}-{side}.json"
                         print(name, flush=True)
-                        entry = {"file": name, "before": conditions()}
+                        before = device.ready() if device else conditions()
+                        entry = {"file": name, "before": before}
                         data["runs"].append(entry)
                         save()
-                        record(builds[side], dest / name, mode, screen)
-                        entry["after"] = conditions()
+                        if device:
+                            record_on(device, builds[side], dest / name, mode, screen)
+                        else:
+                            record(builds[side], dest / name, mode, screen)
+                        entry["after"] = measure()
                         save()
                         gpu = json.loads((dest / name).read_text())["environment"][
                             "gpu"
                         ]
                         print(gpu)
                         if (
-                            "UHD Graphics 620" not in gpu
+                            expected not in gpu
                             and ENV.get("ALLOW_OTHER_GPU") != "1"
                         ):
                             raise ValueError(
-                                "Expected UHD Graphics 620. Check the renderer."
+                                f"Expected {expected}. Check the renderer."
                             )
     return report(dest)
 
@@ -195,7 +225,9 @@ def main(directory):
 
 
 if __name__ == "__main__":
-    directory = Path("build/bench") / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    suffix = f"-{ENV['DEVICE']}" if ENV.get("DEVICE", "local") != "local" else ""
+    directory = Path("build/bench") / (stamp + suffix)
     directory.mkdir(parents=True)
     print(directory)
     raise SystemExit(main(directory))
