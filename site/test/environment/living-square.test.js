@@ -5,20 +5,23 @@ import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck, EYE_HEIGHT } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import { addLivingSquare } from '../../src/environment/living-square.js';
-import { pose } from '../../src/environment/square-paths.js';
+import { bicyclePose, gait, population, pose } from '../../src/environment/square-paths.js';
 import { foot } from '../../src/environment/walkers.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
 import { createFlightPath } from '../../src/render/camera-flight.js';
 
 const spawn = [data.spawn[0], EYE_HEIGHT, data.spawn[1]];
-function landingView(aspect, reverse = false) {
+function landingView(aspect, sky = false) {
     const camera = createWalkCamera();
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     camera.position.fromArray(spawn);
     camera.lookAt(...OPENING_TARGET);
-    if (reverse) camera.rotateY(Math.PI);
+    if (sky) {
+        camera.position.y = 100;
+        camera.rotation.set(Math.PI / 2, 0, 0);
+    }
     camera.updateMatrixWorld();
     return new Frustum().setFromProjectionMatrix(
         new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
@@ -29,7 +32,17 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
     const outside = createCollisionCheck(data);
     const furniture = createFurnitureCollisionCheck(data);
     for (let step = 0; step < 1200; step++) {
-        const people = [0, 1, 2, 3].map((i) => pose(i, step / 10));
+        const t = step / 10;
+        const people = Array.from({ length: population }, (_, i) => pose(i, gait(i, t).time));
+        for (const index of [0, 1]) {
+            const rider = bicyclePose(index, t);
+            for (const d of [-0.55, 0.55]) {
+                const x = rider.x + d * Math.cos(rider.bearing),
+                    z = rider.z + d * Math.sin(rider.bearing);
+                assert.ok(!outside(x, z) && !furniture(x, z));
+            }
+            people.push(rider);
+        }
         for (const [i, { x, z }] of people.entries()) {
             assert.ok(!outside(x, z) && !furniture(x, z));
             for (const other of people.slice(i + 1))
@@ -37,9 +50,10 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
         }
     }
     for (let i = 0; i < 4; i++) {
-        const t = -i * 0.23;
-        const first = foot(i, t + 0.1, -1);
-        const last = foot(i, t + 0.5, -1);
+        const { cadence, offset } = gait(i, 0);
+        const t = -offset;
+        const first = foot(i, (t + 0.1) / cadence, -1);
+        const last = foot(i, (t + 0.5) / cadence, -1);
         assert.ok(Math.hypot(first.x - last.x, first.z - last.z) < 1e-8);
         assert.equal(last.lift, 0);
     }
@@ -55,7 +69,7 @@ test('both groups enter the first view on portrait and landscape screens', () =>
     }
 });
 
-test('welcome warms both batches, replay and skip restore the crossing, map and pause sleep', () => {
+test('welcome warms actors, replay and skip restore the crossing, map and pause sleep', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
     const life = addLivingSquare(scene, clock);
@@ -79,7 +93,7 @@ test('welcome warms both batches, replay and skip restore the crossing, map and 
         life.reset();
         life.show(view, false, false);
         assert.deepEqual(people.instanceMatrix.array, initial);
-        assert.equal(scene.children.length, 2);
+        assert.equal(scene.children.filter((o) => o.name === 'Square cyclist').length, 2);
         assert.ok(!clock.active);
     }
     life.show(view, true, false);
