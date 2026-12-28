@@ -60,3 +60,28 @@ test('the Serbian flag maps the full supplied image onto the entrance cloth', ()
     assert.equal(flag.material.map.image, image);
     assert.equal(flag.geometry.parameters.width / flag.geometry.parameters.height, 1.5);
 });
+
+test('both entrance flags hang along a single inclined pole from the wall', () => {
+    const scene = new Scene();
+    const wave = squareBreeze(scene);
+    wave(1, { intersectsSphere: () => true }, new Vector3(-20, 1.65, -32), false);
+    scene.updateMatrixWorld();
+    for (const [name, support] of [
+        ['City Hall tricolour', 'Serbian flagpole'],
+        ['Bunjevci flag', 'Bunjevci flagpole'],
+    ]) {
+        const pole = scene.getObjectByName(support);
+        const flag = scene.getObjectByName(name);
+        assert.ok(pole instanceof Mesh && flag instanceof Mesh);
+        const axis = new Vector3(0, 1, 0).applyQuaternion(pole.quaternion);
+        assert.ok(axis.y > 0.5 && axis.y < 0.9 && axis.x < 0 && axis.z < 0);
+        const { position, uv } = flag.geometry.attributes;
+        for (let i = 0; i < position.count; i++) {
+            if (uv.getX(i) !== 0) continue;
+            const local = pole.worldToLocal(
+                flag.localToWorld(new Vector3().fromBufferAttribute(position, i)),
+            );
+            assert.ok(Math.hypot(local.x, local.z) < 1e-6 && local.y > 0 && local.y < 2.9);
+        }
+    }
+});

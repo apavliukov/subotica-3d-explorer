@@ -161,22 +161,23 @@ function fallingLeaves(scene) {
 }
 
 function entranceFlags(scene, stateFlag) {
-    // Centre of the main entrance fascia, offset along its outward normal.
-    const base = [-18.505, 4.95, -24.06];
-    const tip = [-19.33, 7.47, -25.19];
-    const bracket = new Mesh(
+    // Local Y follows the straight pole. Local X hangs down and away
+    // from the entrance, leaving the fly free to flutter along the wall.
+    const length = 2.9;
+    const pole = new Mesh(
         detailGeometry([
-            [taperedRod(base, [-19.33, 5.55, -25.19], 0.049, 0.038), 0x423738],
-            [taperedRod([-19.33, 5.49, -25.19], tip, 0.035, 0.024), 0x493e35],
-            [new IcosahedronGeometry(0.068, 1).translate(-19.33, 7.48, -25.19), 0xe7bc62],
+            [taperedRod([0, 0, 0], [0, length, 0], 0.039, 0.024), 0x493e35],
+            [new IcosahedronGeometry(0.068, 1).translate(0, length, 0), 0xe7bc62],
         ]),
         detailMaterial,
     );
-    // Estimated second attachment along the entrance balcony.
-    const offset = new Vector3(3.2, 0, -2.34);
-    const second = bracket.clone();
-    second.position.copy(offset);
-    scene.add(bracket, second);
+    pole.name = 'Serbian flagpole';
+    pole.position.set(-18.505, 4.95, -24.06);
+    pole.rotation.set(0, Math.atan2(0.807, -0.59), -Math.PI * 0.21, 'YXZ');
+    const second = pole.clone();
+    second.name = 'Bunjevci flagpole';
+    second.position.add(new Vector3(3.2, 0, -2.34));
+    scene.add(pole, second);
     const map = stateFlag ? new Texture(stateFlag) : null;
     if (map) {
         map.colorSpace = SRGBColorSpace;
@@ -187,18 +188,21 @@ function entranceFlags(scene, stateFlag) {
     const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
     flag.visible = Boolean(map) || typeof document === 'undefined';
     flag.name = 'City Hall tricolour';
-    flag.position.set(-19.33, 7.4, -25.19);
-    flag.rotation.y = -2.71;
-    flag.receiveShadow = true;
+
     const bunjevci = new Mesh(
         bunjevciCloth(),
         new MeshLambertMaterial({ side: DoubleSide, map: bunjevciMap() }),
     );
     bunjevci.name = 'Bunjevci flag';
-    bunjevci.position.copy(flag.position).add(offset);
-    bunjevci.rotation.y = flag.rotation.y;
-    bunjevci.receiveShadow = true;
-    scene.add(flag, bunjevci);
+    function attach(cloth, support) {
+        cloth.position.copy(support.position);
+        cloth.quaternion.copy(support.quaternion);
+        cloth.translateY(length - 0.08);
+        cloth.receiveShadow = true;
+        scene.add(cloth);
+    }
+    attach(flag, pole);
+    attach(bunjevci, second);
     const serbianWave = clothWave(flag, 1.89, 0);
     const bunjevciWave = clothWave(bunjevci, 1.89, 1.2);
     return (time, view, eye) => {
