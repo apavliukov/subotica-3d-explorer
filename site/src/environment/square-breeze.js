@@ -13,6 +13,8 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
+import { bareTreeParts } from './street-furniture.js';
+
 // Add a few trees on fenced lawns to frame the landing. These placements
 // and the flag bracket are artistic estimates for the preview only.
 const garden = [
@@ -24,7 +26,21 @@ const garden = [
     [-59, -49],
 ];
 
-function trees(scene) {
+function trees(scene, season) {
+    if (season === 'winter') {
+        const trunks = new InstancedMesh(
+            detailGeometry(bareTreeParts()),
+            detailMaterial,
+            garden.length,
+        );
+        trunks.name = 'Bare garden trees';
+        const pose = new Matrix4();
+        for (const [i, [x, z]] of garden.entries())
+            trunks.setMatrixAt(i, pose.makeRotationY(i * 2.4).setPosition(x, -0.07, z));
+        trunks.receiveShadow = trunks.castShadow = true;
+        scene.add(trunks);
+        return null;
+    }
     const roots = garden.map(([x, z]) => new Vector3(x, 0, z));
     const matrix = new Matrix4();
     scene.traverse((o) => {
@@ -191,10 +207,11 @@ function entranceFlag(scene) {
     };
 }
 
-export function squareBreeze(scene) {
-    const sway = trees(scene);
-    const drop = fallingLeaves(scene);
+export function squareBreeze(scene, season = 'winter') {
+    const sway = trees(scene, season);
     const wave = entranceFlag(scene);
+    if (!sway) return wave;
+    const drop = fallingLeaves(scene);
     return (time, view, eye, warm) => {
         const nearby = sway(time, view, eye);
         drop(time, nearby, warm);

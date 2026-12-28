@@ -297,6 +297,14 @@ function treeParts(park) {
             masonry.plinth,
         ],
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
+        ...bareTreeParts(),
+    ];
+    return parts;
+}
+
+export function bareTreeParts() {
+    /** @type {DetailPart[]} */
+    const parts = [
         [taperedRod([0, 0.07, 0], [0.12, 2.8, 0.08], 0.18, 0.105, 8), bark],
         [taperedRod([0.12, 2.7, 0.08], [-0.19, 5.9, -0.13], 0.11, 0.024), bark],
     ];

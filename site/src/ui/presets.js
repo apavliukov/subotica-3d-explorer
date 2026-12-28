@@ -1,6 +1,7 @@
 // Presentation presets read from the page URL.
 //
 //   ?time=noon|golden|dusk|night  lighting preset (noon is the default)
+//   ?season=winter|autumn         vegetation, independent of lighting
 //   ?cinema=1                     GTAO, bloom, hidden interface, DPR up to 2
 //   ?mute=1                       start with sound off
 //   ?gtao=1, ?lens=1              single effects, as before
@@ -26,6 +27,11 @@ export function nextTime(time) {
 
 export function defaultBloom(time) {
     return time === 'golden' || time === 'dusk';
+}
+
+// Vegetation is built once when the walk opens.
+export function readSeason(search) {
+    return new URLSearchParams(search).get('season') === 'autumn' ? 'autumn' : 'winter';
 }
 
 // Settings as the URL states them, before cinema turns on its effects.

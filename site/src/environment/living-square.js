@@ -4,11 +4,11 @@ import { cyclists } from './cyclists.js';
 import { makeFlock } from './flock.js';
 import { walkers } from './walkers.js';
 
-export function addLivingSquare(scene, clock) {
+export function addLivingSquare(scene, clock, season = 'winter') {
     const people = walkers(scene);
     const birds = makeFlock(scene);
     const riders = cyclists(scene);
-    const breeze = squareBreeze(scene);
+    const breeze = squareBreeze(scene, season);
     let landing = clock.elapsed.value;
     let stop;
     return {

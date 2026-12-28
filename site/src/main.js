@@ -14,7 +14,13 @@ import { setText, startLanguage, t } from './ui/i18n.js';
 import { createLanguageMenu } from './ui/language-menu.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
-import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
+import {
+    nextTime,
+    readSeason,
+    readSettings,
+    resolvePresets,
+    settingsSearch,
+} from './ui/presets.js';
 import { createSettingsPanel } from './ui/settings-panel.js';
 import { createAnimationClock } from './render/animation-clock.js';
 import {
@@ -343,7 +349,9 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
-    const life = squareModule ? (await squareModule)?.addLivingSquare(scene, clock) : null;
+    const life = squareModule
+        ? (await squareModule)?.addLivingSquare(scene, clock, readSeason(location.search))
+        : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
