@@ -324,6 +324,10 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
+    const life =
+        new URLSearchParams(location.search).get('life') === '1'
+            ? (await import('./environment/living-square.js')).addLivingSquare(scene, clock)
+            : null;
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
@@ -344,11 +348,14 @@ async function initialize() {
     /** @type {(() => void) | null} */
     let stopWater = null;
 
-    function watchWater() {
+    function updateView() {
         walking.updateMatrixWorld();
         view.setFromProjectionMatrix(
             viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse),
         );
+    }
+    function watchWater() {
+        updateView();
         const playing = isPlaying() || Boolean(flight);
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
@@ -546,6 +553,7 @@ async function initialize() {
     });
     function resetView() {
         resetWalk();
+        life?.reset();
         requestFrame();
     }
 
@@ -672,6 +680,7 @@ async function initialize() {
         // Escape on the map releases the pointer: pause the walk below it.
         if (currentView !== 'walk' && !lock.isLocked && !contextLost) setView('walk');
         updateControls();
+        if (life) requestFrame();
         if (!lock.isLocked) start.focus();
     });
     document.addEventListener('pointerlockerror', () => {
@@ -772,12 +781,14 @@ async function initialize() {
         const path = createFlightPath([spawnX, EYE_HEIGHT, spawnZ], OPENING_TARGET);
         /** @type {(() => void) | null} */
         let removeFeature = null;
+        life?.reset(path.duration);
         const horizon = createHorizon(scene.fog);
         scene.add(horizon);
         flight = createCameraFlight(walking, path, {
             onChime: () => sound.chime(),
             onEnd() {
                 removeFeature?.();
+                life?.reset();
                 scene.remove(horizon);
                 horizon.traverse((part) => {
                     if (!(part instanceof Mesh)) return;
@@ -893,6 +904,14 @@ async function initialize() {
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
         drawMap(walking.position, heading);
         const isOverhead = currentView === 'overhead';
+        if (life) {
+            updateView();
+            life.show(
+                isOverhead ? null : view,
+                (walks || Boolean(flight)) && !document.hidden,
+                warmUp && !isOverhead,
+            );
+        }
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
@@ -954,7 +973,8 @@ async function initialize() {
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
             scale: renderer.getPixelRatio() / fullRatio(),
         });
-        if (moving || turning || animating) requestFrame();
+        if (moving || turning || animating || (life && clock.active && !document.hidden))
+            requestFrame();
     }
 
     // Last, because the first frame may draw while the profiler loads.
