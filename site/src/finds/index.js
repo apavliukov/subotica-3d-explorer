@@ -1,3 +1,4 @@
+import { guide } from './guide.js';
 import { visitor } from './visitor.js';
 import { restorer } from './restorer.js';
 import { wedding } from './wedding.js';
@@ -72,7 +73,7 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
     };
 }
 
-export const definitions = [busker, cat, glove, balloon, wedding, restorer, visitor];
+export const definitions = [busker, cat, glove, balloon, wedding, restorer, visitor, guide];
 
 export function squareFinds(scene, clock, showNote) {
     return createFinds(scene, clock, definitions, showNote, () => localStorage);
