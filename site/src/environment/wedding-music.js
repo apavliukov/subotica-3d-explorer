@@ -1,111 +1,88 @@
-// An original eight-bar duet. Each entry gives the eighth-note offset,
-// length in eighths, and pitches in semitones above D4. The second horn
-// leaves space between answers. The sticks move at 120 bpm in wedding-band.
-const duet = [
-    [0, 1, 7, 3],
-    [1, 1, 10],
-    [2, 2, 14, 7],
-    [5, 1, 12, 8],
-    [6, 1, 10, 7],
-    [7, 1, 8],
-    [8, 3, 7, 3],
-    [12, 1, 3, 0],
-    [13, 1, 5],
-    [14, 1, 7, 3],
-    [16, 1, 8, 5],
-    [17, 1, 12],
-    [18, 2, 15, 8],
-    [21, 1, 14, 10],
-    [22, 2, 12, 8],
-    [24, 2, 10, 7],
-    [27, 1, 8, 5],
-    [28, 1, 7],
-    [29, 2, 5, 1],
-    [32, 1, 7, 3],
-    [33, 1, 10],
-    [34, 1, 14, 7],
-    [35, 1, 15],
-    [36, 2, 17, 12],
-    [39, 1, 15, 12],
-    [40, 3, 14, 10],
-    [44, 1, 12, 8],
-    [45, 1, 8],
-    [46, 1, 10, 7],
-    [48, 2, 12, 8],
-    [50, 1, 8, 5],
-    [51, 1, 7],
-    [52, 1, 5, 1],
-    [54, 1, 8, 5],
-    [55, 1, 5],
-    [56, 1, 3, 0],
-    [57, 1, 5],
-    [58, 2, 7, 3],
-    [61, 2, 0, -5],
-];
-
 export const rate = 24000;
 const tau = 2 * Math.PI;
-export function weddingMusic() {
+
+// Eight bars of marching percussion at 120 bpm. Positions are sixteenths.
+// Each stroke has its own tuning, stick impact and snare wire response.
+export function weddingMusic(brass = true) {
     const samples = new Float32Array(rate * 16);
-    // Separate bright attacks and softer sustained tones. A small pitch
-    // scoop and delayed vibrato keep the two players slightly independent.
-    for (const [beat, length, ...notes] of duet) {
-        notes.forEach((pitch, part) => {
-            const start = (beat * rate) / 4 + part * 288;
-            const duration = length * 0.25 - 0.041;
-            const hz = 293.665 * 2 ** (pitch / 12) * (part ? 0.997 : 1);
-            let phase = 0;
-            for (let i = 0; i < duration * rate; i++) {
-                const t = i / rate;
-                const attack = Math.min(1, t / 0.019);
-                const env = attack * Math.min(1, (duration - t) / 0.055);
-                const vibrato = 0.004 * Math.min(1, t * 5) * Math.sin(tau * (5.4 + part * 0.4) * t);
-                phase += ((tau * hz) / rate) * (1 + vibrato - 0.025 * (1 - attack));
-                const bright = env * (1 - (0.32 * t) / duration);
-                const tone =
-                    Math.sin(phase) +
-                    bright *
-                        (0.72 * Math.sin(phase * 2) +
-                            0.53 * Math.sin(phase * 3) +
-                            0.34 * Math.sin(phase * 4) +
-                            0.18 * Math.sin(phase * 5) +
-                            0.12 * Math.sin(phase * 6));
-                samples[start + i] += env * tone * (part ? 0.058 : 0.084);
-            }
-        });
+    // Repeat the same performance on every visit, including the small timing deviations.
+    let seed = 4379;
+    function variation() {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 2147483648 - 1;
     }
-    // Skin resonance and a short burst of wire noise. Reuse each hit
-    // with different accents, leaving a short roll before the repeat.
-    const bass = new Float32Array(rate * 0.38);
-    const snare = new Float32Array(rate * 0.17);
-    let last = 0;
-    for (let i = 0; i < bass.length; i++) {
-        const t = i / rate;
-        const noise = Math.random() * 2 - 1;
-        const phase = tau * (79 * t + 1.35 * (1 - Math.exp(-46 * t)));
-        bass[i] =
-            0.28 * Math.exp(-13 * t) * (Math.sin(phase) + 0.35 * Math.sin(phase * 1.84)) +
-            0.08 * noise * Math.exp(-140 * t);
-        if (i < snare.length)
-            snare[i] = 0.09 * Math.exp(-29 * t) * (0.7 * (noise - last) + Math.sin(tau * 197 * t));
-        last = noise;
+    function mix(start, i, value) {
+        samples[(start + i + samples.length) % samples.length] += value;
     }
-    function hit(buffer, beat, level) {
-        const start = (beat * rate) / 4;
-        for (let i = 0; i < buffer.length; i++) samples[start + i] += buffer[i] * level;
+    function stroke(step, level, bass = false) {
+        const start = Math.round(rate * (step / 8 + variation() * 0.004));
+        const hz = (bass ? 84 : 204) * (1 + 0.018 * variation());
+        const strength = level * (1 + 0.065 * variation());
+        let skin = 0,
+            wire = 0;
+        for (let i = 0; i < rate * (bass ? 0.52 : 0.24); i++) {
+            const t = i / rate;
+            const phase = tau * (hz * t + 0.16 * (1 - Math.exp(-85 * t)));
+            const noise = variation();
+            skin += 0.23 * (noise - skin);
+            wire += 0.72 * (noise - wire);
+            const body =
+                Math.sin(phase) + 0.57 * Math.sin(1.59 * phase) + 0.31 * Math.sin(2.14 * phase);
+            const sound = bass
+                ? 0.22 * body * Math.exp(-11 * t) + 0.37 * skin * Math.exp(-97 * t)
+                : 0.091 * body * Math.exp(-32 * t) +
+                  0.24 * (wire - skin) * Math.exp(-21 * t) +
+                  0.12 * noise * Math.exp(-190 * t);
+            mix(start, i, strength * sound * Math.min(1, i / 12));
+        }
     }
     for (let bar = 0; bar < 8; bar++) {
-        const at = bar * 8;
-        hit(bass, at, 1);
-        hit(bass, at + 4, 0.83);
-        if (bar % 2 === 0) hit(bass, at + 6, 0.53);
-        for (const off of [1, 2, 3, 5, 6, 7]) hit(snare, at + off, off % 2 ? 0.34 : 1);
-        if (bar % 4 === 3) for (const off of [5.5, 6.5]) hit(snare, at + off, 0.65);
+        const at = bar * 16;
+        for (const off of [0, 4, 8, 12]) stroke(at + off, off % 8 === 0 ? 0.95 : 0.54, true);
+        if (bar % 2 === 0) stroke(at + 11, 0.45, true);
+        for (const off of [0, 2, 4, 6, 8, 10, 12, 14]) {
+            stroke(at + off, off % 8 === 4 ? 1 : off % 4 === 0 ? 0.67 : 0.37);
+        }
+        // Alternating pickups, flams and a longer roll into the repeat.
+        for (const off of bar % 2 === 0 ? [3, 7, 13] : [1, 9, 11, 15]) stroke(at + off, 0.43);
+        stroke(at + 3.76, 0.36);
+        if (bar % 4 === 3) {
+            for (const off of [12.5, 13, 13.5, 14.5, 15.5])
+                stroke(at + off, 0.32 + (off - 12) * 0.09);
+        }
     }
-    // Two quiet reflections from the facade, wrapped across the loop seam.
-    for (const delay of [1320, 2424]) {
-        for (let i = 0; i < samples.length; i++)
-            samples[(i + delay) % samples.length] += samples[i] * 0.095;
+
+    // Brief, quiet chord accents only. Each player tongues the note at a
+    // different instant and settles into pitch as the breath builds.
+    if (brass) {
+        for (const step of [28, 60, 62, 108]) {
+            for (const [part, hz] of [293.66, 440].entries()) {
+                const start = Math.round(rate * (step / 8 + 0.012 * part + variation() * 0.006));
+                const duration = 0.19 + 0.03 * variation();
+                let phase = 0,
+                    breath = 0;
+                for (let i = 0; i < rate * duration; i++) {
+                    const t = i / rate;
+                    breath += 0.08 * (variation() - breath);
+                    const air = Math.min(1, t / 0.027, (duration - t) / 0.085);
+                    const pitch =
+                        1 -
+                        0.048 * Math.exp(-85 * t) +
+                        0.004 * breath +
+                        0.003 * Math.sin(33 * t + part);
+                    phase += (tau * hz * pitch) / rate;
+                    const buzz = Math.sin(phase + air * 0.64 * Math.sin(phase));
+                    const bell =
+                        Math.sin(phase * 2 + 0.45 * air * Math.sin(phase)) +
+                        0.43 * Math.sin(phase * 3);
+                    mix(start, i, 0.033 * air * (buzz + 0.66 * air * bell + 0.12 * breath));
+                }
+            }
+        }
+    }
+    // Short outdoor reflections, wrapped across the end of the loop.
+    for (const delay of [973, 1709, 2621]) {
+        for (let i = 0; i < samples.length; i++) mix(delay, i, samples[i] * 0.085);
     }
     return samples;
 }

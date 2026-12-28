@@ -324,3 +324,11 @@ test('the wedding phrase has eight bars with headroom for the ambient mix', () =
     assert.ok(peak > 0.2 && peak < 0.9);
     assert.ok(Math.abs(samples[samples.length - 1] - samples[0]) < 0.1);
 });
+
+test('the drum cadence leads and brass only punctuates it', () => {
+    const drums = weddingMusic(false);
+    const mix = weddingMusic();
+    const brassEnergy = mix.reduce((sum, v, i) => sum + (v - drums[i]) ** 2, 0);
+    const drumEnergy = drums.reduce((sum, v) => sum + v ** 2, 0);
+    assert.ok(brassEnergy > 0 && brassEnergy < drumEnergy * 0.05);
+});
