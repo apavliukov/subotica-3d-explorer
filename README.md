@@ -22,6 +22,9 @@ refined from photos taken on field walks in December 2026.
   theatre, the library and the surrounding facades modeled from field photos.
 - Streets, sidewalks, squares, gardens, both fountains with moving water,
   lamps, benches, bollards and the Jovan Nenad monument.
+- Twelve pedestrians, two cyclists and twelve pigeons that scatter when you
+  approach. Wind moves the trees, falling leaves and the flag above the entrance.
+  Use `?life=0` to disable the living square for comparison.
 - An opening camera flight, a procedural soundscape (fountains, clock,
   birds, footsteps), and three times of day: noon, golden hour and dusk.
 - Collisions with walls, fences and closed gates, a minimap, an overhead

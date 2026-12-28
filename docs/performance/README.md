@@ -1,6 +1,6 @@
 # Walk performance
 
-The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [living square preview](LIVING-SQUARE.md). The [city research brief](PETERSBURG.md) runs separately. The [five-stage plan](PLAN.md) records earlier work.
+The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [living square](LIVING-SQUARE.md). The [city research brief](PETERSBURG.md) runs separately. The [five-stage plan](PLAN.md) records earlier work.
 Keep new measurements, trade-offs and decisions in this directory.
 See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
 

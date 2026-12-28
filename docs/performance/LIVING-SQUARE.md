@@ -1,5 +1,9 @@
 # A living Liberty Square for the first minute
 
+The living square now loads by default. Use `?life=0` for the control
+walk. Existing `?life=1` links still work. Samsung and Iris Xe timing is
+pending for the combined scene.
+
 Working plan, 28 December 2026. Start from local commit 4152f51. The
 reviewer should see a recognizable City Hall, notice people crossing the
 square and discover a small event by walking toward the fountain. This

@@ -174,7 +174,7 @@ async function initialize() {
     canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
     // Fetch the optional module while the static scene is being built.
     const squareModule =
-        new URLSearchParams(location.search).get('life') === '1'
+        new URLSearchParams(location.search).get('life') !== '0'
             ? import('./environment/living-square.js').catch((error) => {
                   console.warn(
                       'Living square unavailable, continuing with the static walk.',
