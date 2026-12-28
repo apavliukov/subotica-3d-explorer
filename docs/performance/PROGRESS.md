@@ -1,12 +1,13 @@
 # Walk performance checkpoint
 
-Work on `perf/automated-walk` for [issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3).
-Follow [the plan](PLAN.md) and [acceptance protocol](README.md). Keep the
-unrelated local sound brief out of commits. No merge or deployment.
+Start with the [living square preview](LIVING-SQUARE.md) on
+`perf/automated-walk`. [Issue 3](https://github.com/apavliukov/subotica-3d-explorer/issues/3)
+is deferred UHD 620 work. Keep the unrelated sound brief out of commits.
+No push, merge or deployment.
 
 ## Session and measurement policy
 
-Autonomous work resumed in economy mode on 2026-12-27.
+The previous autonomous audit is inactive. Use the [current protocol](README.md).
 
 - Group related tasks, fixes and verification in one session.
 - Reuse existing evidence. Run focused benchmarks only for substantial
@@ -821,8 +822,8 @@ Stronger laptop and Samsung unavailable. No native timing or mobile smoke.
 No production changes or new measurements. The desktop budget remains
 unverified. Step 5.2 needs a native UHD 620 adapter.
 
-## Next step after the change in priorities
+## Next step
 
-Start the [Petersburg visual review](PETERSBURG.md) and matched map sample.
-Samsung and Iris Xe are primary. The WebGPU comparison remains deferred
-and does not block the city study. No autonomous run queued.
+Build the [first playable preview](LIVING-SQUARE.md#build-order-and-stopping-points).
+The [Petersburg study](PETERSBURG.md) is independent and assigned to a
+separate maintainer-managed session. No autonomous run queued.
