@@ -1,3 +1,6 @@
+import data from '../../../build/import/scene.json' with { type: 'json' };
+import { createCollisionCheck } from '../../src/world.js';
+import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Scene } from 'three';
@@ -38,4 +41,26 @@ test('finds build on approach, pause offscreen, finish and persist independently
         notes.map((n) => n.slice(1)),
         definitions.map((_, i) => [i + 1, definitions.length]),
     );
+});
+
+test('each find has a clear walking viewpoint and a distinct storage key', () => {
+    const keys = new Set(definitions.map((find) => find.id));
+    assert.equal(keys.size, definitions.length);
+    const blocked = createCollisionCheck(data);
+    const furniture = createFurnitureCollisionCheck(data);
+    const viewpoints = {
+        busker: [45, -73],
+        cat: [-78.5, -83.7],
+        glove: [-45.55, -18.92],
+        balloon: [-53, -75.6],
+        wedding: [-17, -30],
+        restorer: [21, -55],
+        visitor: [2, -80],
+        guide: [55, -33],
+    };
+    for (const find of definitions) {
+        const [x, z] = viewpoints[find.id];
+        assert.ok(!blocked(x, z) && !furniture(x, z), find.id);
+        assert.ok(Math.hypot(x - find.x, z - find.z) < find.trigger, find.id);
+    }
 });

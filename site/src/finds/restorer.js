@@ -6,8 +6,8 @@ import { oval, piece } from './parts.js';
 const latin = 'Restaurator čisti keramiku uz luk.';
 export const restorer = {
     id: 'restorer',
-    x: 18.75,
-    z: -50,
+    x: 19.88,
+    z: -50.8,
     height: 1.6,
     radius: 1.7,
     trigger: 5,

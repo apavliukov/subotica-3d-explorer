@@ -58,10 +58,11 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
                     }
                     showNote(find.note, entries.filter((e) => e.found).length, entries.length);
                 }
-                if (entry.nearby && entry.time < 6) {
-                    entry.time = Math.min(6, entry.time + delta);
+                const duration = find.duration ?? 6;
+                if (entry.nearby && entry.time < duration) {
+                    entry.time = Math.min(duration, entry.time + delta);
                     find.animate(entry.model, entry.time);
-                    active = entry.time < 6 || active;
+                    active = entry.time < duration || active;
                 }
             }
             if (active && !stop) stop = clock.add({});

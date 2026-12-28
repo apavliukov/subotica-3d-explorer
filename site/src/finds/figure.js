@@ -4,7 +4,7 @@ import { oval, piece } from './parts.js';
 
 export const skin = 0xdba279;
 const dark = 0x292735;
-export function leg(side) {
+function leg(side) {
     const x = side * 0.095;
     return /** @type {import('../kit/detail-mesh.js').DetailPart[]} */ ([
         [rod([x, 0.86, 0], [x, 0.08, 0], 0.086, 0.061), dark],
@@ -51,5 +51,14 @@ export function figure(
             [oval(hand[0], hand[1], hand[2], 0.053, 0.066, 0.052), skin],
         );
     }
-    return piece(parts);
+    const person = piece(parts);
+    if (walking) {
+        for (const side of [-1, 1]) {
+            const limb = piece(leg(side));
+            limb.geometry.translate(0, -0.86, 0);
+            limb.position.y = 0.86;
+            person.add(limb);
+        }
+    }
+    return person;
 }

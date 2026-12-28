@@ -1,11 +1,11 @@
 import { Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
-import { figure, leg } from './figure.js';
-import { piece } from './parts.js';
+import { figure } from './figure.js';
 
 const latin = 'Grupa prati podignuti kišobran vodiča.';
 export const guide = {
     id: 'guide',
+    duration: 3.69,
     x: 51,
     z: -33,
     height: 1.2,
@@ -43,14 +43,6 @@ export const guide = {
         group.children[2].position.x = 0.45;
         group.children[2].scale.setScalar(0.93);
         group.children[3].scale.setScalar(1.05);
-        for (const person of group.children) {
-            for (const side of [-1, 1]) {
-                const limb = piece(leg(side));
-                limb.geometry.translate(0, -0.86, 0);
-                limb.position.y = 0.86;
-                person.add(limb);
-            }
-        }
         this.animate(group, 0);
         return group;
     },

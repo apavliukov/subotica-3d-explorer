@@ -1,6 +1,6 @@
 import { Group } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
-import { figure, leg } from './figure.js';
+import { figure } from './figure.js';
 import { oval, piece } from './parts.js';
 
 const latin = 'Dijete trči za balonom kod fontane.';
@@ -34,12 +34,6 @@ export const balloon = {
             ],
         });
         child.scale.setScalar(0.65);
-        for (const side of [-1, 1]) {
-            const limb = piece(leg(side));
-            limb.geometry.translate(0, -0.86, 0);
-            limb.position.y = 0.86;
-            child.add(limb);
-        }
         const toy = piece([
             [oval(0, 0, 0, 0.19, 0.241, 0.19), 0xe62646],
             [oval(-0.083, 0.096, 0.146, 0.03, 0.052, 0.017), 0xffafb7],
