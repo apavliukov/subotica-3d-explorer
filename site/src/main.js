@@ -910,6 +910,7 @@ async function initialize() {
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
                 warmUp && !isOverhead,
+                walks && !flight ? walking.position : null,
             );
         }
         boundary.visible = isOverhead;

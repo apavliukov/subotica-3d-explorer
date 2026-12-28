@@ -12,11 +12,13 @@ export function addLivingSquare(scene, clock) {
         // A skip and a complete flight both open on the same crossing.
         reset(secondsToLanding = 0) {
             landing = clock.elapsed.value + secondsToLanding;
+            birds.reset();
         },
-        show(view, playing, warm) {
+        /** @param {import("three").Vector3 | null} visitor */
+        show(view, playing, warm, visitor = null) {
             const time = clock.elapsed.value - landing;
             const pedestrians = people(time, view, warm);
-            const flock = birds(time, view, warm);
+            const flock = birds.show(time, view, warm, playing && view ? visitor : null);
             const cycling = riders(time, view, warm);
             const animate = playing && (pedestrians || flock || cycling);
             if (animate && !stop) stop = clock.add({});

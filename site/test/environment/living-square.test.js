@@ -88,7 +88,10 @@ test('welcome warms actors, replay and skip restore the crossing, map and pause 
             clock.advance(0.1);
             life.show(view, true, false);
             const camera = path.at((j + 1) / 10).position;
-            assert.ok(birds.position.distanceTo(camera) > 5);
+            for (let i = 0; i < birds.count; i++) {
+                const bird = new Vector3().fromArray(birds.instanceMatrix.array, i * 16 + 12);
+                assert.ok(bird.distanceTo(camera) > 2);
+            }
         }
         life.reset();
         life.show(view, false, false);
@@ -107,4 +110,30 @@ test('welcome warms actors, replay and skip restore the crossing, map and pause 
     assert.ok(clock.active);
     life.show(landingView(16 / 9, true), true, false);
     assert.ok(!clock.active);
+});
+
+test('pigeons flush in sequence and settle until the visitor leaves and returns', () => {
+    const scene = new Scene();
+    const clock = createAnimationClock();
+    const life = addLivingSquare(scene, clock);
+    const view = landingView(16 / 9);
+    const near = new Vector3(-28.5, 1.65, -52);
+    const far = new Vector3().fromArray(spawn);
+    const flock = scene.getObjectByName('Liberty Square pigeons');
+    assert.ok(flock instanceof InstancedMesh);
+    const heights = (time, visitor) => {
+        clock.elapsed.value = time;
+        life.show(view, true, false, visitor);
+        return [0, 5, 6].map((i) => flock.instanceMatrix.array[16 * i + 13]);
+    };
+    const first = heights(0, far);
+    assert.ok(first[0] === 0 && first[2] > 5);
+    heights(0.3, near);
+    const rising = heights(0.5, near);
+    assert.ok(rising[0] > 0 && rising[1] === 0);
+    assert.deepEqual(heights(7, near), [0, 0, 0]);
+    assert.deepEqual(heights(10, near), [0, 0, 0]);
+    heights(11, far);
+    heights(11.4, near);
+    assert.ok(heights(12.4, near)[0] > 1);
 });
