@@ -66,6 +66,13 @@ Open `/places.html` to review the walk's six captions in any interface
 language. Select a numbered marker or a list entry to see where the caption
 appears. The circle shows the distance that triggers it during a walk.
 
+## Finds map
+
+Open `/finds.html` to see where the walk's local finds are, with a picture of
+each. The circle shows how close a visitor must come. After a find changes, run
+`node scripts/find-pictures.mjs` in `site/` to retake the pictures; add ids such
+as `busker cat` to retake only those.
+
 ## Sound map
 
 The [sound page](https://subotica.pavliukov.com/sound) plays the walk's

@@ -11,6 +11,7 @@ import {
 } from '../environment/soundscape.js';
 import { suboticaTime } from '../environment/subotica-time.js';
 import { EYE_HEIGHT } from '../world.js';
+import { createPlanMap } from '../ui/plan-map.js';
 import { loadStreetPlan } from '../ui/street-plan.js';
 
 const POSITION_KEY = 'sound-test-position';
@@ -169,6 +170,9 @@ function fitLabels() {
     const names = map.querySelectorAll('#labels text');
     for (const name of names) {
         name.removeAttribute('dx');
+        // A zoomed map leaves the names of sources outside it out of view.
+        const x = Number(name.getAttribute('x'));
+        if (x < west || x > west + width) continue;
         const box = name.getBBox();
         const left = Math.max(0, west + margin - box.x);
         const right = Math.max(0, box.x + box.width + margin - (west + width));
@@ -185,7 +189,7 @@ function placePowerButton() {
     const oneColumn = matchMedia('(max-width: 620px)');
     const place = () => {
         const focused = document.activeElement === power;
-        if (oneColumn.matches) map.before(power);
+        if (oneColumn.matches) (map.closest('.plan-map') ?? map).before(power);
         else panel?.prepend(power);
         if (focused) power.focus();
     };
@@ -211,11 +215,12 @@ placePowerButton();
 if (embedded) reportHeight();
 
 /** @param {number[]} bounds West, north, east and south edges of the scene. */
-function start([west, north, east, south], spawn) {
+function start([west, north, east, south], spawn, view) {
     /** @param {number} x @param {number} z */
     function place(x, z) {
         me.x = Math.min(Math.max(x, west), east);
         me.z = Math.min(Math.max(z, north), south);
+        view.show(me);
         listener.setAttribute('cx', String(me.x));
         listener.setAttribute('cy', String(me.z));
         for (const { source, bar, value } of meters) {
@@ -349,13 +354,13 @@ import.meta.hot?.on('scene:updated', () => location.reload());
 
 try {
     const scene = await loadStreetPlan(map);
-    const [west, north, east, south] = scene.bounds;
-    map.setAttribute('viewBox', `${west} ${north} ${east - west} ${south - north}`);
+    // A drag moves the listener here, so the view follows the listener.
+    const view = createPlanMap(map, { drag: false, onView: fitLabels });
     drawRanges();
     drawLabels();
     narrow.addEventListener('change', drawLabels);
     new ResizeObserver(fitLabels).observe(map);
-    start(scene.bounds, scene.spawn);
+    start(scene.bounds, scene.spawn, view);
 } catch (error) {
     const message = byId('error');
     message.textContent = `The map did not load. ${error instanceof Error ? error.message : error}`;

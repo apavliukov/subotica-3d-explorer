@@ -3,6 +3,7 @@ import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { Scene } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
@@ -129,4 +130,9 @@ test('only cat and glove stay active at night, with shared progress across light
     assert.ok(clock.active && scene.children.some((model) => model.visible));
     assert.equal(saved.size, 3);
     assert.deepEqual(notes.at(-1), [busker.note, 3, 8]);
+});
+
+test('every find has a picture for the finds page', () => {
+    for (const { id } of definitions)
+        assert.ok(existsSync(new URL(`../../src/assets/finds/${id}.webp`, import.meta.url)), id);
 });

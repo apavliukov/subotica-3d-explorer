@@ -1,0 +1,127 @@
+/* The language menu of language-menu.js. The walk and the places page load
+   this file after their own styles, and it relies on neither. */
+.language {
+    --surface: #f7f4ed;
+    --line: #c5c6b5;
+    --ink: #262820;
+    position: relative;
+    color: var(--ink);
+    line-height: normal;
+}
+.language .language-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 4px 16px #3332;
+    font-size: 0.87rem;
+    font-weight: 650;
+}
+.language .language-toggle:hover {
+    border-color: var(--line);
+    background: #fffdf7;
+    box-shadow: 0 6px 18px #3333;
+    transform: translateY(-1px);
+}
+.language .language-toggle[aria-expanded='true'],
+.language .language-toggle[aria-expanded='true']:hover {
+    border-color: #344434;
+    background: #344434;
+}
+.language-toggle::after {
+    content: attr(data-tip);
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translate(4px, -50%);
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff8ea;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        opacity 0.15s 0.25s,
+        transform 0.15s 0.25s;
+}
+.language-toggle:hover::after,
+.language-toggle:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+.language-toggle[aria-expanded='true']::after {
+    display: none;
+}
+.language .flag {
+    flex: none;
+    width: 21px;
+    height: 14px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px #0002;
+}
+.language-toggle .flag {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+.language-list {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    width: 160px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 4px 20px #3334;
+}
+.language-list[hidden] {
+    display: none;
+}
+.language .language-list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+.language .language-list button:hover {
+    background: #ebe8dc;
+}
+.language .language-list button[aria-pressed='true'] {
+    background: #e7e4da;
+    font-weight: 650;
+}
+@media (hover: none) and (pointer: coarse) {
+    .language .language-toggle {
+        width: 44px;
+        height: 44px;
+    }
+    .language-toggle::after {
+        display: none;
+    }
+    .language .language-list button {
+        padding-block: 11px;
+    }
+}
+/* A phone on its side is lower than the list in one column. */
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .language-list {
+        grid-template-columns: 1fr 1fr;
+        width: 300px;
+    }
+}

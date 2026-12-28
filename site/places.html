@@ -7,23 +7,18 @@
         <title data-i18n="placesTitle">Places around City Hall</title>
         <link rel="stylesheet" href="/src/sound/page.css" />
         <link rel="stylesheet" href="/src/places/page.css" />
+        <link rel="stylesheet" href="/src/ui/language-menu.css" />
+        <link rel="stylesheet" href="/src/ui/plan-map.css" />
     </head>
     <body>
         <main>
             <header>
                 <h1 data-i18n="placesTitle">Places around City Hall</h1>
-                <select id="language" aria-label="Language" data-i18n-label="language"></select>
+                <div id="language" class="language"></div>
             </header>
             <section class="plan">
                 <div id="points">
-                    <svg
-                        id="map"
-                        viewBox="-90 -110 255 185"
-                        aria-label="Orientation map"
-                        data-i18n-label="orientationMap"
-                    >
-                        <path id="houses" fill-rule="evenodd" />
-                        <path id="basins" fill-rule="evenodd" />
+                    <svg id="map" aria-label="Orientation map" data-i18n-label="orientationMap">
                         <circle id="range" />
                     </svg>
                     <span class="north" aria-hidden="true">↑ <span data-i18n="north">N</span></span>

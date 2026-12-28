@@ -88,14 +88,6 @@ a {
     outline-offset: 2px;
 }
 
-#houses {
-    fill: var(--house);
-}
-
-#basins {
-    fill: var(--water);
-}
-
 .range {
     fill: var(--water);
     fill-opacity: 0.12;
@@ -118,17 +110,18 @@ a {
 #labels text {
     fill: var(--ink);
     stroke: var(--land);
-    stroke-width: 2;
+    stroke-width: calc(2px * var(--view, 1));
     paint-order: stroke;
-    font-size: 6.5px;
+    font-size: calc(6.5px * var(--view, 1));
     font-weight: 600;
     pointer-events: none;
 }
 
 #listener {
+    r: calc(3px * var(--view, 1));
     fill: var(--listener);
     stroke: #fff;
-    stroke-width: 1;
+    stroke-width: calc(1px * var(--view, 1));
 }
 
 .legend {

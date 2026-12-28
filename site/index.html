@@ -80,6 +80,7 @@
             }
         </script>
         <link rel="stylesheet" href="/src/style.css" />
+        <link rel="stylesheet" href="/src/ui/language-menu.css" />
         <script>
             // Picks the loading poster before the client arrives. The opening
             // flight and autumn foliage differ from the winter posters.
@@ -322,26 +323,7 @@
                     </div>
                 </aside>
                 <div id="welcome" class="welcome">
-                    <div id="language" class="language">
-                        <button
-                            id="language-toggle"
-                            type="button"
-                            class="tool"
-                            data-tip="Language"
-                            aria-label="Language"
-                            data-i18n-label="language"
-                            aria-controls="language-list"
-                            aria-expanded="false"
-                        ></button>
-                        <div
-                            id="language-list"
-                            class="language-list"
-                            role="group"
-                            aria-label="Language"
-                            data-i18n-label="language"
-                            hidden
-                        ></div>
-                    </div>
+                    <div id="language" class="language"></div>
                     <img
                         class="arms"
                         src="/src/assets/subotica-coat-of-arms.webp"

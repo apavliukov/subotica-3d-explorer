@@ -153,6 +153,11 @@ upstream OSM edit falls back to the plain extrusion instead of a misplaced
 facade. At most one builder accepts a building. To add a building, write its
 module and add its builder to `landmark-facades.js`.
 
+### Map pages
+
+The sound, places and finds pages share one plan, zoom and language menu. See
+[map pages](MAP_PAGES.md) before changing one or adding another.
+
 ### Sound page
 
 `site/sound.html` plays the walk's soundscape on a plan of the streets,

@@ -95,6 +95,9 @@ const en = {
     perfOverlay: 'Performance overlay',
     perfHint: 'FPS and frame times, top left · P',
     cinema: 'Cinema',
+    findsTitle: 'Finds around City Hall',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
     sceneMissing: 'Scene data could not be loaded',
     sceneUnsupported:
         'The scene data version or coordinate system is unsupported. Rebuild the walk.',
@@ -182,6 +185,9 @@ const sr = {
     perfOverlay: 'Приказ перформанси',
     perfHint: 'FPS и време кадра, горе лево · P',
     cinema: 'Биоскоп',
+    findsTitle: 'Открића око Градске куће',
+    zoomIn: 'Увећај',
+    zoomOut: 'Умањи',
     sceneMissing: 'Подаци сцене нису учитани',
     sceneUnsupported:
         'Верзија података сцене или координатни систем нису подржани. Поново изградите шетњу.',
@@ -290,6 +296,9 @@ export const STRINGS = {
         perfOverlay: 'Teljesítménykijelző',
         perfHint: 'FPS és képkockaidők, bal felül · P',
         cinema: 'Mozi',
+        findsTitle: 'Felfedeznivalók a Városháza körül',
+        zoomIn: 'Nagyítás',
+        zoomOut: 'Kicsinyítés',
         sceneMissing: 'A helyszín adatai nem tölthetők be',
         sceneUnsupported:
             'A helyszín adatainak verziója vagy koordináta-rendszere nem támogatott. Építse újra a sétát.',
@@ -378,6 +387,9 @@ export const STRINGS = {
         perfOverlay: 'Prikaz performansi',
         perfHint: 'FPS i vrijeme kadra, gore lijevo · P',
         cinema: 'Kino',
+        findsTitle: 'Otkrića oko Gradske kuće',
+        zoomIn: 'Uvećaj',
+        zoomOut: 'Umanji',
         sceneMissing: 'Podaci scene nisu učitani',
         sceneUnsupported:
             'Verzija podataka scene ili koordinatni sustav nisu podržani. Ponovno izgradite šetnju.',
@@ -464,6 +476,9 @@ export const STRINGS = {
         perfOverlay: 'Prikaz performansi',
         perfHint: 'FPS i vrijeme kadra, gore lijevo · P',
         cinema: 'Kino',
+        findsTitle: 'Otkrića oko Gradske kuće',
+        zoomIn: 'Uvećaj',
+        zoomOut: 'Umanji',
         sceneMissing: 'Podaci scene nisu učitani',
         sceneUnsupported:
             'Verzija podataka scene ili koordinatni sistem nisu podržani. Ponovo izgradite šetnju.',
@@ -550,6 +565,9 @@ export const STRINGS = {
         perfOverlay: 'Prikaz performansi',
         perfHint: 'FPS i vrijeme kadra, gore lijevo · P',
         cinema: 'Bioskop',
+        findsTitle: 'Otkrića oko Gradske kuće',
+        zoomIn: 'Uvećaj',
+        zoomOut: 'Umanji',
         sceneMissing: 'Podaci scene nijesu učitani',
         sceneUnsupported:
             'Verzija podataka scene ili koordinatni sistem nijesu podržani. Ponovo izgradite šetnju.',
@@ -636,6 +654,9 @@ export const STRINGS = {
         perfOverlay: 'Показатели производительности',
         perfHint: 'FPS и время кадра, слева вверху · P',
         cinema: 'Кино',
+        findsTitle: 'Находки вокруг ратуши',
+        zoomIn: 'Приблизить',
+        zoomOut: 'Отдалить',
         sceneMissing: 'Не удалось загрузить данные сцены',
         sceneUnsupported:
             'Версия данных сцены или система координат не поддерживается. Пересоберите прогулку.',

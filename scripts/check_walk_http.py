@@ -133,7 +133,7 @@ def check_walk(base_url, scene_path):
             raise ValueError(f"Missing attribution: {text}")
     check_assets(base_url, page, scene_path and scene_path.parent / "index.html")
     if scene_path:
-        for name in ("sound.html", "places.html"):
+        for name in ("sound.html", "places.html", "finds.html"):
             companion = WalkPage()
             companion.feed(fetch(urljoin(base_url, name), "text/html").decode("utf-8"))
             check_assets(base_url, companion, scene_path.parent / name)
