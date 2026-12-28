@@ -1,3 +1,4 @@
+import { weddingBand, playBand } from './wedding-band.js';
 import { BoxGeometry, Group } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
 import { figure } from './figure.js';
@@ -9,7 +10,7 @@ export const wedding = {
     x: -19.95,
     z: -26.05,
     height: 1,
-    radius: 2.9,
+    radius: 4.9,
     trigger: 5.5,
     note: {
         en: 'Newlyweds pose for a photographer at City Hall.',
@@ -59,10 +60,11 @@ export const wedding = {
         });
         photographer.position.z = 2.55;
         photographer.rotation.y = Math.PI;
-        group.add(bride, groom, photographer);
+        group.add(bride, groom, photographer, weddingBand());
         return group;
     },
     animate(group, t) {
+        playBand(group.children[3], t);
         const pose = Math.sin((t * Math.PI) / 3) ** 2;
         group.children[0].rotation.y = 0.17 * pose;
         group.children[1].rotation.y = -0.17 * pose;

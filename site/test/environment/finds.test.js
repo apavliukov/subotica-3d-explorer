@@ -64,3 +64,15 @@ test('each find has a clear walking viewpoint and a distinct storage key', () =>
         assert.ok(Math.hypot(x - find.x, z - find.z) < find.trigger, find.id);
     }
 });
+
+test('the wedding band plays beside the couple without a separate discovery', () => {
+    const wedding = definitions.find((find) => find.id === 'wedding');
+    assert.ok(wedding);
+    const group = wedding.build();
+    const band = group.children[3];
+    assert.equal(band.children.length, 4);
+    const instruments = band.children.flatMap((person) => person.children);
+    const before = instruments.map((part) => part.quaternion.clone());
+    wedding.animate(group, 0.17);
+    for (const [i, part] of instruments.entries()) assert.ok(!part.quaternion.equals(before[i]));
+});
