@@ -88,6 +88,11 @@ function drawFrontage(length, rectangle, polygon, bays, entrance) {
     rectangle(0.02, 12.55, length - 0.04, 0.26, masonry.trim, 0.04);
     if (entrance) {
         addEntrance(length, rectangle, polygon);
+        // Narrow lights on the piers outside the balcony, clear of its brackets.
+        for (const side of [-1, 1]) {
+            const x = length / 2 + side * 9.52;
+            windowBank(x, 1.94, 1, rectangle, polygon);
+        }
         pediment(length / 2, 5.65, rectangle, polygon);
     }
 
@@ -236,6 +241,47 @@ const elevations = [
     [[41.82, -31.29], [25.12, -53.66], elevation(5, { corner: 4 })],
 ];
 
+// North returns, frames 002, 005–007 and 009–010. The two middle
+// facets of each rounded bay carry the paired lights. Keep the short
+// shoulders solid and follow each bend with the plinth and cornice.
+function returnBay(start, length, rectangle, polygon, panes) {
+    const inset = 0.025;
+    const x = start + length / 2;
+    rectangle(start + inset, 0.03, length - 2 * inset, 1.35, masonry.plinth, 0.02);
+    rectangle(start + inset, 1.38, length - 2 * inset, 0.38, masonry.stone, 0.02);
+    rectangle(start + inset, 4.32, length - 2 * inset, 0.12, masonry.stone, 0.045);
+    rectangle(start + inset, 12.55, length - 2 * inset, 0.26, masonry.trim, 0.04);
+    if (!panes) return;
+    if (panes === 1) {
+        windowBank(x, (length - 0.62) / 0.55, 1, rectangle, polygon);
+    } else {
+        addStorefront(x, Math.min(3.65, length - 1.1), rectangle, polygon);
+        windowBank(x, length - 0.65, panes, rectangle, polygon);
+    }
+}
+
+/** @returns {Draw} */
+function side(panes) {
+    return (length, rectangle, polygon) => returnBay(0, length, rectangle, polygon, panes);
+}
+
+/** @type {Frontage[]} */
+const northReturns = [
+    [[13.18, -45.21], [16.9, -40.19], side(2)],
+    [[16.9, -40.19], [15.71, -38.8], side(0)],
+    [[15.71, -38.8], [15.38, -37.27], side(1)],
+    [[15.38, -37.27], [15.72, -35.73], side(1)],
+    [[15.72, -35.73], [16.42, -35.04], side(0)],
+    [[-5.85, -24.97], [-9.61, -30.55], side(3)],
+    [[-27.4, -17.57], [-23.17, -12.18], side(3)],
+    [[-30.38, -6.7], [-27.32, -2.36], side(2)],
+    [[-39.13, 5.99], [-39.91, 5.25], side(0)],
+    [[-39.91, 5.25], [-40.9, 4.86], side(1)],
+    [[-40.9, 4.86], [-42.8, 4.76], side(1)],
+    [[-42.8, 4.76], [-44.24, 5.41], side(0)],
+    [[-44.24, 5.41], [-47.69, 0.39], side(2)],
+];
+
 /** @param {SceneBuildingPart} part */
 export function createCityHallFacade(part) {
     /** @type {Frontage[]} */
@@ -244,7 +290,11 @@ export function createCityHallFacade(part) {
         end,
         (length, rectangle, polygon) => drawFrontage(length, rectangle, polygon, bays, entrance),
     ]);
-    return createFacadeRelief(part, 3, 13.2, 'City Hall facades', [...north, ...elevations]);
+    return createFacadeRelief(part, 3, 13.2, 'City Hall facades', [
+        ...north,
+        ...northReturns,
+        ...elevations,
+    ]);
 }
 
 // Frame 033 gives the order of the gallery, clock and spire. Heights below
@@ -488,6 +538,22 @@ export function createTowerGeometry(part) {
                     }
                     block(polygon, center, 4.32, length, 0.09, 0, 0.27, masonry.copper);
                     windowBank(center, 6.5, 3, rectangle, polygon);
+                }
+                if (index === 2) {
+                    // The wing hides the first part up to the split at ring[3].
+                    const join = Math.hypot(ring[3][0] - start[0], ring[3][1] - start[1]);
+                    returnBay(join, length - join, rectangle, polygon, 2);
+                }
+                // Small stair lights below the four tall strips. The rear roof
+                // rises to 20 m, so only the outer ends of the sides are clear.
+                if (index !== 1) {
+                    const bay = index === 3 ? center : index === 2 ? length - 2.45 : 2.45;
+                    for (const offset of [-0.62, 0.62]) {
+                        const x = bay + offset;
+                        rectangle(x - 0.39, 18.04, 0.78, 1.22, masonry.stone, 0.035);
+                        rectangle(x - 0.29, 18.15, 0.58, 1, masonry.glass, 0.055);
+                        rectangle(x - 0.03, 18.15, 0.06, 1, masonry.wood, 0.07);
+                    }
                 }
                 const spacing = length / 4.8;
                 for (const offset of [-1.5, -0.5, 0.5, 1.5]) {

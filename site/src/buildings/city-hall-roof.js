@@ -257,7 +257,9 @@ export function createCityHallRoof(part, material = detailMaterial) {
         ]);
         finial(center, 24.6, 0.55);
     }
-    const turret = ridge(-15, -21);
+    // Seat the skirt inside the return at wall[26]–wall[27]. Its front
+    // edge meets the cornice without exposing the dark underside below it.
+    const turret = ridge(-15.25, -20.49);
     // The entrance bay is rectangular. Its four hips meet under the ball.
     const turretWalls = profile(
         turret,

@@ -200,10 +200,9 @@ P6 interface work. Reference images are local under
    support keeping the estimated seven levels (24.35 m). Rear bay counts
    are inferred. The windows follow the five residential rows on the
    street, omitting rows obstructed by the shops and yellow ref 17.
-3. Check City Hall frames 002, 005–007 and 010. Add missing windows on the
-   north facade returns, curved corners, tower sides and central projections
-   at both ends. Fit the openings to the roofline and check
-   the roof junctions from both sides. Defer continuous pale vertical
+3. **North windows complete.** The [December 28 review](../performance/audits/2026-12-28-north-windows/README.md)
+   shows the City Hall returns, curved corners, exposed tower sides and
+   entrance projections from both approaches. Defer continuous pale vertical
    window surrounds across the two upper storeys, including the trial,
    until the user reopens that work.
    Replace the dark central gable detail with the city arms. Check the
