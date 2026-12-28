@@ -34,6 +34,8 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
     for (let step = 0; step < 1200; step++) {
         const t = step / 10;
         const people = Array.from({ length: population }, (_, i) => pose(i, gait(i, t).time));
+        assert.equal(people.length, 16);
+        assert.equal(people.filter(({ x }) => x > 20).length, 8);
         for (const index of [0, 1]) {
             const rider = bicyclePose(index, t);
             for (const d of [-0.55, 0.55]) {

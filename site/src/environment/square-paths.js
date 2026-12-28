@@ -41,22 +41,20 @@ const north = loop([
     [-29, -67],
     [-28, -61],
 ]);
-const east = loop([
-    [0, -40],
-    [6, -34],
-    [12, -38],
-    [9, -52],
-    [3, -65],
-    [-1, -59],
-]);
-const arcade = loop([
-    [-46, -16],
-    [-43, -19],
-    [-39, -22],
-    [-34, -25],
-    [-32, -23],
-    [-39, -19],
-    [-43, -15],
+// Follow the east facade, passing between the lamps and the monument.
+const liberty = loop([
+    [31, -56],
+    [36, -46],
+    [41, -39],
+    [47, -30],
+    [54, -21],
+    [58, -19],
+    [63, -20],
+    [61, -26],
+    [57, -32],
+    [51, -40],
+    [45, -47],
+    [39, -56],
 ]);
 const cycle = loop([
     [-12, -37],
@@ -82,17 +80,20 @@ const lanes = [
     { path: west, start: 17, speed: 1.19, offset: 0 },
     { path: north, start: 2, speed: 1.04, offset: 0 },
     { path: north, start: 16, speed: 1.04, offset: 0 },
-    { path: east, start: 4, speed: 1.36, offset: 0 },
-    { path: east, start: 4.32, speed: 1.36, offset: 1 },
-    { path: east, start: 35, speed: 1.36, offset: 0 },
-    { path: arcade, start: 2, speed: 1.23, offset: 0 },
+    ...[0, 1.2, 23, 54].map((start, i) => ({
+        path: liberty,
+        start,
+        speed: 1.28,
+        offset: i === 1 ? 1.3 : 0.3,
+    })),
+    ...[12, 36, 49, 73].map((start) => ({ path: liberty, start, speed: -1.16, offset: -1.15 })),
 ];
 export const population = lanes.length;
 
 // Ramp to rest at a whole stride, then resume from the same planted feet.
 export function gait(i, t) {
-    const cadence = [1, 0.96, 1.07, 1.03, 1, 1, 1, 1, 1.08, 1.12, 1.02, 1][i];
-    if (![4, 5, 6, 7, 11].includes(i)) return { time: t, cadence, offset: i * 0.23 };
+    const cadence = [1, 0.96, 1.07, 1.03, 1, 1, 1, 1, 1.08, 1.12, 1.02, 1, 1.04, 0.98, 1, 1.03][i];
+    if (![4, 5, 6, 7].includes(i)) return { time: t, cadence, offset: i * 0.23 };
     const local = t + i * 3;
     const lap = Math.floor(local / 24);
     const u = local - lap * 24;
