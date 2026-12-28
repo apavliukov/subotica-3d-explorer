@@ -15,3 +15,4 @@ site/dist
 site/public/scene.json
 docs/*
 !docs/survey
+!docs/performance/audits/2026-12-26-firefox/run.json.gz
