@@ -35,3 +35,23 @@ Prioritize visual quality and city coverage on the Samsung phone and
 Iris Xe laptop. Benchmark on those devices, archive results and link the
 audit. Defer UHD 620 optimization to a later compatibility pass. Record missing
 hardware coverage explicitly. Preserve browser access.
+
+## Run queue
+
+Only the dispatcher, the T3 thread titled "Прогоны", runs the Iris Xe laptop
+and the Samsung phone. See [the full rules](docs/performance/RUN-QUEUE.md).
+
+- Request a run after any change to rendering, geometry, textures, lighting,
+  animation or other per-frame work, and when in doubt. Text, documentation,
+  translations and tests need none.
+- After committing, find the dispatcher with `t3_thread_list`
+  (`titleContains` "Прогоны") and send it one `t3_thread_send` message with
+  branch, commit, devices, risky places and settings. Then end the turn
+  without waiting, polling or starting device runs.
+- Show the state in the thread title before its plain name:
+  `⏳ <name>: ждёт прогона (<device>)` when queued,
+  `✅ <name>: можно вливать` when reviewed and measured or waived,
+  `❗ <name>: просадка` after a regression. Remove your mark when you start
+  changing the code again.
+- A later commit that affects rendering needs a new request. The owner
+  decides on merge and release.

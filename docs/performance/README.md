@@ -3,11 +3,13 @@
 The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [living square](LIVING-SQUARE.md). The [city research brief](PETERSBURG.md) runs separately. The [five-stage plan](PLAN.md) records earlier work.
 Keep new measurements, trade-offs and decisions in this directory.
 See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
+Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 ## Audit archive
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 69f2ea9–0417111 + polish | [Combined square](audits/2026-12-28-square-review/README.md) | Visual review only. Keep behind `?life=1`. Target device runs deferred. |
