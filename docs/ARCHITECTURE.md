@@ -171,6 +171,7 @@ The fountains, footsteps and bells play `SAMPLES` from
 `site/src/assets/sound/`, about 280 kB of generated recordings that download
 only once sound is on. Synthesized versions of the same sources play until
 they arrive, or if they fail to. The city bed and birds are always synthesized.
+[Sound samples](SOUND.md) records their origin and open questions.
 
 The page also plays `WEDDING_BAND`, a synthesized 8.77-second loop in
 `site/src/assets/sound/`. The file downloads only once sound is on. In the walk
