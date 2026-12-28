@@ -174,3 +174,4 @@ export function makeFlock(scene) {
         },
     };
 }
+export { body as pigeonBody };

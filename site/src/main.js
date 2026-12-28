@@ -12,7 +12,7 @@ import {
 import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
 import { createLanguageMenu } from './ui/language-menu.js';
-import { createFindNote } from './ui/find-note.js';
+import { createFindNote, drawFinds } from './ui/find-note.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
@@ -359,7 +359,14 @@ async function initialize() {
         ? (await squareModule)?.addLivingSquare(scene, clock, readSeason(location.search))
         : null;
     const showNote = createFindNote();
-    const finds = life ? (await squareModule)?.squareFinds(scene, clock, showNote) : null;
+    const finds = life
+        ? await import('./finds/index.js')
+              .then(({ squareFinds }) => squareFinds(scene, clock, showNote))
+              .catch((error) => {
+                  console.warn('Local finds unavailable.', error);
+                  return null;
+              })
+        : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
@@ -963,7 +970,9 @@ async function initialize() {
                 walking.position,
             );
         }
-        drawMap(walking.position, heading, walks ? finds?.entries : undefined);
+        drawMap(walking.position, heading);
+        if (walks && finds && !minimap.hidden)
+            drawFinds(map, data.bounds, finds.entries, walking.position);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);

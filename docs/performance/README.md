@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | c722f28 + finds | [Musician and cat](audits/2026-12-28-finds/README.md) | Two UHD 620 views. Samsung and Iris Xe timing pending. |
 | 2026-12-28 | 934f001 + seasons and clock | [Winter opening](audits/2026-12-28-seasons/README.md) | Golden poster reviewed. Samsung and Iris Xe timing pending. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |

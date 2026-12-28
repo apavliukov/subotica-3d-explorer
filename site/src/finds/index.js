@@ -1,3 +1,5 @@
+import { busker } from './busker.js';
+import { cat } from './cat.js';
 import { Sphere, Vector3 } from 'three';
 
 export function createFinds(scene, clock, definitions, showNote, storage) {
@@ -63,4 +65,8 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
             }
         },
     };
+}
+
+export function squareFinds(scene, clock, showNote) {
+    return createFinds(scene, clock, [busker, cat], showNote, () => localStorage);
 }
