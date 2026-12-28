@@ -25,7 +25,7 @@ refined from photos taken on field walks in December 2026.
 - Twelve pedestrians, two cyclists and twelve pigeons that scatter when you
   approach. Wind moves the trees, falling leaves and the flag above the entrance.
   Use `?life=0` to disable the living square for comparison.
-- An opening camera flight, a procedural soundscape (fountains, clock,
+- An opening camera flight, a positioned soundscape (fountains, clock,
   birds, footsteps), and three times of day: noon, golden hour and dusk.
 - Collisions with walls, fences and closed gates, a minimap, an overhead
   view, and a touch layout with a joystick for phones.
@@ -59,8 +59,8 @@ Links can set the starting state, for example
 The [sound page](https://subotica.pavliukov.com/sound) plays the walk's
 soundscape on a plan of the streets, without the 3D scene. Move the listener
 to hear the fountains fade with distance, and strike the tower bell. Circles
-show how far each fountain is heard. Every sound is synthesized with the Web
-Audio API; there are no audio files. In development the same page, at
+show how far each fountain is heard. Water, steps
+and bells are short generated samples, with Web Audio synthesis as a fallback. In development the same page, at
 `/sound.html`, is where the sound is tuned.
 
 ## How it is built

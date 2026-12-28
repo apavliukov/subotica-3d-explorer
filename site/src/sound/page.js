@@ -5,6 +5,7 @@
 import {
     CLOCK_POSITION,
     FOUNTAIN_SOURCES,
+    WEDDING_BAND,
     createSoundscape,
     fountainGain,
     strikesForHour,
@@ -79,11 +80,12 @@ document.documentElement.classList.toggle('embedded', embedded);
 const narrow = matchMedia('(max-width: 860px)');
 const hasSmallMap = () => embedded || narrow.matches;
 
-const sound = createSoundscape({ muted: true });
+const sound = createSoundscape({ muted: true, band: WEDDING_BAND });
+const sources = [...FOUNTAIN_SOURCES, WEDDING_BAND];
 const me = { x: 0, y: EYE_HEIGHT, z: 0 };
 const loudest = Math.max(...FOUNTAIN_SOURCES.map((source) => source.level));
 
-const meters = FOUNTAIN_SOURCES.map((source) => {
+const meters = sources.map((source) => {
     const row = document.createElement('label');
     row.className = 'meter';
     const bar = document.createElement('meter');
@@ -94,7 +96,7 @@ const meters = FOUNTAIN_SOURCES.map((source) => {
 });
 
 function drawRanges() {
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const [cx, , cz] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
         byId('ranges').append(
@@ -118,18 +120,20 @@ function drawLabels() {
         labelSmallMap();
         return;
     }
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const [cx, , cz] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
         // Names go above the circles; the south bowl's goes below and to the
-        // left, clear of the north bowl and the clock tower.
+        // left, clear of the north bowl and the clock tower, and the band's
+        // below, clear of both.
         const above = !source.name.includes('south');
+        const band = source === WEDDING_BAND;
         byId('labels').append(
             svg(
                 'text',
                 above
-                    ? { x: cx, y: cz - far - 2, 'text-anchor': 'middle' }
-                    : { x: cx + 12, y: cz + far + 7, 'text-anchor': 'end' },
+                    ? { x: cx, y: band ? cz + far + 7 : cz - far - 2, 'text-anchor': 'middle' }
+                    : { x: cx + 2, y: cz + far + 7, 'text-anchor': 'end' },
                 source.name,
             ),
         );
@@ -149,14 +153,15 @@ function labelSmallMap() {
             svg('text', { x, y, dy: above ? '-0.35em' : '1.1em', 'text-anchor': 'middle' }, name),
         );
     const named = new Set();
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const name = source.name.split(',')[0];
         if (named.has(name)) continue;
         named.add(name);
         const [x, , z] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
-        // The small basin is close to the Blue Fountain's circle above it.
-        const above = name !== 'Small basin';
+        // The small basin and the band are close to the Blue Fountain's
+        // circles above them.
+        const above = name !== 'Small basin' && source !== WEDDING_BAND;
         label(name, x, above ? z - far : z + far, above);
     }
     label('Clock tower', CLOCK_POSITION[0], CLOCK_POSITION[2] + 3.5, false);
@@ -229,7 +234,9 @@ function start([west, north, east, south], spawn) {
         for (const { source, bar, value } of meters) {
             const [sx, sy, sz] = source.position;
             const distance = Math.hypot(sx - me.x, sy - me.y, sz - me.z);
-            const share = fountainGain(source, distance) / loudest;
+            // Fountains share one scale; the music is a sound of another kind.
+            const full = source === WEDDING_BAND ? source.level : loudest;
+            const share = fountainGain(source, distance) / full;
             bar.value = share;
             value.textContent = `${Math.round(share * 100)}%`;
         }
@@ -261,7 +268,7 @@ function start([west, north, east, south], spawn) {
     const spots = [
         { name: 'Start of the walk', x: spawn[0], z: spawn[1] },
         // Just south of the source, so that it sounds from straight ahead.
-        ...FOUNTAIN_SOURCES.map(({ name, position }) => ({
+        ...sources.map(({ name, position }) => ({
             name,
             x: position[0],
             z: position[2] + 0.5,

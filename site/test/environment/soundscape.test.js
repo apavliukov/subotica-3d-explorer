@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
     CLOCK_POSITION,
     FOUNTAIN_SOURCES,
+    SAMPLES,
     FAST_CADENCE,
     WALK_CADENCE,
+    WEDDING_BAND,
     createSoundscape,
     fountainGain,
     msUntilNextHour,
@@ -52,6 +54,7 @@ function fakeAudio() {
             const data = new Float32Array(length);
             return { duration: length / 8000, getChannelData: () => data };
         },
+        decodeAudioData: async () => ({ duration: 9.8 }),
         resume() {
             log.resumes++;
             log.state = 'running';
@@ -83,7 +86,14 @@ function fakeAudio() {
     };
 }
 
-const quiet = { setTimer: () => 0, clearTimer: () => {} };
+// No download finishes, so every sound stays synthesized.
+const quiet = {
+    setTimer: () => 0,
+    clearTimer: () => {},
+    /** @returns {Promise<ArrayBuffer>} */
+    load: () => new Promise(() => {}),
+};
+const settle = () => new Promise((resolve) => setImmediate(resolve));
 const origin = { x: -30, y: 1.65, z: -61 };
 const north = { x: 0, y: 0, z: -1 };
 
@@ -106,6 +116,80 @@ test('one positioned source per fountain', () => {
     const audio = fakeAudio();
     createSoundscape({ ...quiet, createContext: audio.createContext }).resume();
     assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length);
+});
+
+test('the band downloads once, after sound is on, and only where asked for', async () => {
+    const requests = [];
+    const load = async (url) => {
+        requests.push(url);
+        return new ArrayBuffer(0);
+    };
+    const audio = fakeAudio();
+    const { createContext } = audio;
+    const sound = createSoundscape({
+        ...quiet,
+        createContext,
+        load,
+        band: WEDDING_BAND,
+        muted: true,
+    });
+    sound.resume();
+    await settle();
+    assert.deepEqual(requests, [], 'a muted visit downloads nothing');
+    sound.setMuted(false);
+    sound.resume();
+    sound.resume();
+    await settle();
+    const samples = Object.values(SAMPLES).map(({ url }) => url);
+    assert.deepEqual(requests, [...samples, WEDDING_BAND.url]);
+    assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length + 1);
+
+    createSoundscape({ ...quiet, createContext: fakeAudio().createContext, load }).resume();
+    await settle();
+    assert.equal(
+        requests.filter((url) => url === WEDDING_BAND.url).length,
+        1,
+        'the walk has no band yet',
+    );
+});
+
+test('samples replace the synthesized bells and steps once they arrive', async () => {
+    const audio = fakeAudio();
+    const sound = createSoundscape({
+        ...quiet,
+        createContext: audio.createContext,
+        load: async () => new ArrayBuffer(0),
+    });
+    sound.resume();
+    await settle();
+    const tones = audio.count('Oscillator');
+    const filters = audio.count('BiquadFilter');
+    let ended = 0;
+    const from = audio.log.nodes.length;
+    sound.strike(3, () => ended++);
+    const strokes = audio.log.nodes.slice(from).filter((node) => node.kind === 'BufferSource');
+    assert.equal(strokes.length, 3);
+    for (const stroke of strokes) must(stroke.onended)();
+    assert.equal(ended, 1);
+    sound.update(origin, north, 1 / 60, 1);
+    assert.equal(audio.count('Oscillator'), tones, 'no bell is synthesized');
+    assert.equal(audio.count('BiquadFilter'), filters, 'no step is synthesized');
+});
+
+test('failed downloads leave the synthesized sound playing', async (t) => {
+    const warn = t.mock.method(console, 'warn', () => {});
+    const audio = fakeAudio();
+    const sound = createSoundscape({
+        ...quiet,
+        createContext: audio.createContext,
+        load: () => Promise.reject(new Error('offline')),
+    });
+    sound.resume();
+    await settle();
+    assert.equal(warn.mock.callCount(), Object.keys(SAMPLES).length);
+    const tones = audio.count('Oscillator');
+    sound.chime();
+    assert.ok(audio.count('Oscillator') > tones);
 });
 
 test('mute and hidden tabs suspend the context', () => {
@@ -181,6 +265,7 @@ test('the clock strikes the hour on a twelve-hour count', () => {
             return 0;
         },
         clearTimer: () => {},
+        load: quiet.load,
     });
     sound.resume();
     const [hour] = hours;
@@ -248,6 +333,7 @@ test('the landing chime rings out over the welcome card, then all is silent', ()
         createContext: () => (context = audio.createContext()),
         setTimer: (callback, ms) => timers.push({ callback, ms }),
         clearTimer: () => {},
+        load: quiet.load,
     });
     sound.resume();
     sound.chime();
