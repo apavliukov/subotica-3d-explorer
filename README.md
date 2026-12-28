@@ -77,7 +77,8 @@ texts are in `site/src/ui/places.js`.
 ## Finds map
 
 Open `/finds.html` to see where the walk's local finds are, with a picture of
-each. The circle shows how close a visitor must come. After a find changes, run
+each. The circle shows how close a visitor must come for a find to move. The
+walk itself does not mark, name or count the finds. After a find changes, run
 `node scripts/find-pictures.mjs` in `site/` to retake the pictures; add ids such
 as `busker cat` to retake only those.
 

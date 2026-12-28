@@ -16,7 +16,6 @@ import { createPlaceSigns, hitsSign, signTarget } from './environment/place-sign
 import { createLightTransition } from './ui/light-transition.js';
 import { createLanguageMenu } from './ui/language-menu.js';
 import { SERBIA } from './ui/flags.js';
-import { createFindNote, drawFinds } from './ui/find-note.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
@@ -37,6 +36,7 @@ import {
     fogAt,
 } from './render/camera-flight.js';
 import { WEDDING_BAND, createSoundscape } from './environment/soundscape.js';
+import { createBandTurns } from './finds/band-turns.js';
 import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
@@ -397,10 +397,9 @@ async function initialize() {
               cityArms,
           )
         : null;
-    const showNote = createFindNote(viewport);
     const finds = life
         ? await import('./finds/index.js')
-              .then(({ squareFinds }) => squareFinds(scene, clock, showNote))
+              .then(({ createFinds }) => createFinds(scene, clock))
               .catch((error) => {
                   console.warn('Local finds unavailable.', error);
                   return null;
@@ -470,6 +469,7 @@ async function initialize() {
     function requestFrame() {
         if (!contextLost && frame === null) frame = requestAnimationFrame(render);
     }
+    const bandTurns = createBandTurns({ wake: requestFrame });
 
     let viewWidth = 0;
     let viewHeight = 0;
@@ -500,7 +500,6 @@ async function initialize() {
         if (contextLost) return;
         const isWalk = currentView === 'walk';
         const active = isWalk && isPlaying();
-        if (!active) showNote(null, 0, 0);
         if (active) walked = true;
         else signHint.hidden = true;
         photoToggle.disabled = !isWalk || Boolean(flight) || !drawn;
@@ -1139,16 +1138,19 @@ async function initialize() {
         const isOverhead = currentView === 'overhead';
         if (life && !photographing) {
             updateView();
-            // A sign's card opens over the walk, so the finds behind it stay.
             const exploring = (walks || placeCard.open) && !flight && !document.hidden;
-            sound.setBand(exploring && eventsRun(presets.time));
-            finds?.show(
-                view,
-                exploring ? walking.position : null,
-                delta,
-                presets.time,
-                sound.bandBeat(),
+            const band = bandTurns.at(
+                performance.now() / 1000,
+                exploring && eventsRun(presets.time),
+                sound.bandTime(),
             );
+            sound.setBand(band);
+            finds?.show(isOverhead ? null : view, walking.position, {
+                playing: exploring,
+                delta,
+                time: presets.time,
+                band,
+            });
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
@@ -1158,8 +1160,6 @@ async function initialize() {
             );
         }
         drawMap(walking.position, heading);
-        if ((walks || placeCard.open) && finds?.markers && !minimap.hidden)
-            drawFinds(map, data.bounds, finds.markers, walking.position);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);

@@ -1272,22 +1272,6 @@ html:not(.touch) .touch-only,
     display: none;
 }
 
-.find-note {
-    position: absolute;
-    top: 18%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 78vw;
-    padding: 0.55rem 1rem;
-    border-radius: 1rem;
-    background: #20352deb;
-    color: #fffdf5;
-    font-size: 0.95rem;
-    text-align: center;
-    pointer-events: none;
-}
-
 .place-caption {
     position: absolute;
     bottom: 12%;
@@ -1311,7 +1295,6 @@ html:not(.touch) .touch-only,
     font-size: 1rem;
     margin-bottom: 2px;
 }
-.cinema .find-note,
 .cinema .place-caption,
 .photographing > :not(#world, #photo-controls, #photo-grid) {
     display: none !important;
@@ -1458,9 +1441,6 @@ html:not(.touch) .touch-only,
     }
 }
 @media (max-height: 460px) {
-    .viewport:has(.find-note:not([hidden])) .place-caption {
-        display: none;
-    }
     .tool-menu {
         grid-template-rows: repeat(3, auto);
         grid-auto-flow: column;
@@ -1509,9 +1489,21 @@ html:not(.touch) .touch-only,
 #place-close:hover {
     background: #485f46;
 }
-#sign-hint span:last-child {
-    display: block;
-    margin-top: 4px;
-    color: #f2d69c;
+#sign-hint > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 5px;
+    font-size: 0.95rem;
     font-weight: 600;
+}
+#sign-hint svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }

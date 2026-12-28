@@ -17,7 +17,7 @@ const SHOTS = {
     cat: { from: [2.2, 2.9], aim: [0.4, 0.45, 0.55], height: 2.1 },
     glove: { from: [0.9, 1.3], aim: [0, 0.38, 0], height: 0.75 },
     balloon: { from: [2.6, -3.2], aim: [0, 1, 0], height: 3 },
-    wedding: { from: [-6.4, -4.6], aim: [-2.15, 1, 0.6], height: 5.7 },
+    wedding: { from: [-6.4, -4.1], aim: [-1.8, 1, 0.6], height: 5.1 },
     restorer: { from: [3.2, -2], aim: [0, 1.65, 0], height: 3.7 },
     visitor: { from: [1.6, -2.6], aim: [0, 1.1, 0], height: 2.4 },
     guide: { from: [-4.6, 3], aim: [0, 1.4, 0], height: 4.3 },
@@ -36,7 +36,7 @@ async function shoot({ id, x, z }) {
         { x: x + aim[0], y: aim[1], z: z + aim[2] },
     );
     const { page } = await photograph(context, `${base}?time=noon&mute=1`);
-    // Finds appear once the walk starts.
+    // Finds move once the walk starts.
     await page.evaluate(() => document.querySelector('#start').click());
     await page.waitForTimeout(2500);
     const distance = Math.hypot(from[0] - aim[0], from[1] - aim[2]);

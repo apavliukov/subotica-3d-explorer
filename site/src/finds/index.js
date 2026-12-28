@@ -1,4 +1,3 @@
-import { WEDDING_BAND } from '../environment/soundscape.js';
 import { eventsRun } from '../environment/square-events.js';
 import { guide } from './guide.js';
 import { visitor } from './visitor.js';
@@ -10,83 +9,56 @@ import { busker } from './busker.js';
 import { cat } from './cat.js';
 import { Sphere, Vector3 } from 'three';
 
-const { accents, loopStart, loopEnd } = WEDDING_BAND;
-const SILENT_BEAT = (loopEnd - loopStart) / accents.length;
+// A person is under 20 px tall here, so nobody seems to appear from nowhere.
+const SIGHT = 80;
 
-export function createFinds(scene, clock, definitions, showNote, storage) {
+export const definitions = [busker, cat, glove, balloon, wedding, restorer, visitor, guide];
+
+/**
+ * Small scenes that belong to the square. Nothing marks or counts them: a
+ * visitor comes across them. All are built at once, before the walk starts, so
+ * that none holds up a frame later.
+ */
+export function createFinds(scene, clock) {
     const entries = definitions.map((find) => {
-        const key = 'find.' + find.id;
-        let found = false;
-        try {
-            found = storage().getItem(key) === '1';
-        } catch {
-            // Private browsing can disable storage.
-        }
+        const model = find.build();
+        model.name = `Find: ${find.id}`;
+        model.position.set(find.x, 0, find.z);
+        model.visible = false;
+        scene.add(model);
         const bounds = new Sphere(new Vector3(find.x, find.height, find.z), find.radius);
-        return { find, key, found, bounds, model: null, nearby: false, time: 0 };
+        return { find, model, bounds, nearby: false, time: 0 };
     });
     let stop;
-    const night = entries.filter(({ find }) => find === cat || find === glove);
-    let markers = entries;
-    let lastNote;
     return {
-        entries,
-        get markers() {
-            return markers;
-        },
-        /** @param {number | null} [beat] The music heard now, if any. */
-        show(view, visitor, delta, time = 'noon', beat = null) {
-            markers = eventsRun(time) ? entries : night;
-            if (lastNote && !markers.includes(lastNote)) {
-                showNote(null, 0, 0);
-                lastNote = undefined;
-            }
+        /**
+         * @param {import('three').Frustum | null} view Null on the overhead map.
+         * @param {{ x: number, z: number }} eye
+         * @param {{ playing: boolean, delta: number, time: string, band?: number | null }} state
+         *     Scenes move only while `playing`; `band` is seconds into its turn, null at rest.
+         */
+        show(view, eye, { playing, delta, time, band = null }) {
+            const staged = eventsRun(time);
             let active = false;
             for (const entry of entries) {
-                const { find, bounds } = entry;
-                const distance =
-                    visitor && (markers === entries || markers.includes(entry))
-                        ? Math.hypot(visitor.x - find.x, visitor.z - find.z)
-                        : Infinity;
-                const visible = distance < 24 && view.intersectsSphere(bounds);
-                if (visible && !entry.model) {
-                    entry.model = find.build();
-                    entry.model.position.set(find.x, 0, find.z);
-                    scene.add(entry.model);
-                }
-                if (entry.model) entry.model.visible = visible;
+                const { find, model, bounds } = entry;
+                const present = staged || find === cat || find === glove;
+                const distance = Math.hypot(eye.x - find.x, eye.z - find.z);
+                model.visible = Boolean(
+                    view && present && distance < SIGHT && view.intersectsSphere(bounds),
+                );
                 if (distance > find.trigger + 1) {
                     entry.nearby = false;
                     entry.time = 0;
                 }
-                if (!visible) continue;
-                if (find.perform) {
-                    // Without music the players keep its average time.
-                    entry.beat = beat ?? (entry.beat ?? 0) + delta / SILENT_BEAT;
-                    find.perform(entry.model, entry.beat);
-                    active = true;
-                }
-                if (
-                    !entry.nearby &&
-                    distance <= find.trigger &&
-                    view.containsPoint(bounds.center)
-                ) {
+                if (!model.visible || !playing) continue;
+                if (find.perform) active = find.perform(model, band, delta) || active;
+                if (distance <= find.trigger && view?.containsPoint(bounds.center))
                     entry.nearby = true;
-                    if (!entry.found) {
-                        entry.found = true;
-                        try {
-                            storage().setItem(entry.key, '1');
-                        } catch {
-                            // Progress still lasts for this visit.
-                        }
-                    }
-                    lastNote = entry;
-                    showNote(find.note, entries.filter((e) => e.found).length, entries.length);
-                }
                 const duration = find.duration ?? 6;
                 if (entry.nearby && entry.time < duration) {
                     entry.time = Math.min(duration, entry.time + delta);
-                    find.animate(entry.model, entry.time);
+                    find.animate(model, entry.time);
                     active = entry.time < duration || active;
                 }
             }
@@ -97,10 +69,4 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
             }
         },
     };
-}
-
-export const definitions = [busker, cat, glove, balloon, wedding, restorer, visitor, guide];
-
-export function squareFinds(scene, clock, showNote) {
-    return createFinds(scene, clock, definitions, showNote, () => localStorage);
 }

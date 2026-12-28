@@ -25,3 +25,32 @@ one. The finds stay in view behind an open sign card.
 Functional checks at 1100 × 700 in muted Chrome: the cat and the glove are
 found at night and the wedding is absent, and the sign opens its card. No
 timing. Iris Xe and Samsung have not measured this revision.
+
+## Finds as part of the square
+
+The owner dropped the `?` markers, the notes and the count of finds. The marks
+also jumped: their label changed sides as the visitor came near. Models used
+to appear at 24 m and vanish on a pause. Now all eight are built at start, about
+130 ms in Node on the development laptop, and drawn within 80 m when in view:
+at most 45 meshes and 36,000 triangles. They freeze on a pause.
+
+The band stands in one line again, and the City Hall sign is to its right, 2 m
+from the last drummer. Checked at noon in muted Chrome on the Intel GPU: a view
+from the front, the sign card and a pause. Iris Xe and Samsung have not
+measured this revision. Risky places: the City Hall entrance, and the start,
+where most finds are within 80 m.
+
+## Turns of the band and new cycling loops
+
+The band now plays the tune twice, 18 s, and rests as long. In muted Chrome on
+the Intel GPU the music started with the walk and stopped and started again on
+time. The
+bass drum hangs sideways, with a mallet on each skin. The bass drummer strikes
+every measured stroke, where the old one struck every third. A test keeps the
+arms outside the drum.
+
+One cyclist circles the paving east of the Blue Fountain and passes in front
+of the wedding, never behind it. The other circles the New Fountain and the
+square north of it. Over 15 simulated minutes they stayed at least 2.7 m from
+walkers and 6.6 m from every find. Iris Xe and Samsung have not measured this
+revision.

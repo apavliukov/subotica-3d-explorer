@@ -10,7 +10,7 @@ export const wedding = {
     x: -19.95,
     z: -26.05,
     height: 1,
-    radius: 5.4,
+    radius: 4.9,
     trigger: 5.5,
     note: {
         en: 'Newlyweds pose for a photographer at City Hall.',
@@ -63,9 +63,9 @@ export const wedding = {
         group.add(bride, groom, photographer, weddingBand());
         return group;
     },
-    /** Plays as long as the band is in view, in time with the music. */
-    perform(group, beat) {
-        playBand(group.children[3], beat);
+    /** The band in time with the music. Returns whether it still moves. */
+    perform(group, seconds, delta) {
+        return playBand(group.children[3], seconds, delta);
     },
     animate(group, t) {
         const pose = Math.sin((t * Math.PI) / 3) ** 2;

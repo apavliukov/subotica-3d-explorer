@@ -1,6 +1,7 @@
 import { CylinderGeometry, Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
-import { figure } from './figure.js';
+import { bandBeat } from '../environment/soundscape.js';
+import { figure, skin } from './figure.js';
 import { oval, piece } from './parts.js';
 
 const shirt = 0xfff8e8,
@@ -49,88 +50,128 @@ function trumpeter(hair) {
     return player;
 }
 
-function drummer(bass) {
-    const radius = bass ? 0.308 : 0.205;
-    const handY = bass ? 1.11 : 1.15;
-    const handX = bass ? 0.342 : 0.245;
-    const drums = uniform();
-    // Large vertical bass drum and a smaller horizontal snare.
-    const centre = (d) => (bass ? [0, 0.931, 0.38 + d] : [0, 0.922 + d, 0.36]);
-    const depth = bass ? 0.164 : 0.089;
-    drums.push([rod(centre(-depth), centre(depth), radius, radius, 24), 0x9f3027]);
+/** Drum shell, rims, skins and lugs along an axis from `centre`. */
+function drum(centre, axis, radius, depth) {
+    const at = (d) => centre.map((c, i) => c + d * axis[i]);
+    /** @type {import('../kit/detail-mesh.js').DetailPart[]} */
+    const parts = [[rod(at(-depth), at(depth), radius, radius, 24), 0x9f3027]];
     for (const side of [-1, 1]) {
         const rim = side * depth;
-        drums.push([
-            rod(centre(rim), centre(rim + side * 0.026), radius + 0.012, radius + 0.012, 24),
-            brass,
-        ]);
+        parts.push(
+            [rod(at(rim), at(rim + side * 0.026), radius + 0.012, radius + 0.012, 24), brass],
+            [
+                rod(
+                    at(rim + side * 0.026),
+                    at(rim + side * 0.029),
+                    radius - 0.012,
+                    radius - 0.012,
+                    24,
+                ),
+                0xfaf2d3,
+            ],
+        );
     }
-    drums.push([
-        rod(centre(depth + 0.026), centre(depth + 0.029), radius - 0.012, radius - 0.012, 24),
-        0xfaf2d3,
-    ]);
     for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6;
         const lug = (d) => {
-            const pos = centre(d);
-            pos[0] += radius * Math.sin(a);
-            pos[bass ? 1 : 2] += radius * Math.cos(a);
+            const pos = at(d);
+            pos[axis[0] ? 1 : 0] += radius * Math.sin(a);
+            pos[2] += radius * Math.cos(a);
             return pos;
         };
-        drums.push([rod(lug(-depth), lug(depth), 0.009, 0.009), brass]);
+        parts.push([rod(lug(-depth), lug(depth), 0.009, 0.009), brass]);
     }
+    return parts;
+}
+
+function snareDrummer() {
+    const hand = [0.245, 1.15, 0.35];
     const player = figure(shirt, {
-        left: [-handX, handY, 0.35],
-        right: [handX, handY, 0.35],
-        extras: drums,
+        left: [-hand[0], hand[1], hand[2]],
+        right: hand,
+        extras: [...uniform(), ...drum([0, 0.922, 0.36], [0, 1, 0], 0.205, 0.089)],
     });
     for (const side of [-1, 1]) {
-        const tip = [-side * (handX - 0.07), bass ? -0.145 : -0.11, bass ? 0.262 : 0.055];
+        const tip = [-side * 0.175, -0.11, 0.055];
         const stick = piece([
             [rod([0, 0, 0], tip, 0.013, 0.01), 0xad733c],
-            [oval(tip[0], tip[1], tip[2], 0.027, 0.027, 0.027), bass ? 0x36272b : 0xc39761],
+            [oval(tip[0], tip[1], tip[2], 0.027, 0.027, 0.027), 0xc39761],
         ]);
-        stick.position.set(side * handX, handY, 0.35);
+        stick.position.set(side * hand[0], hand[1], hand[2]);
         player.add(stick);
     }
     return player;
 }
 
-// Metres from the couple. The gap in the middle leaves the City Hall sign in
-// view, and the cyclist passes behind.
-const PLACES = [
-    [1.2, 0.55],
-    [1.95, 0.65],
-    [3.85, 1.1],
-    [4.75, 1.35],
-];
+// Where the bass drum hangs: its skins face the player's two hands.
+export const BASS = { centre: [0, 0.94, 0.51], radius: 0.308, depth: 0.13 };
+
+/** Each forearm turns at the elbow with its mallet, outside the drum. */
+function bassDrummer() {
+    const extras = [...uniform(), ...drum(BASS.centre, [1, 0, 0], BASS.radius, BASS.depth)];
+    for (const side of [-1, 1])
+        extras.push([rod([side * 0.168, 1.34, 0], [side * 0.31, 1.14, 0.09], 0.084, 0.069), shirt]);
+    const player = figure(shirt, { left: [], right: [], extras });
+    for (const side of [-1, 1]) {
+        const hand = [side * 0.07, 0.03, 0.26];
+        const tip = [side * -0.122, -0.17, 0.4];
+        const arm = piece([
+            [oval(0, 0, 0, 0.069, 0.069, 0.069), shirt],
+            [rod([0, 0, 0], hand, 0.069, 0.05), shirt],
+            [oval(hand[0], hand[1], hand[2], 0.053, 0.06, 0.055), skin],
+            [rod(hand, tip, 0.013, 0.011), 0xad733c],
+            [oval(tip[0], tip[1], tip[2], 0.029, 0.04, 0.04), 0x36272b],
+        ]);
+        arm.position.set(side * 0.31, 1.14, 0.09);
+        player.add(arm);
+    }
+    return player;
+}
 
 export function weddingBand() {
     const band = new Group();
-    band.add(trumpeter(0x553622), drummer(false), trumpeter(0x77716a), drummer(true));
+    band.add(trumpeter(0x553622), snareDrummer(), trumpeter(0x77716a), bassDrummer());
     band.children.forEach((player, i) => {
-        player.position.set(PLACES[i][0], 0, PLACES[i][1]);
+        player.position.set(1.25 + i * 0.94, 0, 0.54 + i * 0.25);
         player.rotation.y = -0.65 - i * 0.16;
         player.scale.setScalar([1, 0.95, 1.04, 0.99][i]);
     });
     return band;
 }
 
+/** Height of a stick, 0 on the skin and 1 at the top: it falls and springs back at once. */
+const lift = (beats) => Math.abs(Math.sin(Math.PI * beats));
+
 /**
  * @param {Group} band
- * @param {number} beat Strong strokes so far: a bass stick lands on each one.
+ * @param {number | null} seconds Into the tune, or null while the band rests.
+ * @param {number} delta
+ * @returns {boolean} Whether the players still move.
  */
-export function playBand(band, beat) {
+export function playBand(band, seconds, delta) {
+    const state = band.userData;
+    if (seconds !== null) state.beat = bandBeat(seconds);
+    // The players ease in and out of their rest, with the sticks on the skins.
+    const before = state.effort ?? 0;
+    const step = delta / 0.25;
+    state.effort = seconds === null ? Math.max(0, before - step) : Math.min(1, before + step);
+    if (!before && !state.effort) return false;
+    const { beat, effort } = state;
     band.children.forEach((player, i) => {
         if (i % 2 === 0) {
-            player.children[0].rotation.x = -0.105 * Math.sin((Math.PI * beat) / 3 + i * 0.4);
+            const sway = Math.sin((Math.PI * beat) / 8 + i * 0.4);
+            player.children[0].rotation.x = -0.105 * effort * sway;
             return;
         }
-        const swing = Math.cos(Math.PI * beat * (i === 1 ? 4 : 1));
         player.children.forEach((stick, j) => {
-            const lift = (1 + (j ? -swing : swing)) / 2;
-            if (i === 3) stick.rotation.y = (j ? 1 : -1) * lift * 0.48;
-            else stick.rotation.z = (j ? -1 : 1) * lift * 0.86;
+            const side = j ? 1 : -1;
+            // The bass drummer strikes every stroke of the tune, one mallet
+            // after the other. The snare adds a light one between each two.
+            if (i === 3) {
+                const up = effort * lift((beat + j) / 2);
+                stick.rotation.set(-0.3 * up, side * 0.4 * up, side * 0.35 * up);
+            } else stick.rotation.z = -side * effort * lift(beat + j / 2) * 0.86;
         });
     });
+    return true;
 }

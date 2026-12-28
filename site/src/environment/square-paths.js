@@ -56,21 +56,47 @@ const liberty = loop([
     [45, -47],
     [39, -56],
 ]);
-const cycle = loop([
-    [-12, -37],
-    [-14, -31],
-    [-20, -27.5],
-    [-28, -26],
-    [-35, -19],
-    [-38, -15],
-    [-34, -14],
-    [-27, -21],
-    [-20, -25],
-    [-13, -30],
-    [-5, -40],
-    [-5, -58],
-    [-9, -52],
-]);
+// One rider stays on the open paving between the Blue Fountain and the
+// restorer, in front of the wedding and never behind it. The other circles
+// the New Fountain and the square north of it.
+const rides = [
+    {
+        // Rides past the wedding in the first seconds of the walk.
+        start: -16,
+        path: loop([
+            [-13, -38],
+            [-11.3, -35],
+            [-7, -33.6],
+            [0, -34],
+            [8, -36],
+            [11.5, -42],
+            [12, -52],
+            [10, -62],
+            [3, -70],
+            [-4, -69],
+            [-7, -60],
+            [-7, -50],
+            [-9, -42],
+        ]),
+    },
+    {
+        start: 0,
+        path: loop([
+            [60, -40],
+            [61, -34],
+            [66, -27.5],
+            [74, -25.5],
+            [81, -29],
+            [84, -38],
+            [84, -50],
+            [76, -60],
+            [64, -66],
+            [54, -65],
+            [53, -57],
+            [58, -48],
+        ]),
+    },
+];
 const lanes = [
     { path: crossing, start: 1, speed: 1.12, offset: 0 },
     { path: crossing, start: 0.42, speed: 1.12, offset: 0.95 },
@@ -109,8 +135,9 @@ export function gait(i, t) {
 }
 
 export function bicyclePose(index, t) {
-    const distance = t * 3.45 + (index * cycle.length) / 2 - 1;
-    return { ...along(cycle, distance, 0), distance };
+    const { path, start } = rides[index];
+    const distance = start + t * 3.45;
+    return { ...along(path, distance, 0), distance };
 }
 
 export function pose(index, t) {

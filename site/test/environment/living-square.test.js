@@ -6,6 +6,8 @@ import { createCollisionCheck, EYE_HEIGHT } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import { addLivingSquare } from '../../src/environment/living-square.js';
 import { bicyclePose, gait, population, pose } from '../../src/environment/square-paths.js';
+import { definitions } from '../../src/finds/index.js';
+import { must } from '../must.js';
 import { foot } from '../../src/environment/walkers.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
@@ -58,6 +60,17 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
         const last = foot(i, (t + 0.5) / cadence, -1);
         assert.ok(Math.hypot(first.x - last.x, first.z - last.z) < 1e-8);
         assert.equal(last.lift, 0);
+    }
+});
+
+test('cyclists keep clear of the finds and never pass behind the wedding', () => {
+    const wedding = must(definitions.find((find) => find.id === 'wedding'));
+    for (let t = 0; t < 120; t += 0.1) {
+        for (const index of [0, 1]) {
+            const { x, z } = bicyclePose(index, t);
+            for (const find of definitions) assert.ok(Math.hypot(x - find.x, z - find.z) > 5);
+            assert.ok(z < wedding.z - 5 || x > wedding.x + 60);
+        }
     }
 });
 

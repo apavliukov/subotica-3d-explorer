@@ -5,51 +5,54 @@ import { createFurnitureCollisionCheck } from '../../src/environment/street-furn
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { Scene, Vector3 } from 'three';
+import { Mesh, Scene, Vector3 } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createFinds, definitions } from '../../src/finds/index.js';
 import { WEDDING_BAND, bandBeat } from '../../src/environment/soundscape.js';
-import { busker } from '../../src/finds/busker.js';
+import { REST, createBandTurns } from '../../src/finds/band-turns.js';
+import { BASS } from '../../src/finds/wedding-band.js';
 import { places } from '../../src/ui/places.js';
 import { LANGUAGES } from '../../src/ui/strings.js';
+import { must } from '../must.js';
 
 const visible = { intersectsSphere: () => true, containsPoint: () => true };
-const hidden = { intersectsSphere: () => false };
-test('finds build on approach, pause offscreen, finish and persist independently', () => {
+const hidden = { intersectsSphere: () => false, containsPoint: () => false };
+function openSquare() {
     const scene = new Scene();
     const clock = createAnimationClock();
-    const saved = new Map();
-    const storage = () => ({
-        getItem: (key) => saved.get(key),
-        setItem: (key, value) => saved.set(key, value),
-    });
-    const notes = [];
-    const create = () =>
-        createFinds(scene, clock, definitions, (...args) => notes.push(args), storage);
-    const finds = create();
-    finds.show(visible, { x: 200, z: 200 }, 0);
-    finds.show(hidden, busker, 0);
-    assert.equal(scene.children.length, 0);
+    const finds = createFinds(scene, clock);
+    const model = (find) => scene.children[definitions.indexOf(find)];
+    const show = (view, eye, state = {}) =>
+        finds.show(view, eye, { playing: true, delta: 0.05, time: 'noon', band: null, ...state });
+    return { scene, clock, model, show };
+}
+
+test('finds stand in view from afar, move once nearby and stop', () => {
+    const { scene, clock, model, show } = openSquare();
+    assert.equal(scene.children.length, definitions.length);
     for (const find of definitions) {
-        assert.deepEqual(Object.keys(find.note).sort(), Object.keys(LANGUAGES).sort());
-        finds.show(visible, find, 0.05);
+        show(visible, { x: find.x + 60, z: find.z });
+        assert.ok(model(find).visible);
+        show(visible, { x: find.x + 300, z: find.z });
+        assert.ok(!model(find).visible);
+        show(hidden, find);
+        assert.ok(!model(find).visible && !clock.active);
+        const only = {
+            intersectsSphere: ({ center }) => center.x === find.x,
+            containsPoint: () => true,
+        };
+        show(only, find, { band: 1 });
         assert.ok(clock.active);
-        finds.show(hidden, find, 0.05);
-        assert.equal(clock.active, false);
-        for (let i = 0; i < 125; i++) finds.show(visible, find, 0.05);
+        show(only, find, { playing: false });
+        assert.ok(model(find).visible && !clock.active, 'a pause freezes the scene in place');
+        for (let i = 0; i < 125; i++) show(only, find, { band: 1 });
         assert.equal(clock.active, Boolean(find.perform), 'only the band plays on');
-        finds.show(hidden, find, 0.05);
-        assert.equal(clock.active, false);
-        assert.ok(scene.children.length <= definitions.length);
-        assert.equal(create().entries.filter((entry) => entry.found).length, notes.length);
+        show(null, find);
+        assert.ok(!model(find).visible && !clock.active);
     }
-    assert.deepEqual(
-        notes.map((n) => n.slice(1)),
-        definitions.map((_, i) => [i + 1, definitions.length]),
-    );
 });
 
-test('each find has a clear walking viewpoint and a distinct storage key', () => {
+test('each find has a clear walking viewpoint and texts in every language', () => {
     const keys = new Set(definitions.map((find) => find.id));
     assert.equal(keys.size, definitions.length);
     const blocked = createCollisionCheck(data);
@@ -66,44 +69,44 @@ test('each find has a clear walking viewpoint and a distinct storage key', () =>
     };
     for (const find of definitions) {
         const [x, z] = viewpoints[find.id];
+        assert.deepEqual(Object.keys(find.note).sort(), Object.keys(LANGUAGES).sort());
         assert.ok(!blocked(x, z) && !furniture(x, z), find.id);
         assert.ok(Math.hypot(x - find.x, z - find.z) < find.trigger, find.id);
     }
 });
 
-test('the wedding band plays beside the couple without a separate discovery', () => {
+test('the wedding band plays beside the couple and clear of the City Hall sign', () => {
     const wedding = definitions.find((find) => find.id === 'wedding');
     assert.ok(wedding);
     const group = wedding.build();
     const band = group.children[3];
     assert.equal(band.children.length, 4);
-    // The City Hall sign stands among the musicians and stays readable.
     group.position.set(wedding.x, 0, wedding.z);
     group.updateMatrixWorld(true);
     for (const player of band.children) {
         const { x, z } = player.getWorldPosition(new Vector3());
-        for (const place of places) assert.ok(Math.hypot(place.x - x, place.z - z) > 1);
+        for (const place of places) assert.ok(Math.hypot(place.x - x, place.z - z) > 2);
     }
     const instruments = band.children.flatMap((person) => person.children);
     const before = instruments.map((part) => part.quaternion.clone());
-    wedding.perform(group, 0.17);
+    wedding.perform(group, 0.2, 1);
     for (const [i, part] of instruments.entries()) assert.ok(!part.quaternion.equals(before[i]));
 });
 
-test('a bass stick lands on every strong stroke of the music', () => {
+test('a bass mallet lands on every drum stroke of the music', () => {
     const wedding = definitions.find((find) => find.id === 'wedding');
     assert.ok(wedding?.perform);
     const group = wedding.build();
-    const sticks = group.children[3].children[3].children;
-    const { accents, loopStart, loopEnd } = WEDDING_BAND;
+    const mallets = group.children[3].children[3].children;
+    const { strokes, loopStart, loopEnd } = WEDDING_BAND;
     const phrase = loopEnd - loopStart;
-    for (const turn of [0, 1, 5]) {
-        for (const [i, accent] of accents.entries()) {
-            const beat = bandBeat(turn * phrase + accent);
-            assert.ok(Math.abs(beat - (turn * accents.length + i)) < 1e-6);
-            wedding.perform(group, beat);
-            const [a, b] = sticks.map((stick) => Math.abs(stick.rotation.y));
-            assert.ok(Math.min(a, b) < 1e-6 && Math.max(a, b) > 0.4);
+    assert.equal(strokes.length % 2, 0);
+    for (const turn of [0, 1]) {
+        for (const [i, stroke] of strokes.entries()) {
+            wedding.perform(group, turn * phrase + stroke, 1);
+            const [a, b] = mallets.map((mallet) => Math.abs(mallet.rotation.y));
+            assert.ok(Math.min(a, b) < 1e-6 && Math.max(a, b) > 0.3);
+            assert.ok((i % 2 ? a : b) > 0.3, 'the mallets take turns');
         }
     }
     let last = -Infinity;
@@ -113,57 +116,78 @@ test('a bass stick lands on every strong stroke of the music', () => {
     }
 });
 
-test('only cat and glove stay active at night, with shared progress across light changes', () => {
-    const scene = new Scene();
-    const clock = createAnimationClock();
-    const saved = new Map();
-    const notes = [];
-    const finds = createFinds(
-        scene,
-        clock,
-        definitions,
-        (...args) => notes.push(args),
-        () => ({
-            getItem: (key) => saved.get(key),
-            setItem: (key, value) => saved.set(key, value),
-        }),
-    );
-    const night = readPresets('?time=night').time;
-    const visit = (find, time) => finds.show(visible, find, 0.05, time);
-    const nocturnal = definitions.filter(({ id }) => id === 'cat' || id === 'glove');
-    for (const find of definitions) visit(find, night);
-    assert.deepEqual(
-        finds.markers.map(({ find }) => find),
-        nocturnal,
-    );
-    assert.deepEqual(
-        notes,
-        nocturnal.map((find, i) => [find.note, i + 1, 8]),
-    );
-    assert.equal(saved.size, 2);
-    for (const find of nocturnal) {
-        visit(find, 'noon');
-        const entry = finds.entries.find((e) => e.find === find);
-        const elapsed = entry.time;
-        const count = notes.length;
-        visit(find, night);
-        assert.ok(clock.active && entry.time > elapsed);
-        assert.equal(notes.length, count);
-        assert.equal(finds.markers.length, 2);
+test('the arms and mallets of the bass drummer stay outside the drum', () => {
+    const wedding = definitions.find((find) => find.id === 'wedding');
+    assert.ok(wedding?.perform);
+    const group = wedding.build();
+    const { children: arms } = group.children[3].children[3];
+    const { centre, radius, depth } = BASS;
+    const point = new Vector3();
+    for (let t = 0.1; t < 2.4; t += 0.05) {
+        wedding.perform(group, t, 1);
+        for (const arm of arms) {
+            assert.ok(arm instanceof Mesh);
+            arm.updateMatrix();
+            const { position } = arm.geometry.attributes;
+            for (let i = 0; i < position.count; i++) {
+                point.fromBufferAttribute(position, i).applyMatrix4(arm.matrix);
+                const around = Math.hypot(point.y - centre[1], point.z - centre[2]);
+                assert.ok(around > radius + 0.012 || Math.abs(point.x) > depth + 0.029);
+            }
+        }
     }
-    visit(busker, 'dusk');
+});
+
+test('the band rests between turns and comes to a stop', () => {
+    let woken = 0;
+    /** @type {{ callback: () => void, ms: number }[]} */
+    let timers = [];
+    const turns = createBandTurns({
+        wake: () => woken++,
+        setTimer: (callback, ms) => (timers = [{ callback, ms }]),
+        clearTimer: () => (timers = []),
+    });
+    const { turn } = WEDDING_BAND;
+    assert.equal(turns.at(100, false), null);
+    assert.equal(turns.at(200, true), 0, 'the first turn waits for the walk');
+    assert.equal(turns.at(203, true), 3);
+    assert.equal(turns.at(203.1, true, 2.9), 2.9, 'the music leads');
+    assert.equal(turns.at(210, false), null);
+    assert.equal(timers.length, 0, 'a pause sets no timer');
+    assert.equal(turns.at(300, true), 2.9, 'and holds the turn');
+    const end = 300 + turn - 2.9;
+    assert.equal(turns.at(end + 0.1, true), null);
+    const [{ callback, ms }] = timers;
+    assert.ok(Math.abs(ms / 1000 - REST) < 0.2, 'a still view wakes for the next turn');
+    callback();
+    assert.equal(woken, 1);
+    assert.equal(turns.at(end + REST - 0.1, true), null);
+    assert.ok(must(turns.at(end + REST + 0.1, true)) < 0.2);
+
+    const { clock, model, show } = openSquare();
+    const wedding = must(definitions.find((find) => find.id === 'wedding'));
+    const far = { x: wedding.x + 20, z: wedding.z };
+    const only = { ...visible, intersectsSphere: ({ center }) => center.x === wedding.x };
+    for (let i = 0; i < 10; i++) show(only, far, { band: 1 + i / 20 });
     assert.ok(clock.active);
-    assert.equal(finds.markers, finds.entries);
-    assert.deepEqual(notes.at(-1), [busker.note, 3, 8]);
-    visit(busker, night);
-    assert.equal(clock.active, false);
-    assert.ok(scene.children.every((model) => !model.visible));
-    assert.deepEqual(notes.at(-1), [null, 0, 0]);
-    visit(busker, 'golden');
-    assert.equal(finds.markers.length, 8);
-    assert.ok(clock.active && scene.children.some((model) => model.visible));
-    assert.equal(saved.size, 3);
-    assert.deepEqual(notes.at(-1), [busker.note, 3, 8]);
+    for (let i = 0; i < 10; i++) show(only, far);
+    assert.ok(!clock.active, 'a resting band needs no frames');
+    const { children } = model(wedding).children[3];
+    for (const player of children)
+        for (const part of player.children) assert.ok(Math.abs(part.quaternion.w) > 1 - 1e-9);
+});
+
+test('only the cat and the glove stay at night, and the rest return with the light', () => {
+    const { clock, model, show } = openSquare();
+    const { time } = readPresets('?time=night');
+    for (const find of definitions) {
+        const stays = find.id === 'cat' || find.id === 'glove';
+        show(visible, find, { time });
+        assert.equal(model(find).visible, stays, find.id);
+        show(visible, find, { time: 'dusk' });
+        assert.ok(model(find).visible);
+    }
+    assert.ok(clock.active);
 });
 
 test('every find has a picture for the finds page', () => {

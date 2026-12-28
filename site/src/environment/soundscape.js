@@ -91,7 +91,7 @@ export const SAMPLES = {
 // The brass and drums that greet newlyweds at the City Hall entrance.
 export const WEDDING_BAND = {
     name: 'Wedding band',
-    position: [-22.9, 1.3, -25.1],
+    position: [-22.6, 1.3, -25.2],
     level: 1.4,
     refDistance: 4,
     maxDistance: 35,
@@ -100,8 +100,15 @@ export const WEDDING_BAND = {
     // of the silence that MP3 encoders add at both ends.
     loopStart: 0.5,
     loopEnd: 9.27,
-    // Seconds into the phrase of its ten strong drum strokes.
-    accents: [0.076, 0.976, 1.846, 2.711, 3.581, 4.441, 5.291, 6.166, 7.026, 7.871],
+    // Seconds into the phrase of its drum strokes, measured from the file. An
+    // even number, so that the two sticks take turns across the loop too.
+    strokes: [
+        0.08, 0.32, 0.66, 0.97, 1.52, 1.85, 2.07, 2.37, 2.72, 3.27, 3.58, 3.91, 4.15, 4.44, 4.67,
+        5.0, 5.29, 5.53, 5.85, 6.17, 6.42, 6.73, 7.03, 7.24, 7.58, 7.89, 8.09, 8.21, 8.42, 8.64,
+    ],
+    // One turn of the band: the phrase twice, up to the stroke that would open
+    // a third.
+    turn: 18.07,
 };
 
 /**
@@ -110,14 +117,14 @@ export const WEDDING_BAND = {
  * @param {number} seconds Playing time counted from the start of a phrase.
  */
 export function bandBeat(seconds) {
-    const { accents, loopStart, loopEnd } = WEDDING_BAND;
+    const { strokes, loopStart, loopEnd } = WEDDING_BAND;
     const phrase = loopEnd - loopStart;
-    const elapsed = seconds - accents[0];
+    const elapsed = seconds - strokes[0];
     const turn = Math.floor(elapsed / phrase);
-    const at = elapsed - turn * phrase + accents[0];
-    const last = accents.findLastIndex((time) => time <= at);
-    const next = accents[last + 1] ?? accents[0] + phrase;
-    return turn * accents.length + last + (at - accents[last]) / (next - accents[last]);
+    const at = elapsed - turn * phrase + strokes[0];
+    const last = strokes.findLastIndex((time) => time <= at);
+    const next = strokes[last + 1] ?? strokes[0] + phrase;
+    return turn * strokes.length + last + (at - strokes[last]) / (next - strokes[last]);
 }
 
 // The clock stage of the City Hall tower, above the tower footprint centroid.
@@ -260,8 +267,13 @@ export function createSoundscape({
     let ringing = null;
     let stepClock = 0;
     let lastStep = -1;
-    let bandOn = true;
-    /** @type {{ gain: GainNode, start: number } | null} Once the music has arrived. */
+    // Seconds into the present turn of the band, or null while it rests. It
+    // plays without a break where nobody calls `setBand`.
+    /** @type {number | null | 'loop'} */
+    let bandTurn = 'loop';
+    /** @type {{ buffer: AudioBuffer, out: PannerNode } | null} Once the file has arrived. */
+    let bandstand = null;
+    /** @type {{ player: AudioBufferSourceNode, gain: GainNode, start: number } | null} */
     let music = null;
     // The last camera pose, so a context built while standing still hears
     // the scene from the camera rather than from the origin.
@@ -403,26 +415,43 @@ export function createSoundscape({
             const buffer = await fetchBuffer(target, source.url);
             // The page may have closed the sound while the file was on its way.
             if (graph !== target) return;
-            const player = context.createBufferSource();
-            player.buffer = buffer;
-            player.loop = true;
-            player.loopStart = source.loopStart;
-            player.loopEnd = source.loopEnd;
-            const gain = context.createGain();
-            gain.gain.value = bandOn ? source.level : 0;
-            player
-                .connect(gain)
-                .connect(
-                    panner(context, source.position, source.refDistance, 1, source.maxDistance),
-                )
-                .connect(scene);
-            const start = context.currentTime;
-            player.start(start, source.loopStart);
-            // The file enters its phrase at `loopStart`.
-            music = { gain, start: start - source.loopStart };
+            const { position, refDistance, maxDistance } = source;
+            const out = panner(context, position, refDistance, 1, maxDistance);
+            out.connect(scene);
+            bandstand = { buffer, out };
+            startMusic();
         } catch (error) {
             console.warn('The wedding band stays silent.', error);
         }
+    }
+
+    function startMusic() {
+        if (!graph || !bandstand || !band || music || bandTurn === null) return;
+        const { context } = graph;
+        const player = context.createBufferSource();
+        player.buffer = bandstand.buffer;
+        player.loop = true;
+        player.loopStart = band.loopStart;
+        player.loopEnd = band.loopEnd;
+        const gain = context.createGain();
+        gain.gain.value = band.level;
+        player.connect(gain).connect(bandstand.out);
+        // Music that arrives late joins the players where they are.
+        const from = bandTurn === 'loop' ? band.loopStart : bandTurn;
+        const start = context.currentTime;
+        player.start(start, from);
+        music = { player, gain, start: start - from };
+    }
+
+    function stopMusic() {
+        if (!graph || !music) return;
+        const { player, gain } = music;
+        const time = graph.context.currentTime;
+        music = null;
+        // A suspended context would play the fade when it resumes.
+        if (!audible()) gain.disconnect();
+        gain.gain.setTargetAtTime(0, time, FADE);
+        player.stop(time + 5 * FADE);
     }
 
     function addCityBed({ context, scene }) {
@@ -629,20 +658,18 @@ export function createSoundscape({
             active = value;
             applyState();
         },
-        // Whether the band is playing in the scene.
-        /** @param {boolean} on */
-        setBand(on) {
-            if (on === bandOn) return;
-            bandOn = on;
-            if (!graph || !music || !band) return;
-            music.gain.gain.setTargetAtTime(on ? band.level : 0, graph.context.currentTime, FADE);
+        /** @param {number | null} seconds Into the turn of the band, or null while it rests. */
+        setBand(seconds) {
+            bandTurn = seconds;
+            if (seconds === null) stopMusic();
+            else startMusic();
         },
-        // The beat now heard, or null while no music plays.
-        bandBeat() {
+        // Seconds into the turn as heard now, or null while no music plays.
+        bandTime() {
             const playing = audible();
-            return playing && music && bandOn
-                ? bandBeat(playing.context.currentTime - music.start)
-                : null;
+            if (!playing || !music) return null;
+            const { currentTime, outputLatency = 0 } = playing.context;
+            return Math.max(0, currentTime - outputLatency - music.start);
         },
         // Called every rendered frame with the camera, its heading and whether
         // the player is walking. Idle frames do not render, which is fine: the
@@ -695,6 +722,7 @@ export function createSoundscape({
             clearTimer(chimeTimer);
             ringing = null;
             music = null;
+            bandstand = null;
             graph?.context.close();
             graph = null;
         },

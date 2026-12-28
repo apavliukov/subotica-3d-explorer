@@ -175,9 +175,13 @@ they arrive, or if they fail to. The city bed and birds are always synthesized.
 
 The page also plays `WEDDING_BAND`, a synthesized 8.77-second loop in
 `site/src/assets/sound/`. The file downloads only once sound is on. In the walk
-the band plays by day, beside the newlyweds at City Hall. `bandBeat` turns the
-playing time into drum strokes, and `perform` in `finds/wedding.js` moves the
-sticks by them. With the sound off the players keep the same average tempo.
+the band plays by day, beside the newlyweds at City Hall. `finds/band-turns.js`
+gives it turns: the tune twice, 18 s, then as long a rest, first at the start of
+the walk. The players stand still in between. While the music is heard, its
+time leads the players; with the sound off they follow the same schedule in
+silence. `bandBeat` turns the time into the drum strokes measured from the
+file, `WEDDING_BAND.strokes`, and `perform` in `finds/wedding.js` moves the
+sticks by them. The sound page never calls `setBand`, so there the tune loops.
 
 `vite.sound.config.js` builds the page after the walk, so that the two share
 no chunks and the walk stays in one bundle. `frame-ancestors` in

@@ -16,8 +16,9 @@ export const places = [
     {
         name: 'cityHall',
         note: 'hallNote',
-        x: -23,
-        z: -25.5,
+        // To the right of the wedding band (finds/wedding.js).
+        x: -25.97,
+        z: -24.12,
         front: [-0.59, -0.81],
         label: 'left',
         source: 'https://visitsubotica.rs/en/turisticka-ponuda//art-nouveau-architecture/city-hall-gradska-kuca/',

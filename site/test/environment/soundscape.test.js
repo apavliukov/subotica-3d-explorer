@@ -153,22 +153,33 @@ test('the band downloads once, after sound is on, and only where asked for', asy
     );
 });
 
-test('the band keeps a beat only while it is heard', async () => {
+test('the band starts its music once a turn and tells its time only while heard', async () => {
+    const audio = fakeAudio();
     const sound = createSoundscape({
         ...quiet,
-        createContext: fakeAudio().createContext,
+        createContext: audio.createContext,
         load: async () => new ArrayBuffer(0),
         band: WEDDING_BAND,
     });
-    assert.equal(sound.bandBeat(), null);
+    sound.setBand(null);
     sound.resume();
     await settle();
-    assert.equal(typeof sound.bandBeat(), 'number');
-    sound.setBand(false);
-    assert.equal(sound.bandBeat(), null, 'no band at night');
-    sound.setBand(true);
+    const before = audio.count('BufferSource');
+    assert.equal(sound.bandTime(), null, 'the walk may open on a rest');
+    sound.setBand(0);
+    sound.setBand(0.5);
+    assert.equal(audio.count('BufferSource'), before + 1);
+    assert.equal(sound.bandTime(), 0);
+    const player = must(audio.log.nodes.findLast((node) => node.kind === 'BufferSource'));
+    assert.equal(Reflect.get(player, 'loop'), true, 'a turn is longer than the file');
     sound.setMuted(true);
-    assert.equal(sound.bandBeat(), null);
+    assert.equal(sound.bandTime(), null);
+    sound.setMuted(false);
+    sound.setBand(null);
+    assert.equal(sound.bandTime(), null);
+    assert.ok(player.stopTime);
+    sound.setBand(0);
+    assert.equal(audio.count('BufferSource'), before + 2);
 });
 
 test('samples replace the synthesized bells and steps once they arrive', async () => {
