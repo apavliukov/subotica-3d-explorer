@@ -1,6 +1,11 @@
 # Comparing two walk builds
 
-Run from the repository root on the reference Linux laptop with an active
+The existing Linux runner defaults to UHD 620 for historical comparisons.
+Use the standard column for Iris Xe and compatibility for Samsung. Phone
+and Windows measurements require device exports. A local replay does not
+verify either target.
+
+Run from the repository root on the Linux laptop with an active
 desktop and AC power. Leave Chrome visible. Use Node and pnpm from
 [package.json](../../site/package.json), Python 3.11+, Git, tar, flock,
 Chrome and Playwright. The runner looks for Playwright under the global
@@ -32,8 +37,8 @@ and pointer capture checks are separate in
 [walk-bench.cjs](../../site/scripts/walk-bench.cjs). ROUTE=detail adds
 close views of City Hall. SCREENS=full requests native full screen.
 PAIRS=3 reverses order for the middle pair. Use the full protocol before
-accepting rendering work. ALLOW_OTHER_GPU=1 permits diagnostic runs on a
-different renderer. Keep Xvfb results separate from desktop evidence.
+accepting rendering work. Use ALLOW_OTHER_GPU=1 on the Iris Xe host and verify the recorded GPU.
+The flag only bypasses the UHD 620 hardware guard. Keep Xvfb results separate from desktop evidence.
 
 ## Reading results
 
@@ -46,8 +51,18 @@ drawing buffer dimensions. Recompute without launching a browser using
 - Watch flags a median paired deterioration above 5% for investigation.
 - Regression requires at least three pairs and every paired loss to exceed
   the control range for that metric. A regression fails the command.
-- Budget lists absolute warm misses independently. A control that already
-  misses the budget can produce a successful comparison with budget misses.
+- [Budget v2](README.md#acceptance-budget-v2) shows both thresholds for
+  the same data. Apply the column for the path actually tested. JSON
+  `misses` and `compatibilityMisses` list warm candidate metrics that
+  missed in any repeat. `missedRuns` and `compatibilityMissedRuns` map
+  them to one-based pair numbers shown in brackets. `firstStalls` lists
+  first passes with intervals over 100 ms. Inspect the control in samples.
+  A budget miss alone does not change the command exit status.
+- Regression detection stays sensitive to small repeatable costs. For a
+  visible feature review these flags under the [decision rules](README.md#decision-rules)
+  even when the command exits 1. Use the unrounded median paired percentage
+  in `fpsLossPercent` for the 5% allowance. Negative values mean gains. The watch flag uses the median absolute difference
+  relative to the control median and serves only as a screen.
 - A missing metric in any repeat makes that side's median unknown (`?`
   in Markdown, `null` in JSON). The paired delta, watch and regression
   checks require both medians. A measured candidate still gets a warm

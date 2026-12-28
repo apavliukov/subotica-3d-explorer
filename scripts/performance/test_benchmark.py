@@ -85,8 +85,33 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIn("fps", result["regressions"])
         self.assertIn("scale", result["regressions"])
         self.assertNotIn("fps", result["misses"])
-        self.assertIn("p95", result["misses"])
+        self.assertNotIn("p95", result["misses"])
         self.assertFalse(compare([(a, b), (b, a), (a, b)])["regressions"])
+
+    def test_median_paired_fps_cost(self):
+        a = summarize(self.rows)
+        pairs = [(dict(a, fps=x), dict(a, fps=y)) for x, y in
+                 [(60, 57), (50, 47), (40, 39)]]
+        self.assertEqual(compare(pairs)["fpsLossPercent"], 5)
+        self.assertAlmostEqual(compare(pairs[:1])["fpsLossPercent"], 5)
+        self.assertLess(compare([(dict(a, fps=58), dict(a, fps=60))])["fpsLossPercent"], 0)
+
+    def test_budget_profiles_and_outliers(self):
+        a = dict(summarize(self.rows), fps=40, floor=30, p95=33.5,
+                 stalls=0, gpuMean=20, gpuP95=25, cpuMean=5)
+        self.assertFalse(compare([(a, a)])["misses"])
+        b = dict(a, fps=30, gpuMean=21)
+        result = compare([(a, a), (a, b), (a, a)])
+        self.assertEqual(result["missedRuns"], {"fps": [2], "gpuMean": [2]})
+        self.assertFalse(result["compatibilityMisses"])
+        c = dict(a, fps=29.99, floor=29, p95=33.51, stalls=1)
+        pairs = [(a, a), (a, c), (a, a)]
+        runs = {"fps": [2], "floor": [2], "p95": [2], "stalls": [2]}
+        self.assertEqual(compare(pairs)["compatibilityMissedRuns"], runs)
+        first = compare(pairs, "first")
+        self.assertFalse(first["misses"])
+        self.assertFalse(first["compatibilityMisses"])
+        self.assertEqual(first["firstStalls"], [2])
 
     def test_fullscreen_requires_display_size(self):
         for run in self.profile["runs"]:
@@ -178,6 +203,7 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual(process.returncode, expected, process.stderr)
                 results = json.loads((dest / "report.json").read_text())
                 self.assertEqual(len(results), 36)
+                self.assertTrue(all(r["budgetVersion"] == 2 for r in results))
                 affected = [r for r in results if r["pairedDelta"]["cpuMean"] != 0]
                 leg = "New Fountain to Blue Fountain"
                 self.assertEqual(

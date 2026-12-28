@@ -35,12 +35,14 @@ ROUTES = {
 LIMITS = {
     "fps": -40,
     "floor": -30,
-    "p95": 33.3,
+    "p95": 33.5,
     "gpuMean": 20,
     "gpuP95": 25,
     "cpuMean": 5,
     "stalls": 0,
 }
+COMPATIBILITY = {key: LIMITS[key] for key in ("floor", "p95", "stalls")}
+COMPATIBILITY["fps"] = LIMITS["floor"]
 HIGHER = {"fps", "floor", "scale", "pixels"}
 TRACK = [*LIMITS, "p99", "scale", "pixels"]
 
@@ -184,8 +186,28 @@ def sections(profile, mode, screen, route="classic-v1"):
     return result
 
 
-def compare(pairs):
-    alerts, regressions, unknown, misses = [], [], [], []
+def budget_misses(samples, limits):
+    # Keep one bad repeat visible even when the candidate median passes.
+    missed = {}
+    for key, limit in limits.items():
+        direction = -1 if key in HIGHER else 1
+        runs = [
+            i for i, sample in enumerate(samples, 1)
+            if sample[key] is not None and direction * sample[key] > limit
+        ]
+        if runs:
+            missed[key] = runs
+    return missed
+
+
+def compare(pairs, phase="warm"):
+    alerts, regressions, unknown = [], [], []
+    samples = [b for _, b in pairs]
+    standard = budget_misses(samples, LIMITS) if phase == "warm" else {}
+    compatibility = budget_misses(samples, COMPATIBILITY) if phase == "warm" else {}
+    first_stalls = []
+    if phase == "first":
+        first_stalls = [i for i, sample in enumerate(samples, 1) if sample["stalls"]]
     values = {}
     deltas = {}
     for key in TRACK:
@@ -194,8 +216,6 @@ def compare(pairs):
         b = None if None in candidates else median(candidates)
         values[key] = [a, b]
         direction = -1 if key in HIGHER else 1
-        if key in LIMITS and b is not None and direction * b > LIMITS[key]:
-            misses.append(key)
         if a is None or b is None:
             unknown.append(key)
             continue
@@ -207,13 +227,20 @@ def compare(pairs):
             alerts.append(key)
         if len(pairs) >= 3 and min(losses) > max(controls) - min(controls):
             regressions.append(key)
+    fps_loss = median(100 * (a["fps"] - b["fps"]) / a["fps"] for a, b in pairs)
     return {
+        "budgetVersion": 2,
+        "fpsLossPercent": fps_loss,
         "values": values,
         "pairedDelta": deltas,
         "alerts": alerts,
         "regressions": regressions,
         "unknown": unknown,
-        "misses": misses,
+        "misses": list(standard),
+        "compatibilityMisses": list(compatibility),
+        "missedRuns": standard,
+        "compatibilityMissedRuns": compatibility,
+        "firstStalls": first_stalls,
         "samples": pairs,
     }
 
@@ -258,7 +285,7 @@ def report(dest):
         f"Route {route}. Pairs per configuration: {manifest['pairs']}. Medians shown as control → candidate.",
         "",
         "Watch = paired loss above 5%. Regression = repeated loss beyond control spread.",
-        "Budget applies to warm passes. First passes are diagnostic.",
+        "Budget v2 checks every warm candidate. Standard 40 FPS, compatibility 30 FPS. Both require floor 30 and p95 ≤ 33.5 ms. First stalls require review.",
         "",
     ]
     results = []
@@ -291,14 +318,12 @@ def report(dest):
                     "",
                     reference[0]["gpu"],
                     "",
-                    "| Pass | Light | Section | FPS | Floor | p95 ms | GPU p95 ms | CPU mean ms | >100 ms | Scale | Findings |",
-                    "|---|---|---|---|---|---|---|---|---|---|---|",
+                    "| Pass | Light | Section | FPS | FPS loss % | Floor | p95 ms | GPU p95 ms | CPU mean ms | >100 ms | Scale | Findings |",
+                    "|---|---|---|---|---|---|---|---|---|---|---|---|",
                 ]
             )
             for (phase, light, stage), pairs in groups.items():
-                result = compare(pairs)
-                if phase == "first":
-                    result["misses"] = []
+                result = compare(pairs, phase)
                 results.append(
                     dict(
                         screen=screen,
@@ -313,11 +338,19 @@ def report(dest):
                 for key, label in (
                     ("regressions", "REGRESSION"),
                     ("alerts", "watch"),
-                    ("misses", "budget"),
+                    ("missedRuns", "standard"),
+                    ("compatibilityMissedRuns", "compatibility"),
                     ("unknown", "unknown"),
                 ):
-                    if result[key]:
-                        findings.append(label + " " + ", ".join(result[key]))
+                    items = result[key]
+                    if isinstance(items, dict):
+                        items = [f"{metric} {runs}" for metric, runs in items.items()]
+                    if items:
+                        findings.append(label + " " + ", ".join(items))
+                if result["firstStalls"]:
+                    findings.append(f"first stalls {result['firstStalls']}")
+                if phase == "warm" and result["fpsLossPercent"] > 5:
+                    findings.append("FPS cost over 5%")
                 cells = [phase, light, stage]
                 for key in (
                     "fps",
@@ -328,13 +361,15 @@ def report(dest):
                     "stalls",
                     "scale",
                 ):
-                    digits = 3 if key == "scale" else 1
+                    digits = {"scale": 3, "p95": 2}.get(key, 1)
                     cells.append(
                         " → ".join(
                             "?" if v is None else f"{v:.{digits}f}"
                             for v in result["values"][key]
                         )
                     )
+                    if key == "fps":
+                        cells.append(f"{result['fpsLossPercent']:.2f}")
                 lines.append(
                     "| " + " | ".join(cells + [" / ".join(findings) or "—"]) + " |"
                 )
@@ -344,7 +379,7 @@ def report(dest):
 
     counts = {
         k: sum(bool(r[k]) for r in results)
-        for k in ("regressions", "alerts", "misses", "unknown")
+        for k in ("regressions", "alerts", "misses", "compatibilityMisses", "firstStalls", "unknown")
     }
     summary = "Rows: " + ", ".join(f"{k} {v}" for k, v in counts.items())
     lines.insert(2, summary + "\n")

@@ -27,3 +27,18 @@ meaningful rendering change. Keep triangle counts as diagnostic data.
 - A visual change that costs frame time needs a measurement on this laptop.
 
 Sources: [Performance](../PERFORMANCE.md), [technical research](../TECHNICAL_RESEARCH.md#asset-sizes-and-performance).
+
+## Update on 28 December 2026
+
+Keep UHD 620 as the compatibility floor. Use [Iris Xe 46A6](../performance/HARDWARE.md)
+as the provisional standard reference for new detail. The [v2 protocol](../performance/README.md#acceptance-budget-v2)
+allows measured feature costs within budget and a verified reduced path
+on older hardware. The [offline replay](../performance/audits/2026-12-28-budget/README.md)
+supports the new pacing tolerance. Neither device has passed v2 acceptance yet.
+
+## Revised priorities on 28 December 2026
+
+The Samsung phone and Iris Xe laptop now drive visual quality and city
+coverage. Use the existing compatibility thresholds for mobile pacing.
+Defer UHD 620 optimization and acceptance checks. Preserve previous results
+as diagnostics. See the [research brief](../performance/PETERSBURG.md).

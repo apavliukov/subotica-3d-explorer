@@ -30,6 +30,8 @@ expectations in `docs/DATA_SOURCES.md`, `docs/FIELDWORK.md`, and
 ## Rendering performance
 
 Follow [the performance protocol](docs/performance/README.md) for each
-meaningful rendering, texture, geometry or animation change. Benchmark on
-Intel UHD 620, archive the results and link the audit. Record missing
+meaningful rendering, texture, geometry or animation change.
+Prioritize visual quality and city coverage on the Samsung phone and
+Iris Xe laptop. Benchmark on those devices, archive results and link the
+audit. Defer UHD 620 optimization to a later compatibility pass. Record missing
 hardware coverage explicitly. Preserve browser access.

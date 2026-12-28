@@ -821,8 +821,8 @@ Stronger laptop and Samsung unavailable. No native timing or mobile smoke.
 No production changes or new measurements. The desktop budget remains
 unverified. Step 5.2 needs a native UHD 620 adapter.
 
-## Next step pending device access
+## Next step after the change in priorities
 
-Resume 5.3 when the stronger laptop and Samsung are available. Review
-[the two exports](audits/2026-12-27-browser/README.md#portable-check-v1)
-before scheduling a native pair. No further autonomous runs queued.
+Start the [Petersburg visual review](PETERSBURG.md) and matched map sample.
+Samsung and Iris Xe are primary. The WebGPU comparison remains deferred
+and does not block the city study. No autonomous run queued.

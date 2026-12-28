@@ -1,7 +1,6 @@
 # Walk performance
 
-The walk must remain accessible in a browser. Judge new detail on the
-Core i7-8550U with Intel UHD 620. Start with the [five-stage plan](PLAN.md).
+The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [city research brief](PETERSBURG.md). The [five-stage plan](PLAN.md) records earlier work.
 Keep new measurements, trade-offs and decisions in this directory.
 See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
 
@@ -9,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 0ef62bd / a0f7041 | [Budget v2 replay](audits/2026-12-28-budget/README.md) | Offline. Three of 30 warm sections still exceed 33.5 ms. Both noon runs stall. |
 | 2026-12-27 | 230c111 | [ADR 0008](../adr/0008-keep-webgl-2.md) | Keep WebGL 2. No native pair on UHD 620. Offline review. |
 | 2026-12-27 | 612afa3 + portable check | [Device export](audits/2026-12-27-browser/README.md#portable-check-v1) | JSON verified locally. Laptop and Samsung pending. |
 | 2026-12-27 | d1fd45d + desktop probe | [Desktop Firefox](audits/2026-12-27-browser/README.md#desktop-firefox-at-d1fd45d) | No navigator.gpu. WebGL 2 fallback initialized with UHD 620 activity. |
@@ -143,32 +143,53 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 | 2026-12-26 | d1de6ab | [UHD 620, two fixed runs and one adaptive walk](audits/2026-12-26-uhd620/README.md) | Baseline incomplete. Repair the route and verify desktop presentation. |
 | Through 2026-12-23 | Multiple | [Earlier measurements, including Iris Xe](../PERFORMANCE.md) | Preserve historical settings and results for comparison. |
 
-## Budget agreed on 26 December 2026
+## Acceptance budget v2
 
-Apply to warmed continuous walking on the reference laptop. Report each
-light and route leg separately as well as the complete route. Exclude
-intentional idle periods. Keep startup and first encounters in separate
-results so warm numbers cannot hide a first-use stall.
+Effective 28 December 2026. [Hardware rationale](HARDWARE.md).
+The Samsung phone and Iris Xe 46A6 laptop are the two primary devices.
+Explore appearance and geographic coverage first. Measure before enabling
+a change by default. Record missing coverage separately for each device.
+UHD 620 testing is deferred and does not gate either target.
 
-| Metric | Target |
-| --- | ---: |
-| Mean walking FPS | ≥ 40 |
-| Sustained floor | ≥ 30 FPS |
-| Render interval p95 | ≤ 33.3 ms |
-| GPU mean / p95 | ≤ 20 / 25 ms |
-| JavaScript callback mean | ≤ 5 ms |
-| Warm intervals over 100 ms | 0 |
-| Additional draws in two settled seconds with no visible animation | 0 |
+| Warm metric | Standard · Iris Xe | Mobile · Samsung |
+| --- | ---: | ---: |
+| Mean FPS | ≥ 40, aim for 60 | ≥ 30 |
+| Worst full second | ≥ 30 frames | ≥ 30 frames |
+| Render interval p95 | ≤ 33.5 ms | ≤ 33.5 ms |
+| Intervals over 100 ms | 0 | 0 |
+| GPU mean / p95 | ≤ 20 / 25 ms | record for diagnosis |
+| JavaScript callback mean | ≤ 5 ms | record for diagnosis |
+| Draws in two settled seconds without visible motion | 0 | 0 |
 
-The primary 30 FPS floor check is a full-screen walk on the real UHD 620
-desktop with normal adaptive settings. Report the display and actual buffer
-sizes together. Keep native fixed scale and windowed results separate.
-Neither a windowed pass nor Xvfb alone establishes full-screen acceptance.
+At 60 Hz two refresh periods take 33.333… ms. Allow 33.5 ms for clock
+precision and small cadence variation, including 59.94 Hz. This is a
+fixed 30 FPS pacing target on all displays. Never round before checking.
+Keep raw p95 and compare tails even within budget. See the
+[archived replay](audits/2026-12-28-budget/README.md).
+
+Check every clean warm repeat, light, section and complete route.
+Distinguish camera holds with ongoing rendering from intentional idle,
+which is excluded. A stall during a hold still matters. Record cold
+startup, first encounters and returns separately. Investigate any first
+gap over 100 ms and block a repeatable new hitch after input starts.
+Check first submission separately when the trace starts after that draw.
+
+Use the normal mobile viewport and adaptive native laptop fullscreen
+for the user-facing
+verdict. Keep fixed scale and windowed results for attribution and quality
+checks. Report display and buffer sizes together. Include matched
+1920 × 1080 buffers when possible. Xvfb alone cannot establish acceptance.
+
+### Budget agreed on 26 December 2026
+
+Historical v1 reports used the standard limits above on UHD 620 with
+p95 ≤ 33.3 ms. Preserve those verdicts. Label any new replay with v2.
+
+### Measurement conventions
 
 Use the smallest count of renders in a complete trailing second ending
 at each render as the initial sustained-floor check. Report gaps separately.
-Use total intervals divided by elapsed seconds for mean FPS. Keep 33.4 ms
-visible as a miss even on a 60 Hz clock. Record p99, maximum, intervals
+Use total intervals divided by elapsed seconds for mean FPS. Record p99, maximum, intervals
 over 35 ms, CPU p95, scale distribution, peak calls, triangles including
 instances and upload or memory changes. CPU and GPU overlap. Missing GPU
 timers mean unknown. The profiler's late percentage measures missed
@@ -187,34 +208,53 @@ triangles is a reference point only. Keep startup within the existing
    snapshot, route version, settings, viewport, power and browser backend.
    This applies to materials, textures, geometry, shadows, postprocessing,
    animation, visibility and optimizations. Documentation alone needs no run.
-2. On UHD 620 run a focused before/after comparison for each meaningful
+2. On the Samsung and Iris Xe run a focused before/after comparison for each meaningful
    change. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
    for fixed scale and a matched adaptive recording for actual use.
    Until stage 1 lands, also record the affected location by hand.
    Capture first entry and warm returns. Keep both results and matching
    screenshots. Check pause, hidden tab, overhead map and idle draws.
 3. For acceptance of a substantial change, run at least three alternating
-   pairs, reversing order between pairs. Test 1280 × 720 DPR 1 and native
-   full screen on the real desktop, all three lights. Log background
+   pairs, reversing order between pairs. Test all three lights in the
+   normal phone viewport and on the laptop at 1280 × 720 DPR 1 and native
+   fullscreen. Log background
    load, power and renderer. Use Xvfb for diagnostics. Compare medians,
    spread and individual bad runs. Repeat noisy or conflicting results.
    At stage boundaries check a ten-minute loop and browser compatibility.
-4. Compare the absolute budget and the paired difference independently.
-   Reject a repeatable loss beyond control variation, including lower
-   effective resolution, blur, flicker or worse tails. A fall from 50 to
-   35 FPS fails even though it clears the floor. Mark missing coverage
-   or noisy evidence inconclusive. If the control already misses, keep
-   the deficit explicit and prioritize recovery before adding more load.
+4. Apply the decision rules below to each path separately. Report absolute
+   misses, changes against control and uncertainty independently.
 5. Save an [audit record](TEMPLATE.md) and add it to the archive above.
    Retain failed trials and record the decision to keep, revise or revert.
    Link the evidence from the relevant GitHub issue when applicable.
 
-## Other devices
+## Decision rules
 
-Batch stronger-laptop checks at milestones. Request one JSON export when
-a high-DPI or full-screen effect changes, a backend needs comparison, or
-UHD results cannot distinguish two explanations. Send the exact build,
-settings and route together. Skip routine resubmission for small changes.
-Use the Samsung phone for touch, thermal and high-refresh smoke checks.
-The reported smooth experience is anecdotal. Model and refresh rate are
-unverified. There is no mobile 120 FPS acceptance target.
+- **Optimization.** Require repeatable savings at equal visual quality.
+  Reject a reproducible loss outside control variation. A recovery can
+  improve an already failing control. Keep remaining deficits open.
+- **Visible feature.** Document the visible gain before timing. With all
+  applicable limits met, allow up to 5% median paired FPS cost per section
+  and route, including the cumulative comparison with the last accepted
+  baseline before the feature series. Compute each loss as
+  (control FPS − candidate FPS) / control FPS. For example, 60 to 58 is
+  eligible and 50 to 35 fails. Review any repeatable CPU or GPU increase
+  against remaining headroom. This allowance never excuses worse sustained
+  floor below target, new stalls, repeatable tail deterioration beyond
+  clock precision, hidden resolution cuts or visible defects.
+- **Device differences.** Allow different view distances, effects and
+  actor counts. Verify the selected path on each target. Preserve URL
+  access, controls, pause, visibility, overhead map, resume and idle
+  behavior. Use the report’s compatibility column for mobile pacing.
+- **Inconclusive.** Missing required device runs or metrics, conflicting
+  pairs and unexplained outliers leave the affected path experimental.
+  Keep failed runs. Repeat only to resolve the decision. Record reasons
+  for excluding interrupted runs. A benchmark exit code alone cannot
+  approve a feature.
+
+## Device checks
+
+Use the same build and route on both devices. Record the phone model,
+refresh setting, touch behavior, sustained pacing and heat. The mobile
+limits are provisional. The reported smooth experience is anecdotal.
+There is no mobile 120 FPS acceptance target. Keep historical UHD 620
+comparisons available for a later optimization pass.
