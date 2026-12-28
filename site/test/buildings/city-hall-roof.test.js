@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createTowerGeometry } from '../../src/buildings/city-hall-facade.js';
 import { createCityHallRoof } from '../../src/buildings/city-hall-roof.js';
@@ -146,4 +147,23 @@ test('entrance tiles follow the ridge and descend on both sides', () => {
         sides.add(Math.sign(position.getX(slope) - crest[0]));
     }
     assert.equal(sides.size, 2);
+});
+
+test('the shield faces the square above the central entrance', () => {
+    const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
+    const image = /** @type {HTMLImageElement} */ ({ width: 240, height: 240 });
+    const roof = must(createCityHallRoof(part, undefined, image));
+    const arms = roof.getObjectByName('Subotica coat of arms');
+    assert.ok(arms instanceof Mesh && arms.material instanceof MeshStandardMaterial);
+    assert.equal(arms.material.map?.image, image);
+    const [a, b] = part.geometry.coordinates[0].slice(24, 26);
+    const center = new Vector3((a[0] + b[0]) / 2, 20.08, (a[1] + b[1]) / 2);
+    const normal = arms.getWorldDirection(new Vector3());
+    assert.ok(normal.x < 0 && normal.z < 0);
+    assert.ok(arms.position.distanceTo(center.addScaledVector(normal, 0.24)) < 0.001);
+    const { uv, position, normal: normals } = arms.geometry.attributes;
+    assert.equal(uv.count, position.count);
+    assert.ok(normals.getZ(0) > 0);
+    assert.ok(uv.getX(0) < uv.getX(1) && uv.getY(0) > uv.getY(uv.count - 1));
+    assert.equal(must(createCityHallRoof(part)).getObjectByName(arms.name), undefined);
 });

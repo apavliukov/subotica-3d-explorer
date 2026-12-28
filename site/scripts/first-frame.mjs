@@ -47,6 +47,10 @@ export async function firstFrameFingerprint(scenePath) {
         })
     );
     const hash = createHash('sha256').update(await readFile(scenePath));
+    // The welcome image also supplies the shield on the entrance gable.
+    hash.update(
+        await readFile(new URL('../src/assets/subotica-coat-of-arms.webp', import.meta.url)),
+    );
     for (const chunk of result.output) {
         hash.update(chunk.type === 'chunk' ? chunk.code : chunk.source);
     }

@@ -205,8 +205,8 @@ P6 interface work. Reference images are local under
    entrance projections from both approaches. Defer continuous pale vertical
    window surrounds across the two upper storeys, including the trial,
    until the user reopens that work.
-   Replace the dark central gable detail with the city arms. Check the
-   existing `site/src/assets/subotica-coat-of-arms.webp` against frame 002.
+   The [entrance shield](../performance/audits/2026-12-28-city-arms/README.md)
+   now follows frame 002 and uses the shield from the welcome image.
 4. Remove the pale strip parallel to the north facade. Extend the lawn as a
    triangle along the facade line to the northward projection of the current
    lawn tip by the tree row. Recheck the fence, paving and collision mask.

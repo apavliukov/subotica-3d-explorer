@@ -190,7 +190,15 @@ async function initialize() {
     worldElement.append(canvas);
     const perf = createPerfOverlay(worldElement.parentElement);
     perf.setEnabled(presets.perf);
-    const scene = createWorld(data);
+    // Reuse the welcome image. Finish decoding before the first static draw.
+    const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
+    const scene = createWorld(
+        data,
+        await arms.decode().then(
+            () => arms,
+            () => undefined,
+        ),
+    );
     const setTime = addDaylight(scene, presets.time, renderer);
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;

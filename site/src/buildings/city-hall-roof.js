@@ -1,16 +1,68 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
+import {
+    BufferGeometry,
+    Color,
+    Float32BufferAttribute,
+    Mesh,
+    MeshStandardMaterial,
+    SRGBColorSpace,
+    Texture,
+} from 'three';
 import { arch, reliefGeometry } from '../kit/facade-relief.js';
 import { detailMaterial } from '../kit/detail-mesh.js';
 import { masonry } from '../kit/materials.js';
 
 /** @import { SceneBuildingPart } from '../types' */
 
+// Frame 002 shows a shield below the arch, without the crown and circular
+// inscription of the welcome image. Each row gives local height, half-width
+// and the matching scan line and half-width in the 240 px seal.
+const shield = [
+    [1.08, 0.67, 76, 42],
+    [0.97, 0.81, 81, 48],
+    [0.19, 0.79, 116, 44],
+    [-0.38, 0.77, 140, 43],
+    [-0.66, 0.69, 151, 39],
+    [-0.87, 0.52, 160, 31],
+    [-1.01, 0.31, 166, 19],
+    [-1.08, 0.09, 169, 5],
+];
+
+function cityArms(image, start, finish) {
+    const positions = [],
+        uv = [],
+        indices = [];
+    for (const [y, half, row, span] of shield) {
+        const i = positions.length / 3;
+        for (const sign of [-1, 1]) {
+            positions.push(sign * half, y, 0);
+            uv.push((120 + sign * span) / 240, 1 - row / 240);
+        }
+        if (i) indices.push(i - 2, i, i + 1, i - 2, i + 1, i - 1);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const map = new Texture(image);
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = 4;
+    map.needsUpdate = true;
+    const mesh = new Mesh(geometry, new MeshStandardMaterial({ map, roughness: 0.72 }));
+    mesh.name = 'Subotica coat of arms';
+    mesh.position.set((start[0] + finish[0]) / 2, 20.08, (start[2] + finish[2]) / 2);
+    mesh.rotation.y = Math.atan2(start[2] - finish[2], finish[0] - start[0]);
+    mesh.translateZ(0.24);
+    return mesh;
+}
+
 // Ring indices follow the retained export of relation 21304032 v3.
 /**
  * @param {SceneBuildingPart} part
  * @param {import('three').Material} [material]
+ * @param {HTMLImageElement} [arms]
  */
-export function createCityHallRoof(part, material = detailMaterial) {
+export function createCityHallRoof(part, material = detailMaterial, arms = undefined) {
     const rings = part.geometry.coordinates;
     if (
         part.osm_version !== 3 ||
@@ -292,7 +344,17 @@ export function createCityHallRoof(part, material = detailMaterial) {
             (length, rect, polygon) => {
                 const x = length / 2;
                 polygon(arch(x, 19.5, 3.2, 21, 1.65), masonry.trim, 0.08);
-                polygon(arch(x, 19.85, 2.5, 21, 1.28), masonry.shadow, 0.1);
+                polygon(arch(x, 19.85, 2.5, 21, 1.28), '#324454', 0.1);
+                if (arms) {
+                    // Stone lip and gilt border stand proud of the blue recess.
+                    const border = (scale) => [
+                        ...shield.map(([y, w]) => [x - w * scale, 20.08 + y * scale]),
+                        ...shield.toReversed().map(([y, w]) => [x + w * scale, 20.08 + y * scale]),
+                    ];
+                    polygon(border(1.21), masonry.shadow, 0.13);
+                    polygon(border(1.16), masonry.trim, 0.17);
+                    polygon(border(1.075), '#d5a345', 0.21);
+                }
                 for (let n = -4; n <= 4; n++) {
                     polygon(arch(x + n * 1.1, 16, 0.8, 17.3, 0.45), masonry.glass, 0.08);
                 }
@@ -341,5 +403,6 @@ export function createCityHallRoof(part, material = detailMaterial) {
     geometry.computeVertexNormals();
     const mesh = new Mesh(geometry, material);
     mesh.name = 'City Hall roof';
+    if (arms) mesh.add(cityArms(arms, start, finish));
     return mesh;
 }
