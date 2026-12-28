@@ -172,11 +172,14 @@ function entranceFlags(scene, stateFlag) {
         detailMaterial,
     );
     pole.name = 'Serbian flagpole';
-    pole.position.set(-18.505, 4.95, -24.06);
-    pole.rotation.set(0, Math.atan2(0.807, -0.59), -Math.PI * 0.21, 'YXZ');
+    // Centre the pair on the middle arch of the three-bay entrance.
+    const centre = new Vector3(-18.505, 4.95, -24.06);
+    const along = new Vector3(17.79, 0, -12.98).normalize();
+    pole.position.copy(centre).addScaledVector(along, -2);
+    pole.rotation.set(0, Math.atan2(along.x, along.z), -Math.PI * 0.21, 'YXZ');
     const second = pole.clone();
     second.name = 'Bunjevci flagpole';
-    second.position.add(new Vector3(3.2, 0, -2.34));
+    second.position.copy(centre).addScaledVector(along, 2);
     scene.add(pole, second);
     const map = stateFlag ? new Texture(stateFlag) : null;
     if (map) {

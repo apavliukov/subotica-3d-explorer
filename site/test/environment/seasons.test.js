@@ -85,3 +85,21 @@ test('both entrance flags hang along a single inclined pole from the wall', () =
         }
     }
 });
+
+test('the flagpoles flank the central arch equally along the entrance wall', () => {
+    const scene = new Scene();
+    squareBreeze(scene);
+    const start = new Vector3(-9.61, 4.95, -30.55);
+    const end = new Vector3(-27.4, 4.95, -17.57);
+    const centre = start.clone().lerp(end, 0.5);
+    const along = end.clone().sub(start).normalize();
+    for (const [name, distance] of Object.entries({
+        'Serbian flagpole': 2,
+        'Bunjevci flagpole': -2,
+    })) {
+        const pole = scene.getObjectByName(name);
+        assert.ok(pole);
+        const expected = centre.clone().addScaledVector(along, distance);
+        assert.ok(pole.position.distanceTo(expected) < 1e-6);
+    }
+});
