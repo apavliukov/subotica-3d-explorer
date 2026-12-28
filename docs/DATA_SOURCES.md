@@ -47,19 +47,22 @@ The 104 lines total about 6.12 km inside the square, including parallel paths. O
 ## Food kiosks by City Hall
 
 Two permanent kiosks stand between the east corner of City Hall and the New
-Fountain, langos at (69.3, 5.8) and pastry at (69.0, 2.4) in scene metres.
+Fountain, langos at (68.0, 5.7) and pastry at (65.6, 2.5) in scene metres.
 
-- **Source.** The owner's photo 20261219_134052 (frame 050), kept outside the
-  repository. Frame 049 shows the same square from the same spot, without the kiosks.
-- **Fit.** Three City Hall corners, its side wing and the Jovan Nenad monument
-  place the camera near (97, 5), each within 0.8°. That fixes the bearing of both kiosks.
-- **Estimated.** The distance of about 28 m comes from the height of a
-  standing person and the paving line, so allow 3 m along the view. The 2.8 m
-  width, 4.2 m height, eight sides and rear walls are estimates too.
+- **Position.** The owner's photo 20261219_134052 (frame 050), kept outside the
+  repository. Three City Hall corners, its side wing and the Jovan Nenad
+  monument place the camera near (97, 5), each within 0.8°. That fixes the
+  bearing of the pair.
+- **Orientation.** The owner confirmed on 28 December 2026 that the hatches
+  lie in the plane of the City Hall front on Liberty Square. The model
+  continues that plane from the building's east corner.
+- **Estimated.** Allow about 3 m along the view of frame 050. The 4 m spacing,
+  2.8 m width, 4.2 m height, eight sides and rear walls are estimates too.
 - **Rejected.** OSM nodes 13256646431 and 13256646432 mark the same two
-  kiosks about 10 m to the northeast. From the fitted camera they would hide
-  the corner of City Hall, which the photo shows clear.
-- **Changed.** Food pictures replace the names and lettering on the signs.
+  kiosks closer to the fountain and further north. From the fitted camera they
+  would hide the corner of City Hall, which the photo shows clear.
+- **Invented.** The furnishings, the cook and the baker. Food pictures replace
+  the names and lettering on the signs.
 
 ## Recommended sources and publication terms
 

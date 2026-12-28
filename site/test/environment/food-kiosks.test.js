@@ -38,13 +38,43 @@ test('both kiosks stay inside their walking obstacles and on open ground', () =>
     }
 });
 
+test('the hatches continue the plane of the City Hall front', () => {
+    // East and north corners of City Hall in the reviewed snapshot.
+    const [ax, az, bx, bz] = [58, -9.8, 25.1, -53.7];
+    const length = Math.hypot(bx - ax, bz - az);
+    const [nx, nz] = [-(bz - az) / length, (bx - ax) / length];
+    for (const mesh of scene.children) {
+        const out = new Vector3(0, 0, 1).applyEuler(mesh.rotation);
+        assert.ok(Math.hypot(out.x - nx, out.z - nz) < 1e-6);
+        const offset = (mesh.position.x - ax) * nx + (mesh.position.z - az) * nz + 1.3;
+        assert.ok(Math.abs(offset) < 0.1, `${offset} m from the plane`);
+    }
+});
+
+test('the workers stay inside through their whole movement', () => {
+    const point = new Vector3();
+    for (const mesh of scene.children) {
+        const [worker] = mesh.children;
+        assert.ok(worker instanceof Mesh);
+        const position = worker.geometry.getAttribute('position');
+        for (const angle of [-0.13, 0, 0.13]) {
+            worker.rotation.x = angle;
+            worker.updateMatrix();
+            for (let v = 0; v < position.count; v++) {
+                point.fromBufferAttribute(position, v).applyMatrix4(worker.matrix);
+                assert.ok(point.y > 0 && point.y < 2.03 && Math.hypot(point.x, point.z) < 1.25);
+            }
+        }
+    }
+});
+
 test('visitors can walk around the pair on every side', () => {
     const route = [
-        [66, -1],
-        [72.5, -1],
-        [72.5, 9],
-        [66, 9],
-        [66, -1],
+        [63, -1.5],
+        [71, -1.5],
+        [71, 9.5],
+        [63, 9.5],
+        [63, -1.5],
     ];
     const player = { x: route[0][0], z: route[0][1] };
     for (const [x, z] of route) {

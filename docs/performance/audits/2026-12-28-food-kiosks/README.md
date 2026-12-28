@@ -5,19 +5,23 @@ Hall, in every season. [Position and estimates](../../../DATA_SOURCES.md#food-ki
 
 ## Cost
 
-Two static meshes share the existing detail material: at most two more draw
-calls in view, two more when the cached sun shadow is redrawn, and 12,196
-triangles in total. No textures, lights or animation, so idle rendering is unchanged.
+Two kiosks and two moving workers share the existing detail material: at most
+four more draw calls in view, two more when the cached sun shadow is redrawn,
+and 23,168 triangles in total. No textures, lights or transparent glass.
+
+The workers move only in frames that something else requests, such as walking
+or street life in view. They never request a frame, so a still view stays idle
+and the workers pause with it.
 
 ## Visual evidence
 
 Local Chrome, Vite, `?time=noon&life=0`, 1300 × 600, Intel UHD 620.
 
 - [From the New Fountain](square-noon.jpg), near the camera of frame 050.
-  Taken before the final colors, dome profile and food pictures.
-- [Close view](kiosks-noon.jpg) of the final model from (74.6, 4.3).
+- [Facing the hatches](kiosks-noon.jpg) from (72, 1).
+- [The cook and the baker](workers-noon.jpg), about 2 m from each hatch.
 
-Golden hour was checked too. Night and dusk were not. The opening view faces
+The first version was also checked at golden hour. Night and dusk were not. The opening view faces
 away from the kiosks, behind City Hall, so the posters stay valid.
 
 ## Missing coverage

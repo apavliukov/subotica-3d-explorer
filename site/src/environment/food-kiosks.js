@@ -12,6 +12,7 @@ import {
     Vector2,
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { langosCook, langosInterior, pastryBaker, pastryInterior } from './kiosk-interior.js';
 
 /** @import { BufferGeometry, Scene } from 'three' */
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -21,10 +22,14 @@ import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.j
 // from frame 050: docs/DATA_SOURCES.md records the fit and its uncertainty.
 // Langos stands on the left with your back to the New Fountain.
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
-const facing = 1.47;
+// The hatches continue the plane of the City Hall front on Liberty Square,
+// which runs from its east corner to its north corner.
+const [cornerX, cornerZ] = [58, -9.8];
+const [endX, endZ] = [25.1, -53.7];
+const facing = Math.atan2(cornerZ - endZ, endX - cornerX);
 export const foodKiosks = [
-    { name: 'Langos kiosk', x: 69.3, z: 5.8 },
-    { name: 'Pastry kiosk', x: 69, z: 2.4 },
+    { name: 'Langos kiosk', x: 68, z: 5.7 },
+    { name: 'Pastry kiosk', x: 65.6, z: 2.5 },
 ];
 
 const SIDES = 8;
@@ -202,7 +207,8 @@ function kioskParts(pictures, chimney) {
     };
 
     ring(1.44, 1.44, -0.02, 0.1, '#77736a');
-    ring(1.38, 1.38, 0.08, 2.1, frame);
+    ring(1.38, 1.38, 0.08, 0.03, '#8d8577');
+    ring(1.38, 1.38, 2.03, 0.12, frame);
     ring(1.5, 1.5, 2.12, 0.05, frame);
     ring(1.6, 1.6, 2.17, 0.035, rib);
     ring(1.43, 1.43, 2.2, 0.43, wood);
@@ -220,15 +226,17 @@ function kioskParts(pictures, chimney) {
                 slat,
             );
         at(new BoxGeometry(side, 0.06, 0.07), panel, 0, 0.92, 0.02, wood);
-        at(new BoxGeometry(side - 0.2, 1.06, 0.02), panel, 0, 1.5, 0, glass);
-        // Small panes, with an open serving hatch in the middle front panel.
+        at(new BoxGeometry(side, 0.84, 0.04), panel, 0, 0.5, -0.03, frame);
+        // The serving hatch is open. Its neighbours keep their small panes and
+        // leave out the glass, so the counter shows without a transparent draw.
         const hatch = panel === 0;
-        for (const x of [-0.29, 0, 0.29])
-            if (!hatch || x) at(new BoxGeometry(0.025, 1.06, 0.03), panel, x, 1.5, 0.012, slat);
-        for (const y of [1.24, 1.5, 1.76])
-            if (!hatch || y > 1.7)
-                at(new BoxGeometry(side - 0.2, 0.025, 0.03), panel, 0, y, 0.012, slat);
-        if (hatch) at(new BoxGeometry(0.54, 0.76, 0.012), panel, 0, 1.35, 0.012, '#292b28');
+        if (!front) at(new BoxGeometry(side - 0.1, 1.1, 0.02), panel, 0, 1.5, 0, glass);
+        if (!hatch) {
+            for (const x of [-0.29, 0, 0.29])
+                at(new BoxGeometry(0.022, 1.1, 0.03), panel, x, 1.5, 0.012, slat);
+            for (const y of [1.24, 1.5, 1.76])
+                at(new BoxGeometry(side - 0.2, 0.022, 0.03), panel, 0, y, 0.012, slat);
+        }
         if (front) at(new BoxGeometry(side, 0.045, 0.26), panel, 0, 0.97, 0.14, slat);
 
         const a = (panel + 0.5) * TURN;
@@ -243,7 +251,7 @@ function kioskParts(pictures, chimney) {
     }
 
     // Food fills the three pale signs a visitor sees from the square, and a
-    // larger picture stands on the counter on each side of the hatch.
+    // larger picture hangs below the counter on each side of the hatch.
     for (const [i, picture] of pictures.entries()) {
         const panel = (i + SIDES - 1) % SIDES;
         draw(picture(), panel, -0.24, 2.415, 0.054, 0.9);
@@ -253,9 +261,9 @@ function kioskParts(pictures, chimney) {
         [SIDES - 1, pictures[1]],
         [1, pictures[2]],
     ])) {
-        at(new BoxGeometry(0.62, 0.62, 0.03), board, 0, 1.33, 0.05, frame);
-        at(new BoxGeometry(0.56, 0.56, 0.01), board, 0, 1.33, 0.068, cream);
-        draw(picture(), board, 0, 1.33, 0.078, 1.35);
+        at(new BoxGeometry(0.6, 0.6, 0.03), board, 0, 0.51, 0.05, frame);
+        at(new BoxGeometry(0.54, 0.54, 0.01), board, 0, 0.51, 0.068, cream);
+        draw(picture(), board, 0, 0.51, 0.078, 1.3);
     }
 
     // Scaled slate courses, facet by facet, under eight metal ribs.
@@ -308,17 +316,30 @@ function kioskParts(pictures, chimney) {
  */
 export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
     if (data.source_sha256 !== snapshot) return hitsFurniture;
-    const geometries = [
-        detailGeometry(kioskParts([langos, langos, langos], false)),
-        detailGeometry(kioskParts([bun, croissant, pretzel], true)),
+    const workers = [langosCook(), pastryBaker()];
+    const shells = [
+        [...kioskParts([langos, langos, langos], false), ...langosInterior()],
+        [...kioskParts([bun, croissant, pretzel], true), ...pastryInterior()],
     ];
     for (const [i, { name, x, z }] of foodKiosks.entries()) {
-        const mesh = new Mesh(geometries[i], detailMaterial);
+        const { still, moving, pivot, turn } = workers[i];
+        const mesh = new Mesh(detailGeometry([...shells[i], ...still]), detailMaterial);
         mesh.name = name;
         mesh.rotation.y = facing;
         mesh.position.set(x, 0, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
+        const worker = new Mesh(moving, detailMaterial);
+        worker.name = `${name} worker`;
+        worker.position.set(0, ...pivot);
+        worker.receiveShadow = true;
+        // Follow frames that something else asked for. The kiosks never request
+        // one, so a still view stays idle and costs nothing.
+        worker.onBeforeRender = () => {
+            worker.rotation.x = turn(performance.now() / 1000);
+            worker.updateMatrixWorld();
+        };
+        mesh.add(worker);
         scene.add(mesh);
     }
     const reach = (kioskRadius + data.player_radius_m) ** 2;
