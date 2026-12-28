@@ -1,7 +1,6 @@
+import { t } from './i18n.js';
 import { context2d } from '../kit/canvas-context.js';
 import { element } from './element.js';
-import { t } from './i18n.js';
-import { READY_TIMES } from './presets.js';
 
 function download(canvas) {
     const print = document.createElement('canvas');
@@ -31,26 +30,17 @@ function download(canvas) {
     });
 }
 
-export function createPhotoMode({
-    viewport,
-    canvas,
-    camera,
-    onChange,
-    look,
-    redraw,
-    light,
-    prepare,
-}) {
+export function createPhotoMode({ viewport, canvas, camera, onChange, look, redraw, prepare }) {
     const bar = element('#photo-controls');
     const grid = element('#photo-grid');
     const error = element('#photo-error');
     /** @type {HTMLInputElement} */
     const angle = element('#photo-angle');
-    /** @type {HTMLSelectElement} */
-    const time = element('#photo-light');
     /** @type {HTMLButtonElement} */
     const save = element('#photo-save');
     const thirds = element('#photo-thirds');
+    thirds.title = t('thirds');
+    thirds.dataset.i18nTitle = 'thirds';
     const original = camera.fov;
     function setAngle(value) {
         camera.fov = value;
@@ -66,7 +56,6 @@ export function createPhotoMode({
     }
     element('#photo-close').addEventListener('click', close);
     angle.addEventListener('input', () => setAngle(angle.valueAsNumber));
-    time.addEventListener('change', () => light(time.value));
     thirds.addEventListener('click', () => {
         grid.hidden = !grid.hidden;
         thirds.setAttribute('aria-pressed', String(!grid.hidden));
@@ -107,18 +96,8 @@ export function createPhotoMode({
         get active() {
             return !bar.hidden;
         },
-        open(current) {
+        open() {
             angle.value = String(original);
-            time.replaceChildren(
-                ...READY_TIMES.map(
-                    (value) =>
-                        new Option(
-                            t(/** @type {import('./strings.js').StringKey} */ (value)),
-                            value,
-                        ),
-                ),
-            );
-            time.value = current;
             bar.hidden = false;
             grid.hidden = thirds.getAttribute('aria-pressed') !== 'true';
             error.hidden = true;

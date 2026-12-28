@@ -11,8 +11,7 @@ import {
 } from '../environment/soundscape.js';
 import { suboticaTime } from '../environment/subotica-time.js';
 import { EYE_HEIGHT } from '../world.js';
-
-/** @import { PolygonGeometry } from '../types' */
+import { loadStreetPlan } from '../ui/street-plan.js';
 
 const POSITION_KEY = 'sound-test-position';
 // The one site that _headers lets embed the page.
@@ -50,14 +49,6 @@ function svg(name, attributes, text = '') {
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
     node.textContent = text;
     return node;
-}
-
-/** @param {{ geometry: PolygonGeometry }[]} features */
-function outline(features) {
-    return features
-        .flatMap(({ geometry }) => geometry.coordinates)
-        .map((ring) => `M${ring.map(([x, z]) => `${x} ${z}`).join('L')}Z`)
-        .join('');
 }
 
 /**
@@ -357,16 +348,9 @@ document.addEventListener('visibilitychange', () => sound.setHidden(document.hid
 import.meta.hot?.on('scene:updated', () => location.reload());
 
 try {
-    const response = await fetch(new URL('scene.json', document.baseURI));
-    if (!response.ok) throw new Error(`scene.json: HTTP ${response.status}`);
-    const scene = await response.json();
+    const scene = await loadStreetPlan(map);
     const [west, north, east, south] = scene.bounds;
     map.setAttribute('viewBox', `${west} ${north} ${east - west} ${south - north}`);
-    byId('houses').setAttribute('d', outline(scene.buildings));
-    byId('basins').setAttribute(
-        'd',
-        outline(scene.surfaces.filter((surface) => surface.kind === 'fountain')),
-    );
     drawRanges();
     drawLabels();
     narrow.addEventListener('change', drawLabels);

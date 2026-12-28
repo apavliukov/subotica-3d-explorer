@@ -600,7 +600,6 @@ async function initialize() {
         camera: walking,
         look: onLook,
         redraw: requestFrame,
-        light: (value) => panel.set('time', value),
         async prepare() {
             await effectsReady;
             if (!photographing || contextLost) return;
@@ -626,7 +625,7 @@ async function initialize() {
         },
     });
     function openPhoto() {
-        if (!contextLost && !photoToggle.disabled) photo.open(presets.time);
+        if (!contextLost && !photoToggle.disabled) photo.open();
     }
     photoToggle.addEventListener('click', openPhoto);
 

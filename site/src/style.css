@@ -151,6 +151,10 @@ main {
 #sound-toggle[aria-pressed='true'] .off {
     display: none;
 }
+/* On narrow screens the open menu overlaps the welcome card. */
+.tools:has(#menu-toggle[aria-expanded='true']) {
+    z-index: 4;
+}
 /* The round tools fold under one menu button; Pause stays above it. */
 .tool-menu {
     display: grid;
@@ -1253,32 +1257,103 @@ html:not(.touch) .touch-only,
     box-shadow: 0 4px 24px #17181040;
     font-size: 0.85rem;
 }
-#photo-controls label {
+#photo-controls > label {
     display: grid;
     gap: 2px;
     padding-inline: 8px;
     accent-color: var(--moss);
 }
-#photo-controls input {
+#photo-angle {
     margin: 0;
-    width: 120px;
+    width: 128px;
 }
-#photo-controls :is(button, select) {
-    min-height: 42px;
-    padding-inline: 12px;
+#photo-light fieldset {
+    padding: 0;
+    border: none;
+    margin: 0;
+}
+#photo-light label {
+    width: 40px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+}
+#photo-controls svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+#photo-controls button {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
     background: transparent;
-    border: 1px solid var(--line);
+    border: none;
     border-radius: 10px;
     color: var(--ink);
     font: inherit;
+}
+#photo-controls #photo-save {
+    padding-inline: 16px;
+    font-weight: 600;
 }
 #photo-controls :is(#photo-save, [aria-pressed='true']) {
     color: white;
     background: var(--moss);
 }
 #photo-controls #photo-close {
-    font-size: 1.4rem;
-    border: none;
+    font-size: 1.5rem;
+}
+#photo-controls button:enabled:hover {
+    background: #e4e0d4;
+}
+#photo-controls :is(#photo-save, [aria-pressed='true']):enabled:hover {
+    background: #485f46;
+}
+@media (max-width: 580px) {
+    #photo-controls {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        grid-template-areas: 'angle angle angle close' 'light thirds save save' 'error error error error';
+        width: min(364px, 100% - 20px);
+        gap: 6px;
+    }
+    #photo-controls > label {
+        grid-area: angle;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 12px;
+    }
+    #photo-angle {
+        width: 100%;
+        min-width: 0;
+    }
+    #photo-light {
+        grid-area: light;
+    }
+    #photo-thirds {
+        grid-area: thirds;
+    }
+    #photo-controls #photo-save {
+        grid-area: save;
+        padding-inline: 7px;
+    }
+    #photo-close {
+        grid-area: close;
+    }
+    #photo-error {
+        grid-area: error;
+    }
+}
+@media (max-width: 355px) {
+    #photo-light label {
+        width: 33px;
+    }
 }
 @media (max-height: 460px) {
     .viewport:has(.find-note:not([hidden])) .place-caption {
