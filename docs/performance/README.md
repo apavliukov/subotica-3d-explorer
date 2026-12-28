@@ -220,16 +220,16 @@ after the owner accepts the work. They do not follow each change. See the
    snapshot, route version, settings, viewport, power and browser backend.
    This applies to materials, textures, geometry, shadows, postprocessing,
    animation, visibility and optimizations. Documentation alone needs no run.
-2. Before the release, run a focused before/after comparison on the Samsung and
-   Iris Xe. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
+2. Before the release, run a focused before/after comparison on the Iris Xe.
+   Check the Samsung when a [phone risk](RUN-QUEUE.md#which-device) applies.
+   Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
    for fixed scale and a matched adaptive recording for actual use.
    Until stage 1 lands, also record the affected location by hand.
    Capture first entry and warm returns. Keep both results and matching
    screenshots. Check pause, hidden tab, overhead map and idle draws.
 3. For acceptance of a substantial change, run at least three alternating
-   pairs, reversing order between pairs. Test all three lights in the
-   normal phone viewport and on the laptop at 1280 × 720 DPR 1 and native
-   fullscreen. Log background
+   pairs, reversing order between pairs. Test all three lights
+   on the laptop at 1280 × 720 DPR 1 and native fullscreen. Log background
    load, power and renderer. Use Xvfb for diagnostics. Compare medians,
    spread and individual bad runs. Repeat noisy or conflicting results.
    At stage boundaries check a ten-minute loop and browser compatibility.
