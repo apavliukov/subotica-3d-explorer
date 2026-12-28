@@ -60,6 +60,12 @@ The walk opens in winter at golden hour. Combine `?season=autumn` with
 `&time=noon` or `&time=dusk` to change both independently. Add `&mute=1`
 to start with sound off.
 
+## Place map
+
+Open `/places.html` to review the walk's six captions in any interface
+language. Select a numbered marker or a list entry to see where the caption
+appears. The circle shows the distance that triggers it during a walk.
+
 ## Sound map
 
 The [sound page](https://subotica.pavliukov.com/sound) plays the walk's

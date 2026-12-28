@@ -1,0 +1,132 @@
+main {
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+    padding-top: 32px;
+}
+header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 32px);
+}
+select {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--land);
+    padding: 8px;
+    border: 1px solid var(--house);
+    border-radius: 8px;
+}
+.plan {
+    position: sticky;
+    top: 16px;
+}
+#points {
+    position: relative;
+}
+#map {
+    cursor: default;
+    touch-action: auto;
+    border: none;
+    box-shadow: 0 0 0 1px var(--house);
+}
+#range {
+    fill: var(--tower);
+    fill-opacity: 0.18;
+    stroke: var(--tower);
+    stroke-width: 0.65;
+    stroke-dasharray: 2 1;
+}
+.north {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    padding: 2px 7px;
+    background: var(--land);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+small {
+    display: block;
+    margin-top: 8px;
+}
+#captions {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+}
+#captions button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 2px 10px;
+    padding: 11px 12px;
+    text-align: left;
+    border: 0;
+}
+#captions button::before,
+.pin {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--land);
+    font-weight: 700;
+    font-size: 15px;
+}
+#captions button::before {
+    content: attr(data-number);
+    grid-row: span 2;
+}
+#captions button[aria-pressed='true']::before,
+.pin[aria-pressed='true'] {
+    background: var(--tower);
+    color: var(--land);
+}
+.pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: 2px solid var(--land);
+    box-shadow: 0 2px 5px #0003;
+}
+.pin::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+}
+#captions strong,
+#selection strong {
+    display: block;
+    font-size: 16px;
+}
+#selection {
+    display: none;
+}
+@media (max-width: 800px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+    .plan {
+        position: static;
+    }
+    #selection {
+        display: block;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+    .pin {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+    }
+}

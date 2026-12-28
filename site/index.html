@@ -274,15 +274,18 @@
                         ><span data-i18n="fieldOfView">Field of view</span>
                         <input id="photo-angle" type="range" min="25" max="95" value="72" />
                     </label>
-                    <select
-                        id="photo-light"
-                        aria-label="Time of day"
-                        data-i18n-label="timeOfDay"
-                    ></select>
-                    <button id="photo-thirds" aria-pressed="false" data-i18n="thirds">
-                        Thirds grid
+                    <div id="photo-light"></div>
+                    <button
+                        id="photo-thirds"
+                        aria-pressed="false"
+                        aria-label="Thirds grid"
+                        data-i18n-label="thirds"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 3v18M16 3v18M3 8h18M3 16h18" />
+                        </svg>
                     </button>
-                    <button id="photo-save" data-i18n="savePhoto">Save PNG</button>
+                    <button id="photo-save" data-i18n="savePhoto">Save</button>
                     <button
                         id="photo-close"
                         aria-label="Close photo mode"

@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 
-// The sound page, built into dist/ after the walk. A build of its own keeps
-// the walk in one bundle: together they would split the code they share.
+// Build both maps after the walk so they can share their street plan without
+// splitting the main walk bundle.
 export default defineConfig({
     base: './',
     build: {
         emptyOutDir: false,
         copyPublicDir: false,
-        rollupOptions: { input: 'sound.html' },
+        rollupOptions: { input: ['sound.html', 'places.html'] },
     },
 });
