@@ -968,7 +968,13 @@ async function initialize() {
             const distance = 4 * (fast ? FAST : 1) * step * delta;
             movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
         }
-        sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
+        sound.update(
+            walking.position,
+            heading,
+            delta,
+            moving ? (fast ? FAST : 1) * step : 0,
+            Boolean(finds && !flight && isPlaying()),
+        );
         const isOverhead = currentView === 'overhead';
         if (life) {
             updateView();
