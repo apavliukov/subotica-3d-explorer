@@ -1167,7 +1167,7 @@ html:not(.touch) .touch-only,
 }
 
 .find-note {
-    position: fixed;
+    position: absolute;
     top: 18%;
     left: 50%;
     transform: translateX(-50%);
@@ -1180,4 +1180,119 @@ html:not(.touch) .touch-only,
     font-size: 0.95rem;
     text-align: center;
     pointer-events: none;
+}
+
+.place-caption {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(360px, 78%);
+    padding: 12px 19px;
+    border-radius: 12px;
+    background: #1e2b23ed;
+    color: #fffaf0;
+    box-shadow: 0 4px 16px #181c1533;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-align: center;
+    pointer-events: none;
+}
+.place-caption strong {
+    display: block;
+    color: #f2d69c;
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+.cinema .find-note,
+.cinema .place-caption,
+.photographing > :not(#world, #photo-controls, #photo-grid) {
+    display: none !important;
+}
+.photographing #world canvas {
+    cursor: grab;
+    touch-action: none;
+}
+.photographing #world canvas:active {
+    cursor: grabbing;
+}
+#photo-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+#photo-grid::before,
+#photo-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0 33.333%;
+    border-inline: 1px solid #ffffffac;
+    filter: drop-shadow(0 1px 1px #2228);
+}
+#photo-grid::after {
+    inset: 33.333% 0;
+    border: 0;
+    border-block: 1px solid #ffffffac;
+}
+#photo-controls {
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 4px 24px #17181040;
+    font-size: 0.85rem;
+}
+#photo-controls label {
+    display: grid;
+    gap: 2px;
+    padding-inline: 8px;
+    accent-color: var(--moss);
+}
+#photo-controls input {
+    margin: 0;
+    width: 120px;
+}
+#photo-controls :is(button, select) {
+    min-height: 42px;
+    padding-inline: 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    font: inherit;
+}
+#photo-controls :is(#photo-save, [aria-pressed='true']) {
+    color: white;
+    background: var(--moss);
+}
+#photo-controls #photo-close {
+    font-size: 1.4rem;
+    border: none;
+}
+@media (max-height: 460px) {
+    .viewport:has(.find-note:not([hidden])) .place-caption {
+        display: none;
+    }
+    .tool-menu {
+        grid-template-rows: repeat(3, auto);
+        grid-auto-flow: column;
+        direction: rtl;
+    }
+    .tool-menu .tool {
+        direction: ltr;
+    }
+    .tools {
+        justify-items: end;
+    }
 }

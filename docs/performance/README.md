@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | f37aa2a + ba79271 | [Finds and interface](audits/2026-12-28-finds-interface/README.md) | UHD 620 functional checks. Samsung and Iris Xe pending. |
 | 2026-12-28 | 4473d9c + flags | [Four entrance flags](audits/2026-12-28-four-flags/README.md) | Two UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | 0a76ee9 + alignment | [Centred pair](audits/2026-12-28-angled-flags/README.md#centred-pair) | UHD 620 front view. Samsung and Iris Xe pending. |
 | 2026-12-28 | 41f92dc + poles | [Inclined flags](audits/2026-12-28-angled-flags/README.md) | UHD 620 side view. Samsung and Iris Xe pending. |
@@ -16,6 +17,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 | 2026-12-28 | 07eec1c + pedestrians | [East facade](audits/2026-12-28-east-walk/README.md) | Eight per side. UHD 620 visual check. Samsung and Iris Xe pending. |
 | 2026-12-28 | 35e8464 + placement | [Eight finds](audits/2026-12-28-finds/README.md#eight-finds) | Six triggers and four UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | c722f28 + finds | [Musician and cat](audits/2026-12-28-finds/README.md) | Two UHD 620 views. Samsung and Iris Xe timing pending. |
+| 2026-12-28 | c722f28 + interface | [Light, captions and camera](audits/2026-12-28-interface/README.md) | Desktop functional check only. Samsung and Iris Xe pending. |
 | 2026-12-28 | 934f001 + seasons and clock | [Winter opening](audits/2026-12-28-seasons/README.md) | Golden poster reviewed. Samsung and Iris Xe timing pending. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |

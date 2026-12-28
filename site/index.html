@@ -192,6 +192,21 @@
                             aria-keyshortcuts="T"
                         ></button>
                         <button
+                            id="photo-toggle"
+                            class="tool"
+                            data-tip="Photo mode"
+                            data-key="C"
+                            aria-label="Photo mode"
+                            data-i18n-label="photoMode"
+                            aria-keyshortcuts="C"
+                            disabled
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 7h4l2-3h6l2 3h4v13H3z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
+                        </button>
+                        <button
                             id="sound-toggle"
                             class="tool"
                             data-tip="Sound"
@@ -247,6 +262,38 @@
                     data-i18n-label="settings"
                     hidden
                 ></div>
+                <div id="photo-grid" aria-hidden="true" hidden></div>
+                <div
+                    id="photo-controls"
+                    role="group"
+                    aria-label="Photo mode"
+                    data-i18n-label="photoMode"
+                    hidden
+                >
+                    <label
+                        ><span data-i18n="fieldOfView">Field of view</span>
+                        <input id="photo-angle" type="range" min="25" max="95" value="72" />
+                    </label>
+                    <select
+                        id="photo-light"
+                        aria-label="Time of day"
+                        data-i18n-label="timeOfDay"
+                    ></select>
+                    <button id="photo-thirds" aria-pressed="false" data-i18n="thirds">
+                        Thirds grid
+                    </button>
+                    <button id="photo-save" data-i18n="savePhoto">Save PNG</button>
+                    <button
+                        id="photo-close"
+                        aria-label="Close photo mode"
+                        data-i18n-label="closePhoto"
+                    >
+                        ×
+                    </button>
+                    <span id="photo-error" role="alert" data-i18n="photoError" hidden
+                        >Could not save the photo.</span
+                    >
+                </div>
                 <div id="reticle" aria-hidden="true" hidden></div>
                 <svg id="map-marker" viewBox="-14 -14 28 28" aria-hidden="true" hidden>
                     <path d="M0-11 8 9 0 5-8 9z" />
@@ -399,6 +446,8 @@
                             <dd data-i18n="resetView">Reset view</dd>
                             <dt><kbd>T</kbd></dt>
                             <dd data-i18n="timeOfDay">Time of day</dd>
+                            <dt><kbd>C</kbd></dt>
+                            <dd data-i18n="photoMode">Photo mode</dd>
                             <dt><kbd>M</kbd></dt>
                             <dd data-i18n="map">Map</dd>
                             <dt><kbd>N</kbd></dt>

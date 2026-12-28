@@ -1,10 +1,10 @@
 import { currentLanguage } from './i18n.js';
 
-export function createFindNote() {
+export function createFindNote(viewport) {
     const label = document.createElement('output');
     label.className = 'find-note';
     label.hidden = true;
-    document.body.append(label);
+    viewport.append(label);
     let timer;
     return (note, count, total) => {
         clearTimeout(timer);
