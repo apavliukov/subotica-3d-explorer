@@ -57,11 +57,11 @@ Links can set the starting state, for example
 ## Sound map
 
 The [sound page](https://subotica.pavliukov.com/sound) plays the walk's
-soundscape on a plan of the streets, without the 3D scene. Move the listener
-to hear the fountains fade with distance, and strike the tower bell. Circles
-show how far each fountain is heard. Water, steps
-and bells are short generated samples, with Web Audio synthesis as a fallback. In development the same page, at
-`/sound.html`, is where the sound is tuned.
+soundscape on a plan of the streets, without the 3D scene. Move the listener to
+hear the fountains fade with distance, and strike the tower bell. Circles show
+how far each fountain is heard. Water, steps and bells are short generated
+samples, with Web Audio synthesis as a fallback. In development the same page,
+at `/sound.html`, is where the sound is tuned.
 
 ## How it is built
 
