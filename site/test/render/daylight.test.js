@@ -6,6 +6,9 @@ import {
     DataUtils,
     DirectionalLight,
     Float32BufferAttribute,
+    Light,
+    Mesh,
+    ShaderMaterial,
     Scene,
     Vector3,
 } from 'three';
@@ -139,5 +142,30 @@ test('evening changes reuse the lights and refresh the shadow only when needed',
     assert.ok(!sun.castShadow && !sun.shadow.needsUpdate);
     setTime('noon');
     assert.ok(sun.castShadow && sun.shadow.needsUpdate);
-    assert.equal(scene.children.length, 2);
+    assert.equal(scene.children.filter((child) => child instanceof Light).length, 2);
+});
+
+test('night picks a phase once per entry and respects a fixed phase', (t) => {
+    const scene = new Scene();
+    const setTime = addDaylight(scene);
+    const moon = must(scene.getObjectByName('Moon'));
+    assert.equal(moon.visible, false);
+    assert.ok(moon instanceof Mesh && moon.material instanceof ShaderMaterial);
+    const sun = moon.material.uniforms.sun.value;
+    const random = t.mock.method(Math, 'random', () => 0.25);
+    setTime('night');
+    assert.ok(moon.visible && sun.x === 1);
+    random.mock.mockImplementation(() => 0.75);
+    setTime('night');
+    assert.equal(sun.x, 1);
+    setTime('dusk');
+    assert.equal(moon.visible, false);
+    setTime('night');
+    assert.equal(sun.x, -1);
+    random.mock.restore();
+
+    const fixed = new Scene();
+    addDaylight(fixed, 'night', undefined, 'full');
+    const full = must(fixed.getObjectByName('Moon'));
+    assert.ok(full instanceof Mesh && full.material.uniforms.sun.value.z === 1);
 });

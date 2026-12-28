@@ -227,7 +227,8 @@ async function initialize() {
     const scene = createWorld(data, cityArms, (update) => {
         updateHands = update;
     });
-    const setTime = addDaylight(scene, presets.time, renderer);
+    const phase = new URLSearchParams(location.search).get('moon') ?? '';
+    const setTime = addDaylight(scene, presets.time, renderer, phase);
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
