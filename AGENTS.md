@@ -32,8 +32,9 @@ expectations in `docs/DATA_SOURCES.md`, `docs/FIELDWORK.md`, and
 Follow [the performance protocol](docs/performance/README.md) for each
 meaningful rendering, texture, geometry or animation change.
 Prioritize visual quality and city coverage on the Samsung phone and
-Iris Xe laptop. Benchmark on those devices, archive results and link the
-audit. Defer UHD 620 optimization to a later compatibility pass. Record missing
+Iris Xe laptop. Benchmark on those devices once, as the last check before a
+release (see [Run queue](#run-queue)), archive results and link the audit.
+Defer UHD 620 optimization to a later compatibility pass. Record missing
 hardware coverage explicitly. Preserve browser access.
 
 ## Run queue
@@ -41,17 +42,22 @@ hardware coverage explicitly. Preserve browser access.
 Only the dispatcher, the T3 thread titled "Прогоны", runs the Iris Xe laptop
 and the Samsung phone. See [the full rules](docs/performance/RUN-QUEUE.md).
 
-- Request a run after any change to rendering, geometry, textures, lighting,
-  animation or other per-frame work, and when in doubt. Text, documentation,
-  translations and tests need none.
-- After committing, find the dispatcher with `t3_thread_list`
+- A run is the last check before a release. Never request one after each change
+  or commit.
+- Request it only when the work is committed, tests pass and the owner has
+  explicitly accepted it as ready to release. Until then, keep the plain title
+  and ask the owner for the review.
+- Only rendering, geometry, textures, lighting, animation or other per-frame
+  work needs a run, and anything in doubt. Text, documentation, translations and
+  tests need none.
+- To request, find the dispatcher with `t3_thread_list`
   (`titleContains` "Прогоны") and send it one `t3_thread_send` message with
-  branch, commit, devices, risky places and settings. Then end the turn
-  without waiting, polling or starting device runs.
+  branch, commit, the owner's acceptance, devices, risky places and settings.
+  Then end the turn without waiting, polling or starting device runs.
 - Show the state in the thread title before its plain name:
-  `⏳ <name>: ждёт прогона (<device>)` when queued,
-  `✅ <name>: можно вливать` when reviewed and measured or waived,
+  `⏳ <name>: ждёт прогона (<device>)` when accepted and queued,
+  `✅ <name>: можно вливать` when accepted and measured or waived,
   `❗ <name>: просадка` after a regression. Remove your mark when you start
   changing the code again.
-- A later commit that affects rendering needs a new request. The owner
-  decides on merge and release.
+- A later commit that affects rendering needs a new acceptance and request.
+  The owner decides on merge and release.

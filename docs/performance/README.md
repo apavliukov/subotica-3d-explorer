@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |
@@ -209,13 +210,17 @@ triangles is a reference point only. Keep startup within the existing
 
 ## Routine for each rendering change
 
+Device runs in steps 2 and 3 happen once, as the last check before a release and
+after the owner accepts the work. They do not follow each change. See the
+[run queue](RUN-QUEUE.md#when-a-run-happens).
+
 1. State the hypothesis, expected visible gain, affected views and one
    change to test. Use a production control and candidate with the same
    snapshot, route version, settings, viewport, power and browser backend.
    This applies to materials, textures, geometry, shadows, postprocessing,
    animation, visibility and optimizations. Documentation alone needs no run.
-2. On the Samsung and Iris Xe run a focused before/after comparison for each meaningful
-   change. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
+2. Before the release, run a focused before/after comparison on the Samsung and
+   Iris Xe. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
    for fixed scale and a matched adaptive recording for actual use.
    Until stage 1 lands, also record the affected location by hand.
    Capture first entry and warm returns. Keep both results and matching
