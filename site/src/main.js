@@ -12,6 +12,7 @@ import {
 import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
 import { createLanguageMenu } from './ui/language-menu.js';
+import { SERBIA } from './ui/flags.js';
 import { createFindNote, drawFinds } from './ui/find-note.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
@@ -197,7 +198,13 @@ async function initialize() {
     worldElement.append(canvas);
     const perf = createPerfOverlay(worldElement.parentElement);
     perf.setEnabled(presets.perf);
-    // Reuse the welcome image. Finish decoding before the first static draw.
+    // Decode the state flag alongside the welcome card’s City Hall shield.
+    const stateFlag = new Image();
+    stateFlag.src = SERBIA;
+    const decodedFlag = stateFlag.decode().then(
+        () => stateFlag,
+        () => undefined,
+    );
     const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
     /** @type {((date: Date) => void) | undefined} */
     let updateHands;
@@ -356,7 +363,12 @@ async function initialize() {
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
     const life = squareModule
-        ? (await squareModule)?.addLivingSquare(scene, clock, readSeason(location.search))
+        ? (await squareModule)?.addLivingSquare(
+              scene,
+              clock,
+              readSeason(location.search),
+              await decodedFlag,
+          )
         : null;
     const showNote = createFindNote();
     const finds = life

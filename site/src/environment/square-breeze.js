@@ -9,6 +9,8 @@ import {
     Object3D,
     PlaneGeometry,
     Sphere,
+    Texture,
+    SRGBColorSpace,
     Vector3,
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
@@ -158,7 +160,7 @@ function fallingLeaves(scene) {
     };
 }
 
-function entranceFlags(scene) {
+function entranceFlags(scene, stateFlag) {
     // Centre of the main entrance fascia, offset along its outward normal.
     const base = [-18.505, 4.95, -24.06];
     const tip = [-19.33, 7.47, -25.19];
@@ -175,13 +177,15 @@ function entranceFlags(scene) {
     const second = bracket.clone();
     second.position.copy(offset);
     scene.add(bracket, second);
-    /** @type {import("../kit/detail-mesh.js").DetailPart[]} */
-    const bands = [0xbc293c, 0x234781, 0xf9f3e9].map((color, i) => [
-        new PlaneGeometry(2.1, 0.42, 20, 4).translate(1.05, -0.21 - i * 0.42, 0),
-        color,
-    ]);
-    const cloth = detailGeometry(bands);
-    const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, vertexColors: true }));
+    const map = stateFlag ? new Texture(stateFlag) : null;
+    if (map) {
+        map.colorSpace = SRGBColorSpace;
+        map.anisotropy = 4;
+        map.needsUpdate = true;
+    }
+    const cloth = new PlaneGeometry(1.89, 1.26, 20, 12).translate(0.945, -0.63, 0);
+    const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
+    flag.visible = Boolean(map) || typeof document === 'undefined';
     flag.name = 'City Hall tricolour';
     flag.position.set(-19.33, 7.4, -25.19);
     flag.rotation.y = -2.71;
@@ -195,7 +199,7 @@ function entranceFlags(scene) {
     bunjevci.rotation.y = flag.rotation.y;
     bunjevci.receiveShadow = true;
     scene.add(flag, bunjevci);
-    const serbianWave = clothWave(flag, 2.1, 0);
+    const serbianWave = clothWave(flag, 1.89, 0);
     const bunjevciWave = clothWave(bunjevci, 1.89, 1.2);
     return (time, view, eye) => {
         const first = serbianWave(time, view, eye);
@@ -231,9 +235,13 @@ function clothWave(flag, width, phase) {
     };
 }
 
-export function squareBreeze(scene, season = 'winter') {
+export function squareBreeze(
+    scene,
+    season = 'winter',
+    stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
+) {
     const sway = trees(scene, season);
-    const wave = entranceFlags(scene);
+    const wave = entranceFlags(scene, stateFlag);
     if (!sway) return wave;
     const drop = fallingLeaves(scene);
     return (time, view, eye, warm) => {

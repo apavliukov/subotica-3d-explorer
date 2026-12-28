@@ -50,3 +50,13 @@ test('the Bunjevci flag has three fly tabs, a fixed hoist and a limited animatio
     }
     assert.equal(wave(2, null, flag.position, false), false);
 });
+
+test('the Serbian flag maps the full supplied image onto the entrance cloth', () => {
+    const scene = new Scene();
+    const image = /** @type {HTMLImageElement} */ ({ width: 1280, height: 853 });
+    squareBreeze(scene, 'winter', image);
+    const flag = scene.getObjectByName('City Hall tricolour');
+    assert.ok(flag instanceof Mesh);
+    assert.equal(flag.material.map.image, image);
+    assert.equal(flag.geometry.parameters.width / flag.geometry.parameters.height, 1.5);
+});
