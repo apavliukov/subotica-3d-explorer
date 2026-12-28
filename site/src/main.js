@@ -721,15 +721,24 @@ async function initialize() {
         if (photographing) return;
         if (currentView === 'walk' && isPlaying() && !flight && !presets.cinema) {
             const rect = canvas.getBoundingClientRect();
-            const place = lock.isLocked
-                ? !signHint.hidden && aimed
-                : signTarget(
-                      walking,
-                      rect.width,
-                      rect.height,
-                      event.clientX - rect.left,
-                      event.clientY - rect.top,
-                  );
+            const hint = signHint.getBoundingClientRect();
+            // The hint lets touches through, so a thumb can still walk or look
+            // from there. A tap on it opens the sign the visitor aims at.
+            const onHint =
+                event.clientX >= hint.left &&
+                event.clientX <= hint.right &&
+                event.clientY >= hint.top &&
+                event.clientY <= hint.bottom;
+            const place =
+                lock.isLocked || onHint
+                    ? !signHint.hidden && aimed
+                    : signTarget(
+                          walking,
+                          rect.width,
+                          rect.height,
+                          event.clientX - rect.left,
+                          event.clientY - rect.top,
+                      );
             if (place) {
                 readSign(place);
                 return;
@@ -1123,14 +1132,7 @@ async function initialize() {
         }
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
         // getWorldDirection above refreshes the camera matrices for projection.
-        if (
-            walks &&
-            !flight &&
-            !photographing &&
-            !document.hidden &&
-            !presets.cinema &&
-            (lock.isLocked || gamepadUsed)
-        ) {
+        if (walks && !flight && !document.hidden && !presets.cinema) {
             const place = signTarget(walking, viewWidth, viewHeight);
             if (place && place !== aimed) setText(element('#sign-name'), place.name);
             aimed = place;
