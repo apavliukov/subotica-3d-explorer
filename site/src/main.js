@@ -387,7 +387,8 @@ async function initialize() {
     function watchWater() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
-        moveClouds(currentView === 'walk' && playing && !document.hidden);
+        // A new sky also needs some frames on the welcome card or a pause.
+        moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);

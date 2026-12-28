@@ -151,6 +151,11 @@ const WIND = new Vector2(0.82, -0.57).multiplyScalar(0.016);
 const CHANGE = 0.0025;
 // A longer gap between frames is a pause, not a slow frame.
 const LONGEST_GAP = 0.25;
+// A new light paints its clouds over some thirty frames. They fade in after that.
+export const STRIP = 16;
+const APPEAR = 0.8;
+// Milliseconds after the first frame when the other programs start to compile.
+const PREPARE_AFTER = 500;
 
 // From the spawn toward the City Hall tower. The sky stays open around it.
 const TOWER = new Vector3(28, 60, 33).normalize();
@@ -409,6 +414,7 @@ export function createCloudDome(renderer) {
         nextSlide: { value: new Vector2() },
         fade: { value: 0 },
         peak: { value: 1 },
+        presence: { value: 1 },
     };
     // Passes that swap in their own material must not see a small sphere around
     // the origin, so its real size lies beyond every far plane.
@@ -435,6 +441,7 @@ export function createCloudDome(renderer) {
 				uniform vec2 nextSlide;
 				uniform float fade;
 				uniform float peak;
+				uniform float presence;
 				varying vec3 vDirection;
 				#include <common>
 				${MAPPING}
@@ -456,6 +463,7 @@ export function createCloudDome(renderer) {
 						asin( up ) / PI + 0.5 + 0.5 / 256.0 ) ).rgb;
 					vec2 plane = direction.xz / ( up + CURVE );
 					vec4 cloud = mix( clouds( shown, plane - shownSlide ), clouds( next, plane - nextSlide ), fade );
+					cloud *= vec4( vec3( sqrt( presence ) ), presence );
 					color = color * ( 1.0 - cloud.a ) + cloud.rgb * cloud.rgb * peak;
 					gl_FragColor = vec4( color, 1.0 );
 					#include <tonemapping_fragment>
@@ -471,30 +479,63 @@ export function createCloudDome(renderer) {
     dome.renderOrder = 1;
     dome.visible = Boolean(renderer);
 
-    /** @type {Record<string, ReturnType<typeof createPainter>>} */
-    const painters = {};
-    let painter = createPainter(false, false);
-    painters['false:false'] = painter;
+    // One painter per program, and whether it can draw without a wait.
+    const painters = {
+        shreds: { mesh: createPainter(false, false), ready: false },
+        heaps: { mesh: createPainter(true, false), ready: false },
+        tall: { mesh: createPainter(true, true), ready: false },
+    };
+    let painter = painters.shreds;
     const camera = new OrthographicCamera();
     let time = 0;
     // The moment the texture on show took the lead, and the rows ready in the
     // other one.
     let started = 0;
     let rows = 0;
+    // Rows painted in the texture on show.
+    let painted = 0;
     // Each texture holds the clouds for the middle of its time on show.
     const moment = (lead) => started + (0.25 + lead) * PERIOD;
 
     function paintRows(target, lead, from, to) {
         if (!renderer || to <= from) return;
-        const { drift, change } = painter.material.uniforms;
+        const { drift, change } = painter.mesh.material.uniforms;
         drift.value.copy(WIND).multiplyScalar(moment(lead));
         change.value = CHANGE * moment(lead);
         target.scissorTest = true;
         target.scissor.set(0, from, WIDTH, to - from);
         const previous = renderer.getRenderTarget();
         renderer.setRenderTarget(target);
-        renderer.render(painter, camera);
+        renderer.render(painter.mesh, camera);
         renderer.setRenderTarget(previous);
+        painter.ready = true;
+    }
+
+    // Compiles a painter in the background. One drawn pixel then finishes the
+    // work that some drivers leave for the first use.
+    async function prepare(one) {
+        if (!renderer || one.ready) return;
+        const pixel = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+        const into = (draw) => {
+            const previous = renderer.getRenderTarget();
+            renderer.setRenderTarget(pixel);
+            const result = draw();
+            renderer.setRenderTarget(previous);
+            return result;
+        };
+        try {
+            await into(() => renderer.compileAsync(one.mesh, camera));
+            if (!one.ready) into(() => renderer.render(one.mesh, camera));
+        } catch (error) {
+            console.warn('The clouds compile on first use instead.', error);
+        }
+        one.ready = true;
+        pixel.dispose();
+    }
+
+    // One after another, so the page stays smooth meanwhile.
+    async function prepareAll() {
+        for (const one of Object.values(painters)) await prepare(one);
     }
 
     function slide() {
@@ -506,15 +547,18 @@ export function createCloudDome(renderer) {
     }
 
     /**
+     * Paints all at once, or with `gradual` over the next frames. The sky stays
+     * clear until then.
+     *
      * @param {Texture} gradient
      * @param {Vector3} sunlight
      * @param {Clouds} clouds
      * @param {Shapes} shapes
+     * @param {boolean} [gradual]
      */
-    function paint(gradient, sunlight, clouds, shapes) {
-        const [heaps, tall] = [shapes.heaps > 0, shapes.tall > 0];
-        painter = painters[`${heaps}:${tall}`] ??= createPainter(heaps, tall);
-        const { uniforms } = painter.material;
+    function paint(gradient, sunlight, clouds, shapes, gradual = false) {
+        painter = shapes.tall ? painters.tall : shapes.heaps ? painters.heaps : painters.shreds;
+        const { uniforms } = painter.mesh.material;
         const lit = uniforms.lit.value.set(clouds.lit).multiplyScalar(clouds.gain);
         const peak = Math.max(lit.r, lit.g, lit.b) * (1 + clouds.rim);
         uniforms.sunlight.value.copy(sunlight);
@@ -528,12 +572,22 @@ export function createCloudDome(renderer) {
         // Every sky opens on the same view of itself.
         time = started = 0;
         rows = 0;
-        paintRows(shown, 0, 0, HEIGHT);
+        painted = gradual ? 0 : HEIGHT;
+        sky.presence.value = gradual ? 0 : 1;
+        paintRows(shown, 0, 0, painted);
         slide();
     }
 
     /** @param {number} seconds */
     function advance(seconds) {
+        if (painted < HEIGHT) {
+            if (!painter.ready) return;
+            const from = painted;
+            painted = Math.min(from + STRIP, HEIGHT);
+            paintRows(shown, 0, from, painted);
+            return;
+        }
+        sky.presence.value = Math.min(sky.presence.value + seconds / APPEAR, 1);
         time += seconds;
         const ready = Math.min(Math.ceil((2 * HEIGHT * (time - started)) / PERIOD), HEIGHT);
         paintRows(next, 1, rows, ready);
@@ -548,15 +602,21 @@ export function createCloudDome(renderer) {
         slide();
     }
 
+    /** Whether a new sky still needs frames to appear. */
+    const appearing = () => painted < HEIGHT || sky.presence.value < 1;
+
     let last = 0;
     dome.onBeforeRender = (_renderer, _scene, view) => {
         if (!(view instanceof PerspectiveCamera)) return;
         const now = performance.now() / 1000;
+        if (!last) setTimeout(prepareAll, PREPARE_AFTER);
         const gap = now - last;
+        // An effect pass can draw the dome twice in one frame.
+        if (gap < 0.002) return;
         last = now;
-        if (gap > 0 && gap < LONGEST_GAP) advance(gap);
+        advance(gap < LONGEST_GAP ? gap : 0);
     };
-    return { dome, paint, advance };
+    return { dome, paint, advance, appearing };
 }
 
 /**

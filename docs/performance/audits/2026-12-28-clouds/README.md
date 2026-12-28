@@ -86,7 +86,36 @@ paint. A change of the light took 0.05 to 0.12 s for the flat skies and 0.21 to
 0.27 s for `cumulus`, gradient and painting together. The first use of a kind of
 sky also compiles its program: 0.4 to 1 s in all on this machine.
 
+## Pause at a change of the light
+
+The device run of 37e93d5 found longer pauses on Iris Xe when the time of day
+changes. The fix, on 29 December:
+
+- The programs for all kinds of sky compile in the background, from half a second
+  after the first frame.
+- A new light paints its clouds 16 rows per frame while the sky stays clear, then
+  fades them in within 0.8 s. The first sky of a visit is still painted at once.
+- The gradient of each light is computed once and kept, about 1 MB of memory each.
+
+Longest gap between animation frames after pressing T, in ms. UHD 620, Vite dev
+servers, 1280 × 720, no shader disk cache, a new browser per row, in this order.
+
+| Build | First golden, dusk, noon | Six repeats |
+| --- | --- | --- |
+| bdd4879 | 2817, 1833, 150 | 1033, 700, 100, 167, 117, 117 |
+| 37e93d5 `cumulus` | 6266, 4633, 483 | 6433, 3000, 500, 383, 350, 383 |
+| 37e93d5 `mixed` | 3033, 1583, 133 | 2283, 133, 133, 150, 117, 150 |
+| bdd4879 | 1517, 783, 117 | 100, 83, 117, 83, 83, 100 |
+| Fixed `cumulus` | 3450, 1400, 83 | 1983, 67, 83, 117, 83, 83 |
+| Fixed `cumulus` | 1683, 1400, 100 | 83, 83, 83, 183, 117, 133 |
+| bdd4879 | 1833, 1283, 150 | 1633, 167, 217, 183, 167, 167 |
+
+Other work ran on the machine, and the rows taken while it was busiest are left
+out. Most repeats fell from about 0.35 s to the level of bdd4879. The first use of a
+light still compiles the city materials and effects, as before the clouds, and its
+time varies too much here to compare.
+
 ## Not covered
 
-Iris Xe, Samsung, shader compile time on Windows, battery use of a view that used to rest,
+The fix on Iris Xe and Samsung, shader compile time on Windows, battery use of a view that used to rest,
 walking sections, heat and a 4K screen. The loading posters are out of date; the owner will retake them later.

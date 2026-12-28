@@ -188,13 +188,15 @@ function skyTexture(horizon, sunlight, preset) {
  * @param {string} [initial]
  * @param {import('three').WebGLRenderer} [renderer]
  * @param {string | null} [clouds]
+ * @returns {((time: string) => void) & { appearing: () => boolean }} Sets the time;
+ *   `appearing` tells whether the new sky still needs frames.
  */
 export function addDaylight(scene, initial = 'noon', renderer, clouds) {
     const fog = new Fog(0xdbe6ed, 120, 390);
     scene.fog = fog;
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
-    const { dome, paint } = createCloudDome(renderer);
+    const { dome, paint, appearing } = createCloudDome(renderer);
     const pickSky = createSkyPicker(clouds);
     scene.add(fill, sun, dome);
     const shadow = sun.shadow;
@@ -213,9 +215,14 @@ export function addDaylight(scene, initial = 'noon', renderer, clouds) {
     shadow.autoUpdate = false;
 
     let current;
+    // Each gradient is computed once, about 1 MB of memory per light. Only the
+    // one in use stays on the GPU: dispose() frees it, the next use uploads it.
+    const gradients = new Map();
     function setTime(time) {
         const preset = lighting[time] ?? lighting.noon;
         if (preset === current) return;
+        // The first sky is complete in the first frame.
+        const first = !current;
         current = preset;
         fill.color.set(preset.sky);
         fill.groundColor.set(preset.ground);
@@ -227,15 +234,16 @@ export function addDaylight(scene, initial = 'noon', renderer, clouds) {
         shadow.needsUpdate = sun.castShadow;
         fog.color.set(preset.horizon);
         const sunlight = sun.position.clone().normalize();
-        const sky = skyTexture(fog.color, sunlight, preset);
+        const sky = gradients.get(preset) ?? skyTexture(fog.color, sunlight, preset);
+        gradients.set(preset, sky);
         scene.environment?.dispose();
         scene.environment = sky;
         // The dome covers every view that reaches past the ground.
         scene.background = fog.color;
-        paint(sky, sunlight, preset.clouds, pickSky());
+        paint(sky, sunlight, preset.clouds, pickSky(), !first);
         scene.environmentIntensity = preset.environment;
         if (renderer) renderer.toneMappingExposure = preset.exposure;
     }
     setTime(initial);
-    return setTime;
+    return Object.assign(setTime, { appearing });
 }

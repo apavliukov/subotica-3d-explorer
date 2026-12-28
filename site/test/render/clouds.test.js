@@ -10,6 +10,7 @@ import {
     createSkyPicker,
     PERIOD,
     SKIES,
+    STRIP,
 } from '../../src/render/clouds.js';
 import { addDaylight } from '../../src/render/daylight.js';
 import { must } from '../must.js';
@@ -37,14 +38,15 @@ function recorder() {
     };
 }
 
-test('each light preset paints the clouds once over the gradient of the reflections', () => {
+test('the first sky is complete and lies over the gradient of the reflections', () => {
     const { paints, renderer, restored } = recorder();
     const scene = new Scene();
     const setTime = addDaylight(scene, 'noon', renderer);
     for (const time of ['golden', 'golden', 'dusk', 'night']) setTime(time);
     assert.deepEqual(
         paints.map((paint) => paint.rows),
-        [512, 512, 512, 512],
+        [512],
+        'only the first sky is painted at once',
     );
     assert.ok(restored(), 'the frame goes back to its own target');
     const dome = must(scene.children.find((child) => child.name === 'Sky dome'));
@@ -121,4 +123,43 @@ test('the sky is random, never twice in a row, and a link can fix it', () => {
     const fixed = createSkyPicker('cumulus');
     assert.ok(fixed() === SKIES.cumulus && fixed() === SKIES.cumulus);
     assert.ok(Object.values(SKIES).includes(createSkyPicker('constructor')()));
+});
+
+test('a new light paints its clouds over many frames, then fades them in', () => {
+    const { paints, renderer } = recorder();
+    const { dome, paint, advance, appearing } = createCloudDome(renderer);
+    const colors = { veil: 0.5, opacity: 1, lit: 0xffffff, shade: 0x808080, gain: 1, rim: 0 };
+    const sunlight = new Vector3(-1, 1, 0);
+    paint(new Texture(), sunlight, colors, SKIES.mixed);
+    assert.ok(!appearing());
+    paint(new Texture(), sunlight, colors, SKIES.cirrus, true);
+    const { presence } = dome.material.uniforms;
+    let painted = 0;
+    let frames = 0;
+    while (appearing()) {
+        assert.ok(++frames < 200);
+        const count = paints.length;
+        const before = presence.value;
+        advance(1 / 60);
+        if (painted < 512) {
+            assert.equal(presence.value, 0, 'an unfinished sky stays hidden');
+            for (const { from, rows } of paints.slice(count)) {
+                assert.equal(from, painted);
+                assert.ok(rows <= STRIP);
+                painted += rows;
+            }
+        } else assert.ok(presence.value > before);
+    }
+    assert.equal(painted, 512);
+    assert.equal(presence.value, 1);
+});
+
+test('a sky waits for its program instead of stopping the frame', () => {
+    const { paints, renderer } = recorder();
+    const { dome, paint, advance, appearing } = createCloudDome(renderer);
+    const colors = { veil: 0.5, opacity: 1, lit: 0xffffff, shade: 0x808080, gain: 1, rim: 0 };
+    paint(new Texture(), new Vector3(-1, 1, 0), colors, SKIES.cumulus, true);
+    advance(1 / 60);
+    assert.equal(paints.length, 0);
+    assert.ok(appearing() && dome.material.uniforms.presence.value === 0);
 });
