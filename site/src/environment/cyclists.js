@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear } from './npc-colours.js';
 import { contactShadows } from './contact-shadows.js';
 import {
     BoxGeometry,
@@ -37,7 +38,7 @@ function bicycle(scene, index, wheel) {
     const bike = new Group();
     bike.name = 'Square cyclist';
     const paint = index ? 0xd84c32 : 0x29868a;
-    const jacket = index ? 0x385988 : 0xe48a2e;
+    const jacket = outerwear(index ? 0x385988 : 0xe48a2e);
     /** @type {import('../kit/detail-mesh.js').DetailPart[]} */
     const parts = [];
     function rod(a, b, width, color) {
@@ -58,9 +59,9 @@ function bicycle(scene, index, wheel) {
         [new BoxGeometry(0.24, 0.055, 0.15).translate(-0.2, 0.94, 0), tyre],
         [taperedRod(saddle, [0.025, 1.47, 0], 0.18, 0.19, 10), jacket],
     );
-    const skin = index ? 0x92573e : 0xe6b18a;
+    const skin = complexion(index ? 0x92573e : 0xe6b18a);
     rod([0.025, 1.43, 0], [0.09, 1.56, 0], 0.073, skin);
-    const head = headOvals(skin, index ? 0x302126 : 0x63361d, index ? 'bun' : 'short');
+    const head = headOvals(skin, hairColour(index ? 0x302126 : 0x63361d), index ? 'bun' : 'short');
     head.push([-0.017, 0.121, 0, 0.174, 0.101, 0.153, index ? 0xf2e2b9 : steel]);
     for (const [x, y, z, rx, ry, rz, color] of head) {
         parts.push([

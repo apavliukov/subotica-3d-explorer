@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear } from '../environment/npc-colours.js';
 import { Group } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
 import { figure } from './figure.js';
@@ -23,10 +24,10 @@ export const balloon = {
     },
     build() {
         const root = new Group();
-        const child = figure(0xf4a224, {
+        const child = figure(outerwear(0xf4a224), {
             walking: true,
-            skin: 0xb67651,
-            hair: 0x392827,
+            skin: complexion(0xb67651),
+            hair: hairColour(0x392827),
             trousers: 0x314b69,
             left: [-0.2, 1.51, 0.49],
             right: [0.23, 1.1, -0.34],

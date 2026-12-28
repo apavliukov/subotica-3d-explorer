@@ -83,7 +83,9 @@ export async function save(url, base64) {
 // Opens the walk and photographs only the 3D view, over the whole window.
 export async function photograph(context, address) {
     const page = await context.newPage();
-    await page.goto(address);
+    const url = new URL(address);
+    url.searchParams.set('npc', 'fixed');
+    await page.goto(url.href);
     await page.addStyleTag({
         content: `.viewport { position: fixed !important; inset: 0; height: auto !important;
             border: 0 !important; border-radius: 0 !important; }

@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear, tailoring } from '../environment/npc-colours.js';
 import { weddingBand, playBand } from './wedding-band.js';
 import { BoxGeometry, Group } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
@@ -25,14 +26,16 @@ export const wedding = {
     build() {
         const group = new Group();
         group.rotation.y = -2.51;
+        const bridalHair = hairColour(0x693f29);
+        const suit = tailoring(0x1c2b46);
         const bride = figure(0xfff6e3, {
             dress: true,
-            skin: 0xba7751,
-            hair: 0x693f29,
+            skin: complexion(0xba7751),
+            hair: bridalHair,
             left: [-0.09, 1.06, 0.26],
             right: [0.11, 1.07, 0.26],
             extras: [
-                [oval(0, 1.719, -0.078, 0.115, 0.11, 0.106), 0x693f29],
+                [oval(0, 1.719, -0.078, 0.115, 0.11, 0.106), bridalHair],
                 [oval(0, 1.688, 0, 0.141, 0.029, 0.136), 0xfff8e8],
                 [oval(0, 1.12, 0.278, 0.158, 0.119, 0.125), 0x396349],
                 [oval(0, 1.2, 0.322, 0.073, 0.076, 0.068), 0xce3854],
@@ -41,10 +44,10 @@ export const wedding = {
             ],
         });
         bride.position.x = -0.32;
-        const groom = figure(0x1c2b46, {
-            skin: 0xefbd95,
-            hair: 0x412925,
-            trousers: 0x1c2b46,
+        const groom = figure(suit, {
+            skin: complexion(0xefbd95),
+            hair: hairColour(0x412925),
+            trousers: suit,
             left: [-0.33, 1.14, -0.15],
             extras: [
                 [oval(0, 1.286, 0.137, 0.066, 0.127, 0.021), 0xfff7ec],
@@ -54,9 +57,9 @@ export const wedding = {
         });
         groom.position.x = 0.22;
         groom.scale.setScalar(1.055);
-        const photographer = figure(0x306764, {
-            skin: 0x724233,
-            hair: 0x261c22,
+        const photographer = figure(outerwear(0x306764), {
+            skin: complexion(0x724233),
+            hair: hairColour(0x261c22),
             style: 'long',
             left: [-0.11, 1.53, 0.246],
             right: [0.112, 1.535, 0.24],

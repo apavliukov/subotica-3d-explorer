@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear } from './npc-colours.js';
 import { contactShadows } from './contact-shadows.js';
 import {
     CylinderGeometry,
@@ -13,7 +14,7 @@ import { headOvals } from './npc-head.js';
 import { gait, population, pose } from './square-paths.js';
 
 // Coat, scarf, hair, trousers, complexion, hip height, shoulder width.
-const clothes = [
+const outfits = [
     [0xc14e35, 0xf7be65, 0x382628, 0x344052, 0xc98e69, 0.892, 0.38],
     [0x32577c, 0xf0ddbb, 0x965637, 0x25283d, 0xd89f79, 0.854, 0.36],
     [0x287766, 0x273048, 0x352f32, 0x3e4454, 0x75432f, 0.91, 0.42],
@@ -46,6 +47,15 @@ const styles = [
     'short',
     'long',
 ];
+const clothes = outfits.map(([coat, scarf, hair, pants, skin, height, width]) => [
+    outerwear(coat),
+    scarf,
+    hairColour(hair),
+    pants,
+    complexion(skin),
+    height,
+    width,
+]);
 const heads = clothes.map(([, , hair, , skin], i) =>
     headOvals(skin, hair, styles[i % styles.length]),
 );

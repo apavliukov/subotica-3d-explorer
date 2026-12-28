@@ -1,3 +1,4 @@
+import { complexion, hairColour, tailoring } from '../environment/npc-colours.js';
 import { CylinderGeometry, Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
 import { bandBeat } from '../environment/soundscape.js';
@@ -6,7 +7,7 @@ import { oval, piece } from './parts.js';
 
 const shirt = 0xfff8e8,
     brass = 0xe6ad37,
-    vest = 0x283047;
+    vest = tailoring(0x283047);
 
 /** @returns {import('../kit/detail-mesh.js').DetailPart[]} */
 function uniform() {
@@ -23,8 +24,8 @@ function uniform() {
 
 function trumpeter(hair, skin, style) {
     const player = figure(shirt, {
-        hair,
-        skin,
+        hair: hairColour(hair),
+        skin: complexion(skin),
         style,
         left: [-0.06, 1.46, 0.38],
         right: [0.05, 1.54, 0.31],
@@ -89,8 +90,8 @@ function drum(centre, axis, radius, depth) {
 function snareDrummer() {
     const hand = [0.245, 1.15, 0.35];
     const player = figure(shirt, {
-        skin: 0x8b4e37,
-        hair: 0x2a1b1d,
+        skin: complexion(0x8b4e37),
+        hair: hairColour(0x2a1b1d),
         style: 'bun',
         left: [-hand[0], hand[1], hand[2]],
         right: hand,
@@ -116,8 +117,8 @@ function bassDrummer() {
     const extras = [...uniform(), ...drum(BASS.centre, [1, 0, 0], BASS.radius, BASS.depth)];
     for (const side of [-1, 1])
         extras.push([rod([side * 0.168, 1.34, 0], [side * 0.31, 1.14, 0.09], 0.084, 0.069), shirt]);
-    const skin = 0xc8916b;
-    const player = figure(shirt, { skin, hair: 0x543324, left: [], right: [], extras });
+    const skin = complexion(0xc8916b);
+    const player = figure(shirt, { skin, hair: hairColour(0x543324), left: [], right: [], extras });
     for (const side of [-1, 1]) {
         const hand = [side * 0.07, 0.03, 0.26];
         const tip = [side * -0.122, -0.17, 0.4];
