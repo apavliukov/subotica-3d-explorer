@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 4473d9c + flags | [Four entrance flags](audits/2026-12-28-four-flags/README.md) | Two UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | 0a76ee9 + alignment | [Centred pair](audits/2026-12-28-angled-flags/README.md#centred-pair) | UHD 620 front view. Samsung and Iris Xe pending. |
 | 2026-12-28 | 41f92dc + poles | [Inclined flags](audits/2026-12-28-angled-flags/README.md) | UHD 620 side view. Samsung and Iris Xe pending. |
 | 2026-12-28 | caeb8c8 + wedding and flag | [State flag and musicians](audits/2026-12-28-wedding-flags/README.md) | UHD 620 visual checks. Samsung and Iris Xe pending. |

@@ -208,16 +208,13 @@ async function initialize() {
     const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
     /** @type {((date: Date) => void) | undefined} */
     let updateHands;
-    const scene = createWorld(
-        data,
-        await arms.decode().then(
-            () => arms,
-            () => undefined,
-        ),
-        (update) => {
-            updateHands = update;
-        },
+    const cityArms = await arms.decode().then(
+        () => arms,
+        () => undefined,
     );
+    const scene = createWorld(data, cityArms, (update) => {
+        updateHands = update;
+    });
     const setTime = addDaylight(scene, presets.time, renderer);
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
@@ -368,6 +365,7 @@ async function initialize() {
               clock,
               readSeason(location.search),
               await decodedFlag,
+              cityArms,
           )
         : null;
     const showNote = createFindNote();

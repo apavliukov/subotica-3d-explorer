@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
-import { bunjevciCloth, bunjevciMap } from './bunjevci-flag.js';
+import { cityFlag, provincialFlag, traditionalFlag } from './entrance-flags.js';
 import { bareTreeParts } from './street-furniture.js';
 
 // Add a few trees on fenced lawns to frame the landing. These placements
@@ -160,58 +160,50 @@ function fallingLeaves(scene) {
     };
 }
 
-function entranceFlags(scene, stateFlag) {
-    // Local Y follows the straight pole. Local X hangs down and away
-    // from the entrance, leaving the fly free to flutter along the wall.
-    const length = 2.9;
-    const pole = new Mesh(
-        detailGeometry([
-            [taperedRod([0, 0, 0], [0, length, 0], 0.039, 0.024), 0x493e35],
-            [new IcosahedronGeometry(0.068, 1).translate(0, length, 0), 0xe7bc62],
-        ]),
-        detailMaterial,
-    );
-    pole.name = 'Serbian flagpole';
-    // Centre the pair on the middle arch of the three-bay entrance.
+function entranceFlags(scene, stateFlag, cityArms) {
+    // Frames 005 and 006, left to right as seen from the square.
     const centre = new Vector3(-18.505, 4.95, -24.06);
-    const along = new Vector3(17.79, 0, -12.98).normalize();
-    pole.position.copy(centre).addScaledVector(along, -2);
-    pole.rotation.set(0, Math.atan2(along.x, along.z), -Math.PI * 0.21, 'YXZ');
-    const second = pole.clone();
-    second.name = 'Bunjevci flagpole';
-    second.position.copy(centre).addScaledVector(along, 2);
-    scene.add(pole, second);
+    const left = new Vector3(17.79, 0, -12.98).normalize();
+    const length = 2.55;
+    const poleGeometry = detailGeometry([
+        [taperedRod([0, 0, 0], [0, length, 0], 0.024, 0.014), 0x493e35],
+        [taperedRod([0, length, 0], [0, length + 0.11, 0], 0.041, 0.001), 0xd6b059],
+    ]);
     const map = stateFlag ? new Texture(stateFlag) : null;
     if (map) {
         map.colorSpace = SRGBColorSpace;
         map.anisotropy = 4;
         map.needsUpdate = true;
     }
-    const cloth = new PlaneGeometry(1.89, 1.26, 20, 12).translate(0.945, -0.63, 0);
-    const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
-    flag.visible = Boolean(map) || typeof document === 'undefined';
-    flag.name = 'City Hall tricolour';
-
-    const bunjevci = new Mesh(
-        bunjevciCloth(),
-        new MeshLambertMaterial({ side: DoubleSide, map: bunjevciMap() }),
-    );
-    bunjevci.name = 'Bunjevci flag';
-    function attach(cloth, support) {
-        cloth.position.copy(support.position);
-        cloth.quaternion.copy(support.quaternion);
-        cloth.translateY(length - 0.08);
-        cloth.receiveShadow = true;
-        scene.add(cloth);
-    }
-    attach(flag, pole);
-    attach(bunjevci, second);
-    const serbianWave = clothWave(flag, 1.89, 0);
-    const bunjevciWave = clothWave(bunjevci, 1.89, 1.2);
+    const flags = [
+        { name: 'City Hall tricolour', map },
+        { name: 'Vojvodina flag', map: provincialFlag() },
+        { name: 'Traditional Vojvodina flag', map: traditionalFlag() },
+        { name: 'Subotica flag', map: cityFlag(cityArms) },
+    ];
+    const waves = flags.map(({ name, map }, i) => {
+        const pole = new Mesh(poleGeometry, detailMaterial);
+        pole.name = name + ' pole';
+        pole.position.copy(centre).addScaledVector(left, (1.5 - i) * 1.28);
+        pole.rotation.set(0, Math.atan2(left.x, left.z), -Math.PI * 0.17, 'YXZ');
+        const width = 1.56;
+        const cloth = new PlaneGeometry(width, 1.04, 16, 8).translate(width / 2, -0.52, 0);
+        const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
+        flag.visible = Boolean(map) || typeof document === 'undefined';
+        flag.name = name;
+        flag.position.copy(pole.position);
+        flag.quaternion.copy(pole.quaternion);
+        flag.translateY(length - 0.04);
+        // Turn the free edge towards the left, keeping the hoist on the pole.
+        flag.rotateY(-0.87);
+        flag.receiveShadow = true;
+        scene.add(pole, flag);
+        return clothWave(flag, width, i * 0.53);
+    });
     return (time, view, eye) => {
-        const first = serbianWave(time, view, eye);
-        const second = bunjevciWave(time, view, eye);
-        return Boolean(first || second);
+        let active = false;
+        for (const wave of waves) if (wave(time, view, eye)) active = true;
+        return active;
     };
 }
 
@@ -231,7 +223,7 @@ function clothWave(flag, width, phase) {
                 vertices.setXYZ(
                     i,
                     (width - 0.05) * u,
-                    y + u * (0.07 * Math.sin(wave) - 0.17 * u),
+                    y + u * (0.07 * Math.sin(wave) - 0.27 * u),
                     u * (0.21 * Math.sin(wave) + 0.055 * Math.sin(wave * 2.3)),
                 );
             }
@@ -246,9 +238,10 @@ export function squareBreeze(
     scene,
     season = 'winter',
     stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
+    cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
 ) {
     const sway = trees(scene, season);
-    const wave = entranceFlags(scene, stateFlag);
+    const wave = entranceFlags(scene, stateFlag, cityArms);
     if (!sway) return wave;
     const drop = fallingLeaves(scene);
     return (time, view, eye, warm) => {

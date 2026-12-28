@@ -9,11 +9,12 @@ export function addLivingSquare(
     clock,
     season = 'winter',
     stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
+    cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
 ) {
     const people = walkers(scene);
     const birds = makeFlock(scene);
     const riders = cyclists(scene);
-    const breeze = squareBreeze(scene, season, stateFlag);
+    const breeze = squareBreeze(scene, season, stateFlag, cityArms);
     let landing = clock.elapsed.value;
     let stop;
     return {

@@ -24,21 +24,20 @@ test('autumn survives a light change and adds crowns and falling leaves', () => 
     assert.equal(readSettings(search).time, 'dusk');
 });
 
-test('the Bunjevci flag has three fly tabs, a fixed hoist and a limited animation range', () => {
+const entranceOrder = [
+    'City Hall tricolour',
+    'Vojvodina flag',
+    'Traditional Vojvodina flag',
+    'Subotica flag',
+];
+
+test('the city flag has a rectangular fly, a fixed hoist and a limited animation range', () => {
     const scene = new Scene();
     const wave = squareBreeze(scene);
-    const flag = scene.getObjectByName('Bunjevci flag');
+    const flag = scene.getObjectByName('Subotica flag');
     assert.ok(flag instanceof Mesh);
     const { position, uv } = flag.geometry.attributes;
-    const indices = flag.geometry.index.array;
-    const flyRows = new Set();
-    for (const i of indices) {
-        if (uv.getX(i) === 1) flyRows.add(Math.round(uv.getY(i) * 10));
-    }
-    assert.deepEqual(
-        [...flyRows].sort((a, b) => a - b),
-        [0, 1, 2, 4, 5, 6, 8, 9, 10],
-    );
+    assert.equal(flag.geometry.index.count, 16 * 8 * 6);
     const rest = position.array.slice();
     const view = { intersectsSphere: () => true };
     assert.equal(wave(1, view, new Vector3(100, 0, 0), false), false);
@@ -61,16 +60,13 @@ test('the Serbian flag maps the full supplied image onto the entrance cloth', ()
     assert.equal(flag.geometry.parameters.width / flag.geometry.parameters.height, 1.5);
 });
 
-test('both entrance flags hang along a single inclined pole from the wall', () => {
+test('each flag hangs from its own straight inclined pole', () => {
     const scene = new Scene();
     const wave = squareBreeze(scene);
     wave(1, { intersectsSphere: () => true }, new Vector3(-20, 1.65, -32), false);
     scene.updateMatrixWorld();
-    for (const [name, support] of [
-        ['City Hall tricolour', 'Serbian flagpole'],
-        ['Bunjevci flag', 'Bunjevci flagpole'],
-    ]) {
-        const pole = scene.getObjectByName(support);
+    for (const name of entranceOrder) {
+        const pole = scene.getObjectByName(name + ' pole');
         const flag = scene.getObjectByName(name);
         assert.ok(pole instanceof Mesh && flag instanceof Mesh);
         const axis = new Vector3(0, 1, 0).applyQuaternion(pole.quaternion);
@@ -81,7 +77,7 @@ test('both entrance flags hang along a single inclined pole from the wall', () =
             const local = pole.worldToLocal(
                 flag.localToWorld(new Vector3().fromBufferAttribute(position, i)),
             );
-            assert.ok(Math.hypot(local.x, local.z) < 1e-6 && local.y > 0 && local.y < 2.9);
+            assert.ok(Math.hypot(local.x, local.z) < 1e-6 && local.y > 0 && local.y < 2.55);
         }
     }
 });
@@ -93,11 +89,10 @@ test('the flagpoles flank the central arch equally along the entrance wall', () 
     const end = new Vector3(-27.4, 4.95, -17.57);
     const centre = start.clone().lerp(end, 0.5);
     const along = end.clone().sub(start).normalize();
-    for (const [name, distance] of Object.entries({
-        'Serbian flagpole': 2,
-        'Bunjevci flagpole': -2,
-    })) {
-        const pole = scene.getObjectByName(name);
+    assert.equal(scene.children.filter((child) => child.name.endsWith(' pole')).length, 4);
+    for (const [i, name] of entranceOrder.entries()) {
+        const distance = (i - 1.5) * 1.28;
+        const pole = scene.getObjectByName(name + ' pole');
         assert.ok(pole);
         const expected = centre.clone().addScaledVector(along, distance);
         assert.ok(pole.position.distanceTo(expected) < 1e-6);
