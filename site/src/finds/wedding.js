@@ -10,7 +10,7 @@ export const wedding = {
     x: -19.95,
     z: -26.05,
     height: 1,
-    radius: 4.9,
+    radius: 5.4,
     trigger: 5.5,
     note: {
         en: 'Newlyweds pose for a photographer at City Hall.',

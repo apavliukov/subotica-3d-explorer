@@ -19,6 +19,7 @@ import { SERBIA } from './ui/flags.js';
 import { createFindNote, drawFinds } from './ui/find-note.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
+import { addFoodKiosks } from './environment/food-kiosks.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
     nextTime,
@@ -290,7 +291,9 @@ async function initialize() {
     /** @type {import('./ui/places.js').Place | null} */
     let aimed = null;
     const outsideWalkable = createCollisionCheck(data);
-    const hitsFurniture = createFurnitureCollisionCheck(data);
+    const kiosks = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
+    const hitsFurniture = kiosks.hits;
+    kiosks.light(presets.time);
     const blocked = (x, z) =>
         outsideWalkable(x, z) || hitsFurniture(x, z) || hitsSign(x, z, data.player_radius_m);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
@@ -550,6 +553,7 @@ async function initialize() {
             lightTransition.capture();
         presets = resolvePresets(settings);
         setTime(presets.time);
+        kiosks.light(presets.time);
         life?.light(presets.time);
         // Sun shadows and the sky change the material programs.
         if (changingLight) warmUp = true;

@@ -96,11 +96,20 @@ function drummer(bass) {
     return player;
 }
 
+// Metres from the couple. The gap in the middle leaves the City Hall sign in
+// view, and the cyclist passes behind.
+const PLACES = [
+    [1.2, 0.55],
+    [1.95, 0.65],
+    [3.85, 1.1],
+    [4.75, 1.35],
+];
+
 export function weddingBand() {
     const band = new Group();
     band.add(trumpeter(0x553622), drummer(false), trumpeter(0x77716a), drummer(true));
     band.children.forEach((player, i) => {
-        player.position.set(1.25 + i * 0.94, 0, 0.54 + i * 0.25);
+        player.position.set(PLACES[i][0], 0, PLACES[i][1]);
         player.rotation.y = -0.65 - i * 0.16;
         player.scale.setScalar([1, 0.95, 1.04, 0.99][i]);
     });

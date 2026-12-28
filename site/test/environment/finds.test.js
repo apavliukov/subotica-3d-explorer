@@ -5,10 +5,11 @@ import { createFurnitureCollisionCheck } from '../../src/environment/street-furn
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { Scene } from 'three';
+import { Scene, Vector3 } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createFinds, definitions } from '../../src/finds/index.js';
 import { busker } from '../../src/finds/busker.js';
+import { places } from '../../src/ui/places.js';
 import { LANGUAGES } from '../../src/ui/strings.js';
 
 const visible = { intersectsSphere: () => true, containsPoint: () => true };
@@ -73,6 +74,13 @@ test('the wedding band plays beside the couple without a separate discovery', ()
     const group = wedding.build();
     const band = group.children[3];
     assert.equal(band.children.length, 4);
+    // The City Hall sign stands among the musicians and stays readable.
+    group.position.set(wedding.x, 0, wedding.z);
+    group.updateMatrixWorld(true);
+    for (const player of band.children) {
+        const { x, z } = player.getWorldPosition(new Vector3());
+        for (const place of places) assert.ok(Math.hypot(place.x - x, place.z - z) > 1);
+    }
     const instruments = band.children.flatMap((person) => person.children);
     const before = instruments.map((part) => part.quaternion.clone());
     wedding.animate(group, 0.17);

@@ -211,3 +211,25 @@ and shoulders use additional copper courses around the original shaft.
 The [camera review](PORTFOLIO.md#p28-camera-review) shows the result.
 All new dimensions are visual estimates. OSM geometry, the 76 m tip,
 collision boundaries and survey records are unchanged.
+
+## Evening lighting
+
+`eveningLights` assigns light by surface color, height and mesh. The
+levels are visual estimates. Photographs below are references only and stay
+outside the repository.
+
+| Part | In the model | Source |
+| --- | --- | --- |
+| Upper windows | All lit, pale, with small differences | [Commons, 2009](https://commons.wikimedia.org/wiki/File:Subotica_townhall_at_night.jpg), [stock photo, October 2025](https://www.dreamstime.com/subotica-serbia-october-town-landscape-city-hall-building-night-image409247398) |
+| Window frames and details | Warm white floodlight | Same photos and a [local article](https://gradsubotica.co.rs/nocni-sjaj-gradske-kuce/) that describes white light on details |
+| Ground floor stone | Bright at the paving, fading upward | Same photos |
+| Gables | Bright at the lower ledge, dark at the top | Same photos |
+| Tower shaft | Bright plaster strips, glowing dials | Same photos |
+| Spire | Dark | 2025 photo. It was blue-green in 2009 |
+| Cross | Lit | **Owner's statement, 28 December 2026. No photo confirms it** |
+| Brick and roof | Dark | Same photos |
+
+An owner's photo of the current lighting should replace these estimates.
+Other buildings light about a third of the rooms above the ground floor at
+random. Ground floors stay dark because shops and offices are closed at
+night, by the owner's request. Neither is an observation.
