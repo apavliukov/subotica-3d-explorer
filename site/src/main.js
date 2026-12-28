@@ -971,7 +971,7 @@ async function initialize() {
         if (life) {
             updateView();
             const exploring = walks && !flight && !document.hidden;
-            finds?.show(view, exploring ? walking.position : null, delta);
+            finds?.show(view, exploring ? walking.position : null, delta, presets.time);
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
@@ -981,8 +981,8 @@ async function initialize() {
             );
         }
         drawMap(walking.position, heading);
-        if (walks && finds && !minimap.hidden)
-            drawFinds(map, data.bounds, finds.entries, walking.position);
+        if (walks && finds?.markers && !minimap.hidden)
+            drawFinds(map, data.bounds, finds.markers, walking.position);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);

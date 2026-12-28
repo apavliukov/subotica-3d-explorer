@@ -1,3 +1,4 @@
+import { eventsRun } from '../environment/square-events.js';
 import { guide } from './guide.js';
 import { visitor } from './visitor.js';
 import { restorer } from './restorer.js';
@@ -21,9 +22,21 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
         return { find, key, found, bounds, model: null, nearby: false, time: 0 };
     });
     let stop;
+    let enabled = false;
     return {
         entries,
-        show(view, visitor, delta) {
+        get markers() {
+            return enabled ? entries : null;
+        },
+        show(view, visitor, delta, time = 'noon') {
+            const running = eventsRun(time);
+            if (!running) {
+                if (!enabled) return;
+                // Treat dusk to night as leaving every trigger, even when stationary.
+                visitor = null;
+                showNote(null, 0, 0);
+            }
+            enabled = running;
             let active = false;
             for (const entry of entries) {
                 const { find, bounds } = entry;

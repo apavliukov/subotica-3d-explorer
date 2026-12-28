@@ -1,3 +1,4 @@
+import { readPresets } from '../../src/ui/presets.js';
 import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
@@ -75,4 +76,42 @@ test('the wedding band plays beside the couple without a separate discovery', ()
     const before = instruments.map((part) => part.quaternion.clone());
     wedding.animate(group, 0.17);
     for (const [i, part] of instruments.entries()) assert.ok(!part.quaternion.equals(before[i]));
+});
+
+test('night clears an active find and its markers without losing progress', () => {
+    const scene = new Scene();
+    const clock = createAnimationClock();
+    const saved = new Map();
+    const notes = [];
+    const finds = createFinds(
+        scene,
+        clock,
+        definitions,
+        (note) => notes.push(note),
+        () => ({
+            getItem: (key) => saved.get(key),
+            setItem: (key, value) => saved.set(key, value),
+        }),
+    );
+    const night = readPresets('?time=night').time;
+    const visit = (find, time) => finds.show(visible, find, 0.05, time);
+    for (const find of definitions) visit(find, night);
+    assert.equal(scene.children.length, 0);
+    assert.equal(finds.markers, null);
+    assert.equal(saved.size, 0);
+    assert.deepEqual(notes, []);
+    visit(busker, 'dusk');
+    assert.ok(clock.active);
+    assert.equal(finds.markers, finds.entries);
+    visit(busker, night);
+    assert.equal(clock.active, false);
+    assert.equal(finds.markers, null);
+    assert.ok(scene.children.every((model) => !model.visible));
+    for (const find of definitions) visit(find, night);
+    assert.deepEqual(notes, [busker.note, null]);
+    assert.equal(saved.size, 1);
+    visit(busker, 'golden');
+    assert.ok(clock.active && scene.children.some((model) => model.visible));
+    assert.equal(finds.entries.filter((entry) => entry.found).length, 1);
+    assert.equal(notes.at(-1), busker.note);
 });
