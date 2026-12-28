@@ -156,11 +156,21 @@ module and add its builder to `landmark-facades.js`.
 ### Sound page
 
 `site/sound.html` plays the walk's soundscape on a plan of the streets,
-without the 3D scene. It shows how far each fountain is heard and its level at
+without the 3D scene. It shows how far each source is heard and its level at
 the listener, and triggers the bell, the landing chime and the footsteps. Use
 it with `make dev` to tune the sound, at `/sound.html`. The page
 (`site/src/sound/page.js`) imports `environment/soundscape.js` and reads
 `scene.json`, so it needs no update when a source or the map changes.
+
+The fountains, footsteps and bells play `SAMPLES` from
+`site/src/assets/sound/`, about 280 kB of generated recordings that download
+only once sound is on. Synthesized versions of the same sources play until
+they arrive, or if they fail to. The city bed and birds are always synthesized.
+
+The page also plays `WEDDING_BAND`, a synthesized 8.77-second loop in
+`site/src/assets/sound/`. The file downloads only once sound is on. The walk
+leaves the band out until its musicians are in the scene: pass
+`band: WEDDING_BAND` to `createSoundscape` there.
 
 `vite.sound.config.js` builds the page after the walk, so that the two share
 no chunks and the walk stays in one bundle. `frame-ancestors` in
