@@ -1,5 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { suboticaTime } from '../environment/subotica-time.js';
 import { arch, createFacadeRelief, reliefGeometry } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, runsAlong } from '../kit/pinned-footprint.js';
@@ -433,6 +434,18 @@ function ventBand(count) {
     };
 }
 
+function radial(polygon, x, turn, start, end, width, depth) {
+    const angle = turn * Math.PI * 2;
+    const sin = Math.sin(angle),
+        cos = Math.cos(angle);
+    const point = (r, w) => [x + r * sin + w * cos, 51 + r * cos - w * sin];
+    polygon(
+        [point(start, -width), point(start, width), point(end, width), point(end, -width)],
+        masonry.shadow,
+        depth,
+    );
+}
+
 /** @type {Draw} */
 function clockFace(length, rectangle, polygon) {
     const x = length / 2;
@@ -453,29 +466,18 @@ function clockFace(length, rectangle, polygon) {
         ],
         masonry.archStone,
     );
-    // Clockwise turns from noon. Keep the four dials fixed at 10:10.
-    function radial(turn, start, end, width, depth) {
-        const angle = turn * Math.PI * 2;
-        const sin = Math.sin(angle),
-            cos = Math.cos(angle);
-        const point = (r, w) => [x + r * sin + w * cos, 51 + r * cos - w * sin];
-        polygon(
-            [point(start, -width), point(start, width), point(end, width), point(end, -width)],
-            masonry.shadow,
-            depth,
-        );
-    }
     for (let i = 0; i < 12; i++) {
         const major = i % 3 === 0;
-        radial(i / 12, major ? 1.07 : 1.16, 1.39, major ? 0.085 : 0.055, 0.22);
+        radial(polygon, x, i / 12, major ? 1.07 : 1.16, 1.39, major ? 0.085 : 0.055, 0.22);
     }
-    radial((10 + 10 / 60) / 12, -0.14, 0.82, 0.085, 0.25);
-    radial(10 / 60, -0.17, 1.09, 0.055, 0.28);
     polygon(circle(0.13), masonry.copper, 0.31);
 }
 
-/** @param {SceneBuildingPart} part */
-export function createTowerGeometry(part) {
+/**
+ * @param {SceneBuildingPart} part
+ * @param {((update: (date: Date) => void) => void)} [registerClock]
+ */
+export function createTowerGeometry(part, registerClock) {
     const ring = pinnedRing(part, {
         type: 'relation',
         id: 21304031,
@@ -653,6 +655,14 @@ export function createTowerGeometry(part) {
         lower = upper;
     }
 
+    /** @type {Frontage[]} */
+    const hands = [];
+    let time = suboticaTime(new Date());
+    /** @type {Draw} */
+    function drawHands(length, rectangle, polygon) {
+        radial(polygon, length / 2, (time.hour + time.minute / 60) / 12, -0.14, 0.82, 0.085, 0.25);
+        radial(polygon, length / 2, time.minute / 60, -0.17, 1.09, 0.055, 0.28);
+    }
     for (const [scale, broad, narrow] of /** @type {[number, Draw, Draw?][]} */ ([
         [1.08, gallery, gallery],
         [0.83, galleryWindow],
@@ -662,7 +672,9 @@ export function createTowerGeometry(part) {
         const outline = ringAt(39, scale).map(([x, , z]) => [x, z]);
         outline.forEach((start, i) => {
             const draw = i % 2 === 0 ? broad : narrow;
-            if (draw) faces.push([start, outline[(i + 1) % outline.length], draw]);
+            const end = outline[(i + 1) % outline.length];
+            if (draw) faces.push([start, end, draw]);
+            if (draw === clockFace) hands.push([start, end, drawHands]);
         });
     }
     const axis = [corners[3], corners[0]].map(([x, z], i) => [
@@ -682,7 +694,18 @@ export function createTowerGeometry(part) {
     spire.setAttribute('position', new Float32BufferAttribute(positions, 3));
     spire.setAttribute('color', new Float32BufferAttribute(colors, 3));
     spire.computeVertexNormals();
-    const tower = mergeGeometries([reliefGeometry(faces), spire]);
+    // Keep the hands in the tower draw. Only the last 48 vertices move each minute.
+    const tower = mergeGeometries([reliefGeometry(faces), spire, reliefGeometry(hands)]);
+    registerClock?.((date) => {
+        time = suboticaTime(date);
+        const vertices = reliefGeometry(hands).attributes.position.array;
+        const position = /** @type {Float32BufferAttribute} */ (tower.attributes.position);
+        const offset = position.array.length - vertices.length;
+        position.array.set(vertices, offset);
+        position.clearUpdateRanges();
+        position.addUpdateRange(offset, vertices.length);
+        position.needsUpdate = true;
+    });
     // Sample the neutral swatch of the shared roof material on all metalwork.
     const plain = new Float32Array(tower.attributes.position.count * 2).fill(0.5);
     tower.setAttribute('uv', new Float32BufferAttribute(plain, 2));

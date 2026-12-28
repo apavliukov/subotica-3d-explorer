@@ -9,6 +9,7 @@ import {
     fountainGain,
     strikesForHour,
 } from '../environment/soundscape.js';
+import { suboticaTime } from '../environment/subotica-time.js';
 import { EYE_HEIGHT } from '../world.js';
 
 /** @import { PolygonGeometry } from '../types' */
@@ -320,7 +321,9 @@ function bindBell(button, play) {
     });
 }
 
-bindBell(byId('hour'), (onEnd) => sound.strike(strikesForHour(new Date().getHours()), onEnd));
+bindBell(byId('hour'), (onEnd) =>
+    sound.strike(strikesForHour(suboticaTime(new Date()).hour), onEnd),
+);
 bindBell(byId('chime'), (onEnd) => sound.chime(onEnd));
 
 const walk = byId('walk');

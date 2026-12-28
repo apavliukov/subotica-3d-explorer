@@ -198,12 +198,17 @@ async function initialize() {
     perf.setEnabled(presets.perf);
     // Reuse the welcome image. Finish decoding before the first static draw.
     const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
+    /** @type {((date: Date) => void) | undefined} */
+    let updateHands;
     const scene = createWorld(
         data,
         await arms.decode().then(
             () => arms,
             () => undefined,
         ),
+        (update) => {
+            updateHands = update;
+        },
     );
     const setTime = addDaylight(scene, presets.time, renderer);
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
@@ -779,7 +784,19 @@ async function initialize() {
         keys.clear();
         capsDown = false;
     });
+    // A still walk needs one draw at the minute boundary, even with life disabled.
+    let minuteTimer;
+    function syncClock() {
+        clearTimeout(minuteTimer);
+        if (!updateHands || document.hidden || contextLost) return;
+        const now = new Date();
+        updateHands(now);
+        minuteTimer = setTimeout(syncClock, 60000 - (now.getTime() % 60000));
+        requestFrame();
+    }
+    syncClock();
     document.addEventListener('visibilitychange', () => {
+        syncClock();
         keys.clear();
         previous = null;
         sound.setHidden(document.hidden);

@@ -1,3 +1,5 @@
+import { suboticaTime } from './subotica-time.js';
+
 // Procedural sound for the walk (P6.3). Every source is synthesized with the
 // Web Audio API: no audio files, licences or downloads.
 //
@@ -89,7 +91,7 @@ export function strikesForHour(hour) {
 /** @param {Date} date */
 export function msUntilNextHour(date) {
     const next = new Date(date);
-    next.setHours(date.getHours() + 1, 0, 0, 0);
+    next.setUTCMinutes(60, 0, 0);
     return next.getTime() - date.getTime();
 }
 
@@ -337,7 +339,7 @@ export function createSoundscape({
         clearTimer(hourTimer);
         hourTimer = setTimer(
             () => {
-                strike(strikesForHour(now().getHours()));
+                strike(strikesForHour(suboticaTime(now()).hour));
                 scheduleHour();
             },
             msUntilNextHour(now()) + 50,
