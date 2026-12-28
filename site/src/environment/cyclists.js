@@ -1,7 +1,9 @@
+import { contactShadows } from './contact-shadows.js';
 import {
     BoxGeometry,
     Group,
     InstancedMesh,
+    Matrix4,
     Mesh,
     Object3D,
     Sphere,
@@ -62,7 +64,10 @@ function bicycle(scene, index, wheel) {
         rod(elbow, [0.34, 1.07, side * 0.2], 0.049, jacket);
     }
     bike.add(new Mesh(detailGeometry(parts), detailMaterial));
-    const wheels = [-0.55, 0.55].map((x) => {
+    const shadows = contactShadows('Tyre contact shadows', 2);
+    bike.add(shadows);
+    const wheels = [-0.55, 0.55].map((x, i) => {
+        shadows.setMatrixAt(i, new Matrix4().makeScale(0.33, 1, 0.122).setPosition(x, 0.004, 0));
         const mesh = new Mesh(wheel, detailMaterial);
         mesh.position.set(x, radius, 0);
         bike.add(mesh);

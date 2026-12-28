@@ -1,8 +1,6 @@
+import { contactShadows } from './contact-shadows.js';
 import {
     BoxGeometry,
-    CircleGeometry,
-    Float32BufferAttribute,
-    MeshBasicMaterial,
     InstancedMesh,
     MeshStandardMaterial,
     Object3D,
@@ -44,30 +42,12 @@ export function foot(i, time, side) {
     };
 }
 
-// A soft ellipse under each shoe. The footprint shrinks continuously
-// through toe-off and disappears at the top of the swing.
-function shoeShadows() {
-    const disc = new CircleGeometry(1, 16).rotateX(-Math.PI / 2);
-    const colors = new Float32Array(disc.attributes.position.count * 4);
-    colors[3] = 0.52;
-    disc.setAttribute('color', new Float32BufferAttribute(colors, 4));
-    const material = new MeshBasicMaterial({
-        vertexColors: true,
-        transparent: true,
-        depthWrite: false,
-    });
-    const shadows = new InstancedMesh(disc, material, population * 2);
-    shadows.name = 'Pedestrian contact shadows';
-    shadows.frustumCulled = false;
-    return shadows;
-}
-
 export function walkers(scene) {
     const mesh = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), population * 16);
     mesh.frustumCulled = false;
     mesh.name = 'Liberty Square pedestrians';
     mesh.receiveShadow = true;
-    const shadows = shoeShadows();
+    const shadows = contactShadows('Pedestrian contact shadows', population * 2);
     mesh.add(shadows);
     scene.add(mesh);
     const bounds = Array.from({ length: population }, () => new Sphere(new Vector3(), 1.1));
@@ -134,6 +114,7 @@ export function walkers(scene) {
                     0x302c2c,
                     f.bearing,
                 );
+                // Shrink the contact patch continuously through toe-off.
                 const contact = 1 - f.lift / 0.115;
                 part.position.y = 0.004;
                 part.scale.set(0.34 * contact, 1, 0.235 * contact);

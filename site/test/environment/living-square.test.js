@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Frustum, InstancedMesh, Matrix4, Scene, Vector3 } from 'three';
+import { Frustum, InstancedMesh, Matrix4, Mesh, Scene, Vector3 } from 'three';
 import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck, EYE_HEIGHT } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
@@ -136,4 +136,32 @@ test('pigeons flush in sequence and settle until the visitor leaves and returns'
     heights(11, far);
     heights(11.4, near);
     assert.ok(heights(12.4, near)[0] > 1);
+});
+
+test('the opening gust moves crowns, drops leaves and leaves the flag attached', () => {
+    const scene = new Scene();
+    const clock = createAnimationClock();
+    const life = addLivingSquare(scene, clock);
+    const view = landingView(16 / 9);
+    const eye = new Vector3().fromArray(spawn);
+    life.show(view, true, false, eye);
+    const crowns = scene.getObjectByName('Autumn crowns');
+    const leaves = scene.getObjectByName('Windblown leaves');
+    const flag = scene.getObjectByName('City Hall tricolour');
+    assert.ok(
+        crowns instanceof InstancedMesh && leaves instanceof InstancedMesh && flag instanceof Mesh,
+    );
+    const before = crowns.instanceMatrix.array.slice();
+    const cloth = flag.geometry.attributes.position;
+    const rest = cloth.array.slice();
+    clock.elapsed.value = 2.5;
+    life.show(view, true, false, eye);
+    assert.notDeepEqual(crowns.instanceMatrix.array, before);
+    assert.ok(leaves.visible && leaves.count > 0);
+    assert.notDeepEqual(cloth.array, rest);
+    for (let i = 0; i < cloth.count; i++) {
+        if (Math.abs(rest[3 * i]) < 1e-6) assert.ok(Math.abs(cloth.getZ(i)) < 1e-6);
+    }
+    life.show(null, false, false, eye);
+    assert.ok(!leaves.visible && !clock.active);
 });

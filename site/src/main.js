@@ -172,6 +172,17 @@ async function initialize() {
     }
 
     canvas.addEventListener('webglcontextlost', () => report('webgl-lost'));
+    // Fetch the optional module while the static scene is being built.
+    const squareModule =
+        new URLSearchParams(location.search).get('life') === '1'
+            ? import('./environment/living-square.js').catch((error) => {
+                  console.warn(
+                      'Living square unavailable, continuing with the static walk.',
+                      error,
+                  );
+                  return null;
+              })
+            : null;
     const renderer = createWalkRenderer(canvas, context);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
     // Count every pass of a frame, postprocessing included; render() resets.
@@ -324,10 +335,8 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
-    const life =
-        new URLSearchParams(location.search).get('life') === '1'
-            ? (await import('./environment/living-square.js')).addLivingSquare(scene, clock)
-            : null;
+    const life = squareModule ? (await squareModule)?.addLivingSquare(scene, clock) : null;
+    touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the

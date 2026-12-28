@@ -1097,6 +1097,12 @@ html:not(.touch) .touch-only,
     text-align: center;
     pointer-events: none;
 }
+/* Keep the feeding pigeons visible before the first touch. */
+@media (orientation: portrait) {
+    .touch-help.above-paving {
+        bottom: calc(var(--safe-bottom) + 7%);
+    }
+}
 .stick {
     position: absolute;
     z-index: 4;

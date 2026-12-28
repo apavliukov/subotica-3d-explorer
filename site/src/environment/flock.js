@@ -1,9 +1,8 @@
+import { contactShadows } from './contact-shadows.js';
 import {
     BoxGeometry,
-    CircleGeometry,
     Matrix4,
     InstancedMesh,
-    MeshBasicMaterial,
     Object3D,
     Sphere,
     SphereGeometry,
@@ -112,16 +111,7 @@ export function makeFlock(scene) {
         [new BoxGeometry(0.16, 0.025, 0.107).rotateY(0.34).translate(0.22, 0, -0.057), 0x3e4558],
     ]);
     const wings = new InstancedMesh(wing, detailMaterial, count * 2);
-    const shade = new InstancedMesh(
-        new CircleGeometry(1, 12).rotateX(-Math.PI / 2),
-        new MeshBasicMaterial({
-            color: 0x282331,
-            transparent: true,
-            depthWrite: false,
-            opacity: 0.22,
-        }),
-        count,
-    );
+    const shade = contactShadows('Pigeon contact shadows', count);
     birds.name = 'Liberty Square pigeons';
     for (const batch of [birds, wings, shade]) batch.frustumCulled = false;
     birds.add(wings, shade);
@@ -174,7 +164,7 @@ export function makeFlock(scene) {
                 }
                 part.position.set(p.x, 0.005, p.z);
                 part.rotation.set(0, heading, 0);
-                part.scale.set(0.135 * (1 - flying), 1, 0.2 * (1 - flying));
+                part.scale.set(0.19 * (1 - flying), 1, 0.28 * (1 - flying));
                 part.updateMatrix();
                 shade.setMatrixAt(i, part.matrix);
             }
