@@ -80,6 +80,7 @@
             }
         </script>
         <link rel="stylesheet" href="/src/style.css" />
+        <link rel="stylesheet" href="/src/ui/language-menu.css" />
         <script>
             // Picks the loading poster before the client arrives. The opening
             // flight and autumn foliage differ from the winter posters.
@@ -297,7 +298,20 @@
                         >Could not save the photo.</span
                     >
                 </div>
+                <div id="sign-hint" class="place-caption" role="status" hidden>
+                    <strong id="sign-name" data-i18n="cityHall">City Hall</strong>
+                    <span data-i18n="readMore">Read more</span>
+                </div>
+                <dialog id="place-card" aria-labelledby="place-name">
+                    <h2 id="place-name" data-i18n="cityHall">City Hall</h2>
+                    <p id="place-story"></p>
+                    <a id="place-source" target="_blank" rel="noopener noreferrer"
+                        ><span data-i18n="readMore">Read more</span> ↗</a
+                    >
+                    <button id="place-close" autofocus data-i18n="close">Close</button>
+                </dialog>
                 <div id="reticle" aria-hidden="true" hidden></div>
+                <div id="map-places" hidden></div>
                 <svg id="map-marker" viewBox="-14 -14 28 28" aria-hidden="true" hidden>
                     <path d="M0-11 8 9 0 5-8 9z" />
                 </svg>
@@ -322,26 +336,7 @@
                     </div>
                 </aside>
                 <div id="welcome" class="welcome">
-                    <div id="language" class="language">
-                        <button
-                            id="language-toggle"
-                            type="button"
-                            class="tool"
-                            data-tip="Language"
-                            aria-label="Language"
-                            data-i18n-label="language"
-                            aria-controls="language-list"
-                            aria-expanded="false"
-                        ></button>
-                        <div
-                            id="language-list"
-                            class="language-list"
-                            role="group"
-                            aria-label="Language"
-                            data-i18n-label="language"
-                            hidden
-                        ></div>
-                    </div>
+                    <div id="language" class="language"></div>
                     <img
                         class="arms"
                         src="/src/assets/subotica-coat-of-arms.webp"
@@ -500,9 +495,6 @@
                                 <dt><kbd id="close-map-key">M</kbd></dt>
                                 <dd data-i18n="closeMap">Close map</dd>
                             </dl>
-                            <p data-i18n="overheadHelp">
-                                North is up. The outline marks the 300 m study square.
-                            </p>
                         </div>
                     </div>
                     <div class="controls-row">

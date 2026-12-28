@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | e3b1fd1 + plan and signs | [Shared plan and six signs](audits/2026-12-28-plan-sign/README.md) | Desktop and emulated touch checks. Iris Xe and Samsung pending. |
 | 2026-12-28 | c722f28 + interface | [Light, captions and camera](audits/2026-12-28-interface/README.md) | Desktop functional check only. Samsung and Iris Xe pending. |
 | 2026-12-28 | 934f001 + seasons and clock | [Winter opening](audits/2026-12-28-seasons/README.md) | Golden poster reviewed. Samsung and Iris Xe timing pending. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |

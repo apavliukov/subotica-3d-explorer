@@ -39,3 +39,16 @@ test('Serbian in Latin script keeps no Cyrillic letters', () => {
     assert.equal(latin.startWalking, 'Započni šetnju');
     assert.doesNotMatch(Object.values(latin).join(''), /\p{Script=Cyrillic}/u);
 });
+
+test('every place text is in the script of its own language and differs from English', () => {
+    const { en } = STRINGS;
+    const notes = Object.keys(en).filter((key) => key.endsWith('Note'));
+    assert.ok(notes.length >= 6);
+    for (const [language, strings] of Object.entries(STRINGS)) {
+        const cyrillic = language === 'ru' || language === 'sr';
+        for (const key of notes) {
+            assert.equal(/\p{Script=Cyrillic}/u.test(strings[key]), cyrillic, `${language}.${key}`);
+            if (language !== 'en') assert.notEqual(strings[key], en[key], `${language}.${key}`);
+        }
+    }
+});

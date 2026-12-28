@@ -349,8 +349,6 @@ import.meta.hot?.on('scene:updated', () => location.reload());
 
 try {
     const scene = await loadStreetPlan(map);
-    const [west, north, east, south] = scene.bounds;
-    map.setAttribute('viewBox', `${west} ${north} ${east - west} ${south - north}`);
     drawRanges();
     drawLabels();
     narrow.addEventListener('change', drawLabels);

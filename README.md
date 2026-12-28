@@ -62,9 +62,17 @@ to start with sound off.
 
 ## Place map
 
-Open `/places.html` to review the walk's six captions in any interface
-language. Select a numbered marker or a list entry to see where the caption
-appears. The circle shows the distance that triggers it during a walk.
+The sound page and `/places.html` share a north-up plan of the same 300 m
+square. The minimap and the overhead view (**M**) are drawn separately. Select a numbered marker on the
+places page to review its text in any interface language. Each text links to
+the article behind its dates and names (`site/src/ui/places.js`). The round
+flag is the same language menu as on the welcome card.
+
+A wooden information sign stands by each of the six places. Aim at the brass
+**ⓘ** to see the name of the place. Click or tap it for a card with the story
+and a link to its source. The overhead view marks and
+names the signs, with north, a scale bar and the size of the area. Photo mode hides the signs. Their positions and
+texts are in `site/src/ui/places.js`.
 
 ## Sound map
 
