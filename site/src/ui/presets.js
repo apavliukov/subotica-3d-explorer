@@ -1,6 +1,6 @@
 // Presentation presets read from the page URL.
 //
-//   ?time=noon|golden|dusk|night  lighting preset (noon is the default)
+//   ?time=noon|golden|dusk|night  lighting preset (golden is the default)
 //   ?season=winter|autumn         vegetation, independent of lighting
 //   ?cinema=1                     GTAO, bloom, hidden interface, DPR up to 2
 //   ?mute=1                       start with sound off
@@ -36,11 +36,11 @@ export function readSeason(search) {
 
 // Settings as the URL states them, before cinema turns on its effects.
 export const DEFAULT_SETTINGS = Object.freeze({
-    time: 'noon',
+    time: 'golden',
     cinema: false,
     mute: false,
     gtao: false,
-    lens: false,
+    lens: true,
     perf: false,
     map: true,
     sky: false,
@@ -49,9 +49,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export function readSettings(search) {
     const params = new URLSearchParams(search);
     const flag = (name) => params.get(name) === '1';
-    const time = params.get('time') ?? '';
+    const requested = params.get('time') ?? '';
+    const time = TIME_PRESETS.includes(requested) ? requested : DEFAULT_SETTINGS.time;
     return {
-        time: TIME_PRESETS.includes(time) ? time : DEFAULT_SETTINGS.time,
+        time,
         cinema: flag('cinema'),
         mute: flag('mute'),
         gtao: flag('gtao'),

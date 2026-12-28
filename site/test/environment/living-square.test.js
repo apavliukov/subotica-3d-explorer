@@ -138,10 +138,10 @@ test('pigeons flush in sequence and settle until the visitor leaves and returns'
     assert.ok(heights(12.4, near)[0] > 1);
 });
 
-test('the opening gust moves crowns, drops leaves and leaves the flag attached', () => {
+test('the autumn opening gust moves crowns, drops leaves and leaves the flag attached', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
-    const life = addLivingSquare(scene, clock);
+    const life = addLivingSquare(scene, clock, 'autumn');
     const view = landingView(16 / 9);
     const eye = new Vector3().fromArray(spawn);
     life.show(view, true, false, eye);
