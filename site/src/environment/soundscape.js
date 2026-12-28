@@ -3,7 +3,6 @@ import { suboticaTime } from './subotica-time.js';
 // Procedural sound for the walk (P6.3). Every source is synthesized with the
 // Web Audio API: no audio files, licences or downloads.
 //
-// - Wedding: a brass duet and two drums near the City Hall entrance.
 // - Fountains: filtered noise placed at each basin, fading with distance.
 // - City Hall clock: bell strikes on the hour and a short chime as the
 //   opening flight lands.
@@ -57,30 +56,6 @@ export const FOUNTAIN_SOURCES = [
         maxDistance: 8,
     },
 ];
-
-// Centre of the musicians beside the couple, in scene metres.
-const bandPosition = [-22.63, 1.3, -25.21];
-const bandRange = 15;
-
-// Synthesis takes longer than a frame. Prepare the loop off the render
-// thread on the first approach and reuse its buffer on return visits.
-function prepareBand(context) {
-    return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL('./wedding-worker.js', import.meta.url), {
-            type: 'module',
-        });
-        worker.onmessage = ({ data: { samples, rate } }) => {
-            worker.terminate();
-            const buffer = context.createBuffer(1, samples.length, rate);
-            buffer.getChannelData(0).set(samples);
-            resolve(buffer);
-        };
-        worker.onerror = (event) => {
-            worker.terminate();
-            reject(event);
-        };
-    });
-}
 
 // The clock stage of the City Hall tower, above the tower footprint centroid.
 export const CLOCK_POSITION = [1.3, 48, -24.2];
@@ -168,7 +143,6 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @property {() => Date} [now]
  * @property {(callback: () => void, ms: number) => unknown} [setTimer]
  * @property {(id: any) => void} [clearTimer]
- * @property {(context: AudioContext) => Promise<AudioBuffer>} [renderBand]
  * @property {boolean} [muted]
  * @property {boolean} [active]
  */
@@ -195,7 +169,6 @@ export function createSoundscape({
     now = () => new Date(),
     setTimer = (callback, ms) => setTimeout(callback, ms),
     clearTimer = (id) => clearTimeout(id),
-    renderBand = prepareBand,
     muted: initiallyMuted = false,
     active: initiallyActive = true,
 } = {}) {
@@ -218,45 +191,6 @@ export function createSoundscape({
     // the scene from the camera rather than from the origin.
     /** @type {[position: Triple, heading: Triple] | null} */
     let pose = null;
-
-    /** @type {AudioBuffer | undefined} */
-    let music;
-    let preparing = false;
-    let nearBand = false;
-    /** @type {AudioBufferSourceNode | undefined} */
-    let band;
-
-    function updateBand() {
-        const playing = audible();
-        if (!nearBand) {
-            band?.stop();
-            band = undefined;
-            return;
-        }
-        if (!playing || band || preparing) return;
-        const { context, scene } = playing;
-        if (!music) {
-            preparing = true;
-            renderBand(context)
-                .then((buffer) => {
-                    if (graph !== playing) return;
-                    music = buffer;
-                    preparing = false;
-                    updateBand();
-                })
-                .catch((error) => console.warn('Wedding music unavailable.', error));
-            return;
-        }
-        const gain = context.createGain();
-        gain.gain.setValueAtTime(0, context.currentTime);
-        gain.gain.linearRampToValueAtTime(0.72, context.currentTime + 0.18);
-        const out = panner(context, bandPosition, 3.5, 1, bandRange);
-        band = context.createBufferSource();
-        band.buffer = music;
-        band.loop = true;
-        band.connect(gain).connect(out).connect(scene);
-        band.start();
-    }
 
     function build() {
         const context = createContext();
@@ -303,13 +237,7 @@ export function createSoundscape({
 
     // The bell carries across the whole walk on an inverse curve; fountains
     // pass a `maxDistance` and fall silent there on a linear one.
-    function panner(
-        context,
-        position,
-        refDistance,
-        rolloff = 1.4,
-        maxDistance = /** @type {number | null} */ (null),
-    ) {
+    function panner(context, position, refDistance, rolloff = 1.4, maxDistance = null) {
         const node = context.createPanner();
         node.panningModel = 'equalpower';
         node.distanceModel = maxDistance ? 'linear' : 'inverse';
@@ -490,7 +418,6 @@ export function createSoundscape({
         if (audible()) {
             scene.gain.setTargetAtTime(1, time, FADE);
             context.resume();
-            updateBand();
         } else if (ringing && !muted && !hidden) {
             scene.gain.setTargetAtTime(0, time, FADE);
             context.resume();
@@ -528,14 +455,7 @@ export function createSoundscape({
         // Called every rendered frame with the camera, its heading and whether
         // the player is walking. Idle frames do not render, which is fine: the
         // listener does not move then and the sources play on by themselves.
-        update(position, heading, delta, walking = 0, wedding = false) {
-            // Start preparing before the audible boundary. A two-metre margin
-            // on exit avoids restarting when walking along the edge.
-            const distance = wedding
-                ? Math.hypot(position.x - bandPosition[0], position.z - bandPosition[2])
-                : Infinity;
-            nearBand = distance < bandRange + 2;
-            updateBand();
+        update(position, heading, delta, walking = 0) {
             pose = [
                 { x: position.x, y: position.y, z: position.z },
                 { x: heading.x, y: heading.y, z: heading.z },
@@ -582,10 +502,6 @@ export function createSoundscape({
             clearTimer(birdTimer);
             clearTimer(chimeTimer);
             ringing = null;
-            nearBand = false;
-            updateBand();
-            music = undefined;
-            preparing = false;
             graph?.context.close();
             graph = null;
         },

@@ -1,4 +1,3 @@
-import { weddingMusic, rate } from '../../src/environment/wedding-music.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -278,57 +277,4 @@ test('a chime cut by mute or a hidden tab does not go on later', () => {
         cut(sound, false);
         assert.equal(audio.log.state, 'suspended', name);
     }
-});
-
-test('wedding audio follows the walk, reuses the loop and stops outside the square', async () => {
-    const audio = fakeAudio();
-    let renders = 0;
-    const sound = createSoundscape({
-        ...quiet,
-        createContext: audio.createContext,
-        renderBand: async (context) => {
-            renders++;
-            return context.createBuffer(1, 8000, 8000);
-        },
-    });
-    const near = { x: -20, y: 1.65, z: -26 };
-    const visit = (position, enabled = true) => sound.update(position, north, 0, 0, enabled);
-    sound.resume();
-    visit(origin);
-    visit(near, false);
-    sound.setMuted(true);
-    visit(near);
-    assert.equal(renders, 0);
-    const count = audio.count('BufferSource');
-    sound.setMuted(false);
-    visit(origin);
-    await Promise.resolve();
-    assert.equal(audio.count('BufferSource'), count, 'leaving while the worker runs stays silent');
-    visit(near);
-    visit(near);
-    assert.equal(audio.count('BufferSource'), count + 1);
-    const source = must(audio.log.nodes.filter((node) => node.kind === 'BufferSource').at(-1));
-    assert.equal(source.stopTime, undefined);
-    visit(origin);
-    assert.equal(source.stopTime, 0);
-    visit(near);
-    assert.equal(renders, 1);
-    assert.equal(audio.count('BufferSource'), count + 2);
-    sound.dispose();
-});
-
-test('the wedding phrase has eight bars with headroom for the ambient mix', () => {
-    const samples = weddingMusic();
-    assert.equal(samples.length, rate * 16);
-    const peak = samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
-    assert.ok(peak > 0.2 && peak < 0.9);
-    assert.ok(Math.abs(samples[samples.length - 1] - samples[0]) < 0.1);
-});
-
-test('the drum cadence leads and brass only punctuates it', () => {
-    const drums = weddingMusic(false);
-    const mix = weddingMusic();
-    const brassEnergy = mix.reduce((sum, v, i) => sum + (v - drums[i]) ** 2, 0);
-    const drumEnergy = drums.reduce((sum, v) => sum + v ** 2, 0);
-    assert.ok(brassEnergy > 0 && brassEnergy < drumEnergy * 0.05);
 });
