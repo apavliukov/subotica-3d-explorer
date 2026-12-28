@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 53b927d + flag | [Bunjevci flag](audits/2026-12-28-bunjevci/README.md) | UHD 620 entrance view. Samsung and Iris Xe pending. |
 | 2026-12-28 | 07eec1c + pedestrians | [East facade](audits/2026-12-28-east-walk/README.md) | Eight per side. UHD 620 visual check. Samsung and Iris Xe pending. |
 | 2026-12-28 | 35e8464 + placement | [Eight finds](audits/2026-12-28-finds/README.md#eight-finds) | Six triggers and four UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | c722f28 + finds | [Musician and cat](audits/2026-12-28-finds/README.md) | Two UHD 620 views. Samsung and Iris Xe timing pending. |

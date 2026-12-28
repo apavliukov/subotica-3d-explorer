@@ -13,6 +13,7 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
+import { bunjevciCloth, bunjevciMap } from './bunjevci-flag.js';
 import { bareTreeParts } from './street-furniture.js';
 
 // Add a few trees on fenced lawns to frame the landing. These placements
@@ -157,7 +158,7 @@ function fallingLeaves(scene) {
     };
 }
 
-function entranceFlag(scene) {
+function entranceFlags(scene) {
     // Centre of the main entrance fascia, offset along its outward normal.
     const base = [-18.505, 4.95, -24.06];
     const tip = [-19.33, 7.47, -25.19];
@@ -169,7 +170,11 @@ function entranceFlag(scene) {
         ]),
         detailMaterial,
     );
-    scene.add(bracket);
+    // Estimated second attachment along the entrance balcony.
+    const offset = new Vector3(3.2, 0, -2.34);
+    const second = bracket.clone();
+    second.position.copy(offset);
+    scene.add(bracket, second);
     /** @type {import("../kit/detail-mesh.js").DetailPart[]} */
     const bands = [0xbc293c, 0x234781, 0xf9f3e9].map((color, i) => [
         new PlaneGeometry(2.1, 0.42, 20, 4).translate(1.05, -0.21 - i * 0.42, 0),
@@ -181,7 +186,26 @@ function entranceFlag(scene) {
     flag.position.set(-19.33, 7.4, -25.19);
     flag.rotation.y = -2.71;
     flag.receiveShadow = true;
-    scene.add(flag);
+    const bunjevci = new Mesh(
+        bunjevciCloth(),
+        new MeshLambertMaterial({ side: DoubleSide, map: bunjevciMap() }),
+    );
+    bunjevci.name = 'Bunjevci flag';
+    bunjevci.position.copy(flag.position).add(offset);
+    bunjevci.rotation.y = flag.rotation.y;
+    bunjevci.receiveShadow = true;
+    scene.add(flag, bunjevci);
+    const serbianWave = clothWave(flag, 2.1, 0);
+    const bunjevciWave = clothWave(bunjevci, 1.89, 1.2);
+    return (time, view, eye) => {
+        const first = serbianWave(time, view, eye);
+        const second = bunjevciWave(time, view, eye);
+        return Boolean(first || second);
+    };
+}
+
+function clothWave(flag, width, phase) {
+    const cloth = flag.geometry;
     const vertices = cloth.attributes.position;
     const rest = vertices.array.slice();
     const bounds = new Sphere(flag.position, 2.6);
@@ -190,12 +214,12 @@ function entranceFlag(scene) {
             eye && bounds.center.distanceToSquared(eye) < 65 ** 2 && view?.intersectsSphere(bounds);
         if (active) {
             for (let i = 0; i < vertices.count; i++) {
-                const u = rest[i * 3] / 2.1,
+                const u = rest[i * 3] / width,
                     y = rest[i * 3 + 1];
-                const wave = 7 * u - 3.8 * time + y * 0.62;
+                const wave = 7 * u - 3.8 * time + y * 0.62 + phase;
                 vertices.setXYZ(
                     i,
-                    2.05 * u,
+                    (width - 0.05) * u,
                     y + u * (0.07 * Math.sin(wave) - 0.17 * u),
                     u * (0.21 * Math.sin(wave) + 0.055 * Math.sin(wave * 2.3)),
                 );
@@ -209,7 +233,7 @@ function entranceFlag(scene) {
 
 export function squareBreeze(scene, season = 'winter') {
     const sway = trees(scene, season);
-    const wave = entranceFlag(scene);
+    const wave = entranceFlags(scene);
     if (!sway) return wave;
     const drop = fallingLeaves(scene);
     return (time, view, eye, warm) => {
