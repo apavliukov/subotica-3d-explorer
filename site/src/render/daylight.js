@@ -1,3 +1,4 @@
+import { addMoon } from './moon.js';
 import {
     Color,
     DataTexture,
@@ -145,7 +146,8 @@ function skyTexture(horizon, sunlight, preset) {
     return sky;
 }
 
-export function addDaylight(scene, initial = 'noon', renderer) {
+export function addDaylight(scene, initial = 'noon', renderer, phase = '') {
+    const showMoon = addMoon(scene, phase);
     scene.fog = new Fog(0xdbe6ed, 120, 390);
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
@@ -170,6 +172,7 @@ export function addDaylight(scene, initial = 'noon', renderer) {
         const preset = lighting[time] ?? lighting.noon;
         if (preset === current) return;
         current = preset;
+        showMoon(preset === lighting.night);
         fill.color.set(preset.sky);
         fill.groundColor.set(preset.ground);
         fill.intensity = preset.fill;
