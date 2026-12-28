@@ -33,7 +33,6 @@ test('the sun covers the study square and tower with one cached shadow pass', ()
         }
     }
     assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
-    assert.equal(scene.background, scene.environment);
     assert.ok(
         /** @type {DataTexture} */ (scene.environment).image.data?.some(
             (value) => DataUtils.fromHalfFloat(value) > 1,
@@ -139,5 +138,5 @@ test('evening changes reuse the lights and refresh the shadow only when needed',
     assert.ok(!sun.castShadow && !sun.shadow.needsUpdate);
     setTime('noon');
     assert.ok(sun.castShadow && sun.shadow.needsUpdate);
-    assert.equal(scene.children.length, 2);
+    assert.equal(scene.children.length, 3);
 });

@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | bdd4879 + clouds | [Clouds](audits/2026-12-28-clouds/README.md) | Five skies in four presets, slow drift. 0.2 to 0.5 ms per frame on UHD 620 standing still. Device timing waits for acceptance. |
 | 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
 | 2026-12-28 | 934f001 + kiosks | [Food kiosks](audits/2026-12-28-food-kiosks/README.md) | Visual check. Four meshes. Timing is in both device batches above. |

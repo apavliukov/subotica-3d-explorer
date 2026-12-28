@@ -99,7 +99,7 @@ try {
     const base = `http://127.0.0.1:${server.httpServer.address().port}/`;
     for (const time of READY_TIMES) {
         const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-        const { page, png } = await photograph(context, `${base}?time=${time}&mute=1`);
+        const { page, png } = await photograph(context, `${base}?time=${time}&mute=1&clouds=mixed`);
         await save(
             new URL(`${time}.webp`, posters),
             await encode(page, png, 'image/webp', QUALITY),
@@ -124,7 +124,10 @@ try {
         (view) => sessionStorage.setItem('dev-kept-view', view),
         JSON.stringify({ ...position, look }),
     );
-    const { page, png } = await photograph(context, `${base}?time=${PREVIEW.time}&mute=1`);
+    const { page, png } = await photograph(
+        context,
+        `${base}?time=${PREVIEW.time}&mute=1&clouds=mixed`,
+    );
     if (await page.evaluate(() => sessionStorage.getItem('dev-kept-view')))
         throw new Error('The walk ignored the viewpoint of the shared picture');
     await save(

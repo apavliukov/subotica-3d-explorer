@@ -1,4 +1,5 @@
 import { addDaylight } from './render/daylight.js';
+import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
@@ -200,7 +201,14 @@ async function initialize() {
             () => undefined,
         ),
     );
-    const setTime = addDaylight(scene, presets.time, renderer);
+    // A random sky for each visit and time of day; ?clouds=cumulus and the other
+    // names in render/clouds.js keep one.
+    const setTime = addDaylight(
+        scene,
+        presets.time,
+        renderer,
+        new URLSearchParams(location.search).get('clouds'),
+    );
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
@@ -346,6 +354,7 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
+    const moveClouds = createCloudMotion(clock);
     const life = squareModule ? (await squareModule)?.addLivingSquare(scene, clock) : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
@@ -378,6 +387,7 @@ async function initialize() {
     function watchWater() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
+        moveClouds(currentView === 'walk' && playing && !document.hidden);
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);

@@ -11,6 +11,9 @@ import {
     RGBAFormat,
     Vector3,
 } from 'three';
+import { createCloudDome, createSkyPicker } from './clouds.js';
+
+/** @import { Clouds } from './clouds.js' */
 
 /**
  * @typedef {object} Lighting
@@ -27,6 +30,7 @@ import {
  * @property {number} zenith
  * @property {number} [soil] Color below the horizon, seen in reflections.
  * @property {number} glow
+ * @property {Clouds} clouds
  */
 
 /** @type {Record<string, Lighting>} */
@@ -44,6 +48,14 @@ const lighting = {
         band: 0xdbe6ed,
         zenith: 0x427fe0,
         glow: 0xffffff,
+        clouds: {
+            veil: 0.55,
+            opacity: 0.92,
+            lit: 0xffffff,
+            shade: 0xaebdd2,
+            gain: 1.25,
+            rim: 0.3,
+        },
     },
     golden: {
         position: [-350, 68, 135],
@@ -58,6 +70,14 @@ const lighting = {
         band: 0xffb383,
         zenith: 0x5479b4,
         glow: 0xffaf52,
+        clouds: {
+            veil: 0.6,
+            opacity: 0.85,
+            lit: 0xffd09a,
+            shade: 0x9a8ba6,
+            gain: 1.3,
+            rim: 1.2,
+        },
     },
     dusk: {
         position: [-350, -22, 135],
@@ -72,6 +92,14 @@ const lighting = {
         band: 0xb8748c,
         zenith: 0x2b3a70,
         glow: 0xff6631,
+        clouds: {
+            veil: 0.55,
+            opacity: 0.8,
+            lit: 0xff9076,
+            shade: 0x4a4872,
+            gain: 0.95,
+            rim: 0.9,
+        },
     },
     // A clear night after the last twilight. The faint light in the sky comes
     // from the town, so the horizon stays warmer than the zenith.
@@ -89,6 +117,14 @@ const lighting = {
         zenith: 0x0b1430,
         soil: 0x16161c,
         glow: 0x000000,
+        clouds: {
+            veil: 0.12,
+            opacity: 0.4,
+            lit: 0x4a4454,
+            shade: 0x1b2138,
+            gain: 1,
+            rim: 0,
+        },
     },
 };
 
@@ -145,11 +181,22 @@ function skyTexture(horizon, sunlight, preset) {
     return sky;
 }
 
-export function addDaylight(scene, initial = 'noon', renderer) {
-    scene.fog = new Fog(0xdbe6ed, 120, 390);
+/**
+ * Each change of the time also brings another sky, unless `clouds` names one.
+ *
+ * @param {import('three').Scene} scene
+ * @param {string} [initial]
+ * @param {import('three').WebGLRenderer} [renderer]
+ * @param {string | null} [clouds]
+ */
+export function addDaylight(scene, initial = 'noon', renderer, clouds) {
+    const fog = new Fog(0xdbe6ed, 120, 390);
+    scene.fog = fog;
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
-    scene.add(fill, sun);
+    const { dome, paint } = createCloudDome(renderer);
+    const pickSky = createSkyPicker(clouds);
+    scene.add(fill, sun, dome);
     const shadow = sun.shadow;
     Object.assign(shadow.camera, {
         left: -215,
@@ -178,10 +225,14 @@ export function addDaylight(scene, initial = 'noon', renderer) {
         sun.intensity = preset.power;
         sun.castShadow = preset.power > 0;
         shadow.needsUpdate = sun.castShadow;
-        scene.fog.color.set(preset.horizon);
-        const sky = skyTexture(scene.fog.color, sun.position.clone().normalize(), preset);
+        fog.color.set(preset.horizon);
+        const sunlight = sun.position.clone().normalize();
+        const sky = skyTexture(fog.color, sunlight, preset);
         scene.environment?.dispose();
-        scene.background = scene.environment = sky;
+        scene.environment = sky;
+        // The dome covers every view that reaches past the ground.
+        scene.background = fog.color;
+        paint(sky, sunlight, preset.clouds, pickSky());
         scene.environmentIntensity = preset.environment;
         if (renderer) renderer.toneMappingExposure = preset.exposure;
     }
