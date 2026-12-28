@@ -63,8 +63,11 @@ export const wedding = {
         group.add(bride, groom, photographer, weddingBand());
         return group;
     },
+    /** Plays as long as the band is in view, in time with the music. */
+    perform(group, beat) {
+        playBand(group.children[3], beat);
+    },
     animate(group, t) {
-        playBand(group.children[3], t);
         const pose = Math.sin((t * Math.PI) / 3) ** 2;
         group.children[0].rotation.y = 0.17 * pose;
         group.children[1].rotation.y = -0.17 * pose;

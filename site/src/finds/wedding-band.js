@@ -107,15 +107,19 @@ export function weddingBand() {
     return band;
 }
 
-export function playBand(band, t) {
+/**
+ * @param {Group} band
+ * @param {number} beat Strong strokes so far: a bass stick lands on each one.
+ */
+export function playBand(band, beat) {
     band.children.forEach((player, i) => {
         if (i % 2 === 0) {
-            player.children[0].rotation.x = -0.105 * Math.sin((Math.PI * t) / 3 + i * 0.4);
+            player.children[0].rotation.x = -0.105 * Math.sin((Math.PI * beat) / 3 + i * 0.4);
             return;
         }
-        const beat = Math.cos(Math.PI * t * (i === 1 ? 4 : 2));
+        const swing = Math.cos(Math.PI * beat * (i === 1 ? 4 : 1));
         player.children.forEach((stick, j) => {
-            const lift = (1 + (j ? -beat : beat)) / 2;
+            const lift = (1 + (j ? -swing : swing)) / 2;
             if (i === 3) stick.rotation.y = (j ? 1 : -1) * lift * 0.48;
             else stick.rotation.z = (j ? -1 : 1) * lift * 0.86;
         });

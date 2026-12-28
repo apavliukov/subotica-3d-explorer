@@ -1,3 +1,4 @@
+import { WEDDING_BAND } from '../environment/soundscape.js';
 import { eventsRun } from '../environment/square-events.js';
 import { guide } from './guide.js';
 import { visitor } from './visitor.js';
@@ -8,6 +9,9 @@ import { glove } from './glove.js';
 import { busker } from './busker.js';
 import { cat } from './cat.js';
 import { Sphere, Vector3 } from 'three';
+
+const { accents, loopStart, loopEnd } = WEDDING_BAND;
+const SILENT_BEAT = (loopEnd - loopStart) / accents.length;
 
 export function createFinds(scene, clock, definitions, showNote, storage) {
     const entries = definitions.map((find) => {
@@ -30,7 +34,8 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
         get markers() {
             return markers;
         },
-        show(view, visitor, delta, time = 'noon') {
+        /** @param {number | null} [beat] The music heard now, if any. */
+        show(view, visitor, delta, time = 'noon', beat = null) {
             markers = eventsRun(time) ? entries : night;
             if (lastNote && !markers.includes(lastNote)) {
                 showNote(null, 0, 0);
@@ -55,6 +60,12 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
                     entry.time = 0;
                 }
                 if (!visible) continue;
+                if (find.perform) {
+                    // Without music the players keep its average time.
+                    entry.beat = beat ?? (entry.beat ?? 0) + delta / SILENT_BEAT;
+                    find.perform(entry.model, entry.beat);
+                    active = true;
+                }
                 if (
                     !entry.nearby &&
                     distance <= find.trigger &&

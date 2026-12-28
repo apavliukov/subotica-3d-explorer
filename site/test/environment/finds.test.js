@@ -8,6 +8,7 @@ import test from 'node:test';
 import { Scene } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createFinds, definitions } from '../../src/finds/index.js';
+import { WEDDING_BAND, bandBeat } from '../../src/environment/soundscape.js';
 import { busker } from '../../src/finds/busker.js';
 import { LANGUAGES } from '../../src/ui/strings.js';
 
@@ -35,6 +36,8 @@ test('finds build on approach, pause offscreen, finish and persist independently
         finds.show(hidden, find, 0.05);
         assert.equal(clock.active, false);
         for (let i = 0; i < 125; i++) finds.show(visible, find, 0.05);
+        assert.equal(clock.active, Boolean(find.perform), 'only the band plays on');
+        finds.show(hidden, find, 0.05);
         assert.equal(clock.active, false);
         assert.ok(scene.children.length <= definitions.length);
         assert.equal(create().entries.filter((entry) => entry.found).length, notes.length);
@@ -75,8 +78,31 @@ test('the wedding band plays beside the couple without a separate discovery', ()
     assert.equal(band.children.length, 4);
     const instruments = band.children.flatMap((person) => person.children);
     const before = instruments.map((part) => part.quaternion.clone());
-    wedding.animate(group, 0.17);
+    wedding.perform(group, 0.17);
     for (const [i, part] of instruments.entries()) assert.ok(!part.quaternion.equals(before[i]));
+});
+
+test('a bass stick lands on every strong stroke of the music', () => {
+    const wedding = definitions.find((find) => find.id === 'wedding');
+    assert.ok(wedding?.perform);
+    const group = wedding.build();
+    const sticks = group.children[3].children[3].children;
+    const { accents, loopStart, loopEnd } = WEDDING_BAND;
+    const phrase = loopEnd - loopStart;
+    for (const turn of [0, 1, 5]) {
+        for (const [i, accent] of accents.entries()) {
+            const beat = bandBeat(turn * phrase + accent);
+            assert.ok(Math.abs(beat - (turn * accents.length + i)) < 1e-6);
+            wedding.perform(group, beat);
+            const [a, b] = sticks.map((stick) => Math.abs(stick.rotation.y));
+            assert.ok(Math.min(a, b) < 1e-6 && Math.max(a, b) > 0.4);
+        }
+    }
+    let last = -Infinity;
+    for (let t = 0; t < 2 * phrase; t += 0.01) {
+        assert.ok(bandBeat(t) > last, 'the beat never runs backwards');
+        last = bandBeat(t);
+    }
 });
 
 test('only cat and glove stay active at night, with shared progress across light changes', () => {

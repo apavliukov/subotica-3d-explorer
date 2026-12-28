@@ -100,7 +100,25 @@ export const WEDDING_BAND = {
     // of the silence that MP3 encoders add at both ends.
     loopStart: 0.5,
     loopEnd: 9.27,
+    // Seconds into the phrase of its ten strong drum strokes.
+    accents: [0.076, 0.976, 1.846, 2.711, 3.581, 4.441, 5.291, 6.166, 7.026, 7.871],
 };
+
+/**
+ * Drum strokes since the music began, with the fraction towards the next one,
+ * so that the players can follow the uneven time of a live band.
+ * @param {number} seconds Playing time counted from the start of a phrase.
+ */
+export function bandBeat(seconds) {
+    const { accents, loopStart, loopEnd } = WEDDING_BAND;
+    const phrase = loopEnd - loopStart;
+    const elapsed = seconds - accents[0];
+    const turn = Math.floor(elapsed / phrase);
+    const at = elapsed - turn * phrase + accents[0];
+    const last = accents.findLastIndex((time) => time <= at);
+    const next = accents[last + 1] ?? accents[0] + phrase;
+    return turn * accents.length + last + (at - accents[last]) / (next - accents[last]);
+}
 
 // The clock stage of the City Hall tower, above the tower footprint centroid.
 export const CLOCK_POSITION = [1.3, 48, -24.2];
@@ -242,6 +260,9 @@ export function createSoundscape({
     let ringing = null;
     let stepClock = 0;
     let lastStep = -1;
+    let bandOn = true;
+    /** @type {{ gain: GainNode, start: number } | null} Once the music has arrived. */
+    let music = null;
     // The last camera pose, so a context built while standing still hears
     // the scene from the camera rather than from the origin.
     /** @type {[position: Triple, heading: Triple] | null} */
@@ -382,20 +403,23 @@ export function createSoundscape({
             const buffer = await fetchBuffer(target, source.url);
             // The page may have closed the sound while the file was on its way.
             if (graph !== target) return;
-            const music = context.createBufferSource();
-            music.buffer = buffer;
-            music.loop = true;
-            music.loopStart = source.loopStart;
-            music.loopEnd = source.loopEnd;
+            const player = context.createBufferSource();
+            player.buffer = buffer;
+            player.loop = true;
+            player.loopStart = source.loopStart;
+            player.loopEnd = source.loopEnd;
             const gain = context.createGain();
-            gain.gain.value = source.level;
-            music
+            gain.gain.value = bandOn ? source.level : 0;
+            player
                 .connect(gain)
                 .connect(
                     panner(context, source.position, source.refDistance, 1, source.maxDistance),
                 )
                 .connect(scene);
-            music.start(0, source.loopStart);
+            const start = context.currentTime;
+            player.start(start, source.loopStart);
+            // The file enters its phrase at `loopStart`.
+            music = { gain, start: start - source.loopStart };
         } catch (error) {
             console.warn('The wedding band stays silent.', error);
         }
@@ -605,6 +629,21 @@ export function createSoundscape({
             active = value;
             applyState();
         },
+        // Whether the band is playing in the scene.
+        /** @param {boolean} on */
+        setBand(on) {
+            if (on === bandOn) return;
+            bandOn = on;
+            if (!graph || !music || !band) return;
+            music.gain.gain.setTargetAtTime(on ? band.level : 0, graph.context.currentTime, FADE);
+        },
+        // The beat now heard, or null while no music plays.
+        bandBeat() {
+            const playing = audible();
+            return playing && music && bandOn
+                ? bandBeat(playing.context.currentTime - music.start)
+                : null;
+        },
         // Called every rendered frame with the camera, its heading and whether
         // the player is walking. Idle frames do not render, which is fine: the
         // listener does not move then and the sources play on by themselves.
@@ -655,6 +694,7 @@ export function createSoundscape({
             clearTimer(birdTimer);
             clearTimer(chimeTimer);
             ringing = null;
+            music = null;
             graph?.context.close();
             graph = null;
         },

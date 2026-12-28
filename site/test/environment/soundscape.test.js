@@ -149,8 +149,26 @@ test('the band downloads once, after sound is on, and only where asked for', asy
     assert.equal(
         requests.filter((url) => url === WEDDING_BAND.url).length,
         1,
-        'the walk has no band yet',
+        'a scene without the band skips its file',
     );
+});
+
+test('the band keeps a beat only while it is heard', async () => {
+    const sound = createSoundscape({
+        ...quiet,
+        createContext: fakeAudio().createContext,
+        load: async () => new ArrayBuffer(0),
+        band: WEDDING_BAND,
+    });
+    assert.equal(sound.bandBeat(), null);
+    sound.resume();
+    await settle();
+    assert.equal(typeof sound.bandBeat(), 'number');
+    sound.setBand(false);
+    assert.equal(sound.bandBeat(), null, 'no band at night');
+    sound.setBand(true);
+    sound.setMuted(true);
+    assert.equal(sound.bandBeat(), null);
 });
 
 test('samples replace the synthesized bells and steps once they arrive', async () => {

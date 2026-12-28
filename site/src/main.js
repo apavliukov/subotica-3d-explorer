@@ -34,7 +34,8 @@ import {
     createHorizon,
     fogAt,
 } from './render/camera-flight.js';
-import { createSoundscape } from './environment/soundscape.js';
+import { WEDDING_BAND, createSoundscape } from './environment/soundscape.js';
+import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
@@ -390,7 +391,11 @@ async function initialize() {
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
-    const sound = createSoundscape({ muted: presets.mute, active: false });
+    const sound = createSoundscape({
+        muted: presets.mute,
+        active: false,
+        band: finds ? WEDDING_BAND : null,
+    });
     for (const type of ['pointerdown', 'keydown']) {
         window.addEventListener(type, () => sound.resume(), { capture: true });
     }
@@ -1049,7 +1054,14 @@ async function initialize() {
         if (life && !photographing) {
             updateView();
             const exploring = walks && !flight && !document.hidden;
-            finds?.show(view, exploring ? walking.position : null, delta, presets.time);
+            sound.setBand(exploring && eventsRun(presets.time));
+            finds?.show(
+                view,
+                exploring ? walking.position : null,
+                delta,
+                presets.time,
+                sound.bandBeat(),
+            );
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
