@@ -11,6 +11,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 | --- | --- | --- | --- |
 | 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
+| 2026-12-28 | 934f001 + kiosks | [Food kiosks](audits/2026-12-28-food-kiosks/README.md) | Visual check. Four meshes. Timing is in both device batches above. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 69f2ea9–0417111 + polish | [Combined square](audits/2026-12-28-square-review/README.md) | Visual review only. Keep behind `?life=1`. Target device runs deferred. |
