@@ -1,4 +1,4 @@
-/* The language menu of language-menu.js. The walk and the places page load
+/* The language menu of language-menu.js. The walk and the map page load
    this file after their own styles, and it relies on neither. */
 .language {
     --surface: #f7f4ed;

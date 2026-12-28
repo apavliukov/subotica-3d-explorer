@@ -3,7 +3,6 @@ import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { Mesh, Scene, Vector3 } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
@@ -188,9 +187,4 @@ test('only the cat and the glove stay at night, and the rest return with the lig
         assert.ok(model(find).visible);
     }
     assert.ok(clock.active);
-});
-
-test('every find has a picture for the finds page', () => {
-    for (const { id } of definitions)
-        assert.ok(existsSync(new URL(`../../src/assets/finds/${id}.webp`, import.meta.url)), id);
 });
