@@ -133,6 +133,10 @@ test('evening changes reuse the lights and refresh the shadow only when needed',
     setTime('dusk');
     assert.equal(sun.intensity, 0);
     assert.equal(sun.castShadow, false);
+    const dusk = scene.environment;
+    setTime('night');
+    assert.notEqual(scene.environment, dusk);
+    assert.ok(!sun.castShadow && !sun.shadow.needsUpdate);
     setTime('noon');
     assert.ok(sun.castShadow && sun.shadow.needsUpdate);
     assert.equal(scene.children.length, 2);

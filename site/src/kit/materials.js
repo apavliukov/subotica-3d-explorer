@@ -26,6 +26,22 @@ export const masonry = {
     copper: '#748e83',
 };
 
+// Every color the building modules use for window glass. The evening lights
+// find rooms by it, so add the shade of a new facade here.
+export const glazing = [
+    masonry.glass,
+    '#586579', // Vojnich palace
+    '#566472', // Republic row
+    '#414953', // garden frontages
+    '#39434a', // Strossmayerova
+    '#46515d', // square apartments
+    '#384452', // Hausbrandt
+    '#41545c', // street rows
+    '#536176', // Korzo corner apartments
+    '#657080', // garden frontages, upper lights
+    '#47556a', // Golden Lamb
+];
+
 // A second UV channel selects a finish without splitting batched facades.
 // Each pixel stores roughness in green and metalness in blue.
 const finishes = new DataTexture(

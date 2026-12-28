@@ -23,7 +23,9 @@ import {
  * @property {number} fill
  * @property {number} environment
  * @property {number} horizon
+ * @property {number} band Haze between the horizon and the zenith.
  * @property {number} zenith
+ * @property {number} [soil] Color below the horizon, seen in reflections.
  * @property {number} glow
  */
 
@@ -39,6 +41,7 @@ const lighting = {
         fill: 1.8,
         environment: 0.38,
         horizon: 0xdbe6ed,
+        band: 0xdbe6ed,
         zenith: 0x427fe0,
         glow: 0xffffff,
     },
@@ -52,6 +55,7 @@ const lighting = {
         fill: 1.47,
         environment: 0.32,
         horizon: 0xffcc94,
+        band: 0xffb383,
         zenith: 0x5479b4,
         glow: 0xffaf52,
     },
@@ -59,14 +63,32 @@ const lighting = {
         position: [-350, -22, 135],
         sun: 0xff7344,
         power: 0,
-        exposure: 0.76,
-        sky: 0xaac6ff,
-        ground: 0xf5ab9b,
+        exposure: 0.88,
+        sky: 0xa9c1f5,
+        ground: 0xe8b3a4,
         fill: 1.32,
         environment: 0.23,
-        horizon: 0xffab69,
-        zenith: 0x333a77,
+        horizon: 0xf6a56c,
+        band: 0xb8748c,
+        zenith: 0x2b3a70,
         glow: 0xff6631,
+    },
+    // A clear night after the last twilight. The faint light in the sky comes
+    // from the town, so the horizon stays warmer than the zenith.
+    night: {
+        position: [-350, -160, 135],
+        sun: 0x9db8ff,
+        power: 0,
+        exposure: 0.95,
+        sky: 0x7f97d6,
+        ground: 0x6f6676,
+        fill: 0.85,
+        environment: 0.5,
+        horizon: 0x3a3648,
+        band: 0x232a45,
+        zenith: 0x0b1430,
+        soil: 0x16161c,
+        glow: 0x000000,
     },
 };
 
@@ -76,8 +98,8 @@ function skyTexture(horizon, sunlight, preset) {
         height = 256;
     const pixels = new Uint16Array(width * height * 4);
     const zenith = new Color(preset.zenith);
-    const band = new Color(preset === lighting.golden ? 0xffb383 : 0xd97387);
-    const ground = new Color(0x82796c);
+    const band = new Color(preset.band);
+    const ground = new Color(preset.soil ?? 0x82796c);
     const color = new Color();
     const direction = new Vector3();
     let offset = 0;
