@@ -284,6 +284,8 @@ def report(dest):
         + (" + local changes" if manifest["dirty"] else ""),
         f"Route {route}. Pairs per configuration: {manifest['pairs']}. Medians shown as control → candidate.",
         "",
+        *([f"Device {manifest['device']}. Apply the {manifest['budget']} budget.", ""]
+          if manifest.get("device") else []),
         "Watch = paired loss above 5%. Regression = repeated loss beyond control spread.",
         "Budget v2 checks every warm candidate. Standard 40 FPS, compatibility 30 FPS. Both require floor 30 and p95 ≤ 33.5 ms. First stalls require review.",
         "",
