@@ -44,6 +44,23 @@ The brief leaves the exact center open. We chose the centroid of [City Hall, rel
 
 The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
 
+## Food kiosks by City Hall
+
+Two permanent kiosks stand between the east corner of City Hall and the New
+Fountain, langos at (69.3, 5.8) and pastry at (69.0, 2.4) in scene metres.
+
+- **Source.** The owner's photo 20261219_134052 (frame 050), kept outside the
+  repository. Frame 049 shows the same square from the same spot, without the kiosks.
+- **Fit.** Three City Hall corners, its side wing and the Jovan Nenad monument
+  place the camera near (97, 5), each within 0.8°. That fixes the bearing of both kiosks.
+- **Estimated.** The distance of about 28 m comes from the height of a
+  standing person and the paving line, so allow 3 m along the view. The 2.8 m
+  width, 4.2 m height, eight sides and rear walls are estimates too.
+- **Rejected.** OSM nodes 13256646431 and 13256646432 mark the same two
+  kiosks about 10 m to the northeast. From the fitted camera they would hide
+  the corner of City Hall, which the photo shows clear.
+- **Changed.** Food pictures replace the names and lettering on the signs.
+
 ## Recommended sources and publication terms
 
 ### Project license and third-party material

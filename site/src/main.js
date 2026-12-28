@@ -13,6 +13,7 @@ import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
 import { createLanguageMenu } from './ui/language-menu.js';
 import { createMinimap } from './ui/minimap.js';
+import { addFoodKiosks } from './environment/food-kiosks.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
 import { createSettingsPanel } from './ui/settings-panel.js';
@@ -260,7 +261,7 @@ async function initialize() {
     const boundary = studyOutline(data.bounds);
     scene.add(boundary);
     const outsideWalkable = createCollisionCheck(data);
-    const hitsFurniture = createFurnitureCollisionCheck(data);
+    const hitsFurniture = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
     const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
