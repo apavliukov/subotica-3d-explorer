@@ -13,6 +13,7 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { langosCook, langosInterior, pastryBaker, pastryInterior } from './kiosk-interior.js';
+import { eventsRun } from './square-events.js';
 
 /** @import { BufferGeometry, Scene } from 'three' */
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -307,16 +308,39 @@ function kioskParts(pictures, chimney) {
     return parts;
 }
 
+/** Slatted shutters that close the hatch and the open panes beside it. */
+function shutterParts() {
+    /** @type {DetailPart[]} */
+    const parts = [];
+    for (const panel of [-1, 0, 1]) {
+        const at = (geometry, y, out, color) =>
+            parts.push([geometry.translate(0, y, apothem + out).rotateY(panel * TURN), color]);
+        at(new BoxGeometry(side - 0.08, 1.08, 0.02), 1.5, 0.035, frame);
+        for (let i = 0; i < 9; i++)
+            at(
+                new BoxGeometry(side - 0.14, 0.1, 0.02).rotateX(-0.16),
+                1.02 + i * 0.12,
+                0.052,
+                slat,
+            );
+    }
+    return parts;
+}
+
 /**
- * Adds the kiosks and returns the collision check with their footprints.
+ * Adds the kiosks. `hits` is the collision check with their footprints, and
+ * `light` opens or closes them for a time preset.
  * @param {Pick<Scene, 'add'>} scene
  * @param {{ source_sha256: string, player_radius_m: number }} data
  * @param {CollisionCheck} [hitsFurniture] The check to extend.
- * @returns {CollisionCheck}
+ * @returns {{ hits: CollisionCheck, light: (time: string) => void }}
  */
 export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
-    if (data.source_sha256 !== snapshot) return hitsFurniture;
+    if (data.source_sha256 !== snapshot) return { hits: hitsFurniture, light() {} };
     const workers = [langosCook(), pastryBaker()];
+    const shutter = detailGeometry(shutterParts());
+    /** @type {{ worker: Mesh, shutters: Mesh }[]} */
+    const kiosks = [];
     const shells = [
         [...kioskParts([langos, langos, langos], false), ...langosInterior()],
         [...kioskParts([bun, croissant, pretzel], true), ...pastryInterior()],
@@ -339,11 +363,25 @@ export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
             worker.rotation.x = turn(performance.now() / 1000);
             worker.updateMatrixWorld();
         };
-        mesh.add(worker);
+        const shutters = new Mesh(shutter, detailMaterial);
+        shutters.name = `${name} shutters`;
+        shutters.receiveShadow = true;
+        shutters.visible = false;
+        kiosks.push({ worker, shutters });
+        mesh.add(worker, shutters);
         scene.add(mesh);
     }
     const reach = (kioskRadius + data.player_radius_m) ** 2;
-    return (x, z) =>
-        hitsFurniture(x, z) ||
-        foodKiosks.some((kiosk) => (x - kiosk.x) ** 2 + (z - kiosk.z) ** 2 < reach);
+    return {
+        hits: (x, z) =>
+            hitsFurniture(x, z) ||
+            foodKiosks.some((kiosk) => (x - kiosk.x) ** 2 + (z - kiosk.z) ** 2 < reach),
+        light(time) {
+            const open = eventsRun(time);
+            for (const { worker, shutters } of kiosks) {
+                worker.visible = open;
+                shutters.visible = !open;
+            }
+        },
+    };
 }

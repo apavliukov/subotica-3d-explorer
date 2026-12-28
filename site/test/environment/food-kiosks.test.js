@@ -13,7 +13,7 @@ const data = JSON.parse(
 );
 const scene = new Scene();
 const furniture = createFurnitureCollisionCheck(data);
-const hit = addFoodKiosks(scene, data, furniture);
+const { hits: hit, light } = addFoodKiosks(scene, data, furniture);
 const outside = createCollisionCheck(data);
 const blocked = (x, z) => outside(x, z) || hit(x, z);
 
@@ -54,8 +54,11 @@ test('the hatches continue the plane of the City Hall front', () => {
 test('the workers stay inside through their whole movement', () => {
     const point = new Vector3();
     for (const mesh of scene.children) {
-        const [worker] = mesh.children;
-        assert.ok(worker instanceof Mesh);
+        const [worker, shutters] = mesh.children;
+        assert.ok(worker instanceof Mesh && shutters instanceof Mesh);
+        const closed = shutters.geometry.getAttribute('position');
+        for (let v = 0; v < closed.count; v++)
+            assert.ok(Math.hypot(closed.getX(v), closed.getZ(v)) < kioskRadius);
         const position = worker.geometry.getAttribute('position');
         for (const angle of [-0.13, 0, 0.13]) {
             worker.rotation.x = angle;
@@ -64,6 +67,17 @@ test('the workers stay inside through their whole movement', () => {
                 point.fromBufferAttribute(position, v).applyMatrix4(worker.matrix);
                 assert.ok(point.y > 0 && point.y < 2.03 && Math.hypot(point.x, point.z) < 1.25);
             }
+        }
+    }
+});
+
+test('the kiosks close at night and open again in the morning', () => {
+    for (const time of ['noon', 'golden', 'dusk', 'night', 'noon']) {
+        light(time);
+        for (const mesh of scene.children) {
+            const [worker, shutters] = mesh.children;
+            assert.equal(worker.visible, time !== 'night', time);
+            assert.equal(shutters.visible, time === 'night', time);
         }
     }
 });
@@ -98,6 +112,7 @@ test('the opening flight passes clear of the kiosks', () => {
 
 test('an unreviewed map snapshot adds nothing', () => {
     const empty = new Scene();
-    assert.equal(addFoodKiosks(empty, { ...data, source_sha256: 'other' }, furniture), furniture);
+    const { hits } = addFoodKiosks(empty, { ...data, source_sha256: 'other' }, furniture);
+    assert.equal(hits, furniture);
     assert.equal(empty.children.length, 0);
 });

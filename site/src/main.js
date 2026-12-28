@@ -261,7 +261,9 @@ async function initialize() {
     const boundary = studyOutline(data.bounds);
     scene.add(boundary);
     const outsideWalkable = createCollisionCheck(data);
-    const hitsFurniture = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
+    const kiosks = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
+    const hitsFurniture = kiosks.hits;
+    kiosks.light(presets.time);
     const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
@@ -467,6 +469,7 @@ async function initialize() {
         const previousTime = presets.time;
         presets = resolvePresets(settings);
         setTime(presets.time);
+        kiosks.light(presets.time);
         life?.light(presets.time);
         // Sun shadows and the sky change the material programs.
         if (presets.time !== previousTime) warmUp = true;

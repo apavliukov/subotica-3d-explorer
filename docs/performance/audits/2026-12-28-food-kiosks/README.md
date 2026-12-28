@@ -13,6 +13,9 @@ The workers move only in frames that something else requests, such as walking
 or street life in view. They never request a frame, so a still view stays idle
 and the workers pause with it.
 
+At night the workers are hidden and one shutter mesh per kiosk takes their
+place, so the draw count does not grow.
+
 ## Visual evidence
 
 Local Chrome, Vite, `?time=noon&life=0`, 1300 × 600, Intel UHD 620.
@@ -21,7 +24,10 @@ Local Chrome, Vite, `?time=noon&life=0`, 1300 × 600, Intel UHD 620.
 - [Facing the hatches](kiosks-noon.jpg) from (72, 1).
 - [The cook and the baker](workers-noon.jpg), about 2 m from each hatch.
 
-The first version was also checked at golden hour. Night and dusk were not. The opening view faces
+- [Closed at night](closed-night.jpg), `?time=night&life=0` in a trial merge with
+  `visual/night` 344f219. Without street life the electric light is off.
+
+The first version was also checked at golden hour. Dusk was not. The opening view faces
 away from the kiosks, behind City Hall, so the posters stay valid.
 
 ## Missing coverage
