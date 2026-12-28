@@ -24,11 +24,14 @@ Notes, stroke times and the spectrum of each stroke were measured from it, then
 played by synthesized brass and drums. The file contains no audio from the
 recording.
 
+The tune is unidentified. *Hrvatska riječ* names Đurđevdan and Kalašnjikov in
+the repertoire of the City Hall musicians. On 29 December 2026 the owner ruled
+out Kalašnjikov, a composed work by Goran Bregović, took the tune to be
+traditional and decided to publish it as it is. If an author turns up, replace
+the notes and keep the drums.
+
 ## Open
 
-- **Rights:** the tune is unidentified. Find out what it is and whether it may
-  be used before publishing the band. *Hrvatska riječ* names Đurđevdan and
-  Kalašnjikov in the repertoire of the City Hall musicians.
 - **Performance:** the band and the samples have not been benchmarked on the
   Samsung phone or the Iris Xe laptop.
 - **Ideas, not scheduled:** separate water for the smaller basins, recorded
