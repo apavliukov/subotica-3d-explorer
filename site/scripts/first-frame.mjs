@@ -20,6 +20,7 @@ export { addDaylight } from '/src/render/daylight.js';
 export { fogAt } from '/src/render/camera-flight.js';
 export { createWalkComposer } from '/src/render/postprocessing.js';
 export * from '/src/render/walk-view.js';
+export { createPlaceSigns } from '/src/environment/place-sign.js';
 export { createMinimap } from '/src/ui/minimap.js';
 export { defaultBloom } from '/src/ui/presets.js';
 `;

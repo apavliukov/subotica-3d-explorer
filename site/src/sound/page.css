@@ -88,6 +88,13 @@ a {
     outline-offset: 2px;
 }
 
+/* The plan stays light in both colour schemes. */
+#map {
+    --land: #fffdf8;
+    --ink: #1d2b2a;
+    --water: #1f6f9f;
+    --tower: #713318;
+}
 .range {
     fill: var(--water);
     fill-opacity: 0.12;

@@ -1,7 +1,7 @@
 import { element } from '../ui/element.js';
 import { setText, startLanguage, t } from '../ui/i18n.js';
 import { createLanguageMenu } from '../ui/language-menu.js';
-import { places } from '../ui/places.js';
+import { places, READING_DISTANCE } from '../ui/places.js';
 import { createPlanMap } from '../ui/plan-map.js';
 import { loadStreetPlan } from '../ui/street-plan.js';
 
@@ -21,16 +21,23 @@ const controls = places.map((place, index) => {
     pin.setAttribute('aria-label', t(place.name));
 
     const item = document.createElement('li');
+    item.dataset.number = String(index + 1);
     const row = document.createElement('button');
     const name = document.createElement('strong');
     const note = document.createElement('span');
     setText(name, place.name);
     setText(note, place.note);
-    row.dataset.number = String(index + 1);
     row.append(name, note);
-    item.append(row);
+    const link = document.createElement('a');
+    link.href = place.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    setText(link, 'readMore');
+    item.append(row, link);
     element('#captions').append(item);
-    for (const control of [pin, row]) {
+    /** @type {HTMLElement[]} */
+    const targets = [pin, item];
+    for (const control of targets) {
         control.addEventListener('click', () => {
             select(index);
             view?.show(place);
@@ -38,19 +45,20 @@ const controls = places.map((place, index) => {
         control.addEventListener('pointerenter', (event) => {
             if (event.pointerType === 'mouse') select(index);
         });
-        control.addEventListener('focus', () => select(index));
+        control.addEventListener('focusin', () => select(index));
     }
-    return { pin, row };
+    return { pin, row, item };
 });
 
 function select(index) {
     const place = places[index];
     range.setAttribute('cx', String(place.x));
     range.setAttribute('cy', String(place.z));
-    range.setAttribute('r', String(place.radius));
+    range.setAttribute('r', String(READING_DISTANCE));
     setText(element('#selection strong'), place.name);
     setText(element('#selection span'), place.note);
-    controls.forEach(({ pin, row }, i) => {
+    controls.forEach(({ pin, row, item }, i) => {
+        item.classList.toggle('selected', i === index);
         pin.setAttribute('aria-pressed', String(i === index));
         row.setAttribute('aria-pressed', String(i === index));
     });

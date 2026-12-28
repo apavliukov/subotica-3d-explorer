@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | e3b1fd1 + plan and signs | [Shared plan and six signs](audits/2026-12-28-plan-sign/README.md) | Desktop and emulated touch checks. Iris Xe and Samsung pending. |
 | 2026-12-28 | f37aa2a + ba79271 | [Finds and interface](audits/2026-12-28-finds-interface/README.md) | UHD 620 functional checks. Samsung and Iris Xe pending. |
 | 2026-12-28 | 4473d9c + flags | [Four entrance flags](audits/2026-12-28-four-flags/README.md) | Two UHD 620 views. Samsung and Iris Xe pending. |
 | 2026-12-28 | 0a76ee9 + alignment | [Centred pair](audits/2026-12-28-angled-flags/README.md#centred-pair) | UHD 620 front view. Samsung and Iris Xe pending. |
