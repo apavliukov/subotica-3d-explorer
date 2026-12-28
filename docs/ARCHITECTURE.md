@@ -165,14 +165,35 @@ upstream OSM edit falls back to the plain extrusion instead of a misplaced
 facade. At most one builder accepts a building. To add a building, write its
 module and add its builder to `landmark-facades.js`.
 
+### Map pages
+
+The sound, places and finds pages share one plan, zoom and language menu. See
+[map pages](MAP_PAGES.md) before changing one or adding another.
+
 ### Sound page
 
 `site/sound.html` plays the walk's soundscape on a plan of the streets,
-without the 3D scene. It shows how far each fountain is heard and its level at
+without the 3D scene. It shows how far each source is heard and its level at
 the listener, and triggers the bell, the landing chime and the footsteps. Use
 it with `make dev` to tune the sound, at `/sound.html`. The page
 (`site/src/sound/page.js`) imports `environment/soundscape.js` and reads
 `scene.json`, so it needs no update when a source or the map changes.
+
+The fountains, footsteps and bells play `SAMPLES` from
+`site/src/assets/sound/`, about 280 kB of generated recordings that download
+only once sound is on. Synthesized versions of the same sources play until
+they arrive, or if they fail to. The city bed and birds are always synthesized.
+[Sound samples](SOUND.md) records their origin and open questions.
+
+The page also plays `WEDDING_BAND`, a synthesized 8.77-second loop in
+`site/src/assets/sound/`. The file downloads only once sound is on. In the walk
+the band plays by day, beside the newlyweds at City Hall. `finds/band-turns.js`
+gives it turns: the tune twice, 18 s, then as long a rest, first at the start of
+the walk. The players stand still in between. While the music is heard, its
+time leads the players; with the sound off they follow the same schedule in
+silence. `bandBeat` turns the time into the drum strokes measured from the
+file, `WEDDING_BAND.strokes`, and `perform` in `finds/wedding.js` moves the
+sticks by them. The sound page never calls `setBand`, so there the tune loops.
 
 `vite.sound.config.js` builds the page after the walk, so that the two share
 no chunks and the walk stays in one bundle. `frame-ancestors` in

@@ -1,0 +1,62 @@
+/* The map of plan-map.js, the same on every map page. */
+.plan-map {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.plan-map svg {
+    user-select: none;
+}
+.plan-map.draggable #map {
+    cursor: grab;
+    touch-action: none;
+}
+.plan-map.draggable #map:active {
+    cursor: grabbing;
+}
+.plan-zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    border: 1px solid #c5c6b5;
+    border-radius: 8px;
+    background: #f7f4ed;
+    box-shadow: 0 2px 8px #3333;
+    overflow: hidden;
+}
+.plan-zoom button,
+.plan-zoom button:hover {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #262820;
+    font-size: 22px;
+    line-height: 1;
+}
+.plan-zoom button + button {
+    border-top: 1px solid #c5c6b5;
+}
+.plan-zoom button:hover {
+    background: #ebe8dc;
+}
+.plan-zoom button[aria-disabled='true'] {
+    background: none;
+    color: #26282055;
+    cursor: default;
+}
+.plan-zoom button:focus-visible {
+    outline-offset: -3px;
+}
+.plan-map .pin[hidden] {
+    display: none;
+}
+@media (pointer: coarse) {
+    .plan-zoom button {
+        width: 44px;
+        height: 44px;
+    }
+}

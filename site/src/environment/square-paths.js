@@ -41,38 +41,62 @@ const north = loop([
     [-29, -67],
     [-28, -61],
 ]);
-const east = loop([
-    [0, -40],
-    [6, -34],
-    [12, -38],
-    [9, -52],
-    [3, -65],
-    [-1, -59],
+// Follow the east facade, passing between the lamps and the monument.
+const liberty = loop([
+    [31, -56],
+    [36, -46],
+    [41, -39],
+    [47, -30],
+    [54, -21],
+    [58, -19],
+    [63, -20],
+    [61, -26],
+    [57, -32],
+    [51, -40],
+    [45, -47],
+    [39, -56],
 ]);
-const arcade = loop([
-    [-46, -16],
-    [-43, -19],
-    [-39, -22],
-    [-34, -25],
-    [-32, -23],
-    [-39, -19],
-    [-43, -15],
-]);
-const cycle = loop([
-    [-12, -37],
-    [-14, -31],
-    [-20, -27.5],
-    [-28, -26],
-    [-35, -19],
-    [-38, -15],
-    [-34, -14],
-    [-27, -21],
-    [-20, -25],
-    [-13, -30],
-    [-5, -40],
-    [-5, -58],
-    [-9, -52],
-]);
+// One rider stays on the open paving between the Blue Fountain and the
+// restorer, in front of the wedding and never behind it. The other circles
+// the New Fountain and the square north of it.
+const rides = [
+    {
+        // Rides past the wedding in the first seconds of the walk.
+        start: -16,
+        path: loop([
+            [-13, -38],
+            [-11.3, -35],
+            [-7, -33.6],
+            [0, -34],
+            [8, -36],
+            [11.5, -42],
+            [12, -52],
+            [10, -62],
+            [3, -70],
+            [-4, -69],
+            [-7, -60],
+            [-7, -50],
+            [-9, -42],
+        ]),
+    },
+    {
+        start: 0,
+        path: loop([
+            [60, -40],
+            [61, -34],
+            [66, -27.5],
+            [74, -25.5],
+            [81, -29],
+            [84, -38],
+            [84, -50],
+            [76, -60],
+            [64, -66],
+            [54, -65],
+            [53, -57],
+            [58, -48],
+        ]),
+    },
+];
 const lanes = [
     { path: crossing, start: 1, speed: 1.12, offset: 0 },
     { path: crossing, start: 0.42, speed: 1.12, offset: 0.95 },
@@ -82,17 +106,20 @@ const lanes = [
     { path: west, start: 17, speed: 1.19, offset: 0 },
     { path: north, start: 2, speed: 1.04, offset: 0 },
     { path: north, start: 16, speed: 1.04, offset: 0 },
-    { path: east, start: 4, speed: 1.36, offset: 0 },
-    { path: east, start: 4.32, speed: 1.36, offset: 1 },
-    { path: east, start: 35, speed: 1.36, offset: 0 },
-    { path: arcade, start: 2, speed: 1.23, offset: 0 },
+    ...[0, 1.2, 23, 54].map((start, i) => ({
+        path: liberty,
+        start,
+        speed: 1.28,
+        offset: i === 1 ? 1.3 : 0.3,
+    })),
+    ...[12, 36, 49, 73].map((start) => ({ path: liberty, start, speed: -1.16, offset: -1.15 })),
 ];
 export const population = lanes.length;
 
 // Ramp to rest at a whole stride, then resume from the same planted feet.
 export function gait(i, t) {
-    const cadence = [1, 0.96, 1.07, 1.03, 1, 1, 1, 1, 1.08, 1.12, 1.02, 1][i];
-    if (![4, 5, 6, 7, 11].includes(i)) return { time: t, cadence, offset: i * 0.23 };
+    const cadence = [1, 0.96, 1.07, 1.03, 1, 1, 1, 1, 1.08, 1.12, 1.02, 1, 1.04, 0.98, 1, 1.03][i];
+    if (![4, 5, 6, 7].includes(i)) return { time: t, cadence, offset: i * 0.23 };
     const local = t + i * 3;
     const lap = Math.floor(local / 24);
     const u = local - lap * 24;
@@ -108,8 +135,9 @@ export function gait(i, t) {
 }
 
 export function bicyclePose(index, t) {
-    const distance = t * 3.45 + (index * cycle.length) / 2 - 1;
-    return { ...along(cycle, distance, 0), distance };
+    const { path, start } = rides[index];
+    const distance = start + t * 3.45;
+    return { ...along(path, distance, 0), distance };
 }
 
 export function pose(index, t) {

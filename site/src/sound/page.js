@@ -5,13 +5,15 @@
 import {
     CLOCK_POSITION,
     FOUNTAIN_SOURCES,
+    WEDDING_BAND,
     createSoundscape,
     fountainGain,
     strikesForHour,
 } from '../environment/soundscape.js';
+import { suboticaTime } from '../environment/subotica-time.js';
 import { EYE_HEIGHT } from '../world.js';
-
-/** @import { PolygonGeometry } from '../types' */
+import { createPlanMap } from '../ui/plan-map.js';
+import { loadStreetPlan } from '../ui/street-plan.js';
 
 const POSITION_KEY = 'sound-test-position';
 // The one site that _headers lets embed the page.
@@ -51,14 +53,6 @@ function svg(name, attributes, text = '') {
     return node;
 }
 
-/** @param {{ geometry: PolygonGeometry }[]} features */
-function outline(features) {
-    return features
-        .flatMap(({ geometry }) => geometry.coordinates)
-        .map((ring) => `M${ring.map(([x, z]) => `${x} ${z}`).join('L')}Z`)
-        .join('');
-}
-
 /**
  * Where a sphere of `radius` around a source meets the listener's ear height:
  * the panner measures distance in 3D.
@@ -79,11 +73,12 @@ document.documentElement.classList.toggle('embedded', embedded);
 const narrow = matchMedia('(max-width: 860px)');
 const hasSmallMap = () => embedded || narrow.matches;
 
-const sound = createSoundscape({ muted: true });
+const sound = createSoundscape({ muted: true, band: WEDDING_BAND });
+const sources = [...FOUNTAIN_SOURCES, WEDDING_BAND];
 const me = { x: 0, y: EYE_HEIGHT, z: 0 };
 const loudest = Math.max(...FOUNTAIN_SOURCES.map((source) => source.level));
 
-const meters = FOUNTAIN_SOURCES.map((source) => {
+const meters = sources.map((source) => {
     const row = document.createElement('label');
     row.className = 'meter';
     const bar = document.createElement('meter');
@@ -94,7 +89,7 @@ const meters = FOUNTAIN_SOURCES.map((source) => {
 });
 
 function drawRanges() {
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const [cx, , cz] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
         byId('ranges').append(
@@ -118,18 +113,20 @@ function drawLabels() {
         labelSmallMap();
         return;
     }
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const [cx, , cz] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
         // Names go above the circles; the south bowl's goes below and to the
-        // left, clear of the north bowl and the clock tower.
+        // left, clear of the north bowl and the clock tower, and the band's
+        // below, clear of both.
         const above = !source.name.includes('south');
+        const band = source === WEDDING_BAND;
         byId('labels').append(
             svg(
                 'text',
                 above
-                    ? { x: cx, y: cz - far - 2, 'text-anchor': 'middle' }
-                    : { x: cx + 12, y: cz + far + 7, 'text-anchor': 'end' },
+                    ? { x: cx, y: band ? cz + far + 7 : cz - far - 2, 'text-anchor': 'middle' }
+                    : { x: cx + 2, y: cz + far + 7, 'text-anchor': 'end' },
                 source.name,
             ),
         );
@@ -149,14 +146,15 @@ function labelSmallMap() {
             svg('text', { x, y, dy: above ? '-0.35em' : '1.1em', 'text-anchor': 'middle' }, name),
         );
     const named = new Set();
-    for (const source of FOUNTAIN_SOURCES) {
+    for (const source of sources) {
         const name = source.name.split(',')[0];
         if (named.has(name)) continue;
         named.add(name);
         const [x, , z] = source.position;
         const far = rangeOnMap(source, source.maxDistance);
-        // The small basin is close to the Blue Fountain's circle above it.
-        const above = name !== 'Small basin';
+        // The small basin and the band are close to the Blue Fountain's
+        // circles above them.
+        const above = name !== 'Small basin' && source !== WEDDING_BAND;
         label(name, x, above ? z - far : z + far, above);
     }
     label('Clock tower', CLOCK_POSITION[0], CLOCK_POSITION[2] + 3.5, false);
@@ -177,6 +175,9 @@ function fitLabels() {
     const names = map.querySelectorAll('#labels text');
     for (const name of names) {
         name.removeAttribute('dx');
+        // A zoomed map leaves the names of sources outside it out of view.
+        const x = Number(name.getAttribute('x'));
+        if (x < west || x > west + width) continue;
         const box = name.getBBox();
         const left = Math.max(0, west + margin - box.x);
         const right = Math.max(0, box.x + box.width + margin - (west + width));
@@ -193,7 +194,7 @@ function placePowerButton() {
     const oneColumn = matchMedia('(max-width: 620px)');
     const place = () => {
         const focused = document.activeElement === power;
-        if (oneColumn.matches) map.before(power);
+        if (oneColumn.matches) (map.closest('.plan-map') ?? map).before(power);
         else panel?.prepend(power);
         if (focused) power.focus();
     };
@@ -219,17 +220,20 @@ placePowerButton();
 if (embedded) reportHeight();
 
 /** @param {number[]} bounds West, north, east and south edges of the scene. */
-function start([west, north, east, south], spawn) {
+function start([west, north, east, south], spawn, view) {
     /** @param {number} x @param {number} z */
     function place(x, z) {
         me.x = Math.min(Math.max(x, west), east);
         me.z = Math.min(Math.max(z, north), south);
+        view.show(me);
         listener.setAttribute('cx', String(me.x));
         listener.setAttribute('cy', String(me.z));
         for (const { source, bar, value } of meters) {
             const [sx, sy, sz] = source.position;
             const distance = Math.hypot(sx - me.x, sy - me.y, sz - me.z);
-            const share = fountainGain(source, distance) / loudest;
+            // Fountains share one scale; the music is a sound of another kind.
+            const full = source === WEDDING_BAND ? source.level : loudest;
+            const share = fountainGain(source, distance) / full;
             bar.value = share;
             value.textContent = `${Math.round(share * 100)}%`;
         }
@@ -261,7 +265,7 @@ function start([west, north, east, south], spawn) {
     const spots = [
         { name: 'Start of the walk', x: spawn[0], z: spawn[1] },
         // Just south of the source, so that it sounds from straight ahead.
-        ...FOUNTAIN_SOURCES.map(({ name, position }) => ({
+        ...sources.map(({ name, position }) => ({
             name,
             x: position[0],
             z: position[2] + 0.5,
@@ -320,7 +324,9 @@ function bindBell(button, play) {
     });
 }
 
-bindBell(byId('hour'), (onEnd) => sound.strike(strikesForHour(new Date().getHours()), onEnd));
+bindBell(byId('hour'), (onEnd) =>
+    sound.strike(strikesForHour(suboticaTime(new Date()).hour), onEnd),
+);
 bindBell(byId('chime'), (onEnd) => sound.chime(onEnd));
 
 const walk = byId('walk');
@@ -354,21 +360,14 @@ document.addEventListener('visibilitychange', () => sound.setHidden(document.hid
 import.meta.hot?.on('scene:updated', () => location.reload());
 
 try {
-    const response = await fetch(new URL('scene.json', document.baseURI));
-    if (!response.ok) throw new Error(`scene.json: HTTP ${response.status}`);
-    const scene = await response.json();
-    const [west, north, east, south] = scene.bounds;
-    map.setAttribute('viewBox', `${west} ${north} ${east - west} ${south - north}`);
-    byId('houses').setAttribute('d', outline(scene.buildings));
-    byId('basins').setAttribute(
-        'd',
-        outline(scene.surfaces.filter((surface) => surface.kind === 'fountain')),
-    );
+    const scene = await loadStreetPlan(map);
+    // A drag moves the listener here, so the view follows the listener.
+    const view = createPlanMap(map, { drag: false, onView: fitLabels });
     drawRanges();
     drawLabels();
     narrow.addEventListener('change', drawLabels);
     new ResizeObserver(fitLabels).observe(map);
-    start(scene.bounds, scene.spawn);
+    start(scene.bounds, scene.spawn, view);
 } catch (error) {
     const message = byId('error');
     message.textContent = `The map did not load. ${error instanceof Error ? error.message : error}`;

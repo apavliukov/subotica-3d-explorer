@@ -1,7 +1,10 @@
-// Procedural sound for the walk (P6.3). Every source is synthesized with the
-// Web Audio API: no audio files, licences or downloads.
+import { suboticaTime } from './subotica-time.js';
+
+// Sound for the walk (P6.3). Water, steps and bells play short samples that
+// download once sound is on. Until they arrive, or if they fail to, the Web
+// Audio API synthesizes the same sources.
 //
-// - Fountains: filtered noise placed at each basin, fading with distance.
+// - Fountains: running water placed at each basin, fading with distance.
 // - City Hall clock: bell strikes on the hour and a short chime as the
 //   opening flight lands.
 // - Ambience: a low city bed and occasional birds.
@@ -16,6 +19,8 @@
 // Coordinates are scene metres: x east, z south, y up.
 // Each source plays at `level` within `refDistance` and fades linearly to
 // silence at `maxDistance`: water is heard close by, not across a square.
+// `tone` colours the synthesized water; `rate` speeds up the sample, so that
+// smaller basins sound brighter.
 export const FOUNTAIN_SOURCES = [
     // Blue Fountain: its 29 m basin sounds from the two raised end bowls,
     // 11 m either side of the centre along the 55° axis.
@@ -24,6 +29,7 @@ export const FOUNTAIN_SOURCES = [
         position: [-47.13, 0.8, -67.81],
         level: 0.18,
         tone: 1400,
+        rate: 1,
         refDistance: 4.5,
         maxDistance: 22.5,
     },
@@ -32,6 +38,7 @@ export const FOUNTAIN_SOURCES = [
         position: [-34.51, 0.8, -49.79],
         level: 0.18,
         tone: 1400,
+        rate: 1,
         refDistance: 4.5,
         maxDistance: 22.5,
     },
@@ -41,6 +48,7 @@ export const FOUNTAIN_SOURCES = [
         position: [96.16, 0.6, -9.37],
         level: 0.29,
         tone: 2200,
+        rate: 1.12,
         refDistance: 4.5,
         maxDistance: 22.5,
     },
@@ -50,10 +58,74 @@ export const FOUNTAIN_SOURCES = [
         position: [-99.06, 0.4, -33.94],
         level: 0.14,
         tone: 3200,
+        rate: 1.3,
         refDistance: 1.5,
         maxDistance: 8,
     },
 ];
+
+// Samples and their gains, matched by loudness to the synthesized versions.
+// MP3 encoders add silence at both ends, so the water loops inside its file.
+export const SAMPLES = {
+    // `gain` multiplies the level of each basin.
+    water: {
+        url: new URL('../assets/sound/fountain.mp3', import.meta.url).href,
+        gain: 2.12,
+        loopStart: 0.5,
+        loopEnd: 9.7,
+    },
+    // Six steps on stone, one every `spacing` seconds.
+    steps: {
+        url: new URL('../assets/sound/footsteps.mp3', import.meta.url).href,
+        gain: 0.153,
+        fastGain: 0.221,
+        count: 6,
+        spacing: 0.4,
+        length: 0.33,
+    },
+    // One stroke each, tuned to BELL_NOTE and CHIME_NOTE.
+    clock: { url: new URL('../assets/sound/clock-bell.mp3', import.meta.url).href, gain: 1 },
+    chime: { url: new URL('../assets/sound/chime-bell.mp3', import.meta.url).href, gain: 1.27 },
+};
+
+// The brass and drums that greet newlyweds at the City Hall entrance.
+export const WEDDING_BAND = {
+    name: 'Wedding band',
+    position: [-22.6, 1.3, -25.2],
+    level: 1.4,
+    refDistance: 4,
+    maxDistance: 35,
+    url: new URL('../assets/sound/wedding-band.mp3', import.meta.url).href,
+    // The file runs a second past one 8.77 s phrase, so the loop stays clear
+    // of the silence that MP3 encoders add at both ends.
+    loopStart: 0.5,
+    loopEnd: 9.27,
+    // Seconds into the phrase of its drum strokes, measured from the file. An
+    // even number, so that the two sticks take turns across the loop too.
+    strokes: [
+        0.08, 0.32, 0.66, 0.97, 1.52, 1.85, 2.07, 2.37, 2.72, 3.27, 3.58, 3.91, 4.15, 4.44, 4.67,
+        5.0, 5.29, 5.53, 5.85, 6.17, 6.42, 6.73, 7.03, 7.24, 7.58, 7.89, 8.09, 8.21, 8.42, 8.64,
+    ],
+    // One turn of the band: the phrase twice, up to the stroke that would open
+    // a third.
+    turn: 18.07,
+};
+
+/**
+ * Drum strokes since the music began, with the fraction towards the next one,
+ * so that the players can follow the uneven time of a live band.
+ * @param {number} seconds Playing time counted from the start of a phrase.
+ */
+export function bandBeat(seconds) {
+    const { strokes, loopStart, loopEnd } = WEDDING_BAND;
+    const phrase = loopEnd - loopStart;
+    const elapsed = seconds - strokes[0];
+    const turn = Math.floor(elapsed / phrase);
+    const at = elapsed - turn * phrase + strokes[0];
+    const last = strokes.findLastIndex((time) => time <= at);
+    const next = strokes[last + 1] ?? strokes[0] + phrase;
+    return turn * strokes.length + last + (at - strokes[last]) / (next - strokes[last]);
+}
 
 // The clock stage of the City Hall tower, above the tower footprint centroid.
 export const CLOCK_POSITION = [1.3, 48, -24.2];
@@ -89,7 +161,7 @@ export function strikesForHour(hour) {
 /** @param {Date} date */
 export function msUntilNextHour(date) {
     const next = new Date(date);
-    next.setHours(date.getHours() + 1, 0, 0, 0);
+    next.setUTCMinutes(60, 0, 0);
     return next.getTime() - date.getTime();
 }
 
@@ -98,7 +170,7 @@ export function footstepCadence(speedFactor) {
     return speedFactor > 1 ? FAST_CADENCE : WALK_CADENCE;
 }
 
-// Gain of a fountain at `distance`, matching the panner's linear model,
+// Gain of a fountain or the band at `distance`, matching the panner's linear model,
 // so tests and the mix notes can reason about balance without a context.
 export function fountainGain(source, distance) {
     const { refDistance: near, maxDistance: far } = source;
@@ -143,6 +215,8 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @property {(id: any) => void} [clearTimer]
  * @property {boolean} [muted]
  * @property {boolean} [active]
+ * @property {typeof WEDDING_BAND | null} [band] Leave out where no band is seen.
+ * @property {(url: string) => Promise<ArrayBuffer>} [load]
  */
 
 /** @typedef {{ x: number, y: number, z: number }} Triple */
@@ -154,6 +228,7 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @property {GainNode} master
  * @property {GainNode} scene Everything except the landing chime.
  * @property {AudioBuffer} noise
+ * @property {Partial<Record<keyof typeof SAMPLES, AudioBuffer>>} samples Those that have arrived.
  */
 
 /** @param {SoundscapeOptions} [options] */
@@ -169,6 +244,12 @@ export function createSoundscape({
     clearTimer = (id) => clearTimeout(id),
     muted: initiallyMuted = false,
     active: initiallyActive = true,
+    band = null,
+    load = async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+        return response.arrayBuffer();
+    },
 } = {}) {
     /** @type {AudioGraph | null} Null until the first gesture with sound on. */
     let graph = null;
@@ -185,6 +266,15 @@ export function createSoundscape({
     /** @type {{ out: GainNode, until: number } | null} */
     let ringing = null;
     let stepClock = 0;
+    let lastStep = -1;
+    // Seconds into the present turn of the band, or null while it rests. It
+    // plays without a break where nobody calls `setBand`.
+    /** @type {number | null | 'loop'} */
+    let bandTurn = 'loop';
+    /** @type {{ buffer: AudioBuffer, out: PannerNode } | null} Once the file has arrived. */
+    let bandstand = null;
+    /** @type {{ player: AudioBufferSourceNode, gain: GainNode, start: number } | null} */
+    let music = null;
     // The last camera pose, so a context built while standing still hears
     // the scene from the camera rather than from the origin.
     /** @type {[position: Triple, heading: Triple] | null} */
@@ -201,10 +291,15 @@ export function createSoundscape({
         master.connect(limiter).connect(context.destination);
         const scene = context.createGain();
         scene.connect(master);
-        graph = { context, master, scene, noise: noiseBuffer(context, 2) };
+        graph = { context, master, scene, noise: noiseBuffer(context, 2), samples: {} };
 
-        for (const source of FOUNTAIN_SOURCES) addFountain(graph, source);
+        const built = graph;
+        loadSamples(
+            built,
+            FOUNTAIN_SOURCES.map((source) => addFountain(built, source)),
+        );
         addCityBed(graph);
+        if (band) addBand(graph, band);
         scheduleHour();
         scheduleBird();
         if (pose) listen(context, ...pose);
@@ -235,6 +330,7 @@ export function createSoundscape({
 
     // The bell carries across the whole walk on an inverse curve; fountains
     // pass a `maxDistance` and fall silent there on a linear one.
+    /** @param {number | null} [maxDistance] */
     function panner(context, position, refDistance, rolloff = 1.4, maxDistance = null) {
         const node = context.createPanner();
         node.panningModel = 'equalpower';
@@ -246,6 +342,29 @@ export function createSoundscape({
         return node;
     }
 
+    /**
+     * @param {AudioGraph} target
+     * @param {((buffer: AudioBuffer) => void)[]} fountains Switch each basin to the sample.
+     */
+    function loadSamples(target, fountains) {
+        for (const [name, { url }] of Object.entries(SAMPLES)) {
+            fetchBuffer(target, url)
+                .then((buffer) => {
+                    if (graph !== target) return;
+                    target.samples[name] = buffer;
+                    if (name === 'water') for (const play of fountains) play(buffer);
+                })
+                .catch((error) => console.warn(`The ${name} stay synthesized.`, error));
+        }
+    }
+
+    /** @param {AudioGraph} target @param {string} url */
+    async function fetchBuffer({ context }, url) {
+        return context.decodeAudioData(await load(url));
+    }
+
+    // Starts with synthesized water and returns the switch to the sample.
+    /** @param {AudioGraph} target @param {typeof FOUNTAIN_SOURCES[number]} source */
     function addFountain({ context, scene, noise }, source) {
         const band = context.createBiquadFilter();
         band.type = 'bandpass';
@@ -263,12 +382,76 @@ export function createSoundscape({
         depth.gain.value = source.level * 0.15;
         wobble.connect(depth).connect(gain.gain);
         wobble.start();
-        loop(context, noise)
-            .connect(band)
-            .connect(air)
-            .connect(gain)
-            .connect(panner(context, source.position, source.refDistance, 1, source.maxDistance))
-            .connect(scene);
+        const out = panner(context, source.position, source.refDistance, 1, source.maxDistance);
+        out.connect(scene);
+        const synthesized = loop(context, noise);
+        const fade = context.createGain();
+        synthesized.connect(band).connect(air).connect(gain).connect(fade).connect(out);
+        return (buffer) => {
+            const { gain: factor, loopStart, loopEnd } = SAMPLES.water;
+            const water = context.createBufferSource();
+            water.buffer = buffer;
+            water.loop = true;
+            water.loopStart = loopStart;
+            water.loopEnd = loopEnd;
+            water.playbackRate.value = source.rate;
+            const level = context.createGain();
+            const time = context.currentTime;
+            level.gain.setValueAtTime(0, time);
+            level.gain.setTargetAtTime(source.level * factor, time, FADE);
+            fade.gain.setTargetAtTime(0, time, FADE);
+            water.connect(level).connect(out);
+            // The two bowls must not splash in step.
+            water.start(0, loopStart + random() * (loopEnd - loopStart));
+            synthesized.stop(time + 10 * FADE);
+            wobble.stop(time + 10 * FADE);
+        };
+    }
+
+    /** @param {AudioGraph} target @param {typeof WEDDING_BAND} source */
+    async function addBand(target, source) {
+        const { context, scene } = target;
+        try {
+            const buffer = await fetchBuffer(target, source.url);
+            // The page may have closed the sound while the file was on its way.
+            if (graph !== target) return;
+            const { position, refDistance, maxDistance } = source;
+            const out = panner(context, position, refDistance, 1, maxDistance);
+            out.connect(scene);
+            bandstand = { buffer, out };
+            startMusic();
+        } catch (error) {
+            console.warn('The wedding band stays silent.', error);
+        }
+    }
+
+    function startMusic() {
+        if (!graph || !bandstand || !band || music || bandTurn === null) return;
+        const { context } = graph;
+        const player = context.createBufferSource();
+        player.buffer = bandstand.buffer;
+        player.loop = true;
+        player.loopStart = band.loopStart;
+        player.loopEnd = band.loopEnd;
+        const gain = context.createGain();
+        gain.gain.value = band.level;
+        player.connect(gain).connect(bandstand.out);
+        // Music that arrives late joins the players where they are.
+        const from = bandTurn === 'loop' ? band.loopStart : bandTurn;
+        const start = context.currentTime;
+        player.start(start, from);
+        music = { player, gain, start: start - from };
+    }
+
+    function stopMusic() {
+        if (!graph || !music) return;
+        const { player, gain } = music;
+        const time = graph.context.currentTime;
+        music = null;
+        // A suspended context would play the fade when it resumes.
+        if (!audible()) gain.disconnect();
+        gain.gain.setTargetAtTime(0, time, FADE);
+        player.stop(time + 5 * FADE);
     }
 
     function addCityBed({ context, scene }) {
@@ -285,9 +468,22 @@ export function createSoundscape({
 
     // One bell stroke at `time` into `output`, from the tower or (for the chime)
     // a smaller bell.
-    function bell(context, output, time, note = BELL_NOTE, level = 1) {
+    /** @returns {AudioScheduledSourceNode[]} */
+    function bell({ context, samples }, output, time, note = BELL_NOTE, level = 1) {
         const out = panner(context, CLOCK_POSITION, 40, 0.6);
         out.connect(output);
+        const [name, base] = note < CHIME_NOTE ? ['clock', BELL_NOTE] : ['chime', CHIME_NOTE];
+        const buffer = samples[name];
+        if (buffer) {
+            const stroke = context.createBufferSource();
+            stroke.buffer = buffer;
+            stroke.playbackRate.value = note / base;
+            const gain = context.createGain();
+            gain.gain.value = SAMPLES[name].gain * level;
+            stroke.connect(gain).connect(out);
+            stroke.start(time);
+            return [stroke];
+        }
         return BELL_PARTIALS.map(([ratio, partial, decay]) => {
             const tone = context.createOscillator();
             tone.frequency.value = note * ratio;
@@ -303,7 +499,7 @@ export function createSoundscape({
     }
 
     // A sequence includes every partial, even those scheduled for later strikes.
-    /** @param {OscillatorNode[]} tones */
+    /** @param {AudioScheduledSourceNode[]} tones */
     function sequence(tones, onEnd) {
         if (onEnd) {
             let remaining = tones.length;
@@ -328,7 +524,7 @@ export function createSoundscape({
         const start = playing.context.currentTime + 0.1;
         const tones = [];
         for (let i = 0; i < count; i++) {
-            tones.push(...bell(playing.context, playing.scene, start + i * STRIKE_SPACING));
+            tones.push(...bell(playing, playing.scene, start + i * STRIKE_SPACING));
         }
         return sequence(tones, onEnd);
     }
@@ -337,7 +533,7 @@ export function createSoundscape({
         clearTimer(hourTimer);
         hourTimer = setTimer(
             () => {
-                strike(strikesForHour(now().getHours()));
+                strike(strikesForHour(suboticaTime(now()).hour));
                 scheduleHour();
             },
             msUntilNextHour(now()) + 50,
@@ -380,8 +576,20 @@ export function createSoundscape({
         );
     }
 
-    function footstep({ context, scene, noise }, time, fast) {
+    function footstep({ context, scene, noise, samples }, time, fast) {
         const source = context.createBufferSource();
+        if (samples.steps) {
+            const { gain, fastGain, count, spacing, length } = SAMPLES.steps;
+            // Any step but the last one, so that none repeats at once.
+            const next = Math.floor(random() * (count - 1));
+            lastStep = next >= lastStep && lastStep >= 0 ? next + 1 : next;
+            source.buffer = samples.steps;
+            const level = context.createGain();
+            level.gain.value = fast ? fastGain : gain;
+            source.connect(level).connect(scene);
+            source.start(time, lastStep * spacing, length);
+            return;
+        }
         source.buffer = noise;
         source.playbackRate.value = 0.8 + random() * 0.3;
         const band = context.createBiquadFilter();
@@ -450,6 +658,19 @@ export function createSoundscape({
             active = value;
             applyState();
         },
+        /** @param {number | null} seconds Into the turn of the band, or null while it rests. */
+        setBand(seconds) {
+            bandTurn = seconds;
+            if (seconds === null) stopMusic();
+            else startMusic();
+        },
+        // Seconds into the turn as heard now, or null while no music plays.
+        bandTime() {
+            const playing = audible();
+            if (!playing || !music) return null;
+            const { currentTime, outputLatency = 0 } = playing.context;
+            return Math.max(0, currentTime - outputLatency - music.start);
+        },
         // Called every rendered frame with the camera, its heading and whether
         // the player is walking. Idle frames do not render, which is fine: the
         // listener does not move then and the sources play on by themselves.
@@ -485,7 +706,7 @@ export function createSoundscape({
             out.connect(master);
             const start = context.currentTime + 0.05;
             const tones = LANDING_CHIME.flatMap((ratio, i) =>
-                bell(context, out, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
+                bell(playing, out, start + i * CHIME_SPACING, CHIME_NOTE * ratio, 0.45),
             );
             const longest = Math.max(...BELL_PARTIALS.map(([, , decay]) => decay));
             ringing = {
@@ -500,6 +721,8 @@ export function createSoundscape({
             clearTimer(birdTimer);
             clearTimer(chimeTimer);
             ringing = null;
+            music = null;
+            bandstand = null;
             graph?.context.close();
             graph = null;
         },

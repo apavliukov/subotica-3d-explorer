@@ -83,6 +83,10 @@ function createChoices(control, name, settings, showUnready, change) {
         input.value = choice.value;
         // An unready preset stays selectable when a link already chose it.
         input.disabled = !choice.ready && !selected;
+        if (name === 'time-photo') {
+            label.dataset.i18nTitle = choice.label;
+            label.title = t(choice.label);
+        }
         if (!choice.ready) {
             label.dataset.i18nTitle = 'notLit';
             label.title = t('notLit');
@@ -92,6 +96,7 @@ function createChoices(control, name, settings, showUnready, change) {
         setText(text, choice.label);
         label.append(input);
         if (control.name === 'time') label.insertAdjacentHTML('beforeend', timeIcon(choice.value));
+        if (name === 'time-photo') text.className = 'visually-hidden';
         label.append(text);
         options.append(label);
         inputs.push(input);
@@ -147,6 +152,11 @@ export function createSettingsPanel(button, panel, initial, onChange) {
                 );
                 element(`#${control.card}`).replaceChildren(card.group);
                 choiceInputs.push(...card.inputs.map((input) => ({ control, input })));
+            }
+            if (control.name === 'time') {
+                const photo = createChoices(control, 'time-photo', settings, false, change);
+                element('#photo-light').replaceChildren(photo.group);
+                choiceInputs.push(...photo.inputs.map((input) => ({ control, input })));
             }
             if (control.cycle) {
                 const { button: id, next } = control.cycle;

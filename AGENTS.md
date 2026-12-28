@@ -27,6 +27,11 @@ geometry checks, and field observations. Keep local survey rules and snapshot
 expectations in `docs/DATA_SOURCES.md`, `docs/FIELDWORK.md`, and
 `docs/ARCHITECTURE.md`. Preserve existing observations when updating the map.
 
+## Map pages
+
+Follow [the map page rules](docs/MAP_PAGES.md) when adding or changing a page
+such as `sound.html`, `places.html` or `finds.html`.
+
 ## Rendering performance
 
 Follow [the performance protocol](docs/performance/README.md) for each
@@ -50,10 +55,12 @@ and the Samsung phone. See [the full rules](docs/performance/RUN-QUEUE.md).
 - Only rendering, geometry, textures, lighting, animation or other per-frame
   work needs a run, and anything in doubt. Text, documentation, translations and
   tests need none.
+- Iris runs every time. The phone gets a short check only for new shaders or
+  effects, constant drawing, large textures or touch controls. Name that risk.
 - To request, find the dispatcher with `t3_thread_list`
   (`titleContains` "Прогоны") and send it one `t3_thread_send` message with
-  branch, commit, the owner's acceptance, devices, risky places and settings.
-  Then end the turn without waiting, polling or starting device runs.
+  branch, commit, the owner's acceptance, phone risk, risky places and
+  settings. Then end the turn without waiting, polling or starting device runs.
 - Show the state in the thread title before its plain name:
   `⏳ <name>: ждёт прогона (<device>)` when accepted and queued,
   `✅ <name>: можно вливать` when accepted and measured or waived,

@@ -9,10 +9,24 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-29 | b9adc76 vs finds, signs, clouds | [Third device batch](audits/2026-12-29-device-batch-3/README.md) | Walk within the FPS budget on both devices. Light switches on Iris Xe got worse, up to 1.4 s first and 167 ms later: prepare the skies ahead. |
 | 2026-12-28 | bdd4879 + clouds | [Clouds](audits/2026-12-28-clouds/README.md) | Five skies in four presets, slow drift. 0.2 to 0.5 ms per frame on UHD 620 standing still. Device timing waits for acceptance. |
+| 2026-12-28 | 0b05118 + bdd4879 + finds | [Signs, kiosks and night](audits/2026-12-28-finds-interface/README.md#with-place-signs-kiosks-and-night) | Functional checks. Finds now draw from 80 m. Measured in the third batch. |
 | 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
 | 2026-12-28 | 934f001 + kiosks | [Food kiosks](audits/2026-12-28-food-kiosks/README.md) | Visual check. Four meshes. Timing is in both device batches above. |
+| 2026-12-28 | e3b1fd1 + plan and signs | [Shared plan and six signs](audits/2026-12-28-plan-sign/README.md) | Desktop and emulated touch checks. Iris Xe and Samsung pending. |
+| 2026-12-28 | f37aa2a + ba79271 | [Finds and interface](audits/2026-12-28-finds-interface/README.md) | UHD 620 functional checks. Samsung and Iris Xe pending. |
+| 2026-12-28 | 4473d9c + flags | [Four entrance flags](audits/2026-12-28-four-flags/README.md) | Two UHD 620 views. Samsung and Iris Xe pending. |
+| 2026-12-28 | 0a76ee9 + alignment | [Centred pair](audits/2026-12-28-angled-flags/README.md#centred-pair) | UHD 620 front view. Samsung and Iris Xe pending. |
+| 2026-12-28 | 41f92dc + poles | [Inclined flags](audits/2026-12-28-angled-flags/README.md) | UHD 620 side view. Samsung and Iris Xe pending. |
+| 2026-12-28 | caeb8c8 + wedding and flag | [State flag and musicians](audits/2026-12-28-wedding-flags/README.md) | UHD 620 visual checks. Samsung and Iris Xe pending. |
+| 2026-12-28 | 53b927d + flag | [Bunjevci flag](audits/2026-12-28-bunjevci/README.md) | UHD 620 entrance view. Samsung and Iris Xe pending. |
+| 2026-12-28 | 07eec1c + pedestrians | [East facade](audits/2026-12-28-east-walk/README.md) | Eight per side. UHD 620 visual check. Samsung and Iris Xe pending. |
+| 2026-12-28 | 35e8464 + placement | [Eight finds](audits/2026-12-28-finds/README.md#eight-finds) | Six triggers and four UHD 620 views. Samsung and Iris Xe pending. |
+| 2026-12-28 | c722f28 + finds | [Musician and cat](audits/2026-12-28-finds/README.md) | Two UHD 620 views. Samsung and Iris Xe timing pending. |
+| 2026-12-28 | c722f28 + interface | [Light, captions and camera](audits/2026-12-28-interface/README.md) | Desktop functional check only. Samsung and Iris Xe pending. |
+| 2026-12-28 | 934f001 + seasons and clock | [Winter opening](audits/2026-12-28-seasons/README.md) | Golden poster reviewed. Samsung and Iris Xe timing pending. |
 | 2026-12-28 | a27fcb3 + shield | [City Hall arms](audits/2026-12-28-city-arms/README.md) | Three visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 88ab082 + windows | [North facade](audits/2026-12-28-north-windows/README.md) | Five visual checks. Device timing deferred to the combined review. |
 | 2026-12-28 | 69f2ea9–0417111 + polish | [Combined square](audits/2026-12-28-square-review/README.md) | Visual review only. Keep behind `?life=1`. Target device runs deferred. |
@@ -221,16 +235,16 @@ after the owner accepts the work. They do not follow each change. See the
    snapshot, route version, settings, viewport, power and browser backend.
    This applies to materials, textures, geometry, shadows, postprocessing,
    animation, visibility and optimizations. Documentation alone needs no run.
-2. Before the release, run a focused before/after comparison on the Samsung and
-   Iris Xe. Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
+2. Before the release, run a focused before/after comparison on the Iris Xe.
+   Check the Samsung when a [phone risk](RUN-QUEUE.md#which-device) applies.
+   Use [Auto walk](../PERFORMANCE.md#profile-a-real-machine)
    for fixed scale and a matched adaptive recording for actual use.
    Until stage 1 lands, also record the affected location by hand.
    Capture first entry and warm returns. Keep both results and matching
    screenshots. Check pause, hidden tab, overhead map and idle draws.
 3. For acceptance of a substantial change, run at least three alternating
-   pairs, reversing order between pairs. Test all three lights in the
-   normal phone viewport and on the laptop at 1280 × 720 DPR 1 and native
-   fullscreen. Log background
+   pairs, reversing order between pairs. Test all three lights
+   on the laptop at 1280 × 720 DPR 1 and native fullscreen. Log background
    load, power and renderer. Use Xvfb for diagnostics. Compare medians,
    spread and individual bad runs. Repeat noisy or conflicting results.
    At stage boundaries check a ten-minute loop and browser compatibility.

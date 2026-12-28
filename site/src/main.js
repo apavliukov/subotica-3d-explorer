@@ -12,11 +12,22 @@ import {
 } from './world.js';
 import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
+import { createPhotoMode } from './ui/photo-mode.js';
+import { createPlaceSigns, hitsSign, signTarget } from './environment/place-sign.js';
+import { createLightTransition } from './ui/light-transition.js';
 import { createLanguageMenu } from './ui/language-menu.js';
+import { SERBIA } from './ui/flags.js';
+import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
-import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
+import {
+    nextTime,
+    readSeason,
+    readSettings,
+    resolvePresets,
+    settingsSearch,
+} from './ui/presets.js';
 import { createSettingsPanel } from './ui/settings-panel.js';
 import { createAnimationClock } from './render/animation-clock.js';
 import {
@@ -25,7 +36,9 @@ import {
     createHorizon,
     fogAt,
 } from './render/camera-flight.js';
-import { createSoundscape } from './environment/soundscape.js';
+import { WEDDING_BAND, createSoundscape } from './environment/soundscape.js';
+import { createBandTurns } from './finds/band-turns.js';
+import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
@@ -84,6 +97,11 @@ const viewport = element('.viewport');
 const settingsToggle = element('#settings-toggle');
 const tools = element('.tools');
 const toolMenu = element('#tool-menu');
+const signHint = element('#sign-hint');
+/** @type {HTMLDialogElement} */
+const placeCard = element('#place-card');
+/** @type {HTMLButtonElement} */
+const photoToggle = element('#photo-toggle');
 const menuToggle = element('#menu-toggle');
 const settingsPanel = element('#settings');
 const flightOverlay = element('#flight');
@@ -150,6 +168,7 @@ async function initialize() {
     overhead.up.set(0, 0, -1);
     overhead.lookAt(centerX, 0, centerZ);
     overhead.updateMatrixWorld();
+    const mapPlaces = createMapPlaces(element('#map-places'), data.bounds);
     const mapPoint = new Vector3();
     const heading = new Vector3();
 
@@ -192,23 +211,30 @@ async function initialize() {
     worldElement.append(canvas);
     const perf = createPerfOverlay(worldElement.parentElement);
     perf.setEnabled(presets.perf);
-    // Reuse the welcome image. Finish decoding before the first static draw.
+    // Decode the state flag alongside the welcome card’s City Hall shield.
+    const stateFlag = new Image();
+    stateFlag.src = SERBIA;
+    const decodedFlag = stateFlag.decode().then(
+        () => stateFlag,
+        () => undefined,
+    );
     const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
-    const scene = createWorld(
-        data,
-        await arms.decode().then(
-            () => arms,
-            () => undefined,
-        ),
+    /** @type {((date: Date) => void) | undefined} */
+    let updateHands;
+    const cityArms = await arms.decode().then(
+        () => arms,
+        () => undefined,
     );
-    // A random sky for each visit and time of day; ?clouds=cumulus and the other
-    // names in render/clouds.js keep one.
-    const setTime = addDaylight(
-        scene,
-        presets.time,
-        renderer,
-        new URLSearchParams(location.search).get('clouds'),
-    );
+    const scene = createWorld(data, cityArms, (update) => {
+        updateHands = update;
+    });
+    // A random sky and moon phase for each visit and time of day. ?clouds=cumulus
+    // and the other names in render/clouds.js keep one sky, ?moon= one phase.
+    const query = new URLSearchParams(location.search);
+    const setTime = addDaylight(scene, presets.time, renderer, {
+        phase: query.get('moon') ?? '',
+        clouds: query.get('clouds'),
+    });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
@@ -268,27 +294,34 @@ async function initialize() {
 
     const boundary = studyOutline(data.bounds);
     scene.add(boundary);
+    const signs = createPlaceSigns();
+    scene.add(signs);
+    /** @type {import('./ui/places.js').Place | null} */
+    let aimed = null;
     const outsideWalkable = createCollisionCheck(data);
     const kiosks = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
     const hitsFurniture = kiosks.hits;
     kiosks.light(presets.time);
-    const blocked = (x, z) => outsideWalkable(x, z) || hitsFurniture(x, z);
+    const blocked = (x, z) =>
+        outsideWalkable(x, z) || hitsFurniture(x, z) || hitsSign(x, z, data.player_radius_m);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
     const lock = new PointerLockControls(walking, canvas);
     // A walk without a captured pointer, on touch controls or a gamepad. It is
     // active from Start walking until a pause.
     let freeWalking = false;
-    const isPlaying = () => lock.isLocked || freeWalking;
+    let photographing = false;
+    const isPlaying = () => !placeCard.open && !photographing && (lock.isLocked || freeWalking);
     const look = new Euler(0, 0, 0, 'YXZ');
+    function onLook(dx, dy, width) {
+        look.setFromQuaternion(walking.quaternion);
+        const angles = lookAngles(look.y, look.x, dx, dy, width);
+        look.set(angles.pitch, angles.yaw, 0);
+        walking.quaternion.setFromEuler(look);
+        requestFrame();
+    }
     const touchControls = createTouchControls(canvas, viewport, {
-        onLook(dx, dy, width) {
-            look.setFromQuaternion(walking.quaternion);
-            const angles = lookAngles(look.y, look.x, dx, dy, width);
-            look.set(angles.pitch, angles.yaw, 0);
-            walking.quaternion.setFromEuler(look);
-            requestFrame();
-        },
+        onLook,
         onChange() {
             if (touchControls.stick.x || touchControls.stick.y) touchHelp.hidden = true;
             requestFrame();
@@ -317,7 +350,15 @@ async function initialize() {
     const gamepad = createGamepadControls({
         onPress(button) {
             // Disabled until the scene is ready and after a lost context.
-            if (start.disabled) return;
+            if (start.disabled || photographing) return;
+            if (placeCard.open) {
+                if (button === 'b') placeCard.close();
+                return;
+            }
+            if (button === 'a' && !signHint.hidden && aimed) {
+                readSign(aimed);
+                return;
+            }
             setGamepadUsed(true);
             // A gamepad press may not count as the gesture that audio needs;
             // then the sound waits for the first click, touch or key.
@@ -355,13 +396,33 @@ async function initialize() {
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
     const moveClouds = createCloudMotion(clock);
-    const life = squareModule ? (await squareModule)?.addLivingSquare(scene, clock) : null;
+    const life = squareModule
+        ? (await squareModule)?.addLivingSquare(
+              scene,
+              clock,
+              readSeason(location.search),
+              await decodedFlag,
+              cityArms,
+          )
+        : null;
+    const finds = life
+        ? await import('./finds/index.js')
+              .then(({ createFinds }) => createFinds(scene, clock))
+              .catch((error) => {
+                  console.warn('Local finds unavailable.', error);
+                  return null;
+              })
+        : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
-    const sound = createSoundscape({ muted: presets.mute, active: false });
+    const sound = createSoundscape({
+        muted: presets.mute,
+        active: false,
+        band: finds ? WEDDING_BAND : null,
+    });
     for (const type of ['pointerdown', 'keydown']) {
         window.addEventListener(type, () => sound.resume(), { capture: true });
     }
@@ -418,9 +479,14 @@ async function initialize() {
     function requestFrame() {
         if (!contextLost && frame === null) frame = requestAnimationFrame(render);
     }
+    const bandTurns = createBandTurns({ wake: requestFrame });
 
+    let viewWidth = 0;
+    let viewHeight = 0;
     function resize() {
         const { clientWidth: width, clientHeight: height } = worldElement;
+        viewWidth = width;
+        viewHeight = height;
         const aspect = width / Math.max(height, 1);
         renderer.setSize(width, height, false);
         composer?.setSize(width, height);
@@ -432,6 +498,7 @@ async function initialize() {
         overhead.top = halfHeight;
         overhead.bottom = -halfHeight;
         overhead.updateProjectionMatrix();
+        mapPlaces.place(overhead);
         requestFrame();
     }
 
@@ -444,9 +511,11 @@ async function initialize() {
         const isWalk = currentView === 'walk';
         const active = isWalk && isPlaying();
         if (active) walked = true;
+        else signHint.hidden = true;
+        photoToggle.disabled = !isWalk || Boolean(flight) || !drawn;
         // The big map is a glance during the walk, so the city stays audible.
         sound.setActive(isPlaying() || Boolean(flight));
-        welcome.hidden = !isWalk || active || Boolean(flight);
+        welcome.hidden = !isWalk || active || Boolean(flight) || placeCard.open;
         setText(start, walked ? 'continueWalking' : 'startWalking');
         walkHelp.hidden = !isWalk || gamepadUsed;
         gamepadHelp.hidden = !isWalk || !gamepadUsed;
@@ -456,6 +525,7 @@ async function initialize() {
         // with the street view, unless the visitor hid it.
         minimap.hidden = !isWalk || !presets.map;
         mapMarker.toggleAttribute('hidden', isWalk);
+        mapPlaces.root.hidden = isWalk;
         mapToggle.setAttribute('aria-pressed', String(!isWalk));
         reticle.hidden = !active;
         pause.hidden = !freeWalking || !isWalk;
@@ -466,6 +536,7 @@ async function initialize() {
     // captured and the player stands still until the map closes.
     function setView(view) {
         flight?.skip();
+        lightTransition.clear();
         currentView = view;
         lock.enabled = view === 'walk';
         touchControls.setEnabled(freeWalking && view === 'walk');
@@ -475,15 +546,31 @@ async function initialize() {
         requestFrame();
     }
 
+    function drawScene() {
+        if (composer && currentView === 'walk') composer.render();
+        else renderer.render(scene, currentView === 'walk' ? walking : overhead);
+    }
+    const lightTransition = createLightTransition(worldElement, canvas, drawScene);
+
     function applySettings(settings) {
         const previousRatio = presets.maxPixelRatio;
         const previousTime = presets.time;
+        const changingLight = settings.time !== previousTime;
+        if (
+            changingLight &&
+            currentView === 'walk' &&
+            drawn &&
+            !contextLost &&
+            !profiler &&
+            !flight
+        )
+            lightTransition.capture();
         presets = resolvePresets(settings);
         setTime(presets.time);
         kiosks.light(presets.time);
         life?.light(presets.time);
         // Sun shadows and the sky change the material programs.
-        if (presets.time !== previousTime) warmUp = true;
+        if (changingLight) warmUp = true;
         applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
@@ -497,6 +584,7 @@ async function initialize() {
             resize();
         }
         effectsReady = applyEffects();
+        if (changingLight) lightTransition.afterEffects(effectsReady, requestFrame);
         perf.setEnabled(presets.perf);
         updateControls();
         sound.setMuted(presets.mute);
@@ -554,6 +642,42 @@ async function initialize() {
 
     onSettings = applySettings;
 
+    const photo = createPhotoMode({
+        viewport,
+        canvas,
+        camera: walking,
+        look: onLook,
+        redraw: requestFrame,
+        async prepare() {
+            await effectsReady;
+            if (!photographing || contextLost) return;
+            lightTransition.clear();
+            useRatio(fullRatio());
+            drawScene();
+        },
+        onChange(active) {
+            photographing = active;
+            signs.visible = !active;
+            keys.clear();
+            previous = null;
+            setMenuOpen(false);
+            if (active) {
+                if (lock.isLocked) lock.unlock();
+                touchControls.setEnabled(false);
+            } else {
+                touchControls.setEnabled(freeWalking);
+                syncClock();
+                if (!freeWalking) start.focus();
+            }
+            updateControls();
+            requestFrame();
+        },
+    });
+    function openPhoto() {
+        if (!contextLost && !photoToggle.disabled) photo.open();
+    }
+    photoToggle.addEventListener('click', openPhoto);
+
     // The round tools stay folded under the menu button until it opens them.
     // A press outside the tools and the settings panel folds them again.
     function setMenuOpen(open) {
@@ -580,7 +704,55 @@ async function initialize() {
     speed.addEventListener('click', () => setFast(!fast));
     pause.addEventListener('click', pauseWalk);
     start.addEventListener('click', beginWalk);
+    /** @param {import('./ui/places.js').Place} place */
+    function readSign(place) {
+        setText(element('#place-name'), place.name);
+        setText(element('#place-story'), place.note);
+        element('#place-source').setAttribute('href', place.source);
+        touchHelp.hidden = true;
+        placeCard.showModal();
+        keys.clear();
+        if (lock.isLocked) lock.unlock();
+        touchControls.setEnabled(false);
+        updateControls();
+        requestFrame();
+    }
+    element('#place-close').addEventListener('click', () => {
+        placeCard.close();
+        if (!freeWalking) beginWalk();
+    });
+    placeCard.addEventListener('close', () => {
+        touchControls.setEnabled(freeWalking);
+        updateControls();
+        requestFrame();
+    });
     canvas.addEventListener('click', (event) => {
+        if (photographing) return;
+        if (currentView === 'walk' && isPlaying() && !flight && !presets.cinema) {
+            const rect = canvas.getBoundingClientRect();
+            const hint = signHint.getBoundingClientRect();
+            // The hint lets touches through, so a thumb can still walk or look
+            // from there. A tap on it opens the sign the visitor aims at.
+            const onHint =
+                event.clientX >= hint.left &&
+                event.clientX <= hint.right &&
+                event.clientY >= hint.top &&
+                event.clientY <= hint.bottom;
+            const place =
+                lock.isLocked || onHint
+                    ? !signHint.hidden && aimed
+                    : signTarget(
+                          walking,
+                          rect.width,
+                          rect.height,
+                          event.clientX - rect.left,
+                          event.clientY - rect.top,
+                      );
+            if (place) {
+                readSign(place);
+                return;
+            }
+        }
         // A tap on the touch screen of a Steam Deck is not a mouse to capture.
         if (freeWalking && /** @type {PointerEvent} */ (event).pointerType === 'touch') return;
         beginWalk();
@@ -598,7 +770,13 @@ async function initialize() {
     }
 
     function toggleMap() {
-        if (!contextLost) setView(currentView === 'walk' ? 'overhead' : 'walk');
+        if (contextLost) return;
+        setView(currentView === 'walk' ? 'overhead' : 'walk');
+        // On a touch screen the open tools would cover the map's names.
+        if (touch && currentView === 'overhead' && !toolMenu.hidden) {
+            setMenuOpen(false);
+            menuToggle.focus();
+        }
     }
 
     function toggleMinimap() {
@@ -607,6 +785,7 @@ async function initialize() {
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
+        KeyC: openPhoto,
         KeyR: resetView,
         KeyM: toggleMap,
         KeyN: toggleMinimap,
@@ -715,12 +894,21 @@ async function initialize() {
         if (currentView !== 'walk' && !lock.isLocked && !contextLost) setView('walk');
         updateControls();
         if (life) requestFrame();
-        if (!lock.isLocked) start.focus();
+        if (!lock.isLocked && !photographing && !placeCard.open) start.focus();
     });
     document.addEventListener('pointerlockerror', () => {
         showStatus('noMouseCapture');
     });
     window.addEventListener('keydown', (event) => {
+        if (placeCard.open) return;
+        if (photo.active) {
+            if (
+                event.key === 'Escape' ||
+                (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey)
+            )
+                photo.close();
+            return;
+        }
         setGamepadUsed(false);
         if (flight) {
             if (!event.repeat) flight.skip();
@@ -786,7 +974,19 @@ async function initialize() {
         keys.clear();
         capsDown = false;
     });
+    // A still walk needs one draw at the minute boundary, even with life disabled.
+    let minuteTimer;
+    function syncClock() {
+        clearTimeout(minuteTimer);
+        if (!updateHands || photographing || document.hidden || contextLost) return;
+        const now = new Date();
+        updateHands(now);
+        minuteTimer = setTimeout(syncClock, 60000 - (now.getTime() % 60000));
+        requestFrame();
+    }
+    syncClock();
     document.addEventListener('visibilitychange', () => {
+        syncClock();
         keys.clear();
         previous = null;
         sound.setHidden(document.hidden);
@@ -796,6 +996,10 @@ async function initialize() {
     canvas.addEventListener('webglcontextlost', (event) => {
         event.preventDefault();
         contextLost = true;
+        photo.close();
+        placeCard.close();
+        signHint.hidden = true;
+        lightTransition.clear();
         if (frame !== null) cancelAnimationFrame(frame);
         if (lock.isLocked) lock.unlock();
         touchControls.setEnabled(false);
@@ -907,7 +1111,7 @@ async function initialize() {
         const turning = walks && (turn.x !== 0 || turn.y !== 0);
         watchWater();
         // Continuous frames only while something animates on a visible tab.
-        const animating = clock.active && !document.hidden;
+        const animating = !photographing && clock.active && !document.hidden;
         const continuous = previous !== null;
         const seconds = previous === null ? 0 : (time - previous) / 1000;
         const delta = Math.min(seconds, 0.05);
@@ -936,10 +1140,29 @@ async function initialize() {
             movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
         }
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
-        drawMap(walking.position, heading);
+        // getWorldDirection above refreshes the camera matrices for projection.
+        if (walks && !flight && !document.hidden && !presets.cinema) {
+            const place = signTarget(walking, viewWidth, viewHeight);
+            if (place && place !== aimed) setText(element('#sign-name'), place.name);
+            aimed = place;
+            if (signHint.hidden === Boolean(place)) signHint.hidden = !place;
+        }
         const isOverhead = currentView === 'overhead';
-        if (life) {
+        if (life && !photographing) {
             updateView();
+            const exploring = (walks || placeCard.open) && !flight && !document.hidden;
+            const band = bandTurns.at(
+                performance.now() / 1000,
+                exploring && eventsRun(presets.time),
+                sound.bandTime(),
+            );
+            sound.setBand(band);
+            finds?.show(isOverhead ? null : view, walking.position, {
+                playing: exploring,
+                delta,
+                time: presets.time,
+                band,
+            });
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
@@ -948,6 +1171,7 @@ async function initialize() {
                 walking.position,
             );
         }
+        drawMap(walking.position, heading);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
@@ -969,18 +1193,16 @@ async function initialize() {
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);
         renderer.info.reset();
-        const draw = () => {
-            if (composer && !isOverhead) composer.render();
-            else renderer.render(scene, isOverhead ? overhead : walking);
-        };
         if (warmUp && !isOverhead) {
             warmUp = false;
-            drawEverything(scene, draw);
+            drawEverything(scene, drawScene);
         } else {
-            draw();
+            drawScene();
         }
+        lightTransition.afterDraw();
         if (!drawn) {
             drawn = true;
+            photoToggle.disabled = isOverhead || Boolean(flight);
             // Fades the scene in over the loading poster (style.css).
             worldElement.classList.add('drawn');
             setTimeout(() => {
@@ -1009,7 +1231,12 @@ async function initialize() {
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
             scale: renderer.getPixelRatio() / fullRatio(),
         });
-        if (moving || turning || animating || (life && clock.active && !document.hidden))
+        if (
+            moving ||
+            turning ||
+            animating ||
+            (life && !photographing && clock.active && !document.hidden)
+        )
             requestFrame();
     }
 
@@ -1030,7 +1257,12 @@ async function initialize() {
                 panel.set('time', time);
                 await effectsReady;
             },
-            busy: () => Boolean(flight) || isPlaying() || currentView !== 'walk' || contextLost,
+            busy: () =>
+                Boolean(flight) ||
+                photographing ||
+                isPlaying() ||
+                currentView !== 'walk' ||
+                contextLost,
             setTour(tour) {
                 flight = tour;
                 panel.close();

@@ -1,3 +1,4 @@
+import { addMoon } from './moon.js';
 import {
     Color,
     DataTexture,
@@ -182,16 +183,18 @@ function skyTexture(horizon, sunlight, preset) {
 }
 
 /**
- * Each change of the time also brings another sky, unless `clouds` names one.
+ * Each change of the time also brings another sky, unless `fixed` names one.
  *
  * @param {import('three').Scene} scene
  * @param {string} [initial]
  * @param {import('three').WebGLRenderer} [renderer]
- * @param {string | null} [clouds]
+ * @param {{ phase?: string, clouds?: string | null }} [fixed] A moon phase and a
+ *   sky to keep instead of random ones.
  * @returns {((time: string) => void) & { appearing: () => boolean }} Sets the time;
  *   `appearing` tells whether the new sky still needs frames.
  */
-export function addDaylight(scene, initial = 'noon', renderer, clouds) {
+export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clouds } = {}) {
+    const showMoon = addMoon(scene, phase);
     const fog = new Fog(0xdbe6ed, 120, 390);
     scene.fog = fog;
     const fill = new HemisphereLight();
@@ -224,6 +227,7 @@ export function addDaylight(scene, initial = 'noon', renderer, clouds) {
         // The first sky is complete in the first frame.
         const first = !current;
         current = preset;
+        showMoon(preset === lighting.night);
         fill.color.set(preset.sky);
         fill.groundColor.set(preset.ground);
         fill.intensity = preset.fill;

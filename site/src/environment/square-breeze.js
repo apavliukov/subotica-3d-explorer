@@ -9,9 +9,14 @@ import {
     Object3D,
     PlaneGeometry,
     Sphere,
+    Texture,
+    SRGBColorSpace,
     Vector3,
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+
+import { cityFlag, provincialFlag, traditionalFlag } from './entrance-flags.js';
+import { bareTreeParts } from './street-furniture.js';
 
 // Add a few trees on fenced lawns to frame the landing. These placements
 // and the flag bracket are artistic estimates for the preview only.
@@ -24,7 +29,21 @@ const garden = [
     [-59, -49],
 ];
 
-function trees(scene) {
+function trees(scene, season) {
+    if (season === 'winter') {
+        const trunks = new InstancedMesh(
+            detailGeometry(bareTreeParts()),
+            detailMaterial,
+            garden.length,
+        );
+        trunks.name = 'Bare garden trees';
+        const pose = new Matrix4();
+        for (const [i, [x, z]] of garden.entries())
+            trunks.setMatrixAt(i, pose.makeRotationY(i * 2.4).setPosition(x, -0.07, z));
+        trunks.receiveShadow = trunks.castShadow = true;
+        scene.add(trunks);
+        return null;
+    }
     const roots = garden.map(([x, z]) => new Vector3(x, 0, z));
     const matrix = new Matrix4();
     scene.traverse((o) => {
@@ -141,31 +160,55 @@ function fallingLeaves(scene) {
     };
 }
 
-function entranceFlag(scene) {
-    // Centre of the main entrance fascia, offset along its outward normal.
-    const base = [-18.505, 4.95, -24.06];
-    const tip = [-19.33, 7.47, -25.19];
-    const bracket = new Mesh(
-        detailGeometry([
-            [taperedRod(base, [-19.33, 5.55, -25.19], 0.049, 0.038), 0x423738],
-            [taperedRod([-19.33, 5.49, -25.19], tip, 0.035, 0.024), 0x493e35],
-            [new IcosahedronGeometry(0.068, 1).translate(-19.33, 7.48, -25.19), 0xe7bc62],
-        ]),
-        detailMaterial,
-    );
-    scene.add(bracket);
-    /** @type {import("../kit/detail-mesh.js").DetailPart[]} */
-    const bands = [0xbc293c, 0x234781, 0xf9f3e9].map((color, i) => [
-        new PlaneGeometry(2.1, 0.42, 20, 4).translate(1.05, -0.21 - i * 0.42, 0),
-        color,
+function entranceFlags(scene, stateFlag, cityArms) {
+    // Frames 005 and 006, left to right as seen from the square.
+    const centre = new Vector3(-18.505, 4.95, -24.06);
+    const left = new Vector3(17.79, 0, -12.98).normalize();
+    const length = 2.55;
+    const poleGeometry = detailGeometry([
+        [taperedRod([0, 0, 0], [0, length, 0], 0.024, 0.014), 0x493e35],
+        [taperedRod([0, length, 0], [0, length + 0.11, 0], 0.041, 0.001), 0xd6b059],
     ]);
-    const cloth = detailGeometry(bands);
-    const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, vertexColors: true }));
-    flag.name = 'City Hall tricolour';
-    flag.position.set(-19.33, 7.4, -25.19);
-    flag.rotation.y = -2.71;
-    flag.receiveShadow = true;
-    scene.add(flag);
+    const map = stateFlag ? new Texture(stateFlag) : null;
+    if (map) {
+        map.colorSpace = SRGBColorSpace;
+        map.anisotropy = 4;
+        map.needsUpdate = true;
+    }
+    const flags = [
+        { name: 'City Hall tricolour', map },
+        { name: 'Vojvodina flag', map: provincialFlag() },
+        { name: 'Traditional Vojvodina flag', map: traditionalFlag() },
+        { name: 'Subotica flag', map: cityFlag(cityArms) },
+    ];
+    const waves = flags.map(({ name, map }, i) => {
+        const pole = new Mesh(poleGeometry, detailMaterial);
+        pole.name = name + ' pole';
+        pole.position.copy(centre).addScaledVector(left, (1.5 - i) * 1.28);
+        pole.rotation.set(0, Math.atan2(left.x, left.z), -Math.PI * 0.17, 'YXZ');
+        const width = 1.56;
+        const cloth = new PlaneGeometry(width, 1.04, 16, 8).translate(width / 2, -0.52, 0);
+        const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
+        flag.visible = Boolean(map) || typeof document === 'undefined';
+        flag.name = name;
+        flag.position.copy(pole.position);
+        flag.quaternion.copy(pole.quaternion);
+        flag.translateY(length - 0.04);
+        // Turn the free edge towards the left, keeping the hoist on the pole.
+        flag.rotateY(-0.87);
+        flag.receiveShadow = true;
+        scene.add(pole, flag);
+        return clothWave(flag, width, i * 0.53);
+    });
+    return (time, view, eye) => {
+        let active = false;
+        for (const wave of waves) if (wave(time, view, eye)) active = true;
+        return active;
+    };
+}
+
+function clothWave(flag, width, phase) {
+    const cloth = flag.geometry;
     const vertices = cloth.attributes.position;
     const rest = vertices.array.slice();
     const bounds = new Sphere(flag.position, 2.6);
@@ -174,13 +217,13 @@ function entranceFlag(scene) {
             eye && bounds.center.distanceToSquared(eye) < 65 ** 2 && view?.intersectsSphere(bounds);
         if (active) {
             for (let i = 0; i < vertices.count; i++) {
-                const u = rest[i * 3] / 2.1,
+                const u = rest[i * 3] / width,
                     y = rest[i * 3 + 1];
-                const wave = 7 * u - 3.8 * time + y * 0.62;
+                const wave = 7 * u - 3.8 * time + y * 0.62 + phase;
                 vertices.setXYZ(
                     i,
-                    2.05 * u,
-                    y + u * (0.07 * Math.sin(wave) - 0.17 * u),
+                    (width - 0.05) * u,
+                    y + u * (0.07 * Math.sin(wave) - 0.27 * u),
                     u * (0.21 * Math.sin(wave) + 0.055 * Math.sin(wave * 2.3)),
                 );
             }
@@ -191,10 +234,16 @@ function entranceFlag(scene) {
     };
 }
 
-export function squareBreeze(scene) {
-    const sway = trees(scene);
+export function squareBreeze(
+    scene,
+    season = 'winter',
+    stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
+    cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
+) {
+    const sway = trees(scene, season);
+    const wave = entranceFlags(scene, stateFlag, cityArms);
+    if (!sway) return wave;
     const drop = fallingLeaves(scene);
-    const wave = entranceFlag(scene);
     return (time, view, eye, warm) => {
         const nearby = sway(time, view, eye);
         drop(time, nearby, warm);

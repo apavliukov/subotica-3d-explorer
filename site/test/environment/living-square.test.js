@@ -6,6 +6,8 @@ import { createCollisionCheck, EYE_HEIGHT } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import { addLivingSquare } from '../../src/environment/living-square.js';
 import { bicyclePose, gait, population, pose } from '../../src/environment/square-paths.js';
+import { definitions } from '../../src/finds/index.js';
+import { must } from '../must.js';
 import { foot } from '../../src/environment/walkers.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
@@ -34,6 +36,8 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
     for (let step = 0; step < 1200; step++) {
         const t = step / 10;
         const people = Array.from({ length: population }, (_, i) => pose(i, gait(i, t).time));
+        assert.equal(people.length, 16);
+        assert.equal(people.filter(({ x }) => x > 20).length, 8);
         for (const index of [0, 1]) {
             const rider = bicyclePose(index, t);
             for (const d of [-0.55, 0.55]) {
@@ -56,6 +60,17 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
         const last = foot(i, (t + 0.5) / cadence, -1);
         assert.ok(Math.hypot(first.x - last.x, first.z - last.z) < 1e-8);
         assert.equal(last.lift, 0);
+    }
+});
+
+test('cyclists keep clear of the finds and never pass behind the wedding', () => {
+    const wedding = must(definitions.find((find) => find.id === 'wedding'));
+    for (let t = 0; t < 120; t += 0.1) {
+        for (const index of [0, 1]) {
+            const { x, z } = bicyclePose(index, t);
+            for (const find of definitions) assert.ok(Math.hypot(x - find.x, z - find.z) > 5);
+            assert.ok(z < wedding.z - 5 || x > wedding.x + 60);
+        }
     }
 });
 
@@ -138,10 +153,10 @@ test('pigeons flush in sequence and settle until the visitor leaves and returns'
     assert.ok(heights(12.4, near)[0] > 1);
 });
 
-test('the opening gust moves crowns, drops leaves and leaves the flag attached', () => {
+test('the autumn opening gust moves crowns, drops leaves and leaves the flag attached', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
-    const life = addLivingSquare(scene, clock);
+    const life = addLivingSquare(scene, clock, 'autumn');
     const view = landingView(16 / 9);
     const eye = new Vector3().fromArray(spawn);
     life.show(view, true, false, eye);

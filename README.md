@@ -25,7 +25,7 @@ refined from photos taken on field walks in December 2026.
 - Twelve pedestrians, two cyclists and twelve pigeons that scatter when you
   approach. Wind moves the trees, falling leaves and the flag above the entrance.
   Use `?life=0` to disable the living square for comparison.
-- An opening camera flight, a procedural soundscape (fountains, clock,
+- An opening camera flight, a positioned soundscape (fountains, clock,
   birds, footsteps), and three times of day: noon, golden hour and dusk.
 - Collisions with walls, fences and closed gates, a minimap, an overhead
   view, and a touch layout with a joystick for phones.
@@ -41,6 +41,7 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
 | `T` | Next time of day |
+| `C` | Open or close photo mode |
 | `M` | Open or close the overhead map |
 | `N` | Show or hide the minimap |
 | `V` / `F` | Sound / full screen |
@@ -50,18 +51,45 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 
 On a phone, drag on the left half to walk and on the right half to look.
 
-Links can set the starting state, for example
-[`?time=golden`](https://subotica.pavliukov.com/?time=golden),
-`?time=dusk` or `?mute=1`.
+The camera button in the tool menu freezes the square. Drag to frame the
+shot, adjust the field of view and light, then save a PNG. The thirds grid
+stays out of the image. Closing photo mode restores the walking field of view
+and keeps the chosen direction and light.
+
+The walk opens in winter at golden hour. Combine `?season=autumn` with
+`&time=noon` or `&time=dusk` to change both independently. Add `&mute=1`
+to start with sound off.
+
+## Place map
+
+The sound page and `/places.html` share a north-up plan of the same 300 m
+square. The minimap and the overhead view (**M**) are drawn separately. Select a numbered marker on the
+places page to review its text in any interface language. Each text links to
+the article behind its dates and names (`site/src/ui/places.js`). The round
+flag is the same language menu as on the welcome card.
+
+A wooden information sign stands by each of the six places. Aim at the brass
+**ⓘ** to see the name of the place. Click or tap it for a card with the story
+and a link to its source. The overhead view marks and
+names the signs, with north, a scale bar and the size of the area. Photo mode hides the signs. Their positions and
+texts are in `site/src/ui/places.js`.
+
+## Finds map
+
+Open `/finds.html` to see where the walk's local finds are, with a picture of
+each. The circle shows how close a visitor must come for a find to move. The
+walk itself does not mark, name or count the finds. After a find changes, run
+`node scripts/find-pictures.mjs` in `site/` to retake the pictures; add ids such
+as `busker cat` to retake only those.
 
 ## Sound map
 
 The [sound page](https://subotica.pavliukov.com/sound) plays the walk's
-soundscape on a plan of the streets, without the 3D scene. Move the listener
-to hear the fountains fade with distance, and strike the tower bell. Circles
-show how far each fountain is heard. Every sound is synthesized with the Web
-Audio API; there are no audio files. In development the same page, at
-`/sound.html`, is where the sound is tuned.
+soundscape on a plan of the streets, without the 3D scene. Move the listener to
+hear the fountains fade with distance, and strike the tower bell. Circles show
+how far each fountain is heard. Water, steps and bells are short generated
+samples, with Web Audio synthesis as a fallback. In development the same page,
+at `/sound.html`, is where the sound is tuned.
 
 ## How it is built
 

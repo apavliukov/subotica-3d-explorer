@@ -20,6 +20,8 @@ export { addDaylight } from '/src/render/daylight.js';
 export { fogAt } from '/src/render/camera-flight.js';
 export { createWalkComposer } from '/src/render/postprocessing.js';
 export * from '/src/render/walk-view.js';
+export { createFinds } from '/src/finds/index.js';
+export { createPlaceSigns } from '/src/environment/place-sign.js';
 export { createMinimap } from '/src/ui/minimap.js';
 export { defaultBloom } from '/src/ui/presets.js';
 `;
@@ -52,6 +54,7 @@ export async function firstFrameFingerprint(scenePath) {
     hash.update(
         await readFile(new URL('../src/assets/subotica-coat-of-arms.webp', import.meta.url)),
     );
+    hash.update(await readFile(new URL('../src/assets/serbia.png', import.meta.url)));
     for (const chunk of result.output) {
         hash.update(chunk.type === 'chunk' ? chunk.code : chunk.source);
     }

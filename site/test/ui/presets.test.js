@@ -10,16 +10,16 @@ import {
 } from '../../src/ui/presets.js';
 import { SETTING_CONTROLS } from '../../src/ui/settings-panel.js';
 
-test('the default walk keeps noon light and no extra effects', () => {
+test('the default walk opens at golden hour with its usual bloom', () => {
     assert.deepEqual(readPresets(''), {
-        time: 'noon',
+        time: 'golden',
         cinema: false,
         mute: false,
         perf: false,
         map: true,
         sky: false,
         gtao: false,
-        lens: false,
+        lens: true,
         maxPixelRatio: 1.5,
     });
 });
@@ -41,7 +41,10 @@ test('the sky shading is off unless ?sky=1 asks for it', () => {
 
 test('presets read time, cinema and mute from the URL', () => {
     assert.equal(readPresets('?time=golden').time, 'golden');
-    assert.equal(readPresets('?time=sunrise').time, 'noon');
+    assert.deepEqual(readPresets('?time=sunrise'), readPresets(''));
+    assert.deepEqual(readPresets('?time=golden'), readPresets(''));
+    assert.equal(readPresets('?time=noon').lens, false);
+    assert.equal(settingsSearch(readSettings('?time=noon')), '?time=noon');
     assert.equal(readPresets('?mute=1').mute, true);
     const cinema = readPresets('?cinema=1&time=night');
     assert.equal(cinema.time, 'night');
