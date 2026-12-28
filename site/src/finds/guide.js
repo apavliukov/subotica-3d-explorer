@@ -26,6 +26,10 @@ export const guide = {
         group.rotation.y = -0.61;
         const leader = figure(0x954036, {
             walking: true,
+            skin: 0x965535,
+            hair: 0x322027,
+            style: 'bun',
+            skirt: true,
             right: [0.38, 1.82, 0.19],
             extras: [
                 [rod([0.38, 1.685, 0.19], [0.38, 2.72, 0.19], 0.018, 0.014), 0x41312a],
@@ -35,9 +39,15 @@ export const guide = {
         });
         group.add(
             leader,
-            figure(0x30496c, { walking: true, hair: 0xc9bca7 }),
-            figure(0xe0a436, { walking: true, hair: 0x66332a }),
-            figure(0x477864, { walking: true }),
+            figure(0x30496c, { walking: true, skin: 0xeac09f, hair: 0xc9bca7, trousers: 0x63594f }),
+            figure(0xe0a436, {
+                walking: true,
+                skin: 0x653f32,
+                hair: 0x271c21,
+                style: 'curls',
+                trousers: 0x34456b,
+            }),
+            figure(0x477864, { walking: true, skin: 0xc68b63, hair: 0x54301d, style: 'long' }),
         );
         group.children[1].position.x = -0.53;
         group.children[2].position.x = 0.45;

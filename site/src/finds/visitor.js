@@ -1,6 +1,6 @@
 import { BoxGeometry } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
-import { figure, skin } from './figure.js';
+import { figure } from './figure.js';
 import { oval, piece } from './parts.js';
 
 const latin = 'Hoće li cijeli toranj stati u kadar?';
@@ -22,7 +22,11 @@ export const visitor = {
         ru: 'Поместится ли вся башня в селфи?',
     },
     build() {
+        const skin = 0xf1be97;
         const person = figure(0x21756e, {
+            skin,
+            style: 'long',
+            skirt: true,
             right: [],
             hair: 0xb25d33,
             extras: [

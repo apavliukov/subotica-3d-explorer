@@ -27,6 +27,8 @@ export const wedding = {
         group.rotation.y = -2.51;
         const bride = figure(0xfff6e3, {
             dress: true,
+            skin: 0xba7751,
+            hair: 0x693f29,
             left: [-0.09, 1.06, 0.26],
             right: [0.11, 1.07, 0.26],
             extras: [
@@ -40,6 +42,9 @@ export const wedding = {
         });
         bride.position.x = -0.32;
         const groom = figure(0x1c2b46, {
+            skin: 0xefbd95,
+            hair: 0x412925,
+            trousers: 0x1c2b46,
             left: [-0.33, 1.14, -0.15],
             extras: [
                 [oval(0, 1.286, 0.137, 0.066, 0.127, 0.021), 0xfff7ec],
@@ -50,6 +55,9 @@ export const wedding = {
         groom.position.x = 0.22;
         groom.scale.setScalar(1.055);
         const photographer = figure(0x306764, {
+            skin: 0x724233,
+            hair: 0x261c22,
+            style: 'long',
             left: [-0.11, 1.53, 0.246],
             right: [0.112, 1.535, 0.24],
             extras: [

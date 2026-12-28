@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 728049f + NPC appearance | [Walkers](audits/2026-12-28-npc/README.md) and [event figures](audits/2026-12-28-event-figures/README.md) | Visual checks. One additional pedestrian draw. Iris Xe pending. No phone-specific risk identified. |
 | 2026-12-28 | 0b05118 + bdd4879 + finds | [Signs, kiosks and night](audits/2026-12-28-finds-interface/README.md#with-place-signs-kiosks-and-night) | Functional checks. Finds now draw from 80 m. Iris Xe and Samsung pending. |
 | 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |

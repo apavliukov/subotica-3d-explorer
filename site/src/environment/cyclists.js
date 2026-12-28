@@ -7,10 +7,12 @@ import {
     Mesh,
     Object3D,
     Sphere,
+    SphereGeometry,
     TorusGeometry,
     Vector3,
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { headOvals } from './npc-head.js';
 import { bicyclePose } from './square-paths.js';
 
 const steel = 0x35404a;
@@ -54,11 +56,20 @@ function bicycle(scene, index, wheel) {
     rod([0.34, 1.07, -0.24], [0.34, 1.07, 0.24], 0.017, steel);
     parts.push(
         [new BoxGeometry(0.24, 0.055, 0.15).translate(-0.2, 0.94, 0), tyre],
-        [new BoxGeometry(0.27, 0.59, 0.36).rotateZ(-0.41).translate(-0.09, 1.23, 0), jacket],
-        [new BoxGeometry(0.21, 0.24, 0.19).translate(0.09, 1.598, 0), 0xcc916c],
-        [new BoxGeometry(0.265, 0.106, 0.219).translate(0.072, 1.69, 0), index ? 0xf2e2b9 : steel],
+        [taperedRod(saddle, [0.025, 1.47, 0], 0.18, 0.19, 10), jacket],
     );
+    const skin = index ? 0x92573e : 0xe6b18a;
+    rod([0.025, 1.43, 0], [0.09, 1.56, 0], 0.073, skin);
+    const head = headOvals(skin, index ? 0x302126 : 0x63361d, index ? 'bun' : 'short');
+    head.push([-0.017, 0.121, 0, 0.174, 0.101, 0.153, index ? 0xf2e2b9 : steel]);
+    for (const [x, y, z, rx, ry, rz, color] of head) {
+        parts.push([
+            new SphereGeometry(1, 10, 8).scale(rx, ry, rz).translate(0.09 + x, 1.598 + y, z),
+            color,
+        ]);
+    }
     for (const side of [-1, 1]) {
+        parts.push([new SphereGeometry(0.055, 8, 6).translate(0.34, 1.07, side * 0.2), skin]);
         const elbow = [0.12, 1.12, side * 0.225];
         rod([0, 1.43, side * 0.18], elbow, 0.061, jacket);
         rod(elbow, [0.34, 1.07, side * 0.2], 0.049, jacket);
@@ -73,7 +84,11 @@ function bicycle(scene, index, wheel) {
         bike.add(mesh);
         return mesh;
     });
-    const legs = new InstancedMesh(detailGeometry([[new BoxGeometry(), steel]]), detailMaterial, 8);
+    const legs = new InstancedMesh(
+        detailGeometry([[new SphereGeometry(0.5, 8, 6), steel]]),
+        detailMaterial,
+        8,
+    );
     legs.frustumCulled = false;
     bike.add(legs);
     scene.add(bike);
@@ -82,7 +97,7 @@ function bicycle(scene, index, wheel) {
     function bar(n, x, y, u, v, z, width, depth = width) {
         part.position.set((x + u) / 2, (y + v) / 2, z);
         part.rotation.z = Math.atan2(v - y, u - x);
-        part.scale.set(Math.hypot(u - x, v - y) + 0.025, width, depth);
+        part.scale.set(Math.hypot(u - x, v - y) + 0.065, width, depth);
         part.updateMatrix();
         legs.setMatrixAt(n, part.matrix);
     }

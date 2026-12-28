@@ -25,6 +25,9 @@ export const balloon = {
         const root = new Group();
         const child = figure(0xf4a224, {
             walking: true,
+            skin: 0xb67651,
+            hair: 0x392827,
+            trousers: 0x314b69,
             left: [-0.2, 1.51, 0.49],
             right: [0.23, 1.1, -0.34],
             extras: [

@@ -1,6 +1,6 @@
 import { BoxGeometry, Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
-import { figure, skin } from './figure.js';
+import { figure } from './figure.js';
 import { oval, piece } from './parts.js';
 
 const latin = 'Restaurator čisti keramiku uz luk.';
@@ -22,6 +22,7 @@ export const restorer = {
         ru: 'Реставратор чистит керамику у арки.',
     },
     build() {
+        const skin = 0x895038;
         const group = new Group();
         group.rotation.y = 0.616;
         const steel = 0x879399;
@@ -48,6 +49,9 @@ export const restorer = {
                 i === 5 ? 0xd88430 : steel,
             ]);
         const worker = figure(0x375981, {
+            skin,
+            hair: 0x2f2123,
+            trousers: 0x38455b,
             right: [],
             left: [-0.18, 1.17, 0.342],
             extras: [
