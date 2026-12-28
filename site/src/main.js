@@ -328,6 +328,7 @@ async function initialize() {
         new URLSearchParams(location.search).get('life') === '1'
             ? (await import('./environment/living-square.js')).addLivingSquare(scene, clock)
             : null;
+    life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
@@ -448,6 +449,7 @@ async function initialize() {
         const previousTime = presets.time;
         presets = resolvePresets(settings);
         setTime(presets.time);
+        life?.light(presets.time);
         // Sun shadows and the sky change the material programs.
         if (presets.time !== previousTime) warmUp = true;
         applySkyShading().then(requestFrame);
@@ -911,6 +913,7 @@ async function initialize() {
                 (walks || Boolean(flight)) && !document.hidden,
                 warmUp && !isOverhead,
                 walks && !flight ? walking.position : null,
+                walking.position,
             );
         }
         boundary.visible = isOverhead;
