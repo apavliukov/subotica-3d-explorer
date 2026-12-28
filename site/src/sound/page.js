@@ -10,9 +10,10 @@ import {
     fountainGain,
     strikesForHour,
 } from '../environment/soundscape.js';
+import { suboticaTime } from '../environment/subotica-time.js';
 import { EYE_HEIGHT } from '../world.js';
-
-/** @import { PolygonGeometry } from '../types' */
+import { createPlanMap } from '../ui/plan-map.js';
+import { loadStreetPlan } from '../ui/street-plan.js';
 
 const POSITION_KEY = 'sound-test-position';
 // The one site that _headers lets embed the page.
@@ -50,14 +51,6 @@ function svg(name, attributes, text = '') {
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
     node.textContent = text;
     return node;
-}
-
-/** @param {{ geometry: PolygonGeometry }[]} features */
-function outline(features) {
-    return features
-        .flatMap(({ geometry }) => geometry.coordinates)
-        .map((ring) => `M${ring.map(([x, z]) => `${x} ${z}`).join('L')}Z`)
-        .join('');
 }
 
 /**
@@ -182,6 +175,9 @@ function fitLabels() {
     const names = map.querySelectorAll('#labels text');
     for (const name of names) {
         name.removeAttribute('dx');
+        // A zoomed map leaves the names of sources outside it out of view.
+        const x = Number(name.getAttribute('x'));
+        if (x < west || x > west + width) continue;
         const box = name.getBBox();
         const left = Math.max(0, west + margin - box.x);
         const right = Math.max(0, box.x + box.width + margin - (west + width));
@@ -198,7 +194,7 @@ function placePowerButton() {
     const oneColumn = matchMedia('(max-width: 620px)');
     const place = () => {
         const focused = document.activeElement === power;
-        if (oneColumn.matches) map.before(power);
+        if (oneColumn.matches) (map.closest('.plan-map') ?? map).before(power);
         else panel?.prepend(power);
         if (focused) power.focus();
     };
@@ -224,11 +220,12 @@ placePowerButton();
 if (embedded) reportHeight();
 
 /** @param {number[]} bounds West, north, east and south edges of the scene. */
-function start([west, north, east, south], spawn) {
+function start([west, north, east, south], spawn, view) {
     /** @param {number} x @param {number} z */
     function place(x, z) {
         me.x = Math.min(Math.max(x, west), east);
         me.z = Math.min(Math.max(z, north), south);
+        view.show(me);
         listener.setAttribute('cx', String(me.x));
         listener.setAttribute('cy', String(me.z));
         for (const { source, bar, value } of meters) {
@@ -327,7 +324,9 @@ function bindBell(button, play) {
     });
 }
 
-bindBell(byId('hour'), (onEnd) => sound.strike(strikesForHour(new Date().getHours()), onEnd));
+bindBell(byId('hour'), (onEnd) =>
+    sound.strike(strikesForHour(suboticaTime(new Date()).hour), onEnd),
+);
 bindBell(byId('chime'), (onEnd) => sound.chime(onEnd));
 
 const walk = byId('walk');
@@ -361,21 +360,14 @@ document.addEventListener('visibilitychange', () => sound.setHidden(document.hid
 import.meta.hot?.on('scene:updated', () => location.reload());
 
 try {
-    const response = await fetch(new URL('scene.json', document.baseURI));
-    if (!response.ok) throw new Error(`scene.json: HTTP ${response.status}`);
-    const scene = await response.json();
-    const [west, north, east, south] = scene.bounds;
-    map.setAttribute('viewBox', `${west} ${north} ${east - west} ${south - north}`);
-    byId('houses').setAttribute('d', outline(scene.buildings));
-    byId('basins').setAttribute(
-        'd',
-        outline(scene.surfaces.filter((surface) => surface.kind === 'fountain')),
-    );
+    const scene = await loadStreetPlan(map);
+    // A drag moves the listener here, so the view follows the listener.
+    const view = createPlanMap(map, { drag: false, onView: fitLabels });
     drawRanges();
     drawLabels();
     narrow.addEventListener('change', drawLabels);
     new ResizeObserver(fitLabels).observe(map);
-    start(scene.bounds, scene.spawn);
+    start(scene.bounds, scene.spawn, view);
 } catch (error) {
     const message = byId('error');
     message.textContent = `The map did not load. ${error instanceof Error ? error.message : error}`;

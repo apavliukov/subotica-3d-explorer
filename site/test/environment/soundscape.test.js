@@ -251,15 +251,15 @@ test('stopping the hour cancels future strikes and leaves the chime playing', ()
 
 test('the clock strikes the hour on a twelve-hour count', () => {
     assert.deepEqual([0, 1, 11, 12, 13, 23].map(strikesForHour), [12, 1, 11, 12, 1, 11]);
-    assert.equal(msUntilNextHour(new Date(2026, 11, 21, 14, 59, 30)), 30000);
-    assert.equal(msUntilNextHour(new Date(2026, 11, 21, 23, 0, 0)), 3600000);
+    assert.equal(msUntilNextHour(new Date('2026-12-21T13:59:30Z')), 30000);
+    assert.equal(msUntilNextHour(new Date('2026-12-21T22:00:00Z')), 3600000);
 
     const audio = fakeAudio();
     /** @type {{ callback: () => void, ms: number }[]} */
     const hours = [];
     const sound = createSoundscape({
         createContext: audio.createContext,
-        now: () => new Date(2026, 11, 21, 15, 0, 0),
+        now: () => new Date('2026-12-21T14:00:00Z'),
         setTimer: (callback, ms) => {
             if (ms > 60000) hours.push({ callback, ms });
             return 0;

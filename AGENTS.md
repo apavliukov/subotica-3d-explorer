@@ -27,6 +27,11 @@ geometry checks, and field observations. Keep local survey rules and snapshot
 expectations in `docs/DATA_SOURCES.md`, `docs/FIELDWORK.md`, and
 `docs/ARCHITECTURE.md`. Preserve existing observations when updating the map.
 
+## Map pages
+
+Follow [the map page rules](docs/MAP_PAGES.md) when adding or changing a page
+such as `sound.html`, `places.html` or `finds.html`.
+
 ## Rendering performance
 
 Follow [the performance protocol](docs/performance/README.md) for each

@@ -1,15 +1,32 @@
 import { element } from './element.js';
 import { flagIcon } from './flags.js';
-import { chooseLanguage, currentLanguage, onLanguageChange } from './i18n.js';
+import { chooseLanguage, currentLanguage, onLanguageChange, t } from './i18n.js';
 import { LANGUAGES } from './strings.js';
 
 /** @import { Language } from './strings.js' */
 
-// A round flag on the welcome card opens the list of languages.
+/**
+ * A round flag that opens the list of languages, the same on every page. Fills
+ * the empty `#language` element; language-menu.css draws it.
+ */
 export function createLanguageMenu() {
     const root = element('#language');
-    const toggle = element('#language-toggle');
-    const list = element('#language-list');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'language-toggle';
+    toggle.dataset.tip = t('language');
+    toggle.setAttribute('aria-controls', 'language-list');
+    toggle.setAttribute('aria-expanded', 'false');
+    const list = document.createElement('div');
+    list.id = 'language-list';
+    list.className = 'language-list';
+    list.setAttribute('role', 'group');
+    list.hidden = true;
+    for (const part of [toggle, list]) {
+        part.dataset.i18nLabel = 'language';
+        part.setAttribute('aria-label', t('language'));
+    }
+    root.append(toggle, list);
     /** @type {Map<Language, HTMLButtonElement>} */
     const options = new Map();
 

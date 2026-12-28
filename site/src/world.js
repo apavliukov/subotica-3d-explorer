@@ -72,8 +72,11 @@ function buildingGeometry(building, height = building.height_m.value) {
     return geometry;
 }
 
-/** @param {HTMLImageElement} [arms] */
-export function createWorld(data, arms = undefined) {
+/**
+ * @param {HTMLImageElement} [arms]
+ * @param {((update: (date: Date) => void) => void)} [registerClock]
+ */
+export function createWorld(data, arms = undefined, registerClock) {
     const scene = new Scene();
 
     // Smaller triangles keep the base plane below paving and grass at grazing angles.
@@ -173,7 +176,7 @@ export function createWorld(data, arms = undefined) {
     const cityHallMaterial = createCityHallMaterial();
     for (const part of data.building_parts) {
         const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
-        const tower = createTowerGeometry(part);
+        const tower = createTowerGeometry(part, registerClock);
         const mesh = tower
             ? new Mesh(tower, cityHallMaterial)
             : new Mesh(buildingGeometry(part), materials);

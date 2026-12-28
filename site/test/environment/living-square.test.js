@@ -34,6 +34,8 @@ test('two minutes of crossings stay on open paving and clear of each other', () 
     for (let step = 0; step < 1200; step++) {
         const t = step / 10;
         const people = Array.from({ length: population }, (_, i) => pose(i, gait(i, t).time));
+        assert.equal(people.length, 16);
+        assert.equal(people.filter(({ x }) => x > 20).length, 8);
         for (const index of [0, 1]) {
             const rider = bicyclePose(index, t);
             for (const d of [-0.55, 0.55]) {
@@ -138,10 +140,10 @@ test('pigeons flush in sequence and settle until the visitor leaves and returns'
     assert.ok(heights(12.4, near)[0] > 1);
 });
 
-test('the opening gust moves crowns, drops leaves and leaves the flag attached', () => {
+test('the autumn opening gust moves crowns, drops leaves and leaves the flag attached', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
-    const life = addLivingSquare(scene, clock);
+    const life = addLivingSquare(scene, clock, 'autumn');
     const view = landingView(16 / 9);
     const eye = new Vector3().fromArray(spawn);
     life.show(view, true, false, eye);

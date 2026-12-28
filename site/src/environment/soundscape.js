@@ -1,3 +1,5 @@
+import { suboticaTime } from './subotica-time.js';
+
 // Sound for the walk (P6.3). Water, steps and bells play short samples that
 // download once sound is on. Until they arrive, or if they fail to, the Web
 // Audio API synthesizes the same sources.
@@ -134,7 +136,7 @@ export function strikesForHour(hour) {
 /** @param {Date} date */
 export function msUntilNextHour(date) {
     const next = new Date(date);
-    next.setHours(date.getHours() + 1, 0, 0, 0);
+    next.setUTCMinutes(60, 0, 0);
     return next.getTime() - date.getTime();
 }
 
@@ -478,7 +480,7 @@ export function createSoundscape({
         clearTimer(hourTimer);
         hourTimer = setTimer(
             () => {
-                strike(strikesForHour(now().getHours()));
+                strike(strikesForHour(suboticaTime(now()).hour));
                 scheduleHour();
             },
             msUntilNextHour(now()) + 50,

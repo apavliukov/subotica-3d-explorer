@@ -1,6 +1,6 @@
 // Flags for the language list, drawn on a 60 × 40 field: Windows has no flag
 // emoji. Small sizes only, so the Croatian shield is a plain chequerboard,
-// the Serbian flag goes without its arms and the Montenegrin eagle is an outline.
+// and the Montenegrin eagle is an outline. Both Serbian scripts use the City Hall flag.
 
 function stripes(...colors) {
     return colors
@@ -25,7 +25,7 @@ function stars() {
     return dots;
 }
 
-const SERBIA = stripes('#c6363c', '#0c4076', '#fff');
+export const SERBIA = new URL('../assets/serbia.png', import.meta.url).href;
 
 const DRAWINGS = {
     en:
@@ -53,6 +53,8 @@ const DRAWINGS = {
  * @param {{ round?: boolean }} [options] Round takes the square middle.
  */
 export function flagIcon(language, { round = false } = {}) {
+    if (language === 'sr' || language === 'sr-Latn')
+        return `<img class="flag" src="${SERBIA}" alt="">`;
     const view = round ? '10 0 40 40' : '0 0 60 40';
     return `<svg class="flag" viewBox="${view}" aria-hidden="true">${DRAWINGS[language]}</svg>`;
 }

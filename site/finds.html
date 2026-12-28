@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title data-i18n="findsTitle">Finds around City Hall</title>
+        <link rel="stylesheet" href="/src/sound/page.css" />
+        <link rel="stylesheet" href="/src/places/page.css" />
+        <link rel="stylesheet" href="/src/ui/language-menu.css" />
+        <link rel="stylesheet" href="/src/ui/plan-map.css" />
+        <link rel="stylesheet" href="/src/finds-map/page.css" />
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1 data-i18n="findsTitle">Finds around City Hall</h1>
+                <div id="language" class="language"></div>
+            </header>
+            <section class="plan">
+                <div id="points">
+                    <svg id="map" aria-label="Orientation map" data-i18n-label="orientationMap">
+                        <circle id="range" />
+                    </svg>
+                    <span class="north" aria-hidden="true">↑ <span data-i18n="north">N</span></span>
+                </div>
+                <p id="error" role="alert" hidden></p>
+                <small
+                    ><a href="https://www.openstreetmap.org/copyright"
+                        >© OpenStreetMap contributors</a
+                    ></small
+                >
+            </section>
+            <section>
+                <div id="find" aria-live="polite" class="panel"><img alt="" /><span></span></div>
+                <ol id="finds"></ol>
+            </section>
+        </main>
+        <script type="module" src="/src/finds-map/page.js"></script>
+    </body>
+</html>

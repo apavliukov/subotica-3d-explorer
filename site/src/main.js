@@ -11,10 +11,21 @@ import {
 } from './world.js';
 import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
+import { createPhotoMode } from './ui/photo-mode.js';
+import { createCaptions } from './ui/places.js';
+import { createLightTransition } from './ui/light-transition.js';
 import { createLanguageMenu } from './ui/language-menu.js';
+import { SERBIA } from './ui/flags.js';
+import { createFindNote, drawFinds } from './ui/find-note.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
-import { nextTime, readSettings, resolvePresets, settingsSearch } from './ui/presets.js';
+import {
+    nextTime,
+    readSeason,
+    readSettings,
+    resolvePresets,
+    settingsSearch,
+} from './ui/presets.js';
 import { createSettingsPanel } from './ui/settings-panel.js';
 import { createAnimationClock } from './render/animation-clock.js';
 import {
@@ -82,6 +93,9 @@ const viewport = element('.viewport');
 const settingsToggle = element('#settings-toggle');
 const tools = element('.tools');
 const toolMenu = element('#tool-menu');
+const captions = createCaptions(viewport);
+/** @type {HTMLButtonElement} */
+const photoToggle = element('#photo-toggle');
 const menuToggle = element('#menu-toggle');
 const settingsPanel = element('#settings');
 const flightOverlay = element('#flight');
@@ -190,15 +204,23 @@ async function initialize() {
     worldElement.append(canvas);
     const perf = createPerfOverlay(worldElement.parentElement);
     perf.setEnabled(presets.perf);
-    // Reuse the welcome image. Finish decoding before the first static draw.
-    const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
-    const scene = createWorld(
-        data,
-        await arms.decode().then(
-            () => arms,
-            () => undefined,
-        ),
+    // Decode the state flag alongside the welcome card’s City Hall shield.
+    const stateFlag = new Image();
+    stateFlag.src = SERBIA;
+    const decodedFlag = stateFlag.decode().then(
+        () => stateFlag,
+        () => undefined,
     );
+    const arms = /** @type {HTMLImageElement} */ (element('img.arms'));
+    /** @type {((date: Date) => void) | undefined} */
+    let updateHands;
+    const cityArms = await arms.decode().then(
+        () => arms,
+        () => undefined,
+    );
+    const scene = createWorld(data, cityArms, (update) => {
+        updateHands = update;
+    });
     const setTime = addDaylight(scene, presets.time, renderer);
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
@@ -268,16 +290,18 @@ async function initialize() {
     // A walk without a captured pointer, on touch controls or a gamepad. It is
     // active from Start walking until a pause.
     let freeWalking = false;
-    const isPlaying = () => lock.isLocked || freeWalking;
+    let photographing = false;
+    const isPlaying = () => !photographing && (lock.isLocked || freeWalking);
     const look = new Euler(0, 0, 0, 'YXZ');
+    function onLook(dx, dy, width) {
+        look.setFromQuaternion(walking.quaternion);
+        const angles = lookAngles(look.y, look.x, dx, dy, width);
+        look.set(angles.pitch, angles.yaw, 0);
+        walking.quaternion.setFromEuler(look);
+        requestFrame();
+    }
     const touchControls = createTouchControls(canvas, viewport, {
-        onLook(dx, dy, width) {
-            look.setFromQuaternion(walking.quaternion);
-            const angles = lookAngles(look.y, look.x, dx, dy, width);
-            look.set(angles.pitch, angles.yaw, 0);
-            walking.quaternion.setFromEuler(look);
-            requestFrame();
-        },
+        onLook,
         onChange() {
             if (touchControls.stick.x || touchControls.stick.y) touchHelp.hidden = true;
             requestFrame();
@@ -306,7 +330,7 @@ async function initialize() {
     const gamepad = createGamepadControls({
         onPress(button) {
             // Disabled until the scene is ready and after a lost context.
-            if (start.disabled) return;
+            if (start.disabled || photographing) return;
             setGamepadUsed(true);
             // A gamepad press may not count as the gesture that audio needs;
             // then the sound waits for the first click, touch or key.
@@ -343,7 +367,24 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
-    const life = squareModule ? (await squareModule)?.addLivingSquare(scene, clock) : null;
+    const life = squareModule
+        ? (await squareModule)?.addLivingSquare(
+              scene,
+              clock,
+              readSeason(location.search),
+              await decodedFlag,
+              cityArms,
+          )
+        : null;
+    const showNote = createFindNote(viewport);
+    const finds = life
+        ? await import('./finds/index.js')
+              .then(({ squareFinds }) => squareFinds(scene, clock, showNote))
+              .catch((error) => {
+                  console.warn('Local finds unavailable.', error);
+                  return null;
+              })
+        : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
@@ -429,7 +470,10 @@ async function initialize() {
         if (contextLost) return;
         const isWalk = currentView === 'walk';
         const active = isWalk && isPlaying();
+        if (!active) showNote(null, 0, 0);
         if (active) walked = true;
+        else captions.hide();
+        photoToggle.disabled = !isWalk || Boolean(flight) || !drawn;
         // The big map is a glance during the walk, so the city stays audible.
         sound.setActive(isPlaying() || Boolean(flight));
         welcome.hidden = !isWalk || active || Boolean(flight);
@@ -452,6 +496,7 @@ async function initialize() {
     // captured and the player stands still until the map closes.
     function setView(view) {
         flight?.skip();
+        lightTransition.clear();
         currentView = view;
         lock.enabled = view === 'walk';
         touchControls.setEnabled(freeWalking && view === 'walk');
@@ -461,14 +506,23 @@ async function initialize() {
         requestFrame();
     }
 
+    function drawScene() {
+        if (composer && currentView === 'walk') composer.render();
+        else renderer.render(scene, currentView === 'walk' ? walking : overhead);
+    }
+    const lightTransition = createLightTransition(worldElement, canvas, drawScene);
+
     function applySettings(settings) {
         const previousRatio = presets.maxPixelRatio;
         const previousTime = presets.time;
+        const changingLight = settings.time !== previousTime;
+        if (changingLight && drawn && !contextLost && !profiler && !flight)
+            lightTransition.capture();
         presets = resolvePresets(settings);
         setTime(presets.time);
         life?.light(presets.time);
         // Sun shadows and the sky change the material programs.
-        if (presets.time !== previousTime) warmUp = true;
+        if (changingLight) warmUp = true;
         applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
@@ -482,6 +536,7 @@ async function initialize() {
             resize();
         }
         effectsReady = applyEffects();
+        if (changingLight) lightTransition.afterEffects(effectsReady, requestFrame);
         perf.setEnabled(presets.perf);
         updateControls();
         sound.setMuted(presets.mute);
@@ -539,6 +594,41 @@ async function initialize() {
 
     onSettings = applySettings;
 
+    const photo = createPhotoMode({
+        viewport,
+        canvas,
+        camera: walking,
+        look: onLook,
+        redraw: requestFrame,
+        async prepare() {
+            await effectsReady;
+            if (!photographing || contextLost) return;
+            lightTransition.clear();
+            useRatio(fullRatio());
+            drawScene();
+        },
+        onChange(active) {
+            photographing = active;
+            keys.clear();
+            previous = null;
+            setMenuOpen(false);
+            if (active) {
+                if (lock.isLocked) lock.unlock();
+                touchControls.setEnabled(false);
+            } else {
+                touchControls.setEnabled(freeWalking);
+                syncClock();
+                if (!freeWalking) start.focus();
+            }
+            updateControls();
+            requestFrame();
+        },
+    });
+    function openPhoto() {
+        if (!contextLost && !photoToggle.disabled) photo.open();
+    }
+    photoToggle.addEventListener('click', openPhoto);
+
     // The round tools stay folded under the menu button until it opens them.
     // A press outside the tools and the settings panel folds them again.
     function setMenuOpen(open) {
@@ -566,6 +656,7 @@ async function initialize() {
     pause.addEventListener('click', pauseWalk);
     start.addEventListener('click', beginWalk);
     canvas.addEventListener('click', (event) => {
+        if (photographing) return;
         // A tap on the touch screen of a Steam Deck is not a mouse to capture.
         if (freeWalking && /** @type {PointerEvent} */ (event).pointerType === 'touch') return;
         beginWalk();
@@ -592,6 +683,7 @@ async function initialize() {
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
+        KeyC: openPhoto,
         KeyR: resetView,
         KeyM: toggleMap,
         KeyN: toggleMinimap,
@@ -700,12 +792,20 @@ async function initialize() {
         if (currentView !== 'walk' && !lock.isLocked && !contextLost) setView('walk');
         updateControls();
         if (life) requestFrame();
-        if (!lock.isLocked) start.focus();
+        if (!lock.isLocked && !photographing) start.focus();
     });
     document.addEventListener('pointerlockerror', () => {
         showStatus('noMouseCapture');
     });
     window.addEventListener('keydown', (event) => {
+        if (photo.active) {
+            if (
+                event.key === 'Escape' ||
+                (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey)
+            )
+                photo.close();
+            return;
+        }
         setGamepadUsed(false);
         if (flight) {
             if (!event.repeat) flight.skip();
@@ -771,7 +871,19 @@ async function initialize() {
         keys.clear();
         capsDown = false;
     });
+    // A still walk needs one draw at the minute boundary, even with life disabled.
+    let minuteTimer;
+    function syncClock() {
+        clearTimeout(minuteTimer);
+        if (!updateHands || photographing || document.hidden || contextLost) return;
+        const now = new Date();
+        updateHands(now);
+        minuteTimer = setTimeout(syncClock, 60000 - (now.getTime() % 60000));
+        requestFrame();
+    }
+    syncClock();
     document.addEventListener('visibilitychange', () => {
+        syncClock();
         keys.clear();
         previous = null;
         sound.setHidden(document.hidden);
@@ -781,6 +893,9 @@ async function initialize() {
     canvas.addEventListener('webglcontextlost', (event) => {
         event.preventDefault();
         contextLost = true;
+        photo.close();
+        captions.hide();
+        lightTransition.clear();
         if (frame !== null) cancelAnimationFrame(frame);
         if (lock.isLocked) lock.unlock();
         touchControls.setEnabled(false);
@@ -892,7 +1007,7 @@ async function initialize() {
         const turning = walks && (turn.x !== 0 || turn.y !== 0);
         watchWater();
         // Continuous frames only while something animates on a visible tab.
-        const animating = clock.active && !document.hidden;
+        const animating = !photographing && clock.active && !document.hidden;
         const continuous = previous !== null;
         const seconds = previous === null ? 0 : (time - previous) / 1000;
         const delta = Math.min(seconds, 0.05);
@@ -921,10 +1036,20 @@ async function initialize() {
             movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
         }
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
-        drawMap(walking.position, heading);
+        if (
+            walks &&
+            !flight &&
+            !photographing &&
+            !document.hidden &&
+            touchHelp.hidden &&
+            !presets.cinema
+        )
+            captions.check(walking.position);
         const isOverhead = currentView === 'overhead';
-        if (life) {
+        if (life && !photographing) {
             updateView();
+            const exploring = walks && !flight && !document.hidden;
+            finds?.show(view, exploring ? walking.position : null, delta, presets.time);
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
@@ -933,6 +1058,9 @@ async function initialize() {
                 walking.position,
             );
         }
+        drawMap(walking.position, heading);
+        if (walks && finds?.markers && !minimap.hidden)
+            drawFinds(map, data.bounds, finds.markers, walking.position);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);
@@ -954,18 +1082,16 @@ async function initialize() {
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);
         renderer.info.reset();
-        const draw = () => {
-            if (composer && !isOverhead) composer.render();
-            else renderer.render(scene, isOverhead ? overhead : walking);
-        };
         if (warmUp && !isOverhead) {
             warmUp = false;
-            drawEverything(scene, draw);
+            drawEverything(scene, drawScene);
         } else {
-            draw();
+            drawScene();
         }
+        lightTransition.afterDraw();
         if (!drawn) {
             drawn = true;
+            photoToggle.disabled = isOverhead || Boolean(flight);
             // Fades the scene in over the loading poster (style.css).
             worldElement.classList.add('drawn');
             setTimeout(() => {
@@ -994,7 +1120,12 @@ async function initialize() {
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
             scale: renderer.getPixelRatio() / fullRatio(),
         });
-        if (moving || turning || animating || (life && clock.active && !document.hidden))
+        if (
+            moving ||
+            turning ||
+            animating ||
+            (life && !photographing && clock.active && !document.hidden)
+        )
             requestFrame();
     }
 
@@ -1015,7 +1146,12 @@ async function initialize() {
                 panel.set('time', time);
                 await effectsReady;
             },
-            busy: () => Boolean(flight) || isPlaying() || currentView !== 'walk' || contextLost,
+            busy: () =>
+                Boolean(flight) ||
+                photographing ||
+                isPlaying() ||
+                currentView !== 'walk' ||
+                contextLost,
             setTour(tour) {
                 flight = tour;
                 panel.close();

@@ -73,3 +73,26 @@ test('a changed rounded corner invalidates the pinned facade', () => {
     changed.geometry.coordinates[0][17][0] += 0.1;
     assert.equal(createCityHallFacade(changed), null);
 });
+
+test('all four dials follow Belgrade time through summer and winter', () => {
+    /** @type {(date: Date) => void} */
+    let setTime = (date) => assert.fail(String(date));
+    const shaft = must(
+        createTowerGeometry(tower, (update) => {
+            setTime = update;
+        }),
+    );
+    const position = shaft.attributes.position;
+    // Midnight in Subotica in both seasons.
+    setTime(new Date('2026-12-20T23:00:00Z'));
+    const midnight = position.array.slice(-144);
+    setTime(new Date('2026-06-20T22:00:00Z'));
+    assert.deepEqual(position.array.slice(-144), midnight);
+    setTime(new Date('2026-06-21T01:30:00Z'));
+    for (let face = 0; face < 4; face++) {
+        const start = position.count - 48 + face * 12;
+        // The minute hand points down and the hour hand has passed three.
+        assert.ok(Math.abs(position.getY(start + 2) - 49.91) < 0.001);
+        assert.ok(position.getY(start + 8) < 51);
+    }
+});

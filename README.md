@@ -41,6 +41,7 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
 | `T` | Next time of day |
+| `C` | Open or close photo mode |
 | `M` | Open or close the overhead map |
 | `N` | Show or hide the minimap |
 | `V` / `F` | Sound / full screen |
@@ -50,9 +51,27 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 
 On a phone, drag on the left half to walk and on the right half to look.
 
-Links can set the starting state, for example
-[`?time=golden`](https://subotica.pavliukov.com/?time=golden),
-`?time=dusk` or `?mute=1`.
+The camera button in the tool menu freezes the square. Drag to frame the
+shot, adjust the field of view and light, then save a PNG. The thirds grid
+stays out of the image. Closing photo mode restores the walking field of view
+and keeps the chosen direction and light.
+
+The walk opens in winter at golden hour. Combine `?season=autumn` with
+`&time=noon` or `&time=dusk` to change both independently. Add `&mute=1`
+to start with sound off.
+
+## Place map
+
+Open `/places.html` to review the walk's six captions in any interface
+language. Select a numbered marker or a list entry to see where the caption
+appears. The circle shows the distance that triggers it during a walk.
+
+## Finds map
+
+Open `/finds.html` to see where the walk's local finds are, with a picture of
+each. The circle shows how close a visitor must come. After a find changes, run
+`node scripts/find-pictures.mjs` in `site/` to retake the pictures; add ids such
+as `busker cat` to retake only those.
 
 ## Sound map
 
