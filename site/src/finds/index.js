@@ -22,27 +22,27 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
         return { find, key, found, bounds, model: null, nearby: false, time: 0 };
     });
     let stop;
-    let enabled = false;
+    const night = entries.filter(({ find }) => find === cat || find === glove);
+    let markers = entries;
+    let lastNote;
     return {
         entries,
         get markers() {
-            return enabled ? entries : null;
+            return markers;
         },
         show(view, visitor, delta, time = 'noon') {
-            const running = eventsRun(time);
-            if (!running) {
-                if (!enabled) return;
-                // Treat dusk to night as leaving every trigger, even when stationary.
-                visitor = null;
+            markers = eventsRun(time) ? entries : night;
+            if (lastNote && !markers.includes(lastNote)) {
                 showNote(null, 0, 0);
+                lastNote = undefined;
             }
-            enabled = running;
             let active = false;
             for (const entry of entries) {
                 const { find, bounds } = entry;
-                const distance = visitor
-                    ? Math.hypot(visitor.x - find.x, visitor.z - find.z)
-                    : Infinity;
+                const distance =
+                    visitor && (markers === entries || markers.includes(entry))
+                        ? Math.hypot(visitor.x - find.x, visitor.z - find.z)
+                        : Infinity;
                 const visible = distance < 24 && view.intersectsSphere(bounds);
                 if (visible && !entry.model) {
                     entry.model = find.build();
@@ -69,6 +69,7 @@ export function createFinds(scene, clock, definitions, showNote, storage) {
                             // Progress still lasts for this visit.
                         }
                     }
+                    lastNote = entry;
                     showNote(find.note, entries.filter((e) => e.found).length, entries.length);
                 }
                 const duration = find.duration ?? 6;

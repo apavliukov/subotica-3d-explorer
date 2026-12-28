@@ -78,7 +78,7 @@ test('the wedding band plays beside the couple without a separate discovery', ()
     for (const [i, part] of instruments.entries()) assert.ok(!part.quaternion.equals(before[i]));
 });
 
-test('night clears an active find and its markers without losing progress', () => {
+test('only cat and glove stay active at night, with shared progress across light changes', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
     const saved = new Map();
@@ -87,7 +87,7 @@ test('night clears an active find and its markers without losing progress', () =
         scene,
         clock,
         definitions,
-        (note) => notes.push(note),
+        (...args) => notes.push(args),
         () => ({
             getItem: (key) => saved.get(key),
             setItem: (key, value) => saved.set(key, value),
@@ -95,23 +95,38 @@ test('night clears an active find and its markers without losing progress', () =
     );
     const night = readPresets('?time=night').time;
     const visit = (find, time) => finds.show(visible, find, 0.05, time);
+    const nocturnal = definitions.filter(({ id }) => id === 'cat' || id === 'glove');
     for (const find of definitions) visit(find, night);
-    assert.equal(scene.children.length, 0);
-    assert.equal(finds.markers, null);
-    assert.equal(saved.size, 0);
-    assert.deepEqual(notes, []);
+    assert.deepEqual(
+        finds.markers.map(({ find }) => find),
+        nocturnal,
+    );
+    assert.deepEqual(
+        notes,
+        nocturnal.map((find, i) => [find.note, i + 1, 8]),
+    );
+    assert.equal(saved.size, 2);
+    for (const find of nocturnal) {
+        visit(find, 'noon');
+        const entry = finds.entries.find((e) => e.find === find);
+        const elapsed = entry.time;
+        const count = notes.length;
+        visit(find, night);
+        assert.ok(clock.active && entry.time > elapsed);
+        assert.equal(notes.length, count);
+        assert.equal(finds.markers.length, 2);
+    }
     visit(busker, 'dusk');
     assert.ok(clock.active);
     assert.equal(finds.markers, finds.entries);
+    assert.deepEqual(notes.at(-1), [busker.note, 3, 8]);
     visit(busker, night);
     assert.equal(clock.active, false);
-    assert.equal(finds.markers, null);
     assert.ok(scene.children.every((model) => !model.visible));
-    for (const find of definitions) visit(find, night);
-    assert.deepEqual(notes, [busker.note, null]);
-    assert.equal(saved.size, 1);
+    assert.deepEqual(notes.at(-1), [null, 0, 0]);
     visit(busker, 'golden');
+    assert.equal(finds.markers.length, 8);
     assert.ok(clock.active && scene.children.some((model) => model.visible));
-    assert.equal(finds.entries.filter((entry) => entry.found).length, 1);
-    assert.equal(notes.at(-1), busker.note);
+    assert.equal(saved.size, 3);
+    assert.deepEqual(notes.at(-1), [busker.note, 3, 8]);
 });
