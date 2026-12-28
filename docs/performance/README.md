@@ -8,6 +8,7 @@ See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) f
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-28 | 664e01f | [Living square preview](audits/2026-12-28-living-square/README.md) | Four walkers and 12 birds behind `?life=1`. Visual check only. Samsung and Iris Xe pending. |
 | 2026-12-28 | 0ef62bd / a0f7041 | [Budget v2 replay](audits/2026-12-28-budget/README.md) | Offline. Three of 30 warm sections still exceed 33.5 ms. Both noon runs stall. |
 | 2026-12-27 | 230c111 | [ADR 0008](../adr/0008-keep-webgl-2.md) | Keep WebGL 2. No native pair on UHD 620. Offline review. |
 | 2026-12-27 | 612afa3 + portable check | [Device export](audits/2026-12-27-browser/README.md#portable-check-v1) | JSON verified locally. Laptop and Samsung pending. |
