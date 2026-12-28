@@ -12,6 +12,7 @@ import {
 import { element } from './ui/element.js';
 import { setText, startLanguage, t } from './ui/i18n.js';
 import { createLanguageMenu } from './ui/language-menu.js';
+import { createFindNote } from './ui/find-note.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
@@ -357,6 +358,8 @@ async function initialize() {
     const life = squareModule
         ? (await squareModule)?.addLivingSquare(scene, clock, readSeason(location.search))
         : null;
+    const showNote = createFindNote();
+    const finds = life ? (await squareModule)?.squareFinds(scene, clock, showNote) : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
@@ -442,6 +445,7 @@ async function initialize() {
         if (contextLost) return;
         const isWalk = currentView === 'walk';
         const active = isWalk && isPlaying();
+        if (!active) showNote(null, 0, 0);
         if (active) walked = true;
         // The big map is a glance during the walk, so the city stays audible.
         sound.setActive(isPlaying() || Boolean(flight));
@@ -946,10 +950,11 @@ async function initialize() {
             movePlayer(walking.position, stride.x * distance, stride.z * distance, blocked);
         }
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
-        drawMap(walking.position, heading);
         const isOverhead = currentView === 'overhead';
         if (life) {
             updateView();
+            const exploring = walks && !flight && !document.hidden;
+            finds?.show(view, exploring ? walking.position : null, delta);
             life.show(
                 isOverhead ? null : view,
                 (walks || Boolean(flight)) && !document.hidden,
@@ -958,6 +963,7 @@ async function initialize() {
                 walking.position,
             );
         }
+        drawMap(walking.position, heading, walks ? finds?.entries : undefined);
         boundary.visible = isOverhead;
         if (isOverhead) placeMapMarker();
         const fog = isOverhead ? { near: 280, far: 390 } : fogAt(walking.position.y);

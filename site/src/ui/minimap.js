@@ -54,9 +54,19 @@ export function createMinimap(canvas, data) {
     const passage = passagePlan(data);
     if (passage) fillPolygons({ type: 'Polygon', coordinates: [passage] }, '#e9e9dd');
 
-    return (position, heading) => {
+    return (position, heading, entries = /** @type {any[]} */ ([])) => {
         context.drawImage(background, 0, 0);
         context.save();
+        context.font = 'bold 24px sans-serif';
+        context.textAlign = 'center';
+        context.lineWidth = 5;
+        context.strokeStyle = '#fffdf5';
+        context.fillStyle = '#74361f';
+        for (const { find, found } of entries) {
+            if (found) continue;
+            context.strokeText('?', x(find.x), y(find.z) + 8);
+            context.fillText('?', x(find.x), y(find.z) + 8);
+        }
         context.translate(x(position.x), y(position.z));
         context.rotate(Math.atan2(heading.x, -heading.z));
         context.lineWidth = 2.2;

@@ -1,0 +1,66 @@
+import { Sphere, Vector3 } from 'three';
+
+export function createFinds(scene, clock, definitions, showNote, storage) {
+    const entries = definitions.map((find) => {
+        const key = 'find.' + find.id;
+        let found = false;
+        try {
+            found = storage().getItem(key) === '1';
+        } catch {
+            // Private browsing can disable storage.
+        }
+        const bounds = new Sphere(new Vector3(find.x, find.height, find.z), find.radius);
+        return { find, key, found, bounds, model: null, nearby: false, time: 0 };
+    });
+    let stop;
+    return {
+        entries,
+        show(view, visitor, delta) {
+            let active = false;
+            for (const entry of entries) {
+                const { find, bounds } = entry;
+                const distance = visitor
+                    ? Math.hypot(visitor.x - find.x, visitor.z - find.z)
+                    : Infinity;
+                const visible = distance < 24 && view.intersectsSphere(bounds);
+                if (visible && !entry.model) {
+                    entry.model = find.build();
+                    entry.model.position.set(find.x, 0, find.z);
+                    scene.add(entry.model);
+                }
+                if (entry.model) entry.model.visible = visible;
+                if (distance > find.trigger + 1) {
+                    entry.nearby = false;
+                    entry.time = 0;
+                }
+                if (!visible) continue;
+                if (
+                    !entry.nearby &&
+                    distance <= find.trigger &&
+                    view.containsPoint(bounds.center)
+                ) {
+                    entry.nearby = true;
+                    if (!entry.found) {
+                        entry.found = true;
+                        try {
+                            storage().setItem(entry.key, '1');
+                        } catch {
+                            // Progress still lasts for this visit.
+                        }
+                    }
+                    showNote(find.note, entries.filter((e) => e.found).length, entries.length);
+                }
+                if (entry.nearby && entry.time < 6) {
+                    entry.time = Math.min(6, entry.time + delta);
+                    find.animate(entry.model, entry.time);
+                    active = entry.time < 6 || active;
+                }
+            }
+            if (active && !stop) stop = clock.add({});
+            if (!active && stop) {
+                stop();
+                stop = undefined;
+            }
+        },
+    };
+}

@@ -1,3 +1,4 @@
+import { createFinds } from '../finds/index.js';
 import { squareBreeze } from './square-breeze.js';
 import { eveningLights } from './evening-lights.js';
 import { cyclists } from './cyclists.js';
@@ -33,4 +34,8 @@ export function addLivingSquare(scene, clock, season = 'winter') {
             }
         },
     };
+}
+
+export function squareFinds(scene, clock, showNote) {
+    return createFinds(scene, clock, [], showNote, () => localStorage);
 }

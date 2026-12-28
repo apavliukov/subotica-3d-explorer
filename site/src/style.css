@@ -1162,3 +1162,19 @@ html:not(.touch) .touch-only,
 .flying .stick {
     display: none;
 }
+
+.find-note {
+    position: fixed;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 78vw;
+    padding: 0.55rem 1rem;
+    border-radius: 1rem;
+    background: #20352deb;
+    color: #fffdf5;
+    font-size: 0.95rem;
+    text-align: center;
+    pointer-events: none;
+}
