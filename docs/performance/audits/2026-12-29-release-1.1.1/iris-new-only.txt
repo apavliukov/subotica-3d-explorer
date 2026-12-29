@@ -1,0 +1,46 @@
+night-all-1.json
+   night first New Fountain, standing       59.2 p95 16.9 max 33.5 gpu 14.43 cpu 4.09 stalls 0 mp 2.9
+   night first New Fountain to Blue Fountain 54.2 p95 33.2 max 33.7 gpu 14.65 cpu 2.07 stalls 0 mp 2.9
+   night first Blue Fountain, standing      55 p95 33.2 max 33.6 gpu 14.47 cpu 1.95 stalls 0 mp 2.9
+   night first Opening view, standing       50.2 p95 33.2 max 33.5 gpu 15.69 cpu 2.21 stalls 0 mp 2.9
+   night first Park to Strossmayerova       59.9 p95 16.8 max 33.3 gpu 13.9 cpu 4.25 stalls 0 mp 2.9
+   stalls: []
+   night warm New Fountain, standing       59.8 p95 16.9 max 33.4 gpu 14.33 cpu 4.49 stalls 0 mp 2.9
+   night warm New Fountain to Blue Fountain 49.7 p95 33.3 max 33.7 gpu 15.62 cpu 2.46 stalls 0 mp 2.9
+   night warm Blue Fountain, standing      53.6 p95 33.2 max 33.5 gpu 14.55 cpu 2.51 stalls 0 mp 2.9
+   night warm Opening view, standing       48.8 p95 33.2 max 33.4 gpu 15.79 cpu 2.52 stalls 0 mp 2.9
+   night warm Park to Strossmayerova       59.8 p95 16.8 max 33.6 gpu 14.16 cpu 4.55 stalls 0 mp 2.9
+   stalls: []
+features-all-1.json
+   night first Wedding and band, standing   51.4 p95 33.3 max 34 gpu 15.12 cpu 2.36 stalls 0 mp 2.9
+   night first Passers-by at the fountain   47.8 p95 33.3 max 33.6 gpu 16.02 cpu 2.51 stalls 0 mp 2.9
+   night first Selfie, standing             55.8 p95 33.1 max 33.6 gpu 14.72 cpu 3.54 stalls 0 mp 2.9
+   night first Tour group, standing         46.6 p95 33.4 max 33.6 gpu 15.99 cpu 2.88 stalls 0 mp 2.9
+   night first Cyclists and musicians       46 p95 33.3 max 33.6 gpu 16.46 cpu 3.03 stalls 0 mp 2.9
+   night first West sky over the fountain   50 p95 33.3 max 33.7 gpu 15.14 cpu 2.79 stalls 0 mp 2.9
+   night first Straight up                  56.6 p95 33.2 max 33.6 gpu 14.11 cpu 4 stalls 0 mp 2.9
+   stalls: []
+   night warm Wedding and band, standing   46.4 p95 33.4 max 33.6 gpu 16.69 cpu 2.57 stalls 0 mp 2.9
+   night warm Passers-by at the fountain   47.4 p95 33.3 max 33.6 gpu 15.7 cpu 2.6 stalls 0 mp 2.9
+   night warm Selfie, standing             54.8 p95 33.2 max 33.6 gpu 15.14 cpu 3.93 stalls 0 mp 2.9
+   night warm Tour group, standing         46.6 p95 33.3 max 33.5 gpu 16.46 cpu 2.58 stalls 0 mp 2.9
+   night warm Cyclists and musicians       49.7 p95 33.3 max 33.9 gpu 15.18 cpu 2.94 stalls 0 mp 2.9
+   night warm West sky over the fountain   52.6 p95 33.2 max 33.7 gpu 14.5 cpu 2.66 stalls 0 mp 2.9
+   night warm Straight up                  58.6 p95 16.8 max 33.4 gpu 13.4 cpu 3.79 stalls 0 mp 2.9
+   stalls: []
+   golden first Wedding and band, standing   41.7 p95 33.4 max 49.8 gpu 16.76 cpu 4 stalls 0 mp 2.9
+   golden first Passers-by at the fountain   44.9 p95 33.4 max 33.6 gpu 15.54 cpu 3.35 stalls 0 mp 2.9
+   golden first Selfie, standing             48.8 p95 33.3 max 33.5 gpu 15.24 cpu 3.03 stalls 0 mp 2.9
+   golden first Tour group, standing         46.2 p95 33.3 max 33.5 gpu 16.2 cpu 2.53 stalls 0 mp 2.9
+   golden first Cyclists and musicians       48.9 p95 33.2 max 33.7 gpu 15.91 cpu 2.3 stalls 0 mp 2.9
+   golden first West sky over the fountain   46.6 p95 33.3 max 33.4 gpu 16 cpu 2.95 stalls 0 mp 2.9
+   golden first Straight up                  58.6 p95 17 max 33.5 gpu 13.12 cpu 4.63 stalls 0 mp 2.9
+   stalls: []
+   golden warm Wedding and band, standing   43.4 p95 33.4 max 33.8 gpu 17.02 cpu 3.08 stalls 0 mp 2.9
+   golden warm Passers-by at the fountain   42.4 p95 33.4 max 34.1 gpu 17.46 cpu 2.67 stalls 0 mp 2.9
+   golden warm Selfie, standing             45 p95 33.3 max 33.5 gpu 17.19 cpu 2.64 stalls 0 mp 2.9
+   golden warm Tour group, standing         47.6 p95 33.4 max 83.3 gpu 14.97 cpu 4.31 stalls 0 mp 2.58
+   golden warm Cyclists and musicians       49.4 p95 33.3 max 99.9 gpu 15.53 cpu 2.92 stalls 0 mp 2.78
+   golden warm West sky over the fountain   54.2 p95 33.2 max 83.1 gpu 14.14 cpu 2.92 stalls 0 mp 2.78
+   golden warm Straight up                  59.4 p95 16.8 max 33.4 gpu 13.11 cpu 3.74 stalls 0 mp 2.9
+   stalls: []
