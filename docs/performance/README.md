@@ -10,6 +10,8 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
 | 2026-12-29 | 8251bc1 + square details | [Post box, kiosks and trees](audits/2026-12-29-square-details/README.md) | Six extra draws on the approach. Iris Xe and Samsung pending. |
+| 2026-12-29 | 273129e + atlantes | [Library atlantes](audits/2026-12-29-atlantes/README.md) | Visual checks. 32,580 more triangles and 357 kB of download, no new draws. Iris Xe and Samsung pending. |
+| 2026-12-29 | 7f891e1 + park monuments | [Northwest garden and south busts](audits/2026-12-29-park-monuments/README.md) | Nine matched views including Bíró Károly. One fewer draw where jug water was visible. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |
 | 2026-12-29 | e3cb084 vs clouds with the pause fix, people | [Fourth device batch](audits/2026-12-29-device-batch-4/README.md) | The pause on a light switch is fixed. Whole routes lose up to 2.0% on Iris Xe, the tour group at night 6.9% from the clouds. Samsung holds 60 FPS. |
 | 2026-12-29 | b9adc76 vs finds, signs, clouds | [Third device batch](audits/2026-12-29-device-batch-3/README.md) | Walk within the FPS budget on both devices. Light switches on Iris Xe got worse, up to 1.4 s first and 167 ms later: prepare the skies ahead. |
