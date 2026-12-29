@@ -86,10 +86,11 @@ export function addMoon(scene, phase = '') {
     scene.add(moon);
 
     const fixed = phases.indexOf(phase);
-    return (night) => {
+    return (night, opening = '') => {
         moon.visible = night;
         if (!night) return;
-        const index = fixed < 0 ? Math.floor(Math.random() * phases.length) : fixed;
+        const selected = fixed < 0 ? phases.indexOf(opening) : fixed;
+        const index = selected < 0 ? Math.floor(Math.random() * phases.length) : selected;
         const angle = (index * 2 * Math.PI) / phases.length;
         // Northern hemisphere. The waxing limb is on the right.
         sun.set(Math.sin(angle), 0, -Math.cos(angle));

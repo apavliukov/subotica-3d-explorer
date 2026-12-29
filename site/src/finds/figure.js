@@ -30,7 +30,6 @@ export function figure(
     } = {},
 ) {
     const parts = /** @type {import('../kit/detail-mesh.js').DetailPart[]} */ ([
-        [oval(0, 0.014, 0, 0.29, 0.011, 0.19), 0x857975],
         [
             new CylinderGeometry(0.196, 0.218, 0.61, 10).scale(1, 1, 0.74).translate(0, 1.075, 0),
             coat,
@@ -61,6 +60,7 @@ export function figure(
         );
     }
     const person = piece(parts);
+    person.userData.feet = { spacing: 0.095, walking };
     if (walking) {
         for (const side of [-1, 1]) {
             const limb = piece(leg(side, trousers));
