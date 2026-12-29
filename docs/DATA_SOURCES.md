@@ -56,6 +56,8 @@ The owner's 19 December 2026 photographs stay local. The scene uses the
   (5.6 × 2.15 m), plus two rows of ten perpendicular spaces (4.8 × 2.6 m).
   The number, angle and line widths are estimates. The transverse walk at
   (0, 49) passes between two lawns. That exact point falls on grass.
+- **Parked cars.** One generic hatchback, sized by eye from frame 133307, with
+  blank plates and no badge. The ten occupied bays and the colours are invented.
 - **Kerbs.** The crossing pairs use nodes 6119198904 and 9477111259 at
   the exit, 13151630310 and 6119198903 at the entrance. Marks are estimated.
   The [December 21 curbs](p5/roads/README.md) still govern the school tree

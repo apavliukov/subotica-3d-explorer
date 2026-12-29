@@ -112,5 +112,5 @@ File: `street-furniture.js`. Start after task 2 fixes the circle.
 | 1. Park monuments | Codex | `visual/park-monuments` | Accepted at `ff2fc29`, reviewed |
 | 2. Ground | Codex | `feature/ground-1-2` | Accepted at `8251bc1`, reviewed |
 | 3. Atlantes | Claude | `visual/atlantes` | Accepted at `6f20252`, reviewed |
-| 4. Parked cars | Claude | `feature/parked-cars`, from `feature/ground-1-2` | In progress |
+| 4. Parked cars | Claude | `feature/parked-cars`, from `feature/ground-1-2` | Accepted at `4b0c79d` with ten cars, reviewed |
 | 5. Square details | Codex | `visual/square-details`, from `feature/ground-1-2` | Accepted at `f9319e3`, reviewed |
