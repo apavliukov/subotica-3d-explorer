@@ -653,6 +653,7 @@ async function initialize() {
             if (!photographing || contextLost) return;
             lightTransition.clear();
             useRatio(fullRatio());
+            setTime.finishSky();
             drawScene();
         },
         onChange(active) {
@@ -1235,7 +1236,9 @@ async function initialize() {
             moving ||
             turning ||
             animating ||
-            (life && !photographing && clock.active && !document.hidden)
+            (life && !photographing && clock.active && !document.hidden) ||
+            // A photo keeps the walk still, but a new sky must still appear.
+            (photographing && setTime.appearing() && !document.hidden)
         )
             requestFrame();
     }

@@ -190,8 +190,9 @@ function skyTexture(horizon, sunlight, preset) {
  * @param {import('three').WebGLRenderer} [renderer]
  * @param {{ phase?: string, clouds?: string | null }} [fixed] A moon phase and a
  *   sky to keep instead of random ones.
- * @returns {((time: string) => void) & { appearing: () => boolean }} Sets the time;
- *   `appearing` tells whether the new sky still needs frames.
+ * @returns {((time: string) => void) & { appearing: () => boolean, finishSky: () => void }} Sets the time;
+ *   `appearing` tells whether the new sky still needs frames and
+ *   `finishSky` completes it at once.
  */
 export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clouds } = {}) {
     const showMoon = addMoon(scene, phase);
@@ -199,7 +200,7 @@ export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clo
     scene.fog = fog;
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
-    const { dome, paint, appearing } = createCloudDome(renderer);
+    const { dome, paint, appearing, finish } = createCloudDome(renderer);
     const pickSky = createSkyPicker(clouds);
     scene.add(fill, sun, dome);
     const shadow = sun.shadow;
@@ -249,5 +250,5 @@ export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clo
         if (renderer) renderer.toneMappingExposure = preset.exposure;
     }
     setTime(initial);
-    return Object.assign(setTime, { appearing });
+    return Object.assign(setTime, { appearing, finishSky: finish });
 }

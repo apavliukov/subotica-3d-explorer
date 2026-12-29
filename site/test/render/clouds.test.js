@@ -163,3 +163,20 @@ test('a sky waits for its program instead of stopping the frame', () => {
     assert.equal(paints.length, 0);
     assert.ok(appearing() && dome.material.uniforms.presence.value === 0);
 });
+
+test('a photo completes a half-painted sky at once', () => {
+    const { paints, renderer } = recorder();
+    const { dome, paint, advance, appearing, finish } = createCloudDome(renderer);
+    const colors = { veil: 0.5, opacity: 1, lit: 0xffffff, shade: 0x808080, gain: 1, rim: 0 };
+    paint(new Texture(), new Vector3(-1, 1, 0), colors, SKIES.mixed);
+    paint(new Texture(), new Vector3(-1, 1, 0), colors, SKIES.cirrus, true);
+    advance(1 / 60);
+    advance(1 / 60);
+    const count = paints.length;
+    finish();
+    const [rest] = paints.slice(count);
+    assert.ok(rest.from === 2 * STRIP && rest.from + rest.rows === 512);
+    assert.ok(!appearing() && dome.material.uniforms.presence.value === 1);
+    finish();
+    assert.equal(paints.length, count + 1, 'a complete sky is not painted again');
+});

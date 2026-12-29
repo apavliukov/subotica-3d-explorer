@@ -115,7 +115,17 @@ out. Most repeats fell from about 0.35 s to the level of bdd4879. The first use 
 light still compiles the city materials and effects, as before the clouds, and its
 time varies too much here to compare.
 
+## Photo mode
+
+Photo mode draws only on request, so with gradual painting a new light left its
+sky clear: 1 to 3 frames were drawn. Photo mode now asks for frames until the sky
+is ready, 61 to 82 per change here, and then rests again. People, finds and water
+stay still. Saving completes the sky first: a file saved right after a change
+matches one saved later, within 0.01% of pixels. Checked on UHD 620 in all four
+lights, with bloom at noon and night, after quick changes and when photo mode
+opens while a sky appears.
+
 ## Not covered
 
-The fix on Iris Xe and Samsung, shader compile time on Windows, battery use of a view that used to rest,
+Both fixes on Iris Xe and Samsung, shader compile time on Windows, battery use of a view that used to rest,
 walking sections, heat and a 4K screen. The loading posters are out of date; the owner will retake them later.

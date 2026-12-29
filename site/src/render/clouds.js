@@ -605,6 +605,13 @@ export function createCloudDome(renderer) {
     /** Whether a new sky still needs frames to appear. */
     const appearing = () => painted < HEIGHT || sky.presence.value < 1;
 
+    /** Completes a new sky at once, for a picture that cannot wait. */
+    function finish() {
+        paintRows(shown, 0, painted, HEIGHT);
+        painted = HEIGHT;
+        sky.presence.value = 1;
+    }
+
     let last = 0;
     dome.onBeforeRender = (_renderer, _scene, view) => {
         if (!(view instanceof PerspectiveCamera)) return;
@@ -616,7 +623,7 @@ export function createCloudDome(renderer) {
         last = now;
         advance(gap < LONGEST_GAP ? gap : 0);
     };
-    return { dome, paint, advance, appearing };
+    return { dome, paint, advance, appearing, finish };
 }
 
 /**
