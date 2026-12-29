@@ -220,7 +220,7 @@ Python installs dependencies with hashes and Node uses
 `pnpm install --frozen-lockfile`.
 [CI](../.github/workflows/ci.yml) runs `make lint` (ESLint, the type check and
 a Prettier check on the client, in Docker), then `make deploy-dry-run` on pull requests
-targeting `main` and pushes to `main`.
+and pushes to `main` and `release/**`, and on version tags.
 
 1. `make build` generates the scene, runs Node tests against it and builds
    the Vite client in a fresh directory, all in Docker. A successful build
@@ -229,7 +229,7 @@ targeting `main` and pushes to `main`.
    checks the headers and OSM download, enforces asset limits and serves
    the build locally for the [HTTP probe](../scripts/check_walk_http.py).
    Wrangler validates the Worker and assets without publishing.
-3. On pushes to `main` with `DEPLOY_PRODUCTION=true`, Wrangler deploys
+3. On a version tag such as `v1.1.0` with `DEPLOY_PRODUCTION=true`, Wrangler deploys
    [site/worker.js](../site/worker.js) and the verified assets using
    [wrangler.json](../wrangler.json). Matching files are served directly.
    Fingerprinted JS and CSS can be cached for a year. The page and scene

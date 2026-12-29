@@ -15,7 +15,8 @@ runs what, and when.
 A run is the final green tick before a release, after the automated tests.
 It does not follow each change.
 
-1. The work thread finishes the code. Tests pass and the work is committed.
+1. The work thread finishes the code. Tests pass, the code review is done and
+   the work is committed.
 2. The owner reviews the code and the look, and says it is ready to release.
 3. The work thread requests the run.
 4. The dispatcher measures everything accepted for the release in one build.

@@ -42,6 +42,14 @@ release (see [Run queue](#run-queue)), archive results and link the audit.
 Defer UHD 620 optimization to a later compatibility pass. Record missing
 hardware coverage explicitly. Preserve browser access.
 
+## Releases
+
+Follow [the release rules](docs/RELEASING.md). `main` collects accepted work
+for the next release and publishes nothing. A `release/X.Y` branch takes only
+that release's fixes. A tag `vX.Y.Z` publishes to production, so create or push
+one only when the owner says so. Review the code of a branch before asking the
+owner to accept it, except for small edits.
+
 ## Run queue
 
 Only the dispatcher, the T3 thread titled "Прогоны", runs the Iris Xe laptop
