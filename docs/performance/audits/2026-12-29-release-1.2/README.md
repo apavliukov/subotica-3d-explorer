@@ -68,6 +68,8 @@ sculptures are 34,000 of the added triangles, the parked cars 11,600. A separate
 The first passes show no loss (−0.4%). So a loss is likely but smaller than 8%, and the spread is too wide to name the cause. Not drawing
 hidden or distant sculptures is the first thing to try. [Table](iris-opening.txt).
 
+**Accepted by the owner on 29 December 2026 for 1.2.0:** the loss in the opening view. It is to be optimized later.
+
 ## Gaps over 100 ms
 
 1.2 does not have more of them than 1.1.1, over the same number of recordings:
