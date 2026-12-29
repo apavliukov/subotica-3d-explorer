@@ -1,3 +1,4 @@
+import { addFootShadows } from './foot-shadows.js';
 import { eventsRun } from '../environment/square-events.js';
 import { guide } from './guide.js';
 import { visitor } from './visitor.js';
@@ -27,7 +28,7 @@ export function createFinds(scene, clock) {
         model.visible = false;
         scene.add(model);
         const bounds = new Sphere(new Vector3(find.x, find.height, find.z), find.radius);
-        return { find, model, bounds, nearby: false, time: 0 };
+        return { find, model, bounds, updateFeet: addFootShadows(model), nearby: false, time: 0 };
     });
     let stop;
     return {
@@ -59,6 +60,7 @@ export function createFinds(scene, clock) {
                 if (entry.nearby && entry.time < duration) {
                     entry.time = Math.min(duration, entry.time + delta);
                     find.animate(model, entry.time);
+                    entry.updateFeet?.();
                     active = entry.time < duration || active;
                 }
             }

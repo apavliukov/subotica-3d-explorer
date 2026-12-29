@@ -11,3 +11,14 @@ live frames differ in compression and NPC colours.
 Only the opening sky is held. The dome still prepares the other skies.
 Walking, starting the flight or changing the light releases the wind.
 No new draws or shader programs. No device timings on Iris Xe or Samsung.
+
+[Noon poster](poster.webp) and [live view](live.webp).
+
+## Contact shadows
+
+[Before](before.webp) and [after](after.webp) at the guide, looking from
+(54.5, −32.4) at noon. Also checked golden hour, dusk and night. The group
+leaves at night. The 15 people across six events now use two soft contact
+patches each, in one extra draw per visible event with people. Only the
+child and guide group update their patches during movement. No extra
+shadow map renders or animation frames. Device timings still pending.
