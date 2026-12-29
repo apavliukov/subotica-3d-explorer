@@ -40,6 +40,13 @@ caches can keep fingerprinted JS and CSS for one year. The home page and
 `scene.json` use Cloudflare's default revalidation so they can pick up new
 releases. [Static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/)
 
+The content security policy in `_headers` allows only the site's own files, the inline
+script of `index.html` by its hash, and Cloudflare Web Analytics, which Cloudflare adds
+to the pages. After an edit of that inline script, `make test` fails and shows the new
+hash. Put no `style` attribute into HTML strings: set `element.style` from code. Local
+servers do not send these headers, so check a change that loads something new, such as
+another host, a worker or a blob, with the policy applied.
+
 Serve the build with `make serve` and run the same HTTP check used in CI:
 
 ```sh
@@ -89,6 +96,23 @@ Open the public site in a browser and confirm that the scene loads. Walk the
 route, switch to overhead view, and confirm that the OSM attribution and both
 data downloads are visible and work. The status area reports scene loading and
 WebGL failures. Browser developer tools provide more detail.
+
+## Dependency updates
+
+[`dependabot.yml`](../.github/dependabot.yml) asks for new versions on the 1st and 15th
+of each month. A version must be a week old. Security alerts and their pull requests
+do not wait for that schedule.
+
+- Dependabot reads the file from `main` and opens its pull requests there. They are a
+  signal: never merge one into `main` directly.
+- Take an ordinary update into the current release branch as a task of its own, and
+  close the pull request if Dependabot does not. An urgent vulnerability is a patch.
+- Three.js and its types come in a pull request of their own. Read its
+  [migration guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide), compare
+  the picture, and name the device risk: it needs a run.
+- New numpy, pyproj or shapely can change `scene.json`. Compare the scene before and after.
+- Dependabot does not see Wrangler. Its version is in `ci.yml`, the Makefile, `wrangler.json`
+  and this page.
 
 ## Monitoring
 

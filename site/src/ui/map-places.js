@@ -24,8 +24,10 @@ export function createMapPlaces(root, [west, north, east, south]) {
         <div class="map-compass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l4 10-4-2.4L2 11z" /></svg><span></span></div>
         <div class="map-size across"></div>
         <div class="map-size down"></div>
-        <div class="map-scale" style="width: ${(100 * 2 * STEP) / (east - west)}%"><i></i><i></i><span>0</span><span></span><span></span></div>`;
+        <div class="map-scale"><i></i><i></i><span>0</span><span></span><span></span></div>`;
     const part = (selector) => /** @type {HTMLElement} */ (frame.querySelector(selector));
+    // Set from here: the content security policy refuses style attributes in markup.
+    part('.map-scale').style.width = `${(100 * 2 * STEP) / (east - west)}%`;
     setText(part('.map-compass span'), 'north');
     function showMetres() {
         const metres = (value) => `${value} ${t('metres')}`;
