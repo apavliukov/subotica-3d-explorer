@@ -3,6 +3,13 @@
 What changed for visitors in each release. [RELEASING.md](docs/RELEASING.md) covers
 how a release is made.
 
+## 1.1.1 (2026-12-29)
+
+- One map of the square at `/map` replaces the pages of sounds, places and finds. A
+  switch chooses the layer: sounds, places or scenes. The old addresses lead to
+  their layers.
+- The sound map speaks every language of the walk.
+
 ## 1.1.0 (2026-12-29)
 
 A winter square with more life in it.
