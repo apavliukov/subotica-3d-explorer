@@ -111,6 +111,15 @@ test('stone paving shares aligned finishes and wraps its staggered joints', () =
     }
 });
 
+test('Liberty Square shares the interlocking finish and uses finer stone inside the rings', () => {
+    const surface = createSurfaceMaterials();
+    const plaza = (material) => surface({ kind: 'plaza', material });
+    assert.equal(plaza('pavers'), surface({ kind: 'road', material: 'stone' }));
+    assert.equal(plaza('asphalt').map, null);
+    assert.deepEqual(plaza('cobbles').map.repeat.toArray(), [1 / 0.88, 1 / 0.8]);
+    assert.deepEqual(plaza('brick').map.repeat.toArray(), [1 / 1.6, 1 / 0.8]);
+});
+
 test('evening changes reuse the lights and refresh the shadow only when needed', () => {
     const scene = new Scene();
     const setTime = addDaylight(scene);
