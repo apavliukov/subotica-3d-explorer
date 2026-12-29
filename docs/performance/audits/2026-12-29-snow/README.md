@@ -1,7 +1,7 @@
 # Winter snow · 29 December 2026
 
 Winter opens with settled snow. The owner chose snow along the City Hall
-eaves so the ridge pattern stays legible. The snowflake button and G switch
+eaves so the ridge pattern stays legible. The snowflake button and J switch
 falling snow on and off during the walk. It starts off. Autumn has neither.
 The season switch can call `snow.setWinter(enabled)` before its redraw.
 
@@ -43,7 +43,7 @@ drawing even when the visitor stands still.
 
 Reviewed paired noon, golden and night views of City Hall, park, square and
 rooftops. Checked the map edge, bench seats, exposed mosaic and cleared road.
-Verified G, button state, map round trip, disabled autumn and ignored prototype
+Verified J, button state, map round trip, disabled autumn and ignored prototype
 parameters in Chrome on Intel. Touch emulation at 390 × 844 placed a 44 px
 button 6 px below speed. Unit tests check cover reuse and releasing the
 animation clock on pause, map and disable. No hardware power measurement.

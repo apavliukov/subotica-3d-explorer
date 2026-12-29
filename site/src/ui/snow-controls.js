@@ -2,6 +2,8 @@ import { addSnowfall } from '../render/snowfall.js';
 import { currentLanguage, onLanguageChange } from './i18n.js';
 import { element } from './element.js';
 
+export const SNOWFALL_KEY = 'J';
+
 const labels = {
     en: 'Snowfall',
     hu: 'Havazás',
@@ -27,8 +29,8 @@ export function createSnowControls(scene, clock, cover, redraw, touch) {
     const button = document.createElement('button');
     button.id = 'snowfall';
     button.className = 'tool';
-    button.dataset.key = 'G';
-    button.setAttribute('aria-keyshortcuts', 'G');
+    button.dataset.key = SNOWFALL_KEY;
+    button.setAttribute('aria-keyshortcuts', SNOWFALL_KEY);
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3" />

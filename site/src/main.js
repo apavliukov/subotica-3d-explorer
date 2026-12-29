@@ -1,6 +1,6 @@
 import { addDaylight } from './render/daylight.js';
 import { addSnow } from './render/snow.js';
-import { createSnowControls } from './ui/snow-controls.js';
+import { createSnowControls, SNOWFALL_KEY } from './ui/snow-controls.js';
 import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
@@ -798,7 +798,7 @@ async function initialize() {
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
-        KeyG: snow.toggle,
+        [`Key${SNOWFALL_KEY}`]: snow.toggle,
         KeyC: openPhoto,
         KeyR: resetView,
         KeyM: toggleMap,
