@@ -1,0 +1,72 @@
+classic  golden first New Fountain, standing        fps 59.2->58.9 floor 57->56 gpu 14.4->14.5 cpu 4.3->4.2 cpumax 4.4 stalls 0->0 loss med 0.5 [0.3, 0.7]
+classic  golden first New Fountain to Blue Fountain fps 47.4->46.5 floor 33->33 gpu 15.9->15.7 cpu 3.1->3.7 cpumax 3.9 stalls 1->0 loss med 1.9 [3.9, -0.0]
+classic  golden first Blue Fountain, standing       fps 53.8->50.3 floor 46->35 gpu 14.5->15.4 cpu 2.2->2.4 cpumax 2.7 stalls 0->0 loss med 6.6 [12.6, 0.7] <<<
+classic  golden first Opening view, standing        fps 47.8->45.9 floor 33->39 gpu 15.6->16.0 cpu 3.6->3.0 cpumax 3.2 stalls 0->0 loss med 3.9 [2.0, 5.7]
+classic  golden first Park to Strossmayerova        fps 58.1->59.8 floor 43->58 gpu 14.6->13.9 cpu 4.4->4.8 cpumax 5.4 stalls 0->0 loss med -3.1 [-5.2, -1.0]
+classic  golden first Entire route                  fps 53.4->53.2 floor 33->33 gpu 15.0->14.8 cpu 3.7->4.0 cpumax 4.3 stalls 1->0 loss med 0.4 [0.5, 0.3]
+classic  golden warm  New Fountain, standing        fps 59.9->60.0 floor 59->60 gpu 14.4->13.7 cpu 3.9->4.4 cpumax 4.5 stalls 0->0 loss med -0.2 [-0.3, -0.0]
+classic  golden warm  New Fountain to Blue Fountain fps 48.7->46.3 floor 38->36 gpu 15.9->16.2 cpu 2.5->2.7 cpumax 2.8 stalls 0->0 loss med 4.9 [4.7, 5.1]
+classic  golden warm  Blue Fountain, standing       fps 50.2->48.6 floor 33->40 gpu 15.5->15.2 cpu 2.4->2.9 cpumax 3.3 stalls 1->0 loss med 2.7 [-0.7, 6.2]
+classic  golden warm  Opening view, standing        fps 46.2->44.6 floor 35->36 gpu 16.5->16.5 cpu 2.9->3.0 cpumax 3.3 stalls 0->0 loss med 2.8 [12.1, -6.6]
+classic  golden warm  Park to Strossmayerova        fps 59.1->59.2 floor 46->56 gpu 14.3->14.2 cpu 4.2->4.4 cpumax 4.5 stalls 0->0 loss med -0.2 [1.9, -2.3]
+classic  golden warm  Entire route                  fps 53.7->52.7 floor 33->36 gpu 15.0->15.0 cpu 3.4->3.7 cpumax 3.7 stalls 1->0 loss med 1.9 [3.2, 0.6]
+classic  dusk   first New Fountain, standing        fps 60.0->59.4 floor 57->55 gpu 14.2->14.4 cpu 4.5->4.6 cpumax 4.8 stalls 0->0 loss med 0.3 [-0.0, -0.0, 2.0, 0.7]
+classic  dusk   first New Fountain to Blue Fountain fps 50.0->47.0 floor 33->31 gpu 15.1->16.0 cpu 2.6->2.9 cpumax 3.2 stalls 0->1 loss med 6.0 [14.7, 9.0, 3.1, -5.5] <<<
+classic  dusk   first Blue Fountain, standing       fps 54.6->49.0 floor 34->32 gpu 14.2->15.7 cpu 2.5->2.5 cpumax 3.3 stalls 1->1 loss med 11.1 [14.6, 31.3, -13.7, 7.6] <<<
+classic  dusk   first Opening view, standing        fps 48.8->47.1 floor 31->33 gpu 15.5->15.4 cpu 2.6->3.4 cpumax 4.8 stalls 0->1 loss med 3.3 [9.1, 7.0, -7.4, -0.4]
+classic  dusk   first Park to Strossmayerova        fps 59.9->59.4 floor 44->45 gpu 13.7->14.0 cpu 4.4->4.5 cpumax 4.8 stalls 0->0 loss med 1.0 [0.7, 1.6, -1.0, 1.2]
+classic  dusk   first Entire route                  fps 54.7->53.4 floor 31->31 gpu 14.4->14.9 cpu 3.5->3.8 cpumax 4.1 stalls 1->3 loss med 3.4 [7.0, 7.1, -1.1, -0.2]
+classic  dusk   warm  New Fountain, standing        fps 59.9->60.0 floor 59->59 gpu 13.9->14.3 cpu 4.7->4.5 cpumax 4.7 stalls 0->0 loss med -0.2 [-0.3, -0.3, -0.0, 0.3]
+classic  dusk   warm  New Fountain to Blue Fountain fps 51.3->47.6 floor 33->32 gpu 15.0->15.4 cpu 2.7->3.1 cpumax 3.6 stalls 2->1 loss med 5.4 [5.6, 10.7, 5.3, 3.5] <<<
+classic  dusk   warm  Blue Fountain, standing       fps 49.3->45.2 floor 34->36 gpu 14.8->16.7 cpu 2.6->2.6 cpumax 3.4 stalls 0->0 loss med 3.5 [0.7, 13.0, 6.3, -2.7]
+classic  dusk   warm  Opening view, standing        fps 46.4->46.3 floor 33->37 gpu 16.3->16.2 cpu 3.1->2.9 cpumax 4.0 stalls 0->0 loss med 1.6 [-0.4, -10.0, 9.1, 3.6]
+classic  dusk   warm  Park to Strossmayerova        fps 59.7->59.9 floor 47->43 gpu 14.0->13.9 cpu 4.4->4.6 cpumax 4.8 stalls 0->0 loss med -0.1 [-1.2, 1.6, -0.3, 0.1]
+classic  dusk   warm  Entire route                  fps 54.7->52.8 floor 33->32 gpu 14.5->14.9 cpu 3.7->3.7 cpumax 4.1 stalls 2->1 loss med 2.0 [1.2, 4.4, 2.7, 1.2]
+features night  first Wedding and band, standing    fps 50.2->47.1 floor 33->36 gpu 15.3->15.8 cpu 2.9->3.2 cpumax 3.9 stalls 1->0 loss med 7.4 [9.3, 5.6, 14.9, -7.3] <<<
+features night  first Passers-by at the fountain    fps 49.2->42.0 floor 38->32 gpu 15.7->16.7 cpu 2.3->3.1 cpumax 4.3 stalls 0->1 loss med 11.0 [13.4, 8.6, -2.9, 24.0] <<<
+features night  first Selfie, standing              fps 56.1->55.7 floor 43->47 gpu 14.5->14.0 cpu 3.9->3.3 cpumax 3.8 stalls 0->0 loss med 0.5 [4.5, -7.3, 1.0, 0.0]
+features night  first Tour group, standing          fps 53.2->51.6 floor 38->33 gpu 14.7->15.1 cpu 2.1->2.3 cpumax 3.9 stalls 0->0 loss med 3.7 [2.6, 10.9, 4.0, 3.4]
+features night  first Cyclists and musicians        fps 51.0->49.2 floor 30->33 gpu 15.1->15.4 cpu 2.6->3.2 cpumax 3.8 stalls 1->1 loss med 4.8 [-2.2, 8.7, 6.0, 3.7]
+features night  first West sky over the fountain    fps 56.6->56.1 floor 38->38 gpu 14.1->14.1 cpu 2.1->2.1 cpumax 3.1 stalls 0->0 loss med 1.4 [-17.6, 1.7, 1.0, 13.7]
+features night  first Straight up                   fps 59.8->59.7 floor 42->52 gpu 12.5->13.0 cpu 4.0->3.9 cpumax 4.1 stalls 0->0 loss med 0.2 [-7.9, -0.0, 0.3, 2.3]
+features night  first Entire route                  fps 52.2->50.2 floor 30->32 gpu 14.8->15.0 cpu 2.8->3.2 cpumax 3.5 stalls 2->2 loss med 4.7 [0.2, 4.9, 4.5, 4.9]
+features night  warm  Wedding and band, standing    fps 46.1->44.9 floor 32->32 gpu 16.2->16.6 cpu 3.0->3.3 cpumax 3.9 stalls 0->2 loss med 0.6 [-0.1, -0.0, 1.2, 10.1]
+features night  warm  Passers-by at the fountain    fps 47.7->47.1 floor 34->34 gpu 15.8->15.6 cpu 3.1->3.1 cpumax 4.1 stalls 1->1 loss med 2.3 [0.8, 3.7, 7.6, -14.9]
+features night  warm  Selfie, standing              fps 56.8->55.9 floor 54->44 gpu 14.5->14.5 cpu 3.4->3.6 cpumax 4.5 stalls 0->0 loss med 1.8 [1.8, 4.1, -3.5, 1.8]
+features night  warm  Tour group, standing          fps 52.6->49.8 floor 49->34 gpu 14.8->15.2 cpu 2.1->2.6 cpumax 3.3 stalls 0->0 loss med 6.9 [5.4, 8.4, 5.3, 8.6] <<<
+features night  warm  Cyclists and musicians        fps 50.2->47.5 floor 32->32 gpu 15.1->15.7 cpu 2.8->3.3 cpumax 3.9 stalls 0->1 loss med 4.1 [5.6, 11.8, 2.6, -1.4]
+features night  warm  West sky over the fountain    fps 49.8->54.2 floor 38->34 gpu 15.1->14.3 cpu 2.9->2.6 cpumax 4.3 stalls 0->0 loss med -10.9 [12.4, -13.0, -12.7, -9.1]
+features night  warm  Straight up                   fps 59.0->59.1 floor 42->48 gpu 12.6->12.9 cpu 4.2->4.2 cpumax 4.5 stalls 0->0 loss med -0.2 [-12.0, -0.0, -0.3, 2.7]
+features night  warm  Entire route                  fps 50.9->49.9 floor 32->32 gpu 15.0->15.1 cpu 3.1->3.3 cpumax 3.7 stalls 1->4 loss med 1.6 [2.7, 4.5, 0.5, 0.3]
+features noon   first Wedding and band, standing    fps 45.7->47.1 floor 37->34 gpu 15.7->15.6 cpu 3.8->3.6 cpumax 3.9 stalls 0->0 loss med -3.4 [1.5, -8.2]
+features noon   first Passers-by at the fountain    fps 47.3->45.1 floor 36->37 gpu 16.7->17.1 cpu 2.3->2.5 cpumax 2.6 stalls 0->0 loss med 3.4 [-7.4, 14.3]
+features noon   first Selfie, standing              fps 52.3->47.9 floor 38->38 gpu 14.7->16.2 cpu 2.6->2.8 cpumax 2.8 stalls 0->0 loss med 8.4 [8.7, 8.1] <<<
+features noon   first Tour group, standing          fps 46.8->47.5 floor 39->37 gpu 16.4->16.2 cpu 2.4->2.5 cpumax 2.8 stalls 0->0 loss med -1.5 [1.7, -4.7]
+features noon   first Cyclists and musicians        fps 46.3->44.6 floor 37->32 gpu 16.0->17.1 cpu 3.5->3.3 cpumax 3.3 stalls 0->1 loss med 3.6 [2.1, 5.1]
+features noon   first West sky over the fountain    fps 44.5->48.3 floor 37->35 gpu 16.7->14.2 cpu 3.4->4.2 cpumax 4.4 stalls 0->0 loss med -8.6 [-9.4, -7.9]
+features noon   first Straight up                   fps 55.2->58.6 floor 41->56 gpu 13.9->13.2 cpu 4.6->4.8 cpumax 5.1 stalls 0->0 loss med -6.1 [-5.0, -7.3]
+features noon   first Entire route                  fps 47.7->47.5 floor 36->32 gpu 15.7->15.9 cpu 3.3->3.4 cpumax 3.5 stalls 0->1 loss med 0.4 [-0.3, 1.2]
+features noon   warm  Wedding and band, standing    fps 45.8->43.3 floor 40->33 gpu 16.4->17.0 cpu 3.2->3.4 cpumax 3.4 stalls 0->0 loss med 5.5 [8.1, 2.9] <<<
+features noon   warm  Passers-by at the fountain    fps 44.3->47.5 floor 38->32 gpu 17.0->14.6 cpu 2.7->4.2 cpumax 4.8 stalls 0->1 loss med -7.3 [-1.9, -12.6]
+features noon   warm  Selfie, standing              fps 46.3->49.1 floor 37->40 gpu 16.6->14.8 cpu 2.8->3.8 cpumax 5.0 stalls 0->0 loss med -6.3 [-15.1, 2.4]
+features noon   warm  Tour group, standing          fps 44.3->46.5 floor 37->32 gpu 16.7->14.9 cpu 2.9->4.5 cpumax 4.9 stalls 0->0 loss med -5.0 [0.4, -10.5]
+features noon   warm  Cyclists and musicians        fps 48.4->48.2 floor 32->31 gpu 15.7->15.5 cpu 3.1->3.4 cpumax 4.0 stalls 0->1 loss med 0.4 [-0.6, 1.4]
+features noon   warm  West sky over the fountain    fps 44.5->43.5 floor 32->36 gpu 16.6->17.3 cpu 3.4->3.0 cpumax 3.2 stalls 1->0 loss med 1.8 [10.6, -7.0]
+features noon   warm  Straight up                   fps 59.3->54.7 floor 56->39 gpu 12.5->15.0 cpu 5.1->5.1 cpumax 5.9 stalls 0->0 loss med 7.7 [11.4, 4.1] <<<
+features noon   warm  Entire route                  fps 47.7->47.5 floor 32->31 gpu 15.8->15.6 cpu 3.3->3.8 cpumax 4.2 stalls 1->2 loss med 0.3 [1.9, -1.2]
+features golden first Wedding and band, standing    fps 41.5->44.1 floor 33->37 gpu 17.7->16.8 cpu 3.6->3.1 cpumax 3.2 stalls 0->0 loss med -6.6 [-14.2, 1.0]
+features golden first Passers-by at the fountain    fps 49.7->42.3 floor 39->37 gpu 14.0->16.9 cpu 4.1->3.3 cpumax 3.6 stalls 0->0 loss med 14.1 [23.7, 4.4] <<<
+features golden first Selfie, standing              fps 54.7->52.9 floor 46->44 gpu 15.2->15.8 cpu 4.4->4.6 cpumax 5.1 stalls 0->0 loss med 3.3 [7.3, -0.7]
+features golden first Tour group, standing          fps 45.9->46.1 floor 38->42 gpu 16.3->15.8 cpu 2.9->3.1 cpumax 3.2 stalls 0->0 loss med -0.5 [-5.3, 4.3]
+features golden first Cyclists and musicians        fps 45.7->45.6 floor 32->33 gpu 16.4->15.9 cpu 3.0->3.7 cpumax 3.7 stalls 1->0 loss med 0.1 [4.1, -4.0]
+features golden first West sky over the fountain    fps 54.7->44.0 floor 50->35 gpu 14.6->16.5 cpu 1.8->3.9 cpumax 4.2 stalls 0->0 loss med 19.5 [22.5, 16.5] <<<
+features golden first Straight up                   fps 59.6->57.1 floor 58->44 gpu 12.6->13.7 cpu 4.4->4.9 cpumax 5.4 stalls 0->0 loss med 4.2 [7.7, 0.7]
+features golden first Entire route                  fps 48.9->46.9 floor 32->33 gpu 15.4->15.9 cpu 3.4->3.8 cpumax 3.8 stalls 1->0 loss med 4.0 [6.3, 1.7]
+features golden warm  Wedding and band, standing    fps 45.0->45.1 floor 40->37 gpu 16.7->16.6 cpu 2.8->2.9 cpumax 3.2 stalls 0->0 loss med -0.1 [0.2, -0.4]
+features golden warm  Passers-by at the fountain    fps 44.4->44.6 floor 37->38 gpu 16.7->16.4 cpu 2.8->3.0 cpumax 3.1 stalls 0->0 loss med -0.7 [-1.1, -0.2]
+features golden warm  Selfie, standing              fps 53.3->55.3 floor 44->48 gpu 15.6->15.1 cpu 4.0->3.8 cpumax 4.2 stalls 0->0 loss med -4.0 [2.2, -10.2]
+features golden warm  Tour group, standing          fps 49.9->48.1 floor 42->42 gpu 15.6->15.8 cpu 2.2->2.6 cpumax 2.8 stalls 0->0 loss med 3.4 [8.9, -2.1]
+features golden warm  Cyclists and musicians        fps 48.5->46.0 floor 32->37 gpu 15.6->16.4 cpu 3.1->3.0 cpumax 3.3 stalls 0->0 loss med 5.1 [2.8, 7.4] <<<
+features golden warm  West sky over the fountain    fps 47.2->47.4 floor 36->36 gpu 16.2->16.3 cpu 2.7->3.0 cpumax 3.9 stalls 0->0 loss med -0.1 [-9.4, 9.1]
+features golden warm  Straight up                   fps 58.9->57.2 floor 55->42 gpu 12.7->13.7 cpu 4.4->4.7 cpumax 5.2 stalls 0->0 loss med 2.9 [-1.4, 7.1]
+features golden warm  Entire route                  fps 49.2->48.3 floor 32->36 gpu 15.6->15.8 cpu 3.1->3.2 cpumax 3.5 stalls 0->0 loss med 1.9 [0.9, 2.8]

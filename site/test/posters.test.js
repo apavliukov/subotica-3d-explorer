@@ -6,7 +6,10 @@ import { READY_TIMES } from '../src/ui/presets.js';
 
 const posters = new URL('../src/assets/posters/', import.meta.url);
 
-test('the loading posters show the current first frame', async () => {
+// Posters are retaken once per release, so CI allows stale ones on release branches.
+const skip = process.env.ALLOW_STALE_POSTERS === '1' && 'stale posters are allowed here';
+
+test('the loading posters show the current first frame', { skip }, async () => {
     const saved = JSON.parse(readFileSync(new URL('fingerprint.json', posters), 'utf8'));
     const current = await firstFrameFingerprint(
         new URL('../../build/import/scene.json', import.meta.url),

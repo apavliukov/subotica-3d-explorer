@@ -1,5 +1,7 @@
 import { suboticaTime } from './subotica-time.js';
 
+/** @import { StringKey } from '../ui/strings.js' */
+
 // Sound for the walk (P6.3). Water, steps and bells play short samples that
 // download once sound is on. Until they arrive, or if they fail to, the Web
 // Audio API synthesizes the same sources.
@@ -16,16 +18,36 @@ import { suboticaTime } from './subotica-time.js';
 // mute suspend the context. Only the landing chime rings out over the welcome
 // card, while everything else fades.
 
+/**
+ * A sound with a place on the square. The map page lists every one of
+ * SOUND_SOURCES. `find` is the id of the find it belongs to, if any: the two
+ * then share one point on the map. `url` is a recording that can play alone.
+ * `label` names it on the map, above its circle or `below`; null leaves it out.
+ * @typedef {{
+ *     name: StringKey,
+ *     position: number[],
+ *     level: number,
+ *     refDistance: number,
+ *     maxDistance: number,
+ *     find?: string,
+ *     url?: string,
+ *     label?: { name?: StringKey, below?: boolean } | null,
+ * }} Source
+ */
+
 // Coordinates are scene metres: x east, z south, y up.
 // Each source plays at `level` within `refDistance` and fades linearly to
 // silence at `maxDistance`: water is heard close by, not across a square.
 // `tone` colours the synthesized water; `rate` speeds up the sample, so that
 // smaller basins sound brighter.
+/** @type {(Source & { tone: number, rate: number })[]} */
 export const FOUNTAIN_SOURCES = [
     // Blue Fountain: its 29 m basin sounds from the two raised end bowls,
     // 11 m either side of the centre along the 55° axis.
     {
-        name: 'Blue Fountain, north bowl',
+        name: 'blueNorthBowl',
+        // One name on the map for both bowls.
+        label: { name: 'blueFountain' },
         position: [-47.13, 0.8, -67.81],
         level: 0.18,
         tone: 1400,
@@ -34,7 +56,8 @@ export const FOUNTAIN_SOURCES = [
         maxDistance: 22.5,
     },
     {
-        name: 'Blue Fountain, south bowl',
+        name: 'blueSouthBowl',
+        label: null,
         position: [-34.51, 0.8, -49.79],
         level: 0.18,
         tone: 1400,
@@ -44,7 +67,7 @@ export const FOUNTAIN_SOURCES = [
     },
     // New Fountain on Republic Square: a smaller, brighter splash.
     {
-        name: 'New Fountain',
+        name: 'newFountain',
         position: [96.16, 0.6, -9.37],
         level: 0.29,
         tone: 2200,
@@ -80,7 +103,9 @@ export const SAMPLES = {
 
 // The brass and drums that greet newlyweds at the City Hall entrance.
 export const WEDDING_BAND = {
-    name: 'Wedding band',
+    name: /** @type {const} */ ('weddingBand'),
+    find: 'wedding',
+    label: { below: true },
     position: [-22.6, 1.3, -25.2],
     level: 1.4,
     refDistance: 4,
@@ -100,6 +125,9 @@ export const WEDDING_BAND = {
     // a third.
     turn: 18.07,
 };
+
+/** @type {Source[]} */
+export const SOUND_SOURCES = [...FOUNTAIN_SOURCES, WEDDING_BAND];
 
 /**
  * Drum strokes since the music began, with the fraction towards the next one,
@@ -162,6 +190,7 @@ export function footstepCadence(speedFactor) {
 
 // Gain of a fountain or the band at `distance`, matching the panner's linear model,
 // so tests and the mix notes can reason about balance without a context.
+/** @param {Source} source @param {number} distance */
 export function fountainGain(source, distance) {
     const { refDistance: near, maxDistance: far } = source;
     const d = Math.min(Math.max(distance, near), far);

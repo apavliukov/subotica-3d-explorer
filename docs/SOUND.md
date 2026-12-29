@@ -1,7 +1,7 @@
 # Sound samples
 
 Where the files in `site/src/assets/sound/` came from and what is still open.
-[The Sound page section](ARCHITECTURE.md#sound-page) describes the code. Levels,
+[The Map page section](ARCHITECTURE.md#map-page) describes the code. Levels,
 loop points and rates live in `site/src/environment/soundscape.js`.
 
 | File | Source | Processing |

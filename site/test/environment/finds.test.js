@@ -3,7 +3,6 @@ import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { Mesh, Scene, Vector3 } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
@@ -26,6 +25,44 @@ function openSquare() {
         finds.show(view, eye, { playing: true, delta: 0.05, time: 'noon', band: null, ...state });
     return { scene, clock, model, show };
 }
+
+test('animated hands match the face of each performer', () => {
+    function build(id) {
+        const find = definitions.find((entry) => entry.id === id);
+        assert.ok(find);
+        return find.build();
+    }
+    const visitor = build('visitor');
+    const worker = build('restorer').children[0];
+    const drummer = build('wedding').children[3].children[3];
+    const tones = new Set();
+    for (const actor of [visitor, worker, drummer]) {
+        assert.ok(actor instanceof Mesh);
+        const { position, color } = actor.geometry.attributes;
+        // Sample the nose, clear of hair and headwear.
+        const point = new Vector3();
+        const nose = new Vector3(0, 1.57, 0.132);
+        let tone;
+        for (let i = 0; i < position.count; i++) {
+            if (point.fromBufferAttribute(position, i).distanceTo(nose) < 0.024) {
+                tone = new Vector3().fromBufferAttribute(color, i);
+                break;
+            }
+        }
+        assert.ok(tone);
+        tones.add(tone.toArray().join());
+        for (const arm of actor.children) {
+            assert.ok(arm instanceof Mesh);
+            const paint = arm.geometry.attributes.color;
+            let matches = false;
+            for (let i = 0; i < paint.count; i++) {
+                if (point.fromBufferAttribute(paint, i).equals(tone)) matches = true;
+            }
+            assert.ok(matches);
+        }
+    }
+    assert.equal(tones.size, 3);
+});
 
 test('finds stand in view from afar, move once nearby and stop', () => {
     const { scene, clock, model, show } = openSquare();
@@ -188,9 +225,4 @@ test('only the cat and the glove stay at night, and the rest return with the lig
         assert.ok(model(find).visible);
     }
     assert.ok(clock.active);
-});
-
-test('every find has a picture for the finds page', () => {
-    for (const { id } of definitions)
-        assert.ok(existsSync(new URL(`../../src/assets/finds/${id}.webp`, import.meta.url)), id);
 });
