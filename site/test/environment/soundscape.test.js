@@ -310,10 +310,11 @@ test('fountains are heard close by and silent within 23 m', () => {
         assert.ok(fountainGain(source, 15) < source.level * 0.5, source.name);
         assert.equal(fountainGain(source, 23), 0, source.name);
     }
-    // The south facade of City Hall hears no fountain.
+    // Neither the south facade nor the dry jug grille has running water.
     for (const source of FOUNTAIN_SOURCES) {
         const [x, , z] = source.position;
         assert.equal(fountainGain(source, Math.hypot(x - 10, z - 30)), 0, source.name);
+        assert.equal(fountainGain(source, Math.hypot(x + 99.06, z + 33.94)), 0, source.name);
     }
     assert.ok(CLOCK_POSITION[1] > 40, 'the bell sounds from the clock stage');
 });

@@ -25,6 +25,7 @@ import {
     waterBounds,
     waterInView,
 } from '../../src/environment/water.js';
+import { addNorthwestGarden } from '../../src/environment/northwest-garden.js';
 import { addFountains } from '../../src/environment/fountains.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
 import { EYE_HEIGHT, polygons } from '../../src/world.js';
@@ -51,6 +52,17 @@ test('water animates only when near and in view', () => {
     camera.position.set(-40.82, 1.65, -58.8 + 12 + WATER_VIEW_DISTANCE + 5);
     camera.lookAt(-40.82, 1, -58.8);
     assert.ok(!waterInView(camera, frustumOf(camera), blue), 'too far to see ripples');
+});
+
+test('the dry jug grille adds no animated water to the garden', () => {
+    const garden = new Scene();
+    const before = waterBounds.length;
+    addNorthwestGarden(garden, scene);
+    assert.equal(waterBounds.length, before);
+    assert.deepEqual(
+        garden.children.map((mesh) => mesh.name),
+        ['Northwest garden'],
+    );
 });
 
 test('streams flow from nozzle to landing', () => {
