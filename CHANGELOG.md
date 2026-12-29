@@ -9,8 +9,8 @@ A winter square with more life in it.
 
 - The walk opens in winter at golden hour. Clouds drift over the square, and light
   changes fade in.
-- Night has street lamps, lit windows and a moon in a random phase. Open it with
-  `?time=night`.
+- Night joins the other times of day, with street lamps, lit windows and a moon in a
+  random phase.
 - Eight local finds wait around City Hall, among them a cat, a street musician and
   a wedding with a brass band.
 - Six places have signs with a short story in every language of the walk.

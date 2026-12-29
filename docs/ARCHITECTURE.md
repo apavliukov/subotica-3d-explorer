@@ -90,6 +90,18 @@ combine the imported walking polygon with furniture placed by the client.
 Camera movement, view changes, reset and resize request new frames. An idle
 view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
+### Sky and clouds
+
+[clouds.js](../site/src/render/clouds.js) paints the clouds into a texture, and a
+dome around the camera shows them over the gradient of `daylight.js`. Two textures
+take turns, so the clouds drift and change while the walk draws frames.
+Reflections use the plain gradient. The clouds thin out toward the horizon, which
+keeps the fog color, and behind the City Hall tower.
+
+`SKIES` holds five kinds of sky. Each load and each change of the time of day picks
+another one at random; `?clouds=mixed`, `cirrus`, `cumulus`, `mackerel` or `broken`
+fixes one. Posters use `mixed`.
+
 ### Sky shading
 
 An optional setting: walls and ground that see less of the sky receive less of
@@ -143,7 +155,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
-| `render/` | Daylight, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene

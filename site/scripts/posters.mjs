@@ -32,7 +32,7 @@ const { base, browser, close } = await openStudio();
 try {
     for (const time of READY_TIMES) {
         const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-        const { page, png } = await photograph(context, `${base}?time=${time}&mute=1`);
+        const { page, png } = await photograph(context, `${base}?time=${time}&mute=1&clouds=mixed`);
         await save(
             new URL(`${time}.webp`, posters),
             await encode(page, png, 'image/webp', QUALITY),
@@ -49,7 +49,10 @@ try {
     const { position, target } = PREVIEW;
     const context = await browser.newContext({ viewport: PREVIEW.viewport, deviceScaleFactor: 1 });
     await standAt(context, position, target);
-    const { page, png } = await photograph(context, `${base}?time=${PREVIEW.time}&mute=1`);
+    const { page, png } = await photograph(
+        context,
+        `${base}?time=${PREVIEW.time}&mute=1&clouds=mixed`,
+    );
     if (await page.evaluate(() => sessionStorage.getItem('dev-kept-view')))
         throw new Error('The walk ignored the viewpoint of the shared picture');
     await save(
