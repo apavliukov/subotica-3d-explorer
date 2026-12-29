@@ -8,7 +8,7 @@ import {
     SphereGeometry,
     Vector3,
 } from 'three';
-import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
+import { detailGeometry, livingMaterial } from '../kit/detail-mesh.js';
 
 const count = 12;
 const tau = 2 * Math.PI;
@@ -105,12 +105,12 @@ function location(t, i, group) {
 }
 
 export function makeFlock(scene) {
-    const birds = new InstancedMesh(body(), detailMaterial, count);
+    const birds = new InstancedMesh(body(), livingMaterial, count);
     const wing = detailGeometry([
         [new BoxGeometry(0.18, 0.036, 0.16).translate(0.09, 0, 0), 0x8993a3],
         [new BoxGeometry(0.16, 0.025, 0.107).rotateY(0.34).translate(0.22, 0, -0.057), 0x3e4558],
     ]);
-    const wings = new InstancedMesh(wing, detailMaterial, count * 2);
+    const wings = new InstancedMesh(wing, livingMaterial, count * 2);
     const shade = contactShadows('Pigeon contact shadows', count);
     birds.name = 'Liberty Square pigeons';
     for (const batch of [birds, wings, shade]) batch.frustumCulled = false;

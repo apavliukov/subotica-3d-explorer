@@ -80,6 +80,7 @@ export function foot(i, time, side) {
 
 export function walkers(scene) {
     const material = new MeshStandardMaterial();
+    material.userData.snowless = true;
     const mesh = new InstancedMesh(
         new SphereGeometry(1, 8, 6),
         material,

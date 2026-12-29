@@ -389,8 +389,8 @@ export function bareTreeParts() {
     return parts;
 }
 
-function addInstances(scene, name, placements, geometry) {
-    const mesh = new InstancedMesh(geometry, detailMaterial, placements.length);
+function addInstances(scene, name, placements, geometry, material = detailMaterial) {
+    const mesh = new InstancedMesh(geometry, material, placements.length);
     mesh.name = name;
     const matrix = new Matrix4();
     for (const [index, [x, z, angle = 0]] of placements.entries()) {
@@ -428,11 +428,13 @@ export function addStreetFurniture(scene, data) {
     addInstances(scene, 'Street bollards', bollards, detailGeometry(bollardParts()));
     for (const { name, places, parts } of streetLamps)
         addInstances(scene, name, places, detailGeometry(parts()));
+    const benchMaterial = detailMaterial.clone();
+    benchMaterial.userData.snowRim = true;
     const bench = detailGeometry(benchParts());
     const parkTree = detailGeometry(treeParts(true));
     const plazaTree = detailGeometry(treeParts(false));
     for (const square of squares) {
-        addInstances(scene, 'Square benches', square.benches, bench);
+        addInstances(scene, 'Square benches', square.benches, bench, benchMaterial);
         addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
         if (square.trees.length)
             addInstances(scene, 'Square trees', square.trees, square.park ? parkTree : plazaTree);

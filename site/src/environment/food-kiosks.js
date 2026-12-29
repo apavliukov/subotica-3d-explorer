@@ -11,7 +11,7 @@ import {
     TorusGeometry,
     Vector2,
 } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { detailGeometry, detailMaterial, livingMaterial, taperedRod } from '../kit/detail-mesh.js';
 import {
     langosCook,
     langosInterior,
@@ -550,7 +550,7 @@ export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
         mesh.position.set(x, 0, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        const worker = new Mesh(moving, detailMaterial);
+        const worker = new Mesh(moving, livingMaterial);
         worker.name = `${name} worker`;
         worker.position.set(0, ...pivot);
         worker.receiveShadow = true;

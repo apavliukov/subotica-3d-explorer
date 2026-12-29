@@ -1,5 +1,5 @@
 import { ConeGeometry, Mesh } from 'three';
-import { detailMaterial, taperedRod as rod } from '../kit/detail-mesh.js';
+import { livingMaterial, taperedRod as rod } from '../kit/detail-mesh.js';
 import { pigeonBody } from '../environment/flock.js';
 import { oval, piece } from './parts.js';
 
@@ -63,7 +63,7 @@ export const cat = {
                     [oval(x, 0.009, 0.102, 0.009, 0.018, 0.006), 0x24191c],
                 ]),
             );
-            const bird = new Mesh(pigeon, detailMaterial);
+            const bird = new Mesh(pigeon, livingMaterial);
             bird.position.set(side * 0.54, 0.01, 1.28 + side * 0.18);
             bird.rotation.y = -side * 1.24;
             body.add(bird);

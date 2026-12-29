@@ -35,6 +35,7 @@ const brightJet = '#cfdedb';
 
 function flatSurface(shape, material, height = 0) {
     const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), material);
+    mesh.userData.surface = 'fountain';
     mesh.position.y = height;
     return mesh;
 }

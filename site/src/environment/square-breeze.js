@@ -193,6 +193,7 @@ function entranceFlags(scene, stateFlag, cityArms) {
         const width = 1.56;
         const cloth = new PlaneGeometry(width, 1.04, 16, 8).translate(width / 2, -0.52, 0);
         const flag = new Mesh(cloth, new MeshLambertMaterial({ side: DoubleSide, map }));
+        flag.material.userData.snowless = true;
         flag.visible = Boolean(map) || typeof document === 'undefined';
         flag.name = name;
         flag.position.copy(pole.position);

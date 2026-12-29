@@ -1508,3 +1508,19 @@ html:not(.touch) .touch-only,
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+.speed-stack {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+.touch .touch-buttons {
+    align-items: start;
+}
+#snowfall[aria-pressed='true'] {
+    background: var(--moss);
+    border-color: var(--moss);
+}
+#snowfall[aria-pressed='true'] svg {
+    stroke: #fff8ea;
+}

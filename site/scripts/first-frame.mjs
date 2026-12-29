@@ -16,6 +16,7 @@ const site = fileURLToPath(new URL('..', import.meta.url));
 const CODE = `
 export { createWorld, EYE_HEIGHT } from '/src/world.js';
 export { addLivingSquare } from '/src/environment/living-square.js';
+export { addSnow } from '/src/render/snow.js';
 export { addDaylight } from '/src/render/daylight.js';
 export { fogAt } from '/src/render/camera-flight.js';
 export { createWalkComposer } from '/src/render/postprocessing.js';

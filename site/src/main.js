@@ -1,4 +1,6 @@
 import { addDaylight } from './render/daylight.js';
+import { addSnow } from './render/snow.js';
+import { createSnowControls } from './ui/snow-controls.js';
 import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
@@ -416,6 +418,9 @@ async function initialize() {
         : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
+    const snow = createSnowControls(scene, clock, addSnow(scene, renderer), requestFrame, touch);
+    snow.setWinter(readSeason(location.search) === 'winter');
+    snow.setLight(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
@@ -446,11 +451,12 @@ async function initialize() {
             viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse),
         );
     }
-    function watchWater() {
+    function watchAnimation() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
         // A new sky also needs some frames on the welcome card or a pause.
         moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
+        snow.update(currentView === 'walk', playing && !document.hidden && !photographing);
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);
@@ -521,6 +527,7 @@ async function initialize() {
         walkHelp.hidden = !isWalk || gamepadUsed;
         gamepadHelp.hidden = !isWalk || !gamepadUsed;
         touchButtons.hidden = !isWalk;
+        snow.show(isWalk);
         overheadHelp.hidden = isWalk;
         // The overhead view is a map already: the minimap leaves and returns
         // with the street view, unless the visitor hid it.
@@ -570,6 +577,7 @@ async function initialize() {
         setTime(presets.time);
         kiosks.light(presets.time);
         life?.light(presets.time);
+        snow.setLight(presets.time);
         // Sun shadows and the sky change the material programs.
         if (changingLight) warmUp = true;
         applySkyShading().then(requestFrame);
@@ -787,6 +795,7 @@ async function initialize() {
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
+        KeyG: snow.toggle,
         KeyC: openPhoto,
         KeyR: resetView,
         KeyM: toggleMap,
@@ -1111,7 +1120,7 @@ async function initialize() {
         const moving =
             walks && (keys.size > 0 || [stick.x, stick.y, move.x, move.y].some((axis) => axis));
         const turning = walks && (turn.x !== 0 || turn.y !== 0);
-        watchWater();
+        watchAnimation();
         // Continuous frames only while something animates on a visible tab.
         const animating = !photographing && clock.active && !document.hidden;
         const continuous = previous !== null;
