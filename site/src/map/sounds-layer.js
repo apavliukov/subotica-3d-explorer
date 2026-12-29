@@ -50,6 +50,15 @@ function rangeOnMap(source, radius) {
     return Math.sqrt(Math.max(0, radius ** 2 - (source.position[1] - EYE_HEIGHT) ** 2));
 }
 
+/** @returns {[number, number] | null} */
+function savedPosition() {
+    try {
+        return JSON.parse(sessionStorage.getItem(POSITION_KEY) ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
 /** @param {HTMLElement} control */
 const isPressed = (control) => control.getAttribute('aria-pressed') === 'true';
 
@@ -147,6 +156,14 @@ export function createSoundsLayer({ plan, group, pins, panel, scene, open, claim
         legend,
     );
 
+    function savePosition() {
+        try {
+            sessionStorage.setItem(POSITION_KEY, JSON.stringify([me.x, me.z]));
+        } catch {
+            // Without storage a reload starts from the spawn point.
+        }
+    }
+
     /** @param {number} x @param {number} z */
     function place(x, z) {
         stand(x, z);
@@ -165,8 +182,9 @@ export function createSoundsLayer({ plan, group, pins, panel, scene, open, claim
             bar.value = share;
             value.textContent = `${Math.round(share * 100)}%`;
         }
-        sessionStorage.setItem(POSITION_KEY, JSON.stringify([me.x, me.z]));
-        sound.update(me, NORTH, 0, 0);
+        savePosition();
+        // While walking `tick` does this; a pause here would restart the step.
+        if (!isPressed(walk)) sound.update(me, NORTH, 0, 0);
     }
 
     listener.addEventListener('pointerdown', (event) =>
@@ -248,8 +266,7 @@ export function createSoundsLayer({ plan, group, pins, panel, scene, open, claim
     document.addEventListener('visibilitychange', () => sound.setHidden(document.hidden));
 
     // An edit to the sound reloads the page: stay where the listener stood.
-    const saved = sessionStorage.getItem(POSITION_KEY);
-    const [x, z] = saved ? JSON.parse(saved) : scene.spawn;
+    const [x, z] = savedPosition() ?? scene.spawn;
     stand(x, z);
     return {
         selected: me,

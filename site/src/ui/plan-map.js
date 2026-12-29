@@ -108,12 +108,15 @@ export function createPlanMap(map, { onTap, focus } = {}) {
     // Pixels moved since the press: a shaky click is still a click.
     let travel = 0;
     let [lastX, lastY] = [0, 0];
+    // Only the first finger drags: a second one would pull the plan its own way.
     map.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary) return;
         travel = 0;
         [lastX, lastY] = [event.clientX, event.clientY];
         if (step > 0) map.setPointerCapture(event.pointerId);
     });
     map.addEventListener('pointermove', (event) => {
+        if (!event.isPrimary) return;
         // Browsers disagree on the unit of `movementX`.
         const [right, down] = [event.clientX - lastX, event.clientY - lastY];
         [lastX, lastY] = [event.clientX, event.clientY];

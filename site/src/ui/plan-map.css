@@ -54,6 +54,8 @@
 .plan-board {
     position: absolute;
     inset: 0;
+    /* Keeps a raised pin below the zoom buttons. */
+    isolation: isolate;
     pointer-events: none;
 }
 .plan-board > * {

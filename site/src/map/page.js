@@ -84,6 +84,25 @@ function reportHeight() {
     }).observe(main);
 }
 
+/** Null where the browser refuses it, as with site data blocked. */
+function soundChannel() {
+    try {
+        return new BroadcastChannel('subotica-map-sound');
+    } catch {
+        return null;
+    }
+}
+
+/** @param {LayerId} id @param {string} item */
+function openItem(id, item) {
+    show(id)?.select?.(item);
+    // The link that led here is hidden now: the focus goes on from the item.
+    const [, pins] = opened.get(id)?.parts ?? [];
+    /** @type {HTMLElement | null | undefined} */
+    const target = pins?.querySelector('.listener, [aria-pressed="true"]');
+    target?.focus({ preventScroll: true });
+}
+
 startLanguage();
 createLanguageMenu();
 render();
@@ -97,8 +116,8 @@ try {
         focus: () => opened.get(current.id)?.layer.selected,
     });
     // An article can hold several of these frames. Only one of them plays.
-    const channel = new BroadcastChannel('subotica-map-sound');
-    channel.addEventListener('message', () => {
+    const channel = soundChannel();
+    channel?.addEventListener('message', () => {
         for (const { layer } of opened.values()) layer.silence?.();
     });
     build = (id) => {
@@ -110,17 +129,24 @@ try {
         const panel = node('section', `layer-${id}`);
         element('#panels').append(panel);
         const pins = plan.board();
-        const layer = entry.create({
-            plan,
-            group,
-            pins,
-            panel,
-            scene,
-            open: (other, item) => show(other)?.select?.(item),
-            claimSound: () => channel.postMessage(null),
-        });
-        opened.set(id, { layer, parts: [group, pins, panel] });
-        return layer;
+        const parts = [group, pins, panel];
+        try {
+            const layer = entry.create({
+                plan,
+                group,
+                pins,
+                panel,
+                scene,
+                open: openItem,
+                claimSound: () => channel?.postMessage(null),
+            });
+            opened.set(id, { layer, parts });
+            return layer;
+        } catch (error) {
+            // Half a layer would stay over the others.
+            for (const part of parts) part.remove();
+            throw error;
+        }
     };
     render();
 } catch (error) {
