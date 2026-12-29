@@ -16,6 +16,7 @@
         "lint:fix": "eslint --fix .",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "bake-sculptures": "node scripts/bake-sculptures.mjs",
         "scene-hash": "node scripts/scene-hash.mjs"
     },
     "dependencies": {
