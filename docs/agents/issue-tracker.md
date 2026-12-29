@@ -10,7 +10,8 @@ Store issues and specs in GitHub Issues. Run the following commands with
 - Change labels with `gh issue edit <n> --add-label "..."` or `--remove-label`.
 - Close with `gh issue close <n> --comment "..."`.
 
-**PRs as a request surface: no.**
+**PRs as a request surface: no.** Pull requests carry finished work, see
+[the release rules](../RELEASING.md#a-task-pull-request).
 
 ## Wayfinding
 

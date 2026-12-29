@@ -1,0 +1,57 @@
+places-all-1.json
+   night first Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 2.81 stalls 0 mp 0.55
+   night first Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 2.98 stalls 0 mp 0.55
+   night first Biro, standing               60.1 p95 16.7 max 16.9 gpu None cpu 3.11 stalls 0 mp 0.55
+   night first Holy Trinity, standing       60.1 p95 16.7 max 16.8 gpu None cpu 2.92 stalls 0 mp 0.55
+   night first Reaper, standing             60.1 p95 16.7 max 16.8 gpu None cpu 3.19 stalls 0 mp 0.55
+   night first Reaper, turned to City Hall  60.1 p95 16.7 max 16.9 gpu None cpu 3.96 stalls 0 mp 0.55
+   night first Approach to the library      60.1 p95 16.7 max 16.8 gpu None cpu 2.6 stalls 0 mp 0.55
+   night first Library, standing            60.1 p95 16.7 max 16.8 gpu None cpu 2.81 stalls 0 mp 0.55
+   night first Car park, standing           60.1 p95 16.7 max 16.8 gpu None cpu 3.38 stalls 0 mp 0.55
+   stalls: []
+   night warm Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 2.85 stalls 0 mp 0.55
+   night warm Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 3.12 stalls 0 mp 0.55
+   night warm Biro, standing               60.1 p95 16.7 max 16.8 gpu None cpu 3.25 stalls 0 mp 0.55
+   night warm Holy Trinity, standing       60.1 p95 16.7 max 16.8 gpu None cpu 2.97 stalls 0 mp 0.55
+   night warm Reaper, standing             60.1 p95 16.7 max 16.8 gpu None cpu 3.15 stalls 0 mp 0.55
+   night warm Reaper, turned to City Hall  60.1 p95 16.7 max 16.9 gpu None cpu 4.06 stalls 0 mp 0.55
+   night warm Approach to the library      60.1 p95 16.7 max 16.8 gpu None cpu 2.64 stalls 0 mp 0.55
+   night warm Library, standing            60.1 p95 16.7 max 16.8 gpu None cpu 2.75 stalls 0 mp 0.55
+   night warm Car park, standing           60.1 p95 16.7 max 16.9 gpu None cpu 3.32 stalls 0 mp 0.55
+   stalls: []
+   golden first Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 3.18 stalls 0 mp 0.55
+   golden first Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 3.46 stalls 0 mp 0.55
+   golden first Biro, standing               60.1 p95 16.7 max 16.8 gpu None cpu 3.46 stalls 0 mp 0.55
+   golden first Holy Trinity, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.18 stalls 0 mp 0.55
+   golden first Reaper, standing             60.1 p95 16.7 max 16.8 gpu None cpu 3.58 stalls 0 mp 0.55
+   golden first Reaper, turned to City Hall  60.1 p95 16.7 max 16.8 gpu None cpu 4.2 stalls 0 mp 0.55
+   golden first Approach to the library      60.1 p95 16.7 max 16.8 gpu None cpu 2.88 stalls 0 mp 0.55
+   golden first Library, standing            60.1 p95 16.7 max 16.8 gpu None cpu 2.91 stalls 0 mp 0.55
+   golden first Car park, standing           60.1 p95 16.7 max 16.8 gpu None cpu 3.54 stalls 0 mp 0.55
+   stalls: []
+   golden warm Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 3.08 stalls 0 mp 0.55
+   golden warm Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 3.37 stalls 0 mp 0.55
+   golden warm Biro, standing               60.1 p95 16.7 max 16.9 gpu None cpu 3.32 stalls 0 mp 0.55
+   golden warm Holy Trinity, standing       60.1 p95 16.7 max 16.9 gpu None cpu 3.4 stalls 0 mp 0.55
+   golden warm Reaper, standing             60.1 p95 16.7 max 16.8 gpu None cpu 3.38 stalls 0 mp 0.55
+   golden warm Reaper, turned to City Hall  60.1 p95 16.7 max 16.8 gpu None cpu 4.13 stalls 0 mp 0.55
+   golden warm Approach to the library      60.1 p95 16.7 max 16.8 gpu None cpu 3.04 stalls 0 mp 0.55
+   golden warm Library, standing            60.1 p95 16.7 max 16.8 gpu None cpu 2.84 stalls 0 mp 0.55
+   golden warm Car park, standing           60.1 p95 16.7 max 16.8 gpu None cpu 3.5 stalls 0 mp 0.55
+   stalls: []
+autumn-all-1.json
+   golden first Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 3.3 stalls 0 mp 0.55
+   golden first Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 3.77 stalls 0 mp 0.55
+   golden first Biro, standing               60.1 p95 16.7 max 16.8 gpu None cpu 3.79 stalls 0 mp 0.55
+   stalls: []
+   golden warm Approach to the circle       60.1 p95 16.7 max 16.8 gpu None cpu 3.33 stalls 0 mp 0.55
+   golden warm Circle from above            60.1 p95 16.7 max 16.8 gpu None cpu 3.77 stalls 0 mp 0.55
+   golden warm Biro, standing               60.1 p95 16.7 max 16.8 gpu None cpu 3.63 stalls 0 mp 0.55
+   stalls: []
+switch-all-1 ready 1534 idle-after-ready gaps [882, 150, 17, 17] | T [('default', 266), ('dusk', 150), ('night', 50), ('noon', 50), ('default', 100), ('dusk', 33), ('night', 17), ('noon', 33), ('default', 50)] | {'welcomeDraws': 0, 'afterSwitchDraws': 0, 'walkDraws': 14762, 'mapOpen': 17, 'mapClose': 17, 'pauseDraws': 0} []
+load-all-1 ready 685 long tasks [start, ms] [[81,60],[150,460],[685,666]]
+load-all-2 ready 1046 long tasks [start, ms] [[589,389],[1046,648]]
+load-all-3 ready 1728 long tasks [start, ms] [[1220,54],[1282,404],[1728,752]]
+load-main-1 ready 741 long tasks [start, ms] [[200,68],[281,415],[741,773]]
+load-main-2 ready 654 long tasks [start, ms] [[80,72],[170,344],[517,64],[654,731]]
+load-main-3 ready 587 long tasks [start, ms] [[140,378],[587,621]]

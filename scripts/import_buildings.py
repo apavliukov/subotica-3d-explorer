@@ -330,13 +330,13 @@ def run(output):
             (77894352, 1), (77894350, 2), (1015962587, 1)
         ):
             entry["hidden_yard"] = True
-    surfaces, walkable, frontage, surface_report = build_surfaces(root, geometry, entries)
+    surfaces, bays, walkable, frontage, surface_report = build_surfaces(root, geometry, entries)
     scene = {
         "schema_version": 3, "source_sha256": source_hash, "attribution": ATTRIBUTION,
         "crs": "EPSG:32634", "units": "m", "axes": ["east", "south"],
         "center_utm": [east, north], "bounds": BOUNDS, "spawn": SPAWN,
         "player_radius_m": PLAYER_RADIUS, "surfaces": surfaces, "walkable": walkable,
-        "street_frontage": frontage,
+        "street_frontage": frontage, "parking_bays": bays,
         "buildings": [
             {name: value for name, value in entry.items() if name not in ("observation", "review")}
             for entry in entries if entry["selected"]

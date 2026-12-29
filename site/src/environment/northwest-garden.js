@@ -1,24 +1,28 @@
-import { BoxGeometry, CircleGeometry, CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
+import { biro, biroColumn } from './biro.js';
+import { BoxGeometry, CylinderGeometry, Mesh } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
-import { createWaterSurfaceMaterial, followSky, registerWater } from './water.js';
+import { bronzeBust, reaper, sculpture } from './garden-sculpture.js';
+import { gardenJugs } from './garden-jugs.js';
+import { holyTrinity } from './holy-trinity.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 
 // OSM artwork centres, December 18. Dimensions and poses are estimates.
 /** @type {[x: number, z: number, radius: number]} */
-const basin = [-99.06, -33.94, 1.96];
+const jugs = [-99.06, -33.94, 3.12];
 /** @type {[x: number, z: number, radius: number, type: string][]} */
 const statues = [
-    [-102.71, -21.43, 0.62, 'reaper'],
+    [-102.71, -21.43, 1.15, 'reaper'],
     [-83.46, -48.06, 0.48, 'bust'],
-    [-84.35, -51.89, 0.48, 'bust'],
-    [-78.24, -63.98, 1.1, 'trinity'],
+    [-84.35, -51.89, 0.48, 'bust-moustache'],
+    [-78.24, -63.98, 3.65, 'trinity'],
     [-61.87, -70.41, 0.56, 'standing'],
-    [13.59, -68.21, 0.65, 'standing'], // Bíró Károly
+    [13.59, -68.21, 0.65, 'mayor'], // Bíró Károly, node 8828246857
+    [11.7, -68.85, 0.54, 'column'], // Estimated from opening photographs
 ];
 
 export function northwestObstacles(radius) {
-    return [basin, ...statues].map(([x, z, r]) => [x, z, (r + radius) ** 2]);
+    return [jugs, ...statues].map(([x, z, r]) => [x, z, (r + radius) ** 2]);
 }
 
 const blackIron = '#29292b';
@@ -113,75 +117,26 @@ function addRails(parts, data) {
 }
 
 export function addNorthwestGarden(scene, data) {
-    /** @type {DetailPart[]} */
-    const parts = [];
+    const { parts, place, oval } = sculpture();
     const stone = '#bcb7a6',
-        iron = '#363936',
         bronze = '#53675e';
-    function drum(x, z, y, r, h, color, sides = 12) {
-        parts.push([new CylinderGeometry(r, r, h, sides).translate(x, y + h / 2, z), color]);
-    }
-    function oval(x, y, z, w, h, d, color) {
-        parts.push([new IcosahedronGeometry(1).scale(w, h, d).translate(x, y, z), color]);
-    }
-
-    // Frame 140 shows breaks in the dark coping and a cluster of small vessels.
-    const [cx, cz, radius] = basin;
-    drum(cx, cz, 0, radius, 0.14, stone, 48);
-    // Still water: faint ripples only.
-    const surface = createWaterSurfaceMaterial({ color: '#4a6763', strength: 0.3 });
-    const water = new Mesh(
-        new CircleGeometry(radius - 0.16, 48).rotateX(-Math.PI / 2).translate(cx, 0.16, cz),
-        surface,
-    );
-    water.name = 'Ћупови basin water';
-    water.onBeforeRender = (renderer, scene) => followSky(surface, scene);
-    scene.add(water);
-    registerWater([cx, 0.2, cz], radius);
-    for (let i = 0; i < 48; i++) {
-        if (i % 12 < 3) continue;
-        const a = (i * Math.PI) / 24;
-        const x = cx + 1.78 * Math.sin(a),
-            z = cz + 1.78 * Math.cos(a);
-        for (const [y, h, depth, color] of /** @type {[number, number, number, string][]} */ ([
-            [0.22, 0.16, 0.22, stone],
-            [0.34, 0.08, 0.33, iron],
-        ])) {
-            parts.push([new BoxGeometry(0.24, h, depth).rotateY(a).translate(x, y, z), color]);
-        }
-    }
-    drum(cx, cz, 0.16, 0.31, 0.14, stone);
-    for (const [dx, dz, h] of [
-        [0, 0, 0.49],
-        [0.21, 0.1, 0.26],
-        [-0.2, -0.08, 0.32],
-    ]) {
-        oval(cx + dx, 0.3 + h / 2, cz + dz, 0.14, h / 2, 0.14, bronze);
-        drum(cx + dx, cz + dz, 0.26 + h, 0.09, 0.07, bronze);
-        drum(cx + dx, cz + dz, 0.33 + h, 0.06, 0.01, iron);
-    }
-
+    const [cx, cz, radius] = jugs;
+    place(gardenJugs(radius), cx, 0, cz, -Math.PI / 4);
     for (const [x, z, r, type] of statues) {
-        drum(x, z, 0, r, 0.16, stone);
         if (type === 'trinity') {
-            drum(x, z, 0.16, 0.73, 1.24, stone, 8);
-            drum(x, z, 1.4, 0.82, 0.15, stone, 8);
-            drum(x, z, 1.55, 0.23, 2.7, stone);
-            drum(x, z, 4.25, 0.42, 0.14, stone);
-            for (const dx of [-0.24, 0, 0.24]) oval(x + dx, 4.64, z, 0.19, 0.36, 0.2, stone);
-            continue;
-        }
-        const bust = type === 'bust';
-        const color = bust ? '#ede9de' : type === 'reaper' ? '#dad6c6' : bronze;
-        if (bust) {
-            drum(x, z, 0.16, 0.31, 1.16, '#d2cec4', 4);
-            drum(x, z, 1.32, 0.37, 0.07, color, 4);
-        }
-        for (const side of [-1, 1]) {
-            if (!bust) {
+            place(holyTrinity(r), x, 0, z, 0.44);
+        } else if (type === 'reaper') {
+            place(reaper(), x, 0, z, -2.18);
+        } else if (type === 'mayor') {
+            place(biro(), x, 0, z, 1.32);
+        } else if (type === 'column') {
+            place(biroColumn(r), x, 0, z, 1.57);
+        } else if (type === 'standing') {
+            parts.push([new CylinderGeometry(r, r, 0.16, 12).translate(x, 0.08, z), stone]);
+            for (const side of [-1, 1]) {
                 parts.push([
                     taperedRod([x + side * 0.23, 0.16, z], [x + side * 0.11, 1.08, z], 0.09, 0.14),
-                    color,
+                    bronze,
                 ]);
                 parts.push([
                     taperedRod(
@@ -190,12 +145,21 @@ export function addNorthwestGarden(scene, data) {
                         0.09,
                         0.06,
                     ),
-                    color,
+                    bronze,
                 ]);
             }
+            oval(x, 1.29, z, 0.29, 0.43, 0.19, bronze);
+            oval(x, 1.8, z, 0.14, 0.19, 0.16, bronze);
+        } else {
+            // City Hall architects Marcell Komor and Dezső Jakab, facing the path.
+            const bust = bronzeBust(type === 'bust-moustache');
+            const yaw = 1.795;
+            parts.push([
+                new BoxGeometry(0.568, 1.46, 0.531).rotateY(yaw).translate(x, 0.73, z),
+                '#d6cebc',
+            ]);
+            place(bust, x, 1.46, z, yaw);
         }
-        oval(x, bust ? 1.49 : 1.29, z, 0.29, bust ? 0.22 : 0.43, 0.19, color);
-        oval(x, 1.8, z, 0.14, 0.19, 0.16, color);
     }
 
     const posts = addRails(parts, data);

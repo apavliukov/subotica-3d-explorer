@@ -45,37 +45,34 @@ hardware coverage explicitly. Preserve browser access.
 
 ## Releases
 
-Follow [the release rules](docs/RELEASING.md). `main` collects accepted work
-for the next release and publishes nothing. A `release/X.Y` branch takes only
-that release's fixes. A tag `vX.Y.Z` publishes to production, so create or push
-one only when the owner says so. Review the code of a branch before asking the
-owner to accept it, except for small edits. Start thread titles with the release,
-`[1.2.0] <name>`, and name new branches `1.2.0/<task>`.
+Follow [the release rules](docs/RELEASING.md). `main` holds the released code. Each
+release has a branch, `release/X.Y`, and takes work through pull requests.
+
+- A release branch is cut from `main` only when the previous release is live. Until then,
+  threads for the next release discuss and plan, and change no code.
+- Start thread titles with the release, `[1.2.0] <name>`, and cut `1.2.0/<task>` from the
+  release branch.
+- When the work is done and tested, push the task branch and open a pull request into the
+  release branch. This needs no permission. Review the code and post the result there.
+- Merge it only after the owner says so in your thread. The owner does not answer on GitHub.
+- Never push to `main`, merge into it or tag: a tag `vX.Y.Z` publishes to production. The
+  release manager, the thread titled "Оркестратор", does this on the owner's word.
+- Leave `make posters`, the version date in the changelog and the device run to the
+  release manager.
 
 ## Run queue
 
 Only the dispatcher, the T3 thread titled "Прогоны", runs the Iris Xe laptop
 and the Samsung phone. See [the full rules](docs/performance/RUN-QUEUE.md).
 
-- A run is the last check before a release. Never request one after each change
-  or commit.
-- Request it only when the work is committed, tests pass and the owner has
-  explicitly accepted it as ready to release. Until then, keep the plain title
-  and ask the owner for the review.
-- Only rendering, geometry, textures, lighting, animation or other per-frame
-  work needs a run, and anything in doubt. Text, documentation, translations and
-  tests need none.
-- Iris runs every time. The phone gets a short check only for new shaders or
-  effects, constant drawing, large textures or touch controls. Name that risk.
-- To request, find the dispatcher with `t3_thread_list`
-  (`titleContains` "Прогоны") and send it one `t3_thread_send` message with
-  branch, commit, the owner's acceptance, phone risk, risky places and
-  settings. Then end the turn without waiting, polling or starting device runs.
-- Show the state in the thread title before its plain name, after the release
-  number such as `[1.2.0]`:
-  `⏳ <name>: ждёт прогона (<device>)` when accepted and queued,
-  `✅ <name>: можно вливать` when accepted and measured or waived,
-  `❗ <name>: просадка` after a regression. Remove your mark when you start
-  changing the code again.
-- A later commit that affects rendering needs a new acceptance and request.
-  The owner decides on merge and release.
+- A run is the last check before a release, on the pull request from the release branch
+  into `main`. The release manager requests it. Do not request one for a task.
+- In a task pull request, name the device risk, or write "none". Rendering,
+  geometry, textures, lighting, animation and other per-frame work needs Iris. The phone
+  is for new shaders or effects, constant drawing, large textures or touch controls.
+- A work thread may suggest an early run. It requests one only when the owner asks, with
+  one `t3_thread_send` message to the dispatcher. Then end the turn without waiting,
+  polling or starting device runs.
+- The requesting thread shows the state in its title, after the release number:
+  `⏳ <name>: ждёт прогона (<device>)`, `✅ <name>: можно вливать` or
+  `❗ <name>: просадка`. Remove the mark when you start changing the code again.

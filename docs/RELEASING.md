@@ -1,20 +1,30 @@
 # Releases
 
-The owner agreed to this scheme on 29 December 2026. It keeps new work going while
-a release is being checked.
+The owner agreed to this scheme on 29 December 2026. It keeps
+all work and checks of a release in one branch and one pull request.
 
 ## Branches and tags
 
 | Ref | Holds | Publishes |
 | --- | --- | --- |
 | `X.Y.Z/<task>`, such as `1.2.0/parked-cars` | One task in its own worktree | No |
-| `main` | Accepted work for the next release | No |
-| `release/X.Y` | One frozen release and its fixes | No |
-| `vX.Y.Z` tag | The exact code of a release | **Yes, to production** |
+| `release/X.Y` | A minor or major release, cut from `main`: its merged tasks, posters, changelog and run report | No |
+| `release/X.Y.Z` | A patch, cut from `main` | No |
+| `main` | The released code | No |
+| `vX.Y.Z` tag on `main` | The exact code of a release | **Yes, to production** |
 
-[CI](../.github/workflows/ci.yml) checks every push to `main` and `release/**`.
-On a version tag it runs the same checks, then publishes and compares the public
-site with the build.
+```text
+1.2.0/<task> ── PR ──▶ release/1.2 ── PR ──▶ main ── tag v1.2.0 ──▶ production
+```
+
+Everything reaches `release/**` and `main` through a pull request, with an ordinary
+merge commit. Do not squash or rebase: task branches can build on each other.
+Only three things go straight to a release branch: the run report, the posters and
+changelog that finish the release, and a merge of `main` after another release.
+
+[CI](../.github/workflows/ci.yml) checks every pull request into `main` and
+`release/**`, and every push to them. On a version tag it runs the same checks, then
+publishes and compares the public site with the build.
 
 The owner picks the version. A new thing for visitors is usually a minor release,
 a fix or a small change is a patch.
@@ -36,13 +46,25 @@ before this rule keep their names, and so does a branch that is already in use.
 
 ## Roles
 
-- **The owner** picks the contents, accepts the look and says when to publish.
-- **The release manager**, the T3 thread titled "Оркестратор", keeps the list, cuts the
-  branch, reviews the whole release, merges, writes the changelog and tags.
-- **The dispatcher**, the thread titled "Прогоны", measures it. See
+- **The owner** picks the contents, accepts the look and says when to publish. The owner
+  talks in the threads, not on GitHub: their word in the thread is the approval.
+  Do not wait for a GitHub review or ask for a comment there.
+- **The release manager**, the T3 thread titled "Оркестратор", cuts the release branch,
+  finishes it, opens its pull request into `main`, merges it and tags.
+- **The dispatcher**, the thread titled "Прогоны", measures the release. See
   [RUN-QUEUE.md](performance/RUN-QUEUE.md).
-- **Work threads** finish and review their own branches. They do not merge into a
-  release branch or tag.
+- **Work threads** finish their branches and take them into the release branch.
+
+| Step | Who | Needs the owner's word |
+| --- | --- | --- |
+| Push a task branch, open its pull request into `release/**` | Work thread | No |
+| Review and CI | Agents and GitHub | No |
+| Merge into `release/**` | Work thread | Yes, in that thread |
+| Push the run report to the release branch, set the device checks | Dispatcher | No |
+| Merge the release into `main`, tag | Release manager | Yes, in "Оркестратор" |
+
+The repository is public. Pushed branches, pull requests and their pictures are visible
+to everyone, so keep private data out of them.
 
 ## How much process a task needs
 
@@ -55,31 +77,66 @@ before this rule keep their names, and so does a branch that is already in use.
 Settle a visual question with a prototype and not a written spec. Decisions that
 outlive the task go to `docs/adr/`.
 
+## A task pull request
+
+1. Finish the code and the tests, then push the branch and open a pull request into the
+   release branch. Say what changed for visitors, show before and after pictures of a
+   visual change, and name the [device risk](performance/RUN-QUEUE.md#which-device) or
+   "none".
+2. Review the code, unless it is a small edit. Put the result in one comment: what was
+   found and what was fixed.
+3. Bring the branch up to date with the release branch and wait for green CI.
+4. Show the owner the result in the thread and ask for the merge.
+5. After the owner's word, merge with a merge commit.
+
+CI allows stale loading posters here. Do not run `make posters` in a task branch: they
+would conflict in every pull request. Locally, `make test ALLOW_STALE_POSTERS=1` does the
+same.
+
+A branch that builds on another task waits until that task is merged. Its pull request
+then shows only its own changes.
+
 ## Making a release
 
-1. The owner agrees the contents.
-2. Cut `release/X.Y` from `main`. Work outside the release waits in its own branch
-   or goes to `main` after the cut.
-3. Merge accepted work that is still missing. Run `make posters` if the poster test
-   fails, and commit the result.
-4. Review the code from the last tag to the release branch. Fix what matters.
-5. The dispatcher measures the release branch against the last tag. A later commit that
-   affects rendering needs a new run of the places it touches, or the owner's waiver.
-6. Date the version in [CHANGELOG.md](../CHANGELOG.md), then run `make lint` and `make deploy-dry-run`.
-7. Push the release branch and wait for CI. The owner looks at the build once more.
-8. After the owner's word, tag and push:
+1. The owner agrees the contents. When the previous release is live, cut `release/X.Y`
+   from `main`.
+2. Task pull requests collect there. A task that is not ready moves to the next release.
+3. When the owner says the release is complete, run `make posters`, date the version in
+   [CHANGELOG.md](../CHANGELOG.md), and check with `make lint` and `make deploy-dry-run`.
+4. Open the pull request from the release branch into `main`. Review how the tasks
+   work together. Each one has had its own review already.
+5. Request [the device run](performance/RUN-QUEUE.md) of that commit. The checks "Iris Xe"
+   and "Samsung" in the pull request stay open until they are measured, not needed
+   or waived.
+6. When all checks are green, the owner looks at the build once more and says to publish.
+7. Merge the pull request, then tag the merge commit:
 
    ```sh
-   git tag -a vX.Y.Z -m "vX.Y.Z" release/X.Y
+   git fetch origin
+   git tag -a vX.Y.Z -m "vX.Y.Z" origin/main
    git push origin vX.Y.Z
    ```
 
-9. When CI is green, publish the notes of this version with
+8. When CI is green, publish the notes of this version with
    `gh release create vX.Y.Z --verify-tag --notes-file <file>`.
-10. Merge the release branch into `main`.
 
-A patch goes the same way on the existing `release/X.Y` branch. Take only its own
-change: merging `main` would bring in the next release.
+GitHub protects `main`: a pull request, the full CI check, both device checks, and a
+branch that is up to date with `main`. The merged code is then exactly the measured code.
+
+**One release at a time.** Every release branch, minor, major or patch, starts from the last
+published release, never from another release branch. Until the current release is live,
+threads for the next one only discuss and plan: no code changes and no task
+branches. A regression or a patch can still change what the next release starts from.
+
+**A patch goes first.** Cut `release/X.Y.Z` from `main`, take only its own change through
+the same steps. If a minor or major release is already in work, merge `main` into its
+branch after the patch is live. The device
+checks are usually "not needed" for a patch without rendering changes.
+
+**Dependabot opens its pull requests into `main`.** Do not merge them there. Take an
+ordinary update into the open release branch as a task, and an urgent vulnerability
+as a patch, on the owner's word. See
+[Dependency updates](DEPLOYMENT.md#dependency-updates).
 
 The changelog is written by hand, for visitors. Commit subjects here have no
 `feat:` or `fix:` prefixes, so `commit-and-tag-version` would generate empty lists.
@@ -90,5 +147,6 @@ Check out the last good tag in a clean worktree and follow
 [Restore an earlier release](DEPLOYMENT.md#restore-an-earlier-release). Never move or
 reuse a published tag. Ship the fix as the next patch.
 
-`main` can be ahead of the public site. The availability check runs its script from
-`main` against production, so keep `--uptime` valid for the released version.
+The availability check runs its script from `main` against production every 15 minutes,
+also between the merge of a release and its tag. Keep `--uptime` valid for the version
+that is still live.

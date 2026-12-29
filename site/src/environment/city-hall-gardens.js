@@ -1,4 +1,5 @@
 import { CylinderGeometry, IcosahedronGeometry, Mesh } from 'three';
+import { bronzeBust } from './garden-sculpture.js';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -24,15 +25,12 @@ export const gardenBusts = [
 ];
 
 export function gardenBustGeometry() {
-    const bronze = '#405048';
+    const bust = bronzeBust();
+    for (const [shape] of bust.parts) shape.scale(0.9, 0.9, 0.9).translate(0, 1.3, 0);
     return detailGeometry([
         [new CylinderGeometry(0.42, 0.42, 0.12, 4).translate(0, 0.06, 0), '#a09d8f'],
         [new CylinderGeometry(0.28, 0.39, 1.18, 4).translate(0, 0.71, 0), '#dad7c9'],
-        [new CylinderGeometry(0.24, 0.24, 0.06, 8).translate(0, 1.33, 0), bronze],
-        [new IcosahedronGeometry(1, 1).scale(0.32, 0.17, 0.18).translate(0, 1.47, 0), bronze],
-        [new CylinderGeometry(0.09, 0.13, 0.19, 8).translate(0, 1.61, 0), bronze],
-        [new IcosahedronGeometry(1, 1).scale(0.14, 0.2, 0.16).translate(0, 1.81, 0.03), bronze],
-        [new IcosahedronGeometry(1).scale(0.035, 0.052, 0.045).translate(0, 1.79, 0.19), bronze],
+        ...bust.parts,
     ]);
 }
 

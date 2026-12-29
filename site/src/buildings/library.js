@@ -1,4 +1,5 @@
 import { entrance, roofOrnaments } from './library-ornament.js';
+import { addSculptures } from './library-sculptures.js';
 import { arch, archedWindow, createFacadeRelief, framedWindow } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
@@ -202,5 +203,6 @@ export function libraryFacade(building) {
         [outline[8], outline[0], libraryFront],
         [outline[0], outline[1], librarySide],
     ]);
+    if (mesh) addSculptures(mesh.geometry, outline[8], outline[0]);
     return mesh ? { mesh, palette: [slate, plaster], wallHeight: eaves } : null;
 }

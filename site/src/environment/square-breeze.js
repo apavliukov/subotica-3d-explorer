@@ -44,13 +44,17 @@ function trees(scene, season) {
         scene.add(trunks);
         return null;
     }
-    const roots = garden.map(([x, z]) => new Vector3(x, 0, z));
+    const roots = garden.map(([x, z]) => ({ p: new Vector3(x, 0, z), size: 1 }));
     const matrix = new Matrix4();
     scene.traverse((o) => {
         if (o.name !== 'Square trees') return;
         for (let i = 0; i < o.count; i++) {
             o.getMatrixAt(i, matrix);
-            roots.push(new Vector3().setFromMatrixPosition(matrix));
+            // Follow the trunk at mid-crown height, including its lean.
+            const size = new Vector3().setFromMatrixColumn(matrix, 1).length();
+            const p = new Vector3(0, 5.4, 0).applyMatrix4(matrix);
+            p.y -= 5.4 * size;
+            roots.push({ p, size });
         }
     });
     const stem = detailGeometry([
@@ -96,10 +100,10 @@ function trees(scene, season) {
     crowns.castShadow = true;
     const palette = [0xd99435, 0x829644, 0x9caa4a, 0xb96730, 0x819544, 0xd5ad43, 0x778f45];
     const part = new Object3D();
-    const canopies = roots.map((p, i) => {
-        const scale = 0.92 + 0.1 * Math.sin(i * 1.78);
+    const canopies = roots.map(({ p, size }, i) => {
+        const scale = size * (0.92 + 0.1 * Math.sin(i * 1.78));
         crowns.setColorAt(i, new Color(palette[i % palette.length]));
-        return { p, scale, bounds: new Sphere(p.clone().setY(5.4 * scale), 3.4) };
+        return { p, scale, bounds: new Sphere(p.clone().setY(p.y + 5.4 * scale), 3.4 * size) };
     });
     scene.add(crowns);
     return (time, view, eye) => {

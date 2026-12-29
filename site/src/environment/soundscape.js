@@ -75,17 +75,6 @@ export const FOUNTAIN_SOURCES = [
         refDistance: 4.5,
         maxDistance: 22.5,
     },
-    // The small basin (Ћупови) in the northwest garden: still water, a faint trickle.
-    {
-        name: 'smallBasin',
-        label: { below: true },
-        position: [-99.06, 0.4, -33.94],
-        level: 0.14,
-        tone: 3200,
-        rate: 1.3,
-        refDistance: 1.5,
-        maxDistance: 8,
-    },
 ];
 
 // Samples and their gains, matched by loudness to the synthesized versions.

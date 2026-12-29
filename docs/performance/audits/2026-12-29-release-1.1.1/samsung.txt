@@ -1,0 +1,43 @@
+classic-all-1.json
+   dusk first New Fountain, standing       60.1 p95 16.7 max 16.8 gpu None cpu 2.94 stalls 0 mp 0.55
+   dusk first New Fountain to Blue Fountain 60.1 p95 16.7 max 16.8 gpu None cpu 3.57 stalls 0 mp 0.55
+   dusk first Blue Fountain, standing      60.1 p95 16.7 max 16.8 gpu None cpu 3.43 stalls 0 mp 0.55
+   dusk first Opening view, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.96 stalls 0 mp 0.55
+   dusk first Park to Strossmayerova       60.1 p95 16.7 max 16.9 gpu None cpu 3.23 stalls 0 mp 0.55
+   stalls: []
+   dusk warm New Fountain, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.08 stalls 0 mp 0.55
+   dusk warm New Fountain to Blue Fountain 60.1 p95 16.7 max 16.9 gpu None cpu 3.48 stalls 0 mp 0.55
+   dusk warm Blue Fountain, standing      60.1 p95 16.7 max 16.8 gpu None cpu 3.28 stalls 0 mp 0.55
+   dusk warm Opening view, standing       60.1 p95 16.7 max 16.8 gpu None cpu 4.16 stalls 0 mp 0.55
+   dusk warm Park to Strossmayerova       60.1 p95 16.7 max 16.9 gpu None cpu 3.01 stalls 0 mp 0.55
+   stalls: []
+   night first New Fountain, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.13 stalls 0 mp 0.55
+   night first New Fountain to Blue Fountain 60.1 p95 16.7 max 16.8 gpu None cpu 3.47 stalls 0 mp 0.55
+   night first Blue Fountain, standing      60.1 p95 16.7 max 16.8 gpu None cpu 3.22 stalls 0 mp 0.55
+   night first Opening view, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.94 stalls 0 mp 0.55
+   night first Park to Strossmayerova       60.1 p95 16.7 max 16.8 gpu None cpu 3.1 stalls 0 mp 0.55
+   stalls: []
+   night warm New Fountain, standing       60.1 p95 16.7 max 16.8 gpu None cpu 2.76 stalls 0 mp 0.55
+   night warm New Fountain to Blue Fountain 60.1 p95 16.7 max 16.9 gpu None cpu 3.33 stalls 0 mp 0.55
+   night warm Blue Fountain, standing      60.1 p95 16.7 max 16.8 gpu None cpu 3.14 stalls 0 mp 0.55
+   night warm Opening view, standing       60.1 p95 16.7 max 16.8 gpu None cpu 3.99 stalls 0 mp 0.55
+   night warm Park to Strossmayerova       60.1 p95 16.7 max 16.8 gpu None cpu 2.75 stalls 0 mp 0.55
+   stalls: []
+features-all-1.json
+   night first Wedding and band, standing   60.1 p95 16.7 max 16.9 gpu None cpu 4.02 stalls 0 mp 0.55
+   night first Passers-by at the fountain   60.1 p95 16.7 max 16.8 gpu None cpu 3.58 stalls 0 mp 0.55
+   night first Selfie, standing             60.1 p95 16.7 max 16.8 gpu None cpu 2.91 stalls 0 mp 0.55
+   night first Tour group, standing         60.1 p95 16.7 max 16.8 gpu None cpu 3.65 stalls 0 mp 0.55
+   night first Cyclists and musicians       60.1 p95 16.7 max 16.9 gpu None cpu 3.6 stalls 0 mp 0.55
+   night first West sky over the fountain   60.1 p95 16.7 max 16.9 gpu None cpu 3.38 stalls 0 mp 0.55
+   night first Straight up                  60.1 p95 16.7 max 16.9 gpu None cpu 3.28 stalls 0 mp 0.55
+   stalls: []
+   night warm Wedding and band, standing   60.1 p95 16.7 max 16.8 gpu None cpu 4.18 stalls 0 mp 0.55
+   night warm Passers-by at the fountain   60.1 p95 16.7 max 16.8 gpu None cpu 3.87 stalls 0 mp 0.55
+   night warm Selfie, standing             60.1 p95 16.7 max 16.9 gpu None cpu 3.16 stalls 0 mp 0.55
+   night warm Tour group, standing         60.1 p95 16.7 max 16.8 gpu None cpu 3.36 stalls 0 mp 0.55
+   night warm Cyclists and musicians       60.1 p95 16.7 max 16.9 gpu None cpu 3.95 stalls 0 mp 0.55
+   night warm West sky over the fountain   60.1 p95 16.7 max 16.9 gpu None cpu 3.32 stalls 0 mp 0.55
+   night warm Straight up                  60.1 p95 16.7 max 16.9 gpu None cpu 3.27 stalls 0 mp 0.55
+   stalls: []
+switch-all-1 ready 606 idle-after-ready gaps [949, 25, 17, 17] | T [('default', 350), ('dusk', 133), ('night', 50), ('noon', 50), ('default', 117), ('dusk', 33), ('night', 50), ('noon', 33), ('default', 117)] | {'welcomeDraws': 0, 'afterSwitchDraws': 0, 'walkDraws': 14134, 'mapOpen': 33, 'mapClose': 17, 'pauseDraws': 0} []

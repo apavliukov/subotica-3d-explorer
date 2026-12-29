@@ -20,6 +20,7 @@ import { SERBIA } from './ui/flags.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
+import { addParkedCars } from './environment/parked-cars.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
     nextTime,
@@ -300,7 +301,7 @@ async function initialize() {
     let aimed = null;
     const outsideWalkable = createCollisionCheck(data);
     const kiosks = addFoodKiosks(scene, data, createFurnitureCollisionCheck(data));
-    const hitsFurniture = kiosks.hits;
+    const hitsFurniture = addParkedCars(scene, data, kiosks.hits);
     kiosks.light(presets.time);
     const blocked = (x, z) =>
         outsideWalkable(x, z) || hitsFurniture(x, z) || hitsSign(x, z, data.player_radius_m);

@@ -22,6 +22,25 @@ test('the walk starts on free ground', () => {
     assert.ok(!blocked(x, z));
 });
 
+test('south parking bays clear the walls, lamps, benches and tree pits', () => {
+    assert.equal(scene.parking_bays.length, 36);
+    for (const { x, z, yaw, length_m, width_m } of scene.parking_bays) {
+        const sin = Math.sin(yaw);
+        const cos = Math.cos(yaw);
+        // Sample across the footprint at less than the player clearance.
+        for (let i = -12; i <= 12; i++) {
+            for (let j = -6; j <= 6; j++) {
+                const along = (length_m * i) / 24;
+                const across = (width_m * j) / 12;
+                assert.ok(
+                    !blocked(x + along * sin + across * cos, z + along * cos - across * sin),
+                    `obstacle in bay at ${x}, ${z}`,
+                );
+            }
+        }
+    }
+});
+
 test('P0 walk reaches the north facade twice and can back away', () => {
     const player = { x: -30, z: -61 };
     const bearing = (170 * Math.PI) / 180;
@@ -106,32 +125,34 @@ test('open ground and garden paths are traversable in both directions', () => {
         [
             [-86, -76],
             [-78, -74],
-            [-76, -64],
+            [-73.5, -66],
+            [-73.5, -62],
             [-75, -54],
         ],
         // Both arcs around Ћупови and the three branches of the northern fork.
         [
             [-120.89, -55.59],
-            [-100.98, -36.06],
-            [-99.08, -37.3],
-            [-96.4, -36],
-            [-95.8, -33.39],
-            [-97.18, -31.05],
+            [-101.96, -36.96],
+            [-99.08, -38.1],
+            [-96, -36.84],
+            [-94.9, -33.39],
+            [-96.54, -30.56],
             [-78.74, -15.16],
             [-76.57, -24.83],
             [-74.96, -42.97],
-            [-81.86, -61.24],
+            [-82.7, -62],
             [-92.83, -83.38],
         ],
         [
-            [-100.98, -36.06],
-            [-102.4, -33.82],
-            [-100.14, -30.8],
-            [-97.18, -31.05],
+            [-101.96, -36.96],
+            [-103.3, -33.82],
+            [-102.3, -31.2],
+            [-100.14, -29.79],
+            [-96.54, -30.56],
         ],
         [
             [-113.02, -14.32],
-            [-100.14, -30.8],
+            [-100.14, -29.79],
         ],
         [
             [-74.96, -42.97],
@@ -153,6 +174,23 @@ test('open ground and garden paths are traversable in both directions', () => {
             [-129.6, -13.46],
             [-133.3, -11.6],
             [-149, 0.74],
+        ],
+        // Follow each marked driveway, then cross both along the cycle track.
+        [
+            [-37.31, 69.67],
+            [-26.66, 61.9],
+            [-14, 52.4],
+        ],
+        [
+            [-28.91, 81.44],
+            [-18.37, 73.5],
+            [-7, 65],
+        ],
+        [
+            [-29.78, 57.74],
+            [-26.66, 61.9],
+            [-18.37, 73.5],
+            [-15.5, 77.4],
         ],
         // School sidewalk between the walls and tree pits, then along the office.
         [
@@ -330,6 +368,29 @@ test('mapped bollards stop movement at the footplate plus player clearance', () 
     }
 });
 
+test('the post box and mature trees stand on paving outside the Liberty Square circle', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    assert.ok(hitsFurniture(40.51, -77.09));
+    assert.ok(!blocked(40.51, -76.09));
+    const pose = new Matrix4();
+    const root = new Vector3();
+    let count = 0;
+    for (const mesh of group.children) {
+        if (!(mesh instanceof InstancedMesh) || mesh.name !== 'Square trees') continue;
+        for (let i = 0; i < mesh.count; i++) {
+            mesh.getMatrixAt(i, pose);
+            root.setFromMatrixPosition(pose);
+            if (root.x < 30 || root.z > -70) continue;
+            assert.ok(!outsideWalkable(root.x, root.z));
+            assert.ok(hitsFurniture(root.x, root.z));
+            assert.ok(Math.hypot(root.x - 52, root.z + 61) > 16.57);
+            count++;
+        }
+    }
+    assert.equal(count, 7);
+});
+
 test('low vegetation and furniture stay inside their walking obstacles', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
@@ -348,6 +409,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Street lamps',
         'Square benches',
         'Street bollards',
+        'Post box',
     ]) {
         const meshes = /** @type {Mesh[]} */ (group.children.filter((mesh) => mesh.name === name));
         assert.ok(meshes.length, name);
@@ -379,7 +441,7 @@ test('the Jovan Nenad planter is solid and leaves a walkable circuit', () => {
     }
 });
 
-test('northwest lawns and basin block shortcuts while the paved circle stays open', () => {
+test('northwest lawns and jug seats block shortcuts while the paved circle stays open', () => {
     for (const [x, z] of [
         [-54, -44],
         [-117, -35],
@@ -429,7 +491,7 @@ test('the lamp by the southwest path stands on the lawn and leaves the path clea
     }
 });
 
-test('the flower row and the bench by the basin stay clear of the southwest path mouth', () => {
+test('the flower row and the bench by the jugs stay clear of the southwest path mouth', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
     const garden = /** @type {Mesh} */ (group.getObjectByName('Northwest garden'));
@@ -457,7 +519,7 @@ test('the flower row and the bench by the basin stay clear of the southwest path
     }
 });
 
-test('black railings follow the north and south lawns and leave the basin approaches open', () => {
+test('black railings follow the north and south lawns and leave the jug approaches open', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
     const posts = /** @type {InstancedMesh} */ (group.getObjectByName('Garden rail posts'));
@@ -490,18 +552,27 @@ test('black railings follow the north and south lawns and leave the basin approa
     }
 });
 
-test('Holy Trinity and Bíró Károly have walkable paving around solid bases', () => {
-    for (const [x, z] of [
-        [-78.24, -63.98],
-        [13.59, -68.21],
+test('the monuments and the mayor’s column have walkable paving around solid bases', () => {
+    for (const [x, z, radius] of [
+        [-78.24, -63.98, 3.65],
+        [13.59, -68.21, 0.65],
+        [11.7, -68.85, 0.54],
     ]) {
         assert.ok(!outsideWalkable(x, z));
         assert.ok(hitsFurniture(x, z));
         for (let i = 0; i < 32; i++) {
             const angle = (i * Math.PI) / 16;
-            assert.ok(!blocked(x + 2 * Math.cos(angle), z + 2 * Math.sin(angle)));
+            const dx = Math.cos(angle),
+                dz = Math.sin(angle);
+            assert.ok(hitsFurniture(x + radius * dx, z + radius * dz));
+            const path = radius + scene.player_radius_m + 0.15;
+            assert.ok(!blocked(x + path * dx, z + path * dz));
         }
     }
+});
+
+test('the gap between the mayor and his information column stays open', () => {
+    for (let z = -70; z <= -67; z += 0.05) assert.ok(!blocked(12.6, z));
 });
 
 test('Blue Fountain seats face inward and leave both straight entrances clear', () => {

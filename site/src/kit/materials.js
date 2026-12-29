@@ -166,7 +166,15 @@ export function applyFinishes(geometry) {
 }
 
 const surfaceColors = {
-    plaza: { default: '#b6aa94', stone: '#b6b0a4', asphalt: '#9b9384', unpaved: '#bca477' },
+    plaza: {
+        default: '#b6aa94',
+        stone: '#b6b0a4',
+        asphalt: '#858786',
+        unpaved: '#bca477',
+        pavers: '#9b9386',
+        cobbles: '#787977',
+        brick: '#ebc96e',
+    },
     path: {
         crossing: '#f5f4e9',
         yellow: '#e2bd58',
@@ -177,7 +185,7 @@ const surfaceColors = {
     },
     cycleway: { default: '#84474e' },
     grass: { default: '#95ac60' },
-    road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e' },
+    road: { default: '#777a73', stone: '#9b9386', unpaved: '#ae9c7e', paint: '#ede9d9' },
     seat: { default: '#997c60' },
     planter: { default: '#758450' },
     fountain: { default: '#446f77', stone: '#8f8e86' },
@@ -227,11 +235,18 @@ function repeatingTexture(pixels, size, width, length) {
     return map;
 }
 
-function pavingMaterial(color, interlocking) {
-    // Eight staggered courses. Stone dimensions estimated from frames 054 and 075.
-    const [width, length] = interlocking ? [0.2, 0.16] : [0.4, 0.3];
-    const count = 8,
-        size = 512;
+// Eight courses in metres. Estimates from frames 054, 075 and 083.
+/** @type {Map<string, [number, number, number]>} */
+const paving = new Map([
+    ['slabs', [0.4, 0.3, 512]],
+    ['pavers', [0.2, 0.16, 512]],
+    ['cobbles', [0.11, 0.1, 256]],
+    ['brick', [0.2, 0.1, 256]],
+]);
+
+function pavingMaterial(color, kind, [width, length, size]) {
+    const interlocking = kind === 'pavers';
+    const count = 8;
     const albedo = new Uint8Array(size * size * 4);
     const relief = new Uint8Array(albedo.length);
     let seed = 37;
@@ -245,7 +260,7 @@ function pavingMaterial(color, interlocking) {
         for (let y = 0; y < size; y++) {
             const v = ((y + 0.5) * count) / size + offset;
             const row = Math.floor(v) % count;
-            const col = u + (row % 2) / 2;
+            const col = kind === 'brick' ? u : u + (row % 2) / 2;
             const tone = tones[row * count + (Math.floor(col) % count)];
             const dx = Math.abs(col - Math.round(col)) * width;
             const dy = Math.abs(v - Math.round(v)) * length;
@@ -274,12 +289,13 @@ export function createSurfaceMaterials() {
     const materials = new Map();
     return (surface) => {
         const color = surfaceColor(surface);
-        const stone = surface.material === 'stone';
-        const kind = stone && surface.kind === 'road' ? 'pavers' : stone ? 'slabs' : 'plain';
+        let kind = surface.material;
+        if (kind === 'stone') kind = surface.kind === 'road' ? 'pavers' : 'slabs';
+        const dimensions = paving.get(kind);
         const key = `${color}/${kind}`;
         if (!materials.has(key)) {
-            const material = stone
-                ? pavingMaterial(color, kind === 'pavers')
+            const material = dimensions
+                ? pavingMaterial(color, kind, dimensions)
                 : new MeshLambertMaterial({
                       color,
                       map: surface.kind === 'grass' ? grassTexture() : null,

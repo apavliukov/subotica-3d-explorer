@@ -44,6 +44,41 @@ The brief leaves the exact center open. We chose the centroid of [City Hall, rel
 
 The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
 
+## South parking and Liberty Square
+
+The owner's 19 December 2026 photographs stay local. The scene uses the
+18 December snapshot and the following estimates reviewed on 29 December.
+
+- **Parking.** Way 31406660 includes an extension along Штросмајерова.
+  Use only the loop beside City Hall on way 75683141. Frames 133307, 133420,
+  133511 and 133603 show signs, parallel parking and cars in the middle.
+  The model fits 11 parallel spaces along City Hall and five along the school
+  (5.6 × 2.15 m), plus two rows of ten perpendicular spaces (4.8 × 2.6 m).
+  The number, angle and line widths are estimates. The transverse walk at
+  (0, 49) passes between two lawns. That exact point falls on grass.
+- **Parked cars.** One generic hatchback, sized by eye from frame 133307, with
+  blank plates and no badge. The ten occupied bays and the colours are invented.
+- **Kerbs.** The crossing pairs use nodes 6119198904 and 9477111259 at
+  the exit, 13151630310 and 6119198903 at the entrance. Marks are estimated.
+  The [December 21 curbs](p5/roads/README.md) still govern the school tree
+  row and the curve along Трг републике. Node 6119198910 is an uncontrolled
+  cycle crossing. The track stops at node 6119198911. Keep the paving on
+  service ways 473411717 and 738622852 pending confirmation of vehicle use.
+  At the northeast cut, sidewalk 1028186353 follows the west curb of
+  Вука Караџића (way 77409611) with an estimated 2 m width.
+- **Circle.** Fit a ground plane to frames 140111, 140119 and 140157 using
+  the street corners of way 77765203 (Credit Bank) and the rounded corner
+  of way 77810122 (Korzo). For example, at 960 × 444 the outer arc in
+  140157 runs through (0, 247), (457, 269) and (959, 242). In 140119 it
+  passes (693, 443), (717, 410) and (690, 395). Joint least squares over
+  the camera poses, focal length and concentric arcs gives centre
+  (51.8, −60.8) and radii 15.9 and 6.1 m. The model rounds to (52, −61),
+  16 and 6 m. The GPS fixes only constrain the camera estimates. Allow
+  several metres of uncertainty in position. Three near spokes suggest
+  30° spacing. Frame 140003 supplies the interlocking pavement pattern.
+  Its limits are estimates. The double lines near Jovan Nenad are omitted
+  pending a field check.
+
 ## Food kiosks by City Hall
 
 Two permanent kiosks stand between the east corner of City Hall and the New
