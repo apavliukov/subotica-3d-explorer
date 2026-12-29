@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, Scene, Texture, Vector3 } from 'three';
+import { Group, Mesh, PerspectiveCamera, Scene, Texture, Vector3 } from 'three';
 
 /** @import { WebGLRenderer } from 'three' */
 import { createAnimationClock } from '../../src/render/animation-clock.js';
@@ -13,6 +13,7 @@ import {
     STRIP,
 } from '../../src/render/clouds.js';
 import { addDaylight } from '../../src/render/daylight.js';
+import { POSTER_SKY } from '../../src/render/poster-sky.js';
 import { must } from '../must.js';
 
 /** A renderer that only records what is painted where. */
@@ -179,4 +180,34 @@ test('a photo completes a half-painted sky at once', () => {
     assert.ok(!appearing() && dome.material.uniforms.presence.value === 1);
     finish();
     assert.equal(paints.length, count + 1, 'a complete sky is not painted again');
+});
+
+test('the poster opens on mixed clouds, then a different sky unless fixed by a link', () => {
+    const pick = createSkyPicker(null, () => 0);
+    assert.equal(pick(POSTER_SKY.clouds), SKIES.mixed);
+    assert.notEqual(pick(), SKIES.mixed);
+    assert.equal(createSkyPicker('cirrus')(POSTER_SKY.clouds), SKIES.cirrus);
+});
+
+test('welcome redraws hold the wind until the walk starts', (t) => {
+    const { renderer } = recorder();
+    let waiting = true;
+    const scene = new Scene();
+    addDaylight(scene, 'noon', renderer, { onPoster: () => waiting });
+    const dome = must(scene.getObjectByName('Sky dome'));
+    assert.ok(dome instanceof Mesh);
+    const slide = dome.material.uniforms.shownSlide.value;
+    const start = slide.clone();
+    const camera = new PerspectiveCamera();
+    let now = 1000;
+    t.mock.method(performance, 'now', () => (now += 50));
+    t.mock.method(globalThis, 'setTimeout', () => 0);
+    const draw = () =>
+        dome.onBeforeRender(renderer, scene, camera, dome.geometry, dome.material, new Group());
+    draw();
+    draw();
+    assert.deepEqual(slide, start);
+    waiting = false;
+    draw();
+    assert.notDeepEqual(slide, start);
 });

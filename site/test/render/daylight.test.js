@@ -177,3 +177,21 @@ test('night picks a phase once per entry and respects a fixed phase', (t) => {
     const full = must(fixed.getObjectByName('Moon'));
     assert.ok(full instanceof Mesh && full.material.uniforms.sun.value.z === 1);
 });
+
+test('the poster moon lasts one night and a link can override it', (t) => {
+    const scene = new Scene();
+    const setTime = addDaylight(scene, 'night', undefined, { onPoster: () => true });
+    const moon = must(scene.getObjectByName('Moon'));
+    assert.ok(moon instanceof Mesh);
+    const sun = moon.material.uniforms.sun.value;
+    assert.equal(sun.z, 1);
+    t.mock.method(Math, 'random', () => 0.25);
+    setTime('noon');
+    setTime('night');
+    assert.equal(sun.x, 1);
+
+    const linked = new Scene();
+    addDaylight(linked, 'night', undefined, { onPoster: () => true, phase: 'new' });
+    const dark = must(linked.getObjectByName('Moon'));
+    assert.ok(dark instanceof Mesh && dark.material.uniforms.sun.value.z === -1);
+});
