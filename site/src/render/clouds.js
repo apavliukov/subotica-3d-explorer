@@ -116,13 +116,17 @@ export const SKIES = {
  *
  * @param {string | null} [fixed]
  * @param {() => number} [random]
- * @returns {() => Shapes}
+ * @returns {(opening?: string) => Shapes}
  */
 export function createSkyPicker(fixed, random = Math.random) {
     const names = Object.keys(SKIES);
     let last = '';
-    return () => {
+    return (opening) => {
         if (fixed && Object.hasOwn(SKIES, fixed)) return SKIES[fixed];
+        if (opening && !last && Object.hasOwn(SKIES, opening)) {
+            last = opening;
+            return SKIES[last];
+        }
         const others = names.filter((name) => name !== last);
         last = others[Math.floor(random() * others.length)];
         return SKIES[last];
@@ -402,7 +406,7 @@ const paintTarget = () =>
  *
  * @param {WebGLRenderer} [renderer]
  */
-export function createCloudDome(renderer) {
+export function createCloudDome(renderer, onPoster = () => false) {
     let shown = paintTarget();
     let next = paintTarget();
     const sky = {
@@ -621,7 +625,7 @@ export function createCloudDome(renderer) {
         // An effect pass can draw the dome twice in one frame.
         if (gap < 0.002) return;
         last = now;
-        advance(gap < LONGEST_GAP ? gap : 0);
+        if (!onPoster()) advance(gap < LONGEST_GAP ? gap : 0);
     };
     return { dome, paint, advance, appearing, finish };
 }

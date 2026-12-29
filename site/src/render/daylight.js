@@ -1,3 +1,4 @@
+import { POSTER_SKY } from './poster-sky.js';
 import { addMoon } from './moon.js';
 import {
     Color,
@@ -188,19 +189,24 @@ function skyTexture(horizon, sunlight, preset) {
  * @param {import('three').Scene} scene
  * @param {string} [initial]
  * @param {import('three').WebGLRenderer} [renderer]
- * @param {{ phase?: string, clouds?: string | null }} [fixed] A moon phase and a
+ * @param {{ phase?: string, clouds?: string | null, onPoster?: () => boolean }} [fixed] A moon phase and a
  *   sky to keep instead of random ones.
  * @returns {((time: string) => void) & { appearing: () => boolean, finishSky: () => void }} Sets the time;
  *   `appearing` tells whether the new sky still needs frames and
  *   `finishSky` completes it at once.
  */
-export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clouds } = {}) {
+export function addDaylight(
+    scene,
+    initial = 'noon',
+    renderer,
+    { phase = '', clouds, onPoster } = {},
+) {
     const showMoon = addMoon(scene, phase);
     const fog = new Fog(0xdbe6ed, 120, 390);
     scene.fog = fog;
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
-    const { dome, paint, appearing, finish } = createCloudDome(renderer);
+    const { dome, paint, appearing, finish } = createCloudDome(renderer, onPoster);
     const pickSky = createSkyPicker(clouds);
     scene.add(fill, sun, dome);
     const shadow = sun.shadow;
@@ -228,7 +234,8 @@ export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clo
         // The first sky is complete in the first frame.
         const first = !current;
         current = preset;
-        showMoon(preset === lighting.night);
+        const opening = first && onPoster?.() ? POSTER_SKY : undefined;
+        showMoon(preset === lighting.night, opening?.moon);
         fill.color.set(preset.sky);
         fill.groundColor.set(preset.ground);
         fill.intensity = preset.fill;
@@ -245,7 +252,7 @@ export function addDaylight(scene, initial = 'noon', renderer, { phase = '', clo
         scene.environment = sky;
         // The dome covers every view that reaches past the ground.
         scene.background = fog.color;
-        paint(sky, sunlight, preset.clouds, pickSky(), !first);
+        paint(sky, sunlight, preset.clouds, pickSky(opening?.clouds), !first);
         scene.environmentIntensity = preset.environment;
         if (renderer) renderer.toneMappingExposure = preset.exposure;
     }

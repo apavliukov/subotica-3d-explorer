@@ -68,9 +68,10 @@ export const guide = {
         return group;
     },
     animate(group, t) {
-        group.children.forEach((person, i) => {
+        [0.42, -0.63, -0.92, -1.78].forEach((start, i) => {
+            const person = group.children[i];
             const progress = Math.min(1, Math.max(0, (t - i * 0.23) / 3));
-            person.position.z = [0.42, -0.63, -0.92, -1.78][i] + progress * 1.52;
+            person.position.z = start + progress * 1.52;
             const step = 0.17 * Math.sin(progress * Math.PI * 6);
             person.children[0].rotation.x = step;
             person.children[1].rotation.x = -step;

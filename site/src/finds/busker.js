@@ -27,7 +27,6 @@ export const busker = {
             dark = 0x34252a;
         const green = 0x167340;
         const woman = piece([
-            [oval(0, 0.012, 0, 0.37, 0.012, 0.23), 0x766c63],
             [oval(-0.11, 0.075, 0.04, 0.083, 0.075, 0.15), dark],
             [oval(0.11, 0.075, 0.04, 0.083, 0.075, 0.15), dark],
             [
@@ -67,6 +66,7 @@ export const busker = {
         ]);
         arm.position.set(-0.29, 1.02, 0.25);
         woman.add(arm);
+        woman.userData.feet = { spacing: 0.11, walking: false };
         woman.rotation.y = Math.PI;
         return woman;
     },

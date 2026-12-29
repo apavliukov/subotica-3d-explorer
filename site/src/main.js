@@ -231,12 +231,13 @@ async function initialize() {
     const scene = createWorld(data, cityArms, (update) => {
         updateHands = update;
     });
-    // A random sky and moon phase for each visit and time of day. ?clouds=cumulus
-    // and the other names in render/clouds.js keep one sky, ?moon= one phase.
+    // Keep the poster still through welcome redraws, including the full-resolution frame.
+    let onPoster = Boolean(document.documentElement.dataset.poster);
     const query = new URLSearchParams(location.search);
     const setTime = addDaylight(scene, presets.time, renderer, {
         phase: query.get('moon') ?? '',
         clouds: query.get('clouds'),
+        onPoster: () => onPoster,
     });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
@@ -454,6 +455,7 @@ async function initialize() {
     function watchAnimation() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
+        if (playing) onPoster = false;
         // A new sky also needs some frames on the welcome card or a pause.
         moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
         snow.update(currentView === 'walk', playing && !document.hidden && !photographing);
@@ -574,6 +576,7 @@ async function initialize() {
         )
             lightTransition.capture();
         presets = resolvePresets(settings);
+        if (changingLight) onPoster = false;
         setTime(presets.time);
         kiosks.light(presets.time);
         life?.light(presets.time);
