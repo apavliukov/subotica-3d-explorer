@@ -36,6 +36,7 @@ RUN pnpm lint && pnpm typecheck && pnpm format:check
 FROM walk-source AS walk-test
 COPY docs/performance/audits/2026-12-26-firefox/run.json.gz /docs/performance/audits/2026-12-26-firefox/
 COPY site/test/ ./test/
+ARG ALLOW_STALE_POSTERS=
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test
 
 FROM walk-source AS walk-build
