@@ -102,6 +102,48 @@ export function pastryInterior() {
     return parts;
 }
 
+export function gyrosInterior() {
+    const { box, tin, parts } = kit();
+    furnish({ box });
+    // Vertical spit, glowing back plate and drip tray beside the hatch.
+    box(0.34, 0.68, 0.05, -0.43, 1.34, 0.66, darkSteel);
+    box(0.28, 0.56, 0.02, -0.43, 1.34, 0.69, '#ed7233');
+    tin(0.16, 0.03, -0.43, 1.015, 0.87, steel);
+    tin(0.014, 0.7, -0.43, 1.36, 0.87, steel);
+    for (let i = 0; i < 9; i++)
+        tin(0.074 + i * 0.008, 0.055, -0.43, 1.11 + i * 0.054, 0.87, i % 2 ? '#99441e' : '#c46a32');
+    tin(0.16, 0.014, 0.06, 1.007, 0.88, '#f1cb88');
+    for (const [i, color] of ['#65952f', '#c53221', '#93451f'].entries()) {
+        box(0.17, 0.07, 0.13, 0.44, 1.035, 0.75 + i * 0.15, steel);
+        box(0.15, 0.02, 0.11, 0.44, 1.07, 0.75 + i * 0.15, color);
+        box(0.14, 0.014, 0.04, 0.06, 1.023, 0.84 + i * 0.044, color);
+    }
+    return parts;
+}
+
+export function pizzaInterior() {
+    const { box, ball, tin, parts } = kit();
+    furnish({ box });
+    box(0.42, 1.5, 0.62, 0.92, 0.85, -0.12, darkSteel);
+    box(0.02, 0.24, 0.48, 0.705, 1.38, -0.12, '#ff9a34');
+    ball(0.21, 0.028, 0.21, 0, TABLE + 0.012, 0.88, '#f1d9a6');
+    for (const x of [-0.42, 0.42]) {
+        tin(0.17, 0.022, x, 1.011, 0.93, crust);
+        tin(0.15, 0.01, x, 1.027, 0.93, '#c63020');
+        tin(0.14, 0.01, x, 1.037, 0.93, '#ffcc57');
+        for (let i = 0; i < 6; i++)
+            tin(
+                0.027,
+                0.009,
+                x + 0.09 * Math.cos((i * Math.PI) / 3),
+                1.046,
+                0.93 + 0.09 * Math.sin((i * Math.PI) / 3),
+                '#ae3022',
+            );
+    }
+    return parts;
+}
+
 /**
  * A person at the table, from the shoes up. Arms belong to `workerArms` when
  * they move on their own.

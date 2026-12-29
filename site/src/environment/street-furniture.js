@@ -6,7 +6,7 @@ import {
     gardenBusts,
     gardenObstacles,
 } from './city-hall-gardens.js';
-import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4 } from 'three';
+import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4, Vector3 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
@@ -160,6 +160,59 @@ const squares = [
         ],
         park: false,
     },
+];
+
+// OSM node 10968134967. The wreath hides the base in 20261219_140119.
+const postBox = facing(40.51, -77.09, 52, -61);
+
+function postBoxParts() {
+    const red = '#b7202c';
+    const trim = '#801526';
+    const slab = (width, depth, height, y) =>
+        new BoxGeometry(width, height, depth).translate(0, y, 0);
+    /** @type {DetailPart[]} */
+    const parts = [
+        [slab(0.68, 0.5, 0.12, 0.06), trim],
+        [slab(0.62, 0.44, 1.23, 0.725), red],
+        [slab(0.65, 0.47, 0.045, 0.17), trim],
+        [slab(0.65, 0.47, 0.04, 1.02), trim],
+        [slab(0.72, 0.52, 0.055, 1.35), trim],
+        [
+            new CylinderGeometry(0.15, 0.51, 0.085, 4)
+                .rotateY(Math.PI / 4)
+                .scale(1, 1, 0.73)
+                .translate(0, 1.42, 0),
+            red,
+        ],
+        [
+            new CylinderGeometry(0.038, 0.038, 0.015, 10)
+                .rotateX(Math.PI / 2)
+                .translate(0, 1.17, 0.224),
+            '#c99c54',
+        ],
+        [new BoxGeometry(0.52, 0.69, 0.012).translate(0, 0.6, 0.222), trim],
+        [new BoxGeometry(0.5, 0.67, 0.012).translate(0, 0.6, 0.226), red],
+    ];
+    for (const x of [-0.17, 0.17]) {
+        parts.push(
+            [new BoxGeometry(0.19, 0.06, 0.012).translate(x, 1.17, 0.222), '#321d21'],
+            [new BoxGeometry(0.21, 0.022, 0.055).translate(x, 1.215, 0.23), trim],
+        );
+    }
+    return parts;
+}
+
+// Estimated from 20261219_140111, 140119 and 140157. The older trees grow
+// straight out of the paving. Positive tilt leans west, away from Lilly.
+const matureTrees = [
+    // x, z, yaw, scale, tilt
+    [33, -75, 2.8, 1.48, 0.06],
+    [42, -83, 1.2, 1.42, 0.08],
+    [46, -90, 4, 1.32, 0.09],
+    [64, -76, 0.18, 1.7, 0.17],
+    [63.5, -82, -0.35, 1.58, 0.13],
+    [63, -88, 0.4, 1.65, 0.14],
+    [62.5, -94, -0.2, 1.5, 0.09],
 ];
 
 function bollardParts() {
@@ -359,6 +412,7 @@ export function addStreetFurniture(scene, data) {
     const posts = addNorthwestGarden(scene, data);
     if (posts.length) addInstances(scene, 'Garden rail posts', posts, railPostGeometry());
     addMonument(scene);
+    addInstances(scene, 'Post box', [postBox], detailGeometry(postBoxParts()));
     const terrace = cafeTerrace(data);
     for (const covered of [false, true]) {
         const sets = terrace.filter((p) => p.parasol === covered).map((p) => [p.x, p.z, p.angle]);
@@ -382,6 +436,18 @@ export function addStreetFurniture(scene, data) {
         if (square.trees.length)
             addInstances(scene, 'Square trees', square.trees, square.park ? parkTree : plazaTree);
     }
+    const trees = new InstancedMesh(
+        detailGeometry(bareTreeParts()),
+        detailMaterial,
+        matureTrees.length,
+    );
+    trees.name = 'Square trees';
+    for (const [i, [x, z, yaw, scale, tilt]] of matureTrees.entries()) {
+        const pose = new Matrix4().makeRotationY(yaw).multiply(new Matrix4().makeRotationZ(tilt));
+        pose.scale(new Vector3(scale, scale, scale)).setPosition(x, -0.16, z);
+        trees.setMatrixAt(i, pose);
+    }
+    scene.add(trees);
 }
 
 export function createFurnitureCollisionCheck(data) {
@@ -395,6 +461,8 @@ export function createFurnitureCollisionCheck(data) {
         for (const [x, z] of places) supports.push([x, z, (radius + streetLampRadius) ** 2]);
     for (const [x, z] of bollards) supports.push([x, z, (radius + bollardRadius) ** 2]);
     supports.push(
+        [postBox[0], postBox[1], (radius + 0.45) ** 2],
+        ...matureTrees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
         monumentObstacle(radius),
         ...gardenObstacles(radius),
         ...northwestObstacles(radius),

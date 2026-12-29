@@ -149,7 +149,9 @@ export const streetLamps = [
             [103.6, -31.1],
             [114.6, -20.7],
             [28, -66],
+            // Outer lamps flanking the gyros and pizza kiosks.
             [47, -84],
+            [61, -84],
             // Korzo, both sides.
             [84.5, -69.1],
             [106.2, -72.8],

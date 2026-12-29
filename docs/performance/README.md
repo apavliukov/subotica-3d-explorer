@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-29 | 8251bc1 + square details | [Post box, kiosks and trees](audits/2026-12-29-square-details/README.md) | Six extra draws on the approach. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |
 | 2026-12-29 | b9adc76 vs finds, signs, clouds | [Third device batch](audits/2026-12-29-device-batch-3/README.md) | Walk within the FPS budget on both devices. Light switches on Iris Xe got worse, up to 1.4 s first and 167 ms later: prepare the skies ahead. |
 | 2026-12-28 | 0b05118 + bdd4879 + finds | [Signs, kiosks and night](audits/2026-12-28-finds-interface/README.md#with-place-signs-kiosks-and-night) | Functional checks. Finds now draw from 80 m. Measured in the third batch. |
