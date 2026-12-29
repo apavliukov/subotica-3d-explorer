@@ -7,7 +7,7 @@ a release is being checked.
 
 | Ref | Holds | Publishes |
 | --- | --- | --- |
-| `feature/*`, `visual/*` and similar | One task in its own worktree | No |
+| `X.Y.Z/<task>`, such as `1.2.0/parked-cars` | One task in its own worktree | No |
 | `main` | Accepted work for the next release | No |
 | `release/X.Y` | One frozen release and its fixes | No |
 | `vX.Y.Z` tag | The exact code of a release | **Yes, to production** |
@@ -18,6 +18,21 @@ site with the build.
 
 The owner picks the version. A new thing for visitors is usually a minor release,
 a fix or a small change is a patch.
+
+## Names
+
+Everything made for a release carries its number:
+
+| What | Name |
+| --- | --- |
+| T3 thread | `[1.2.0] Парковка: машины` |
+| Branch | `1.2.0/parked-cars`: Git allows no square brackets in branch names |
+| Worktree folder | `1.2.0-parked-cars`, or the name T3 makes from the branch |
+
+The run marks go after the number: `[1.2.0] ⏳ <name>: ждёт прогона (<device>)`.
+Work without a release and the shared threads "Оркестратор" and "Прогоны" have no
+number. When a task moves to another release, rename its thread. Branches made
+before this rule keep their names, and so does a branch that is already in use.
 
 ## Roles
 

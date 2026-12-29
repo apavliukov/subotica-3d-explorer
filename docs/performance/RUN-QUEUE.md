@@ -83,7 +83,8 @@ needs the phone check when one of these risks applies, unless the owner waives i
 ## Thread titles
 
 T3 has no custom statuses, so the title shows the state. Keep the plain
-name of the thread after the mark. T3 itself shows when a thread is done or
+name of the thread after the mark, and the release number such as `[1.2.0]`
+before it. T3 itself shows when a thread is done or
 needs input, so there is no mark for that.
 
 | Title | Meaning |
