@@ -4,8 +4,10 @@
 
 # The case study on pavliukov.com can embed the map page; no other site may
 # frame these pages. X-Frame-Options cannot name an allowed site.
+# The hash is the inline script of index.html; site/test/headers.test.js prints
+# the new one after an edit. Cloudflare adds its Web Analytics script to the pages.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: frame-ancestors 'self' https://pavliukov.com
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-ghjJkxbL8VGsRjT84AvkhpduwGw+nSbZ5G826hoCeew=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://pavliukov.com
   Permissions-Policy: camera=(), microphone=(), geolocation=()
