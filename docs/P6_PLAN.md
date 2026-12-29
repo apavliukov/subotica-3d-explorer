@@ -267,6 +267,9 @@ Done (checked in Chromium on a desktop window and a 844×390 touch layout):
 - All three controls edit the one `time` setting in `settings-panel.js`,
   stay in sync, and write the URL.
 
+Release 1.3 replaced the round button and the photo mode icons with one button that
+opens a panel of two rows, season and light. `G` moves on to the next season.
+
 Still open: check the card on a real phone in landscape.
 
 ## P6.G — Gamepad (optional) · S

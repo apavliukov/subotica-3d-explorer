@@ -3,15 +3,18 @@ import test from 'node:test';
 import { MAX_STEP, createAnimationClock } from '../../src/render/animation-clock.js';
 import {
     DEFAULT_SETTINGS,
+    nextSeason,
     nextTime,
     readPresets,
     readSettings,
     settingsSearch,
 } from '../../src/ui/presets.js';
-import { SETTING_CONTROLS } from '../../src/ui/settings-panel.js';
+import { LOOK_ICONS, SETTING_CONTROLS } from '../../src/ui/settings-panel.js';
+import { STRINGS } from '../../src/ui/strings.js';
 
 test('the default walk opens at golden hour with its usual bloom', () => {
     assert.deepEqual(readPresets(''), {
+        season: 'winter',
         time: 'golden',
         cinema: false,
         mute: false,
@@ -107,4 +110,25 @@ test('the time button cycles noon, golden, dusk and night', () => {
     assert.equal(nextTime('golden'), 'dusk');
     assert.equal(nextTime('dusk'), 'night');
     assert.equal(nextTime('night'), 'noon');
+});
+
+test('the season opens in winter, follows its link and is independent of the light', () => {
+    assert.equal(readPresets('?season=unknown').season, 'winter');
+    assert.equal(readPresets('?season=summer').season, 'winter');
+    const settings = readSettings('?season=autumn&time=dusk');
+    assert.equal(settings.season, 'autumn');
+    assert.equal(settings.time, 'dusk');
+    assert.equal(settingsSearch(settings), '?season=autumn&time=dusk');
+    assert.equal(settingsSearch({ ...settings, season: 'winter' }, '?season=autumn'), '?time=dusk');
+    assert.equal(nextSeason('winter'), 'autumn');
+    assert.equal(nextSeason('autumn'), 'winter');
+});
+
+test('every season and time has a name in each language and an icon', () => {
+    for (const { choices } of SETTING_CONTROLS)
+        for (const { value } of choices ?? []) {
+            assert.ok(LOOK_ICONS[value], value);
+            for (const [language, strings] of Object.entries(STRINGS))
+                assert.ok(strings[value], `${language}.${value}`);
+        }
 });

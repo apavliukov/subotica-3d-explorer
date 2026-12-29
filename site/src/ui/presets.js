@@ -1,7 +1,7 @@
 // Presentation presets read from the page URL.
 //
 //   ?time=noon|golden|dusk|night  lighting preset (golden is the default)
-//   ?season=winter|autumn         vegetation, independent of lighting
+//   ?season=winter|autumn         season (winter is the default), independent of lighting
 //   ?cinema=1                     GTAO, bloom, hidden interface, DPR up to 2
 //   ?mute=1                       start with sound off
 //   ?gtao=1, ?lens=1              single effects, as before
@@ -18,25 +18,27 @@ export const TIME_PRESETS = ['noon', 'golden', 'dusk', 'night'];
 // Time presets the interface offers. A preset missing here opens only from a link.
 export const READY_TIMES = ['noon', 'golden', 'dusk', 'night'];
 
-// The time after `time` for the T key and the time button: the ready times
-// in a loop. An unready time from a link moves on to the first one.
-export function nextTime(time) {
-    const index = READY_TIMES.indexOf(time);
-    return READY_TIMES[(index + 1) % READY_TIMES.length];
-}
+// Seasons whose scene is ready. Spring and summer join here, with their names in
+// strings.js. Any other season in a link opens the default one.
+export const SEASONS = ['winter', 'autumn'];
+
+// The value after `value` in a loop. An unknown one moves on to the first.
+const after = (values, value) => values[(values.indexOf(value) + 1) % values.length];
+
+// The next ready time for the T key.
+export const nextTime = (time) => after(READY_TIMES, time);
+
+// The next season for the G key.
+export const nextSeason = (season) => after(SEASONS, season);
 
 // Low sun, lamps and lit windows glow. Noon draws without the effect chain.
 export function defaultBloom(time) {
     return time !== 'noon';
 }
 
-// Vegetation is built once when the walk opens.
-export function readSeason(search) {
-    return new URLSearchParams(search).get('season') === 'autumn' ? 'autumn' : 'winter';
-}
-
 // Settings as the URL states them, before cinema turns on its effects.
 export const DEFAULT_SETTINGS = Object.freeze({
+    season: 'winter',
     time: 'golden',
     cinema: false,
     mute: false,
@@ -52,7 +54,9 @@ export function readSettings(search) {
     const flag = (name) => params.get(name) === '1';
     const requested = params.get('time') ?? '';
     const time = TIME_PRESETS.includes(requested) ? requested : DEFAULT_SETTINGS.time;
+    const season = params.get('season') ?? '';
     return {
+        season: SEASONS.includes(season) ? season : DEFAULT_SETTINGS.season,
         time,
         cinema: flag('cinema'),
         mute: flag('mute'),
@@ -66,8 +70,9 @@ export function readSettings(search) {
 
 // What the walk renders for a set of settings.
 export function resolvePresets(settings) {
-    const { time, cinema, mute, perf, map, sky } = settings;
+    const { season, time, cinema, mute, perf, map, sky } = settings;
     return {
+        season,
         time,
         cinema,
         mute,

@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
+import { createSeason } from './season.js';
 import { cityFlag, provincialFlag, traditionalFlag } from './entrance-flags.js';
 import { bareTreeParts } from './street-furniture.js';
 
@@ -29,21 +30,32 @@ const garden = [
     [-59, -49],
 ];
 
-function trees(scene, season) {
-    if (season === 'winter') {
-        const trunks = new InstancedMesh(
-            detailGeometry(bareTreeParts()),
-            detailMaterial,
-            garden.length,
-        );
-        trunks.name = 'Bare garden trees';
-        const pose = new Matrix4();
-        for (const [i, [x, z]] of garden.entries())
-            trunks.setMatrixAt(i, pose.makeRotationY(i * 2.4).setPosition(x, -0.07, z));
-        trunks.receiveShadow = trunks.castShadow = true;
-        scene.add(trunks);
-        return null;
+// Takes seasonal meshes out of the scene and off the GPU. Their materials stay:
+// other details share them.
+function remove(scene, ...meshes) {
+    for (const mesh of meshes) {
+        scene.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.dispose();
     }
+}
+
+function bareTrees(scene) {
+    const trunks = new InstancedMesh(
+        detailGeometry(bareTreeParts()),
+        detailMaterial,
+        garden.length,
+    );
+    trunks.name = 'Bare garden trees';
+    const pose = new Matrix4();
+    for (const [i, [x, z]] of garden.entries())
+        trunks.setMatrixAt(i, pose.makeRotationY(i * 2.4).setPosition(x, -0.07, z));
+    trunks.receiveShadow = trunks.castShadow = true;
+    scene.add(trunks);
+    return () => remove(scene, trunks);
+}
+
+function autumnTrees(scene) {
     const roots = garden.map(([x, z]) => ({ p: new Vector3(x, 0, z), size: 1 }));
     const matrix = new Matrix4();
     scene.traverse((o) => {
@@ -65,6 +77,7 @@ function trees(scene, season) {
     const trunks = new InstancedMesh(stem, detailMaterial, garden.length);
     for (const [i, [x, z]] of garden.entries())
         trunks.setMatrixAt(i, matrix.makeTranslation(x, 0, z));
+    trunks.name = 'Autumn garden trunks';
     trunks.receiveShadow = trunks.castShadow = true;
     scene.add(trunks);
     /** @type {import('../kit/detail-mesh.js').DetailPart[]} */
@@ -106,7 +119,7 @@ function trees(scene, season) {
         return { p, scale, bounds: new Sphere(p.clone().setY(p.y + 5.4 * scale), 3.4 * size) };
     });
     scene.add(crowns);
-    return (time, view, eye) => {
+    const sway = (time, view, eye) => {
         const nearby = [];
         for (const [i, { p, scale, bounds }] of canopies.entries()) {
             const active =
@@ -125,6 +138,9 @@ function trees(scene, season) {
         crowns.instanceMatrix.needsUpdate = true;
         return nearby.map((i) => canopies[i].p);
     };
+    // Photo mode can show a new season before the next animated frame.
+    sway(0, null, null);
+    return { sway, dispose: () => remove(scene, trunks, crowns) };
 }
 
 function fallingLeaves(scene) {
@@ -132,11 +148,12 @@ function fallingLeaves(scene) {
     const leaves = new InstancedMesh(new PlaneGeometry(0.095, 0.155), material, 32);
     leaves.name = 'Windblown leaves';
     leaves.frustumCulled = false;
+    leaves.visible = false;
     const part = new Object3D();
     scene.add(leaves);
     for (let i = 0; i < leaves.count; i++)
         leaves.setColorAt(i, new Color([0xda7624, 0xe6b939, 0xad5526, 0xb4ab39][i % 4]));
-    return (t, roots, warm) => {
+    const drop = (t, roots, warm) => {
         leaves.count = 0;
         for (const root of roots) {
             const elapsed = (((t + Math.abs(root.x + 19) * 0.37) % 13) + 13) % 13;
@@ -161,6 +178,13 @@ function fallingLeaves(scene) {
         }
         leaves.instanceMatrix.needsUpdate = true;
         leaves.visible = leaves.count > 0;
+    };
+    return {
+        drop,
+        dispose() {
+            remove(scene, leaves);
+            material.dispose();
+        },
     };
 }
 
@@ -240,18 +264,30 @@ function clothWave(flag, width, phase) {
 
 export function squareBreeze(
     scene,
-    season = 'winter',
+    season = createSeason(),
     stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
     cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
 ) {
-    const sway = trees(scene, season);
     const wave = entranceFlags(scene, stateFlag, cityArms);
-    if (!sway) return wave;
-    const drop = fallingLeaves(scene);
+    /** Moves the foliage and tells whether any of it is near. */
+    let foliage = (_time, _view, _eye, _warm) => false;
+    season.subscribe((name) => {
+        if (name !== 'autumn') return bareTrees(scene);
+        const trees = autumnTrees(scene);
+        const leaves = fallingLeaves(scene);
+        foliage = (time, view, eye, warm) => {
+            const nearby = trees.sway(time, view, eye);
+            leaves.drop(time, nearby, warm);
+            return nearby.length > 0;
+        };
+        return () => {
+            foliage = () => false;
+            trees.dispose();
+            leaves.dispose();
+        };
+    });
     return (time, view, eye, warm) => {
-        const nearby = sway(time, view, eye);
-        drop(time, nearby, warm);
-        const flag = wave(time, view, eye);
-        return nearby.length > 0 || flag;
+        const rustling = foliage(time, view, eye, warm);
+        return wave(time, view, eye) || rustling;
     };
 }
