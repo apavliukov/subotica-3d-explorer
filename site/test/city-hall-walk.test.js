@@ -368,6 +368,29 @@ test('mapped bollards stop movement at the footplate plus player clearance', () 
     }
 });
 
+test('the post box and mature trees stand on paving outside the Liberty Square circle', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    assert.ok(hitsFurniture(40.51, -77.09));
+    assert.ok(!blocked(40.51, -76.09));
+    const pose = new Matrix4();
+    const root = new Vector3();
+    let count = 0;
+    for (const mesh of group.children) {
+        if (!(mesh instanceof InstancedMesh) || mesh.name !== 'Square trees') continue;
+        for (let i = 0; i < mesh.count; i++) {
+            mesh.getMatrixAt(i, pose);
+            root.setFromMatrixPosition(pose);
+            if (root.x < 30 || root.z > -70) continue;
+            assert.ok(!outsideWalkable(root.x, root.z));
+            assert.ok(hitsFurniture(root.x, root.z));
+            assert.ok(Math.hypot(root.x - 52, root.z + 61) > 16.57);
+            count++;
+        }
+    }
+    assert.equal(count, 7);
+});
+
 test('low vegetation and furniture stay inside their walking obstacles', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
@@ -386,6 +409,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Street lamps',
         'Square benches',
         'Street bollards',
+        'Post box',
     ]) {
         const meshes = /** @type {Mesh[]} */ (group.children.filter((mesh) => mesh.name === name));
         assert.ok(meshes.length, name);

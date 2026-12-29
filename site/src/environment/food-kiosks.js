@@ -12,14 +12,21 @@ import {
     Vector2,
 } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
-import { langosCook, langosInterior, pastryBaker, pastryInterior } from './kiosk-interior.js';
+import {
+    langosCook,
+    langosInterior,
+    pastryBaker,
+    pastryInterior,
+    gyrosInterior,
+    pizzaInterior,
+} from './kiosk-interior.js';
 import { eventsRun } from './square-events.js';
 
 /** @import { BufferGeometry, Scene } from 'three' */
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 /** @typedef {(x: number, z: number) => boolean} CollisionCheck */
 
-// Two permanent food kiosks between City Hall and the New Fountain. Estimated
+// The first two kiosks stand between City Hall and the New Fountain. Estimated
 // from frame 050: docs/DATA_SOURCES.md records the fit and its uncertainty.
 // Langos stands on the left with your back to the New Fountain.
 const snapshot = '971e81cffe7c9e5e62358cd6e2e8b43d6e155d8f532024ffe733f1d18cb71501';
@@ -29,8 +36,52 @@ const [cornerX, cornerZ] = [58, -9.8];
 const [endX, endZ] = [25.1, -53.7];
 const facing = Math.atan2(cornerZ - endZ, endX - cornerX);
 export const foodKiosks = [
-    { name: 'Langos kiosk', x: 68, z: 5.7 },
-    { name: 'Pastry kiosk', x: 65.6, z: 2.5 },
+    {
+        name: 'Langos kiosk',
+        x: 68,
+        z: 5.7,
+        facing,
+        pictures: [langos, langos, langos],
+        cook: langosCook,
+        interior: langosInterior,
+        chimney: false,
+        label: '',
+    },
+    {
+        name: 'Pastry kiosk',
+        x: 65.6,
+        z: 2.5,
+        facing,
+        pictures: [bun, croissant, pretzel],
+        cook: pastryBaker,
+        interior: pastryInterior,
+        chimney: true,
+        label: '',
+    },
+    // Estimated from the owner's street view and 20261219_140157.
+    // Both hatches face the yellow circle, with a passage between them.
+    {
+        name: 'Gyros kiosk',
+        x: 49.6,
+        z: -84,
+        facing: 0.1,
+        pictures: [gyros, gyros, gyros],
+        cook: langosCook,
+        interior: gyrosInterior,
+        chimney: false,
+        label: 'GYROS',
+    },
+    {
+        name: 'Pizza kiosk',
+        x: 58.4,
+        z: -84,
+        facing: -0.27,
+        pictures: [pizza, pizza, pizza],
+        cook: pastryBaker,
+        interior: pizzaInterior,
+        chimney: true,
+        label: 'PIZZA',
+    },
 ];
 
 const SIDES = 8;
@@ -66,6 +117,107 @@ function blob(radius, phase, roughness = 0.04) {
         return new Vector2(r * Math.cos(a), r * Math.sin(a));
     });
     return new ShapeGeometry(new Shape(points));
+}
+
+function polygon(points) {
+    return new ShapeGeometry(new Shape(points.map(([x, y]) => new Vector2(x, y))));
+}
+
+/** @returns {Picture} */
+function pizza() {
+    /** @type {Picture} */
+    const picture = [
+        [
+            polygon([
+                [-0.18, 0.13],
+                [-0.09, 0.18],
+                [0.09, 0.18],
+                [0.18, 0.13],
+                [0, -0.2],
+            ]),
+            '#ac5119',
+        ],
+        [
+            polygon([
+                [-0.16, 0.1],
+                [0, 0.14],
+                [0.16, 0.1],
+                [0, -0.18],
+            ]),
+            '#c12c1e',
+        ],
+        [
+            polygon([
+                [-0.14, 0.087],
+                [0, 0.12],
+                [0.14, 0.087],
+                [0, -0.16],
+            ]),
+            '#ffcd49',
+        ],
+    ];
+    for (const [x, y] of [
+        [-0.07, 0.055],
+        [0.06, 0.06],
+        [0, -0.045],
+    ])
+        picture.push([new CircleGeometry(0.034, 10).translate(x, y, 0), '#ac241c']);
+    return picture;
+}
+
+/** @returns {Picture} */
+function gyros() {
+    /** @type {Picture} */
+    const picture = [
+        [
+            polygon([
+                [-0.14, 0.1],
+                [0.14, 0.1],
+                [0.04, -0.19],
+                [-0.05, -0.19],
+            ]),
+            '#b56a25',
+        ],
+    ];
+    for (const [x, y, color] of /** @type {[number, number, string][]} */ ([
+        [-0.095, 0.11, '#568326'],
+        [0, 0.14, '#67962a'],
+        [0.085, 0.1, '#508324'],
+        [-0.05, 0.09, '#bf301c'],
+        [0.04, 0.08, '#8d4420'],
+        [0.09, 0.065, '#d83a20'],
+    ]))
+        picture.push([new CircleGeometry(0.055, 9).translate(x, y, 0), color]);
+    picture.push(
+        [
+            polygon([
+                [-0.14, 0.085],
+                [0.095, -0.02],
+                [0.04, -0.18],
+                [-0.045, -0.18],
+            ]),
+            '#efb457',
+        ],
+        [
+            polygon([
+                [0.14, 0.08],
+                [-0.09, -0.06],
+                [-0.045, -0.18],
+                [0.04, -0.18],
+            ]),
+            '#ffda88',
+        ],
+        [
+            polygon([
+                [-0.08, -0.09],
+                [0.08, -0.05],
+                [0.04, -0.19],
+                [-0.045, -0.19],
+            ]),
+            '#408096',
+        ],
+    );
+    return picture;
 }
 
 // Fried dough with a puffed rim, sour cream and grated cheese.
@@ -184,11 +336,56 @@ function pretzel() {
     return picture;
 }
 
+// Monoline lettering on the panel above the hatch. Each path joins points
+// on a 2 by 4 grid, with a space for a pen lift.
+/** @type {Record<string, string>} */
+const letters = {
+    G: '240400202212',
+    Y: '041224 1210',
+    R: '0004242202 0220',
+    O: '0004242000',
+    S: '240402222000',
+    P: '0004242202',
+    I: '0424 1410 0020',
+    Z: '04240020',
+    A: '001420 0121',
+};
+
+function hatchSign(label) {
+    /** @type {Picture} */
+    const picture = [];
+    const ink = label === 'GYROS' ? '#164c68' : '#a82e23';
+    for (const [i, letter] of [...label].entries()) {
+        for (const path of letters[letter].split(' ')) {
+            for (let j = 0; j + 3 < path.length; j += 2) {
+                const [x, y, u, v] = path
+                    .slice(j, j + 4)
+                    .split('')
+                    .map(Number);
+                const end = 0.054 * Math.hypot(u - x, v - y) + 0.014;
+                const line = polygon([
+                    [-0.014, -0.014],
+                    [end, -0.014],
+                    [end, 0.014],
+                    [-0.014, 0.014],
+                ]);
+                line.rotateZ(Math.atan2(v - y, u - x)).translate(
+                    (i - 2) * 0.18 + (x - 1) * 0.054,
+                    (y - 2) * 0.054,
+                    0,
+                );
+                picture.push([line, ink]);
+            }
+        }
+    }
+    return picture;
+}
+
 /**
  * @param {readonly (() => Picture)[]} pictures One for each front sign, left to right.
  * @param {boolean} chimney
  */
-function kioskParts(pictures, chimney) {
+function kioskParts(pictures, chimney, label) {
     /** @type {DetailPart[]} */
     const parts = [];
     // The octagon turns so that panel 0 faces local +Z.
@@ -255,6 +452,10 @@ function kioskParts(pictures, chimney) {
     // larger picture hangs below the counter on each side of the hatch.
     for (const [i, picture] of pictures.entries()) {
         const panel = (i + SIDES - 1) % SIDES;
+        if (panel === 0 && label) {
+            for (const [line, ink] of hatchSign(label)) at(line, panel, 0, 2.415, 0.056, ink);
+            continue;
+        }
         draw(picture(), panel, -0.24, 2.415, 0.054, 0.9);
         draw(picture(), panel, 0.24, 2.415, 0.054, 0.9);
     }
@@ -296,7 +497,7 @@ function kioskParts(pictures, chimney) {
     );
 
     if (chimney) {
-        // A pale pipe leaves the wall toward the langos kiosk and passes the eaves.
+        // A pale pipe passes the eaves on the left of the hatch.
         const [x, z] = [-1.52, 0.62];
         parts.push(
             [new BoxGeometry(0.3, 0.15, 0.15).translate(x + 0.15, 2.4, z), steel],
@@ -337,17 +538,13 @@ function shutterParts() {
  */
 export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
     if (data.source_sha256 !== snapshot) return { hits: hitsFurniture, light() {} };
-    const workers = [langosCook(), pastryBaker()];
     const shutter = detailGeometry(shutterParts());
     /** @type {{ worker: Mesh, shutters: Mesh }[]} */
     const kiosks = [];
-    const shells = [
-        [...kioskParts([langos, langos, langos], false), ...langosInterior()],
-        [...kioskParts([bun, croissant, pretzel], true), ...pastryInterior()],
-    ];
-    for (const [i, { name, x, z }] of foodKiosks.entries()) {
-        const { still, moving, pivot, turn } = workers[i];
-        const mesh = new Mesh(detailGeometry([...shells[i], ...still]), detailMaterial);
+    for (const { name, x, z, facing, pictures, chimney, label, cook, interior } of foodKiosks) {
+        const { still, moving, pivot, turn } = cook();
+        const shell = kioskParts(pictures, chimney, label);
+        const mesh = new Mesh(detailGeometry([...shell, ...interior(), ...still]), detailMaterial);
         mesh.name = name;
         mesh.rotation.y = facing;
         mesh.position.set(x, 0, z);
