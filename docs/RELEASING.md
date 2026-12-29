@@ -129,6 +129,11 @@ branch that is up to date with `main`. The merged code is then exactly the measu
 the same steps, then merge `main` into the open release branch. The device
 checks are usually "not needed" for a patch without rendering changes.
 
+**Dependabot opens its pull requests into `main`.** Do not merge them there. Take an
+ordinary update into the open release branch as a task, and an urgent vulnerability
+as a patch, on the owner's word. See
+[Dependency updates](DEPLOYMENT.md#dependency-updates).
+
 The changelog is written by hand, for visitors. Commit subjects here have no
 `feat:` or `fix:` prefixes, so `commit-and-tag-version` would generate empty lists.
 
