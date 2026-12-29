@@ -23,7 +23,7 @@ export default defineConfig([
             'test/**',
             'scripts/**',
             'vite.config.js',
-            'vite.sound.config.js',
+            'vite.map.config.js',
             'eslint.config.js',
         ],
         languageOptions: { globals: globals.node },

@@ -5,7 +5,7 @@ The 300 × 300 m square around City Hall is built from OpenStreetMap data and
 refined from photos taken on field walks in December 2026.
 
 [Open the walk](https://subotica.pavliukov.com/) ·
-[Hear the square on a map](https://subotica.pavliukov.com/sound) ·
+[See and hear the square on a map](https://subotica.pavliukov.com/map) ·
 [How it was built](https://pavliukov.com/projects/ai-first-3d-city/)
 
 ![City Hall at golden hour](docs/p6/time-golden.jpg)
@@ -61,36 +61,29 @@ The walk opens in winter at golden hour. Combine `?season=autumn` with
 `&time=noon`, `&time=dusk` or `&time=night` to change both independently. Add `&mute=1`
 to start with sound off.
 
-## Place map
+## Map of the square
 
-The sound page and `/places.html` share a north-up plan of the same 300 m
-square. The minimap and the overhead view (**M**) are drawn separately. Select a numbered marker on the
-places page to review its text in any interface language. Each text links to
-the article behind its dates and names (`site/src/ui/places.js`). The round
-flag is the same language menu as on the welcome card.
+The [map page](https://subotica.pavliukov.com/map) shows the same 300 m square
+on a plan, without the 3D scene. A switch chooses one of three layers, and the
+round flag the language. Links such as `/map?layer=scenes` open a layer directly.
 
-A wooden information sign stands by each of the six places. Aim at the brass
-**ⓘ** to see the name of the place. Click or tap it for a card with the story
-and a link to its source. The overhead view marks and
-names the signs, with north, a scale bar and the size of the area. Photo mode hides the signs. Their positions and
-texts are in `site/src/ui/places.js`.
+- **Sounds.** Move the listener to hear the fountains and the wedding band fade
+  with distance, and strike the tower bell. Circles show how far each source is
+  heard. Water, steps and bells are short generated samples, with Web Audio
+  synthesis as a fallback. In development this is where the sound is tuned.
+- **Places.** Six places with their stories. Each text links to the article
+  behind its dates and names.
+- **Scenes.** Small scenes to come across in the walk, with a picture of each.
+  The walk itself does not mark, name or count them.
 
-## Finds map
+In development open `/map.html`. [Map page](docs/MAP_PAGE.md) describes the
+layers, embedding and what to do after adding a place, a find or a sound.
 
-Open `/finds.html` to see where the walk's local finds are, with a picture of
-each. The circle shows how close a visitor must come for a find to move. The
-walk itself does not mark, name or count the finds. After a find changes, run
-`node scripts/find-pictures.mjs` in `site/` to retake the pictures; add ids such
-as `busker cat` to retake only those.
-
-## Sound map
-
-The [sound page](https://subotica.pavliukov.com/sound) plays the walk's
-soundscape on a plan of the streets, without the 3D scene. Move the listener to
-hear the fountains fade with distance, and strike the tower bell. Circles show
-how far each fountain is heard. Water, steps and bells are short generated
-samples, with Web Audio synthesis as a fallback. In development the same page,
-at `/sound.html`, is where the sound is tuned.
+In the walk a wooden information sign stands by each of the six places. Aim at
+the brass **ⓘ** to see the name of the place. Click or tap it for a card with
+the story and a link to its source. The overhead view (**M**) marks and names
+the signs, with north, a scale bar and the size of the area. Photo mode hides
+the signs. Their positions and texts are in `site/src/ui/places.js`.
 
 ## How it is built
 
