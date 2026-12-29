@@ -10,6 +10,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
 | 2026-12-29 | 7f891e1 + park monuments | [Northwest garden and south busts](audits/2026-12-29-park-monuments/README.md) | Nine matched views including Bíró Károly. One fewer draw where jug water was visible. Iris Xe and Samsung pending. |
+| 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |
 | 2026-12-29 | e3cb084 vs clouds with the pause fix, people | [Fourth device batch](audits/2026-12-29-device-batch-4/README.md) | The pause on a light switch is fixed. Whole routes lose up to 2.0% on Iris Xe, the tour group at night 6.9% from the clouds. Samsung holds 60 FPS. |
 | 2026-12-29 | b9adc76 vs finds, signs, clouds | [Third device batch](audits/2026-12-29-device-batch-3/README.md) | Walk within the FPS budget on both devices. Light switches on Iris Xe got worse, up to 1.4 s first and 167 ms later: prepare the skies ahead. |
 | 2026-12-28 | bdd4879 + clouds | [Clouds](audits/2026-12-28-clouds/README.md) | Five skies in four presets, slow drift. 0.2 to 0.5 ms per frame on UHD 620 standing still. Device timing waits for acceptance. |

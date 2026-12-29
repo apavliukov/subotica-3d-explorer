@@ -22,6 +22,25 @@ test('the walk starts on free ground', () => {
     assert.ok(!blocked(x, z));
 });
 
+test('south parking bays clear the walls, lamps, benches and tree pits', () => {
+    assert.equal(scene.parking_bays.length, 36);
+    for (const { x, z, yaw, length_m, width_m } of scene.parking_bays) {
+        const sin = Math.sin(yaw);
+        const cos = Math.cos(yaw);
+        // Sample across the footprint at less than the player clearance.
+        for (let i = -12; i <= 12; i++) {
+            for (let j = -6; j <= 6; j++) {
+                const along = (length_m * i) / 24;
+                const across = (width_m * j) / 12;
+                assert.ok(
+                    !blocked(x + along * sin + across * cos, z + along * cos - across * sin),
+                    `obstacle in bay at ${x}, ${z}`,
+                );
+            }
+        }
+    }
+});
+
 test('P0 walk reaches the north facade twice and can back away', () => {
     const player = { x: -30, z: -61 };
     const bearing = (170 * Math.PI) / 180;
@@ -155,6 +174,23 @@ test('open ground and garden paths are traversable in both directions', () => {
             [-129.6, -13.46],
             [-133.3, -11.6],
             [-149, 0.74],
+        ],
+        // Follow each marked driveway, then cross both along the cycle track.
+        [
+            [-37.31, 69.67],
+            [-26.66, 61.9],
+            [-14, 52.4],
+        ],
+        [
+            [-28.91, 81.44],
+            [-18.37, 73.5],
+            [-7, 65],
+        ],
+        [
+            [-29.78, 57.74],
+            [-26.66, 61.9],
+            [-18.37, 73.5],
+            [-15.5, 77.4],
         ],
         // School sidewalk between the walls and tree pits, then along the office.
         [
