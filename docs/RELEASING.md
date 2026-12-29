@@ -1,14 +1,14 @@
 # Releases
 
-The owner agreed to this scheme on 29 December 2026. It keeps new work going while
-a release is being checked, and keeps the checks of a release in one pull request.
+The owner agreed to this scheme on 29 December 2026. It keeps
+all work and checks of a release in one branch and one pull request.
 
 ## Branches and tags
 
 | Ref | Holds | Publishes |
 | --- | --- | --- |
 | `X.Y.Z/<task>`, such as `1.2.0/parked-cars` | One task in its own worktree | No |
-| `release/X.Y` | The next minor release: its merged tasks, posters, changelog and run report | No |
+| `release/X.Y` | A minor or major release, cut from `main`: its merged tasks, posters, changelog and run report | No |
 | `release/X.Y.Z` | A patch, cut from `main` | No |
 | `main` | The released code | No |
 | `vX.Y.Z` tag on `main` | The exact code of a release | **Yes, to production** |
@@ -98,7 +98,8 @@ then shows only its own changes.
 
 ## Making a release
 
-1. The owner agrees the contents. Cut `release/X.Y` from `main`.
+1. The owner agrees the contents. When the previous release is live, cut `release/X.Y`
+   from `main`.
 2. Task pull requests collect there. A task that is not ready moves to the next release.
 3. When the owner says the release is complete, run `make posters`, date the version in
    [CHANGELOG.md](../CHANGELOG.md), and check with `make lint` and `make deploy-dry-run`.
@@ -122,11 +123,14 @@ then shows only its own changes.
 GitHub protects `main`: a pull request, the full CI check, both device checks, and a
 branch that is up to date with `main`. The merged code is then exactly the measured code.
 
-**The next release starts early.** While `release/1.2` is being measured, cut
-`release/1.3` from it. After 1.2 is out, merge `main` into `release/1.3`.
+**One release at a time.** Every release branch, minor, major or patch, starts from the last
+published release, never from another release branch. Until the current release is live,
+threads for the next one only discuss and plan: no code changes and no task
+branches. A regression or a patch can still change what the next release starts from.
 
 **A patch goes first.** Cut `release/X.Y.Z` from `main`, take only its own change through
-the same steps, then merge `main` into the open release branch. The device
+the same steps. If a minor or major release is already in work, merge `main` into its
+branch after the patch is live. The device
 checks are usually "not needed" for a patch without rendering changes.
 
 **Dependabot opens its pull requests into `main`.** Do not merge them there. Take an
