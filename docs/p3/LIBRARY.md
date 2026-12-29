@@ -26,8 +26,8 @@ The imported 9 m fallback and empty survey count remain unchanged.
   16.5 m to the crest. The dark roof reaches nearly to the crest. Use
   a 16 m ridge with a provisional 4.5 m setback over the front 9 m.
 - **053** shows two figures supporting the projecting balcony. The
-  chamfered slab projects an assumed 1.05 m. The faceted atlantes use
-  mirrored poses with bowed heads, beards and bent arms. The eagle,
+  chamfered slab projects an assumed 1.05 m. The atlantes and the eagle
+  now follow a later close-up, see [Entrance sculptures](#entrance-sculptures). The
   shield, niche figure and urns are simplified. Frames 047 and 052
   locate two round dormers behind the gable. Their depth is estimated. The side upper windows look rectangular in 047.
   Trees obscure the count, so the seven side bays remain provisional.
@@ -52,6 +52,40 @@ transfer the seven bays on edge 0 to this shorter wall.
 
 [Original street sheet](../p5/rear-street.jpg) · [Updated view](../p5/library-return.jpg)
 from (148, 1.65, 4) toward (153.69, 7.33, 21.77).
+
+## Entrance sculptures
+
+Field photo `20261219_134204` shows both atlantes and the eagle from the front.
+`20261219_134142` gives the scale: about 64 px per metre of frontage. Each figure
+is about 2.15 m wide and 2.85 m tall, from the slab to 1.85 m above the pavement.
+Depths are estimates. The photos stay in the local fieldwork folder.
+
+- Both heads turn down and outward, away from the door, and press against the slab
+  between raised shoulders.
+- The outer fist rests on a rough green block. The inner hand holds cloth on the hip.
+- A lion mask hangs at the belt over a matted hide that narrows downwards.
+- The figures differ. The left one has a paw across the middle and a frontal mask.
+  The right one is more upright, with a round knot of cloth, a swag to the outer
+  arm and a smaller, turned mask.
+- The gilded eagle spreads its wings behind the cloth, looks to the right and grips a
+  white bracket.
+
+[bake-sculptures.mjs](../../site/scripts/bake-sculptures.mjs) carves the figures from
+the strokes in [sculpture/](../../site/scripts/sculpture/) as a distance field,
+simplifies the surface and shades the folds in the vertex colors. The client loads
+the packed result, `library-sculptures.data.js`, and joins it to the library mesh.
+After editing the strokes, run `pnpm bake-sculptures` in `site/` and commit the
+file. A test compares the recorded hash of the strokes.
+
+| Library | Before | After |
+| --- | ---: | ---: |
+| Triangles | 3,230 | 35,810 |
+| Vertices | 9,690 | 22,945 |
+| Scene meshes | 127 | 127 |
+| Packed sculptures, gzip | none | 357 KB |
+
+There is no distant version. A coarser copy would save about 25,000 triangles across
+the street and cost an extra draw call. Samsung and Iris Xe timing is pending.
 
 ## Walk comparison
 
