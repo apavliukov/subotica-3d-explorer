@@ -460,6 +460,12 @@ test('northwest lawns and jug seats block shortcuts while the paved circle stays
     }
 });
 
+test('the peace memorial blocks the full diagonal of its square base', () => {
+    const edge = -61.87 + 0.9 / Math.SQRT2 + scene.player_radius_m;
+    assert.ok(hitsFurniture(edge - 0.01, -70.41));
+    assert.ok(!hitsFurniture(edge + 0.01, -70.41));
+});
+
 test('garden details leave the paths and all four fieldwork viewpoints clear', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
