@@ -66,6 +66,7 @@ scene. Schema 3 uses meters relative to `center_utm` in EPSG:32634. A point
 | `bounds`, `spawn`, `player_radius_m` | Define the study area, starting position and player clearance. |
 | `buildings`, `building_parts` | Carry OSM identities, tags, levels, heights and polygon rings with holes. Each part identifies its parent. |
 | `surfaces` | Group polygons by kind and material with their source OSM keys. |
+| `parking_bays` | Estimated south parking centres `x`, `z` in metres, `length_m`, `width_m` and `yaw` in radians. A model facing local +Z points along `(sin(yaw), cos(yaw))` in the XZ plane after rotation about +Y. |
 | `street_frontage` | Identify street-facing walls for window placement independently of movement. |
 | `walkable` | Constrain the player's center to the connected polygon computed during import. |
 
