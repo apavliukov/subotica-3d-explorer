@@ -3,7 +3,7 @@
 What changed for visitors in each release. [RELEASING.md](docs/RELEASING.md) covers
 how a release is made.
 
-## 1.1.0 (not released yet)
+## 1.1.0 (2026-12-29)
 
 A winter square with more life in it.
 
