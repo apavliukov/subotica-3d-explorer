@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-29 | 8251bc1 + square details | [Post box, kiosks and trees](audits/2026-12-29-square-details/README.md) | Six extra draws on the approach. Iris Xe and Samsung pending. |
 | 2026-12-29 | 273129e + atlantes | [Library atlantes](audits/2026-12-29-atlantes/README.md) | Visual checks. 32,580 more triangles and 357 kB of download, no new draws. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + park monuments | [Northwest garden and south busts](audits/2026-12-29-park-monuments/README.md) | Nine matched views including Bíró Károly. One fewer draw where jug water was visible. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { must } from '../must.js';
 import { Mesh, Scene, Vector3 } from 'three';
 import { addFoodKiosks, foodKiosks, kioskRadius } from '../../src/environment/food-kiosks.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
@@ -17,8 +18,8 @@ const { hits: hit, light } = addFoodKiosks(scene, data, furniture);
 const outside = createCollisionCheck(data);
 const blocked = (x, z) => outside(x, z) || hit(x, z);
 
-test('both kiosks stay inside their walking obstacles and on open ground', () => {
-    assert.equal(scene.children.length, 2);
+test('all kiosks stay inside their walking obstacles and on open ground', () => {
+    assert.equal(scene.children.length, 4);
     const point = new Vector3();
     scene.updateMatrixWorld(true);
     for (const [i, mesh] of scene.children.entries()) {
@@ -43,12 +44,26 @@ test('the hatches continue the plane of the City Hall front', () => {
     const [ax, az, bx, bz] = [58, -9.8, 25.1, -53.7];
     const length = Math.hypot(bx - ax, bz - az);
     const [nx, nz] = [-(bz - az) / length, (bx - ax) / length];
-    for (const mesh of scene.children) {
+    for (const mesh of scene.children.slice(0, 2)) {
         const out = new Vector3(0, 0, 1).applyEuler(mesh.rotation);
         assert.ok(Math.hypot(out.x - nx, out.z - nz) < 1e-6);
         const offset = (mesh.position.x - ax) * nx + (mesh.position.z - az) * nz + 1.3;
         assert.ok(Math.abs(offset) < 0.1, `${offset} m from the plane`);
     }
+});
+
+test('gyros is left of pizza from the circle with an open passage between them', () => {
+    const gyros = must(scene.getObjectByName('Gyros kiosk'));
+    const pizza = must(scene.getObjectByName('Pizza kiosk'));
+    assert.ok(gyros.position.x < pizza.position.x);
+    for (const mesh of [gyros, pizza]) {
+        const toCircle = new Vector3(52, 0, -61).sub(mesh.position);
+        assert.ok(toCircle.length() > 16 + kioskRadius);
+        assert.ok(new Vector3(0, 0, 1).applyEuler(mesh.rotation).dot(toCircle.normalize()) > 0.99);
+    }
+    const middle = (gyros.position.x + pizza.position.x) / 2;
+    for (let z = -88; z <= -76; z += 0.1) assert.ok(!blocked(middle, z));
+    assert.ok(furniture(47, -84) && furniture(61, -84));
 });
 
 test('the workers stay inside through their whole movement', () => {
