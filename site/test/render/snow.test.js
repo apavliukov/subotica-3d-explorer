@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, MeshLambertMaterial, MeshStandardMaterial, Scene } from 'three';
+import { createPlaceSigns } from '../../src/environment/place-sign.js';
+import { detailMaterial } from '../../src/kit/detail-mesh.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { addSnow } from '../../src/render/snow.js';
 import { addSnowfall } from '../../src/render/snowfall.js';
 
 test('cover switches in place, reuses the map and respects material exceptions', () => {
     const scene = new Scene();
-    const bench = new Mesh(undefined, new MeshLambertMaterial());
+    const bench = new Mesh(undefined, detailMaterial);
+    const signs = createPlaceSigns();
     const roof = new Mesh(undefined, new MeshStandardMaterial());
     roof.castShadow = true;
     const living = new Mesh(undefined, new MeshLambertMaterial());
@@ -15,7 +18,7 @@ test('cover switches in place, reuses the map and respects material exceptions',
     const glass = new Mesh(undefined, new MeshStandardMaterial({ transparent: true }));
     const path = new Mesh(undefined, new MeshStandardMaterial());
     path.userData.surface = 'path';
-    scene.add(bench, roof, living, glass, path);
+    scene.add(bench, roof, living, glass, path, signs);
     let passes = 0;
     const screen = {};
     let target = screen;
@@ -40,6 +43,10 @@ test('cover switches in place, reuses the map and respects material exceptions',
     assert.match(key(), /^snow-top /);
     assert.match(roof.material.customProgramCacheKey(), /^snow-top /);
     assert.match(path.material.customProgramCacheKey(), /^snow-ground /);
+    for (const sign of signs.children) {
+        assert.ok(sign instanceof Mesh);
+        assert.doesNotMatch(sign.material.customProgramCacheKey(), /^snow-/);
+    }
     for (const mesh of [living, glass])
         assert.doesNotMatch(mesh.material.customProgramCacheKey(), /^snow-/);
     assert.equal(setSnow(true), false);
@@ -47,7 +54,7 @@ test('cover switches in place, reuses the map and respects material exceptions',
     assert.equal(key(), dry);
     setSnow(true);
     assert.equal(passes, 3);
-    assert.equal(scene.children.length, 5);
+    assert.equal(scene.children.length, 6);
 });
 
 test('flakes only drive frames while the visitor is walking or flying', () => {

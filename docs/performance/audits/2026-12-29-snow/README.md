@@ -51,3 +51,8 @@ animation clock on pause, map and disable. No hardware power measurement.
 Iris Xe and Samsung untested. Check first winter load, shader cost, switching
 and continuous snowfall on both at release. Check the touch layout on Samsung.
 No UHD 620 optimization or device runs requested.
+
+All six information signs share a snowless material so the tilted brass
+faces remain readable. Checked the [Blue Fountain sign](sign.png) in Chrome
+on Intel at noon. The sign and post stay clear while snow remains on the
+basin rim. The change adds no meshes or render passes.
