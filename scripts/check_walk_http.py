@@ -121,6 +121,18 @@ def check_assets(base_url, page, html_path):
                     raise ValueError(f"Client asset content mismatch: {path}")
 
 
+def check_retired_pages(base_url):
+    """Check that the pages /map replaced still lead to their layers."""
+    for name, layer in (("sound", "sounds"), ("places", "places"), ("finds", "scenes")):
+        url = urljoin(base_url, name)
+        request = Request(url, headers={"User-Agent": "SuboticaWalkCheck/1.0"})
+        with urlopen(request, timeout=10) as response:
+            expected = urljoin(base_url, f"map?layer={layer}")
+            if response.status != 200 or response.url != expected:
+                raise ValueError(f"{url}: expected a redirect to {expected}, got {response.url}")
+        print(f"{url}: leads to {expected}")
+
+
 def check_walk(base_url, scene_path):
     page = WalkPage()
     html = fetch(base_url, "text/html").decode("utf-8")
@@ -133,10 +145,13 @@ def check_walk(base_url, scene_path):
             raise ValueError(f"Missing attribution: {text}")
     check_assets(base_url, page, scene_path and scene_path.parent / "index.html")
     if scene_path:
-        for name in ("sound.html", "places.html", "finds.html"):
+        for name in ("map.html",):
             companion = WalkPage()
             companion.feed(fetch(urljoin(base_url, name), "text/html").decode("utf-8"))
             check_assets(base_url, companion, scene_path.parent / name)
+        # site/worker.js redirects them, and a local file server does not run it.
+        if urlsplit(base_url).scheme == "https":
+            check_retired_pages(base_url)
 
     body = fetch(urljoin(base_url, "scene.json"), "application/json")
     scene = json.loads(body)

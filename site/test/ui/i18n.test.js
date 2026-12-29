@@ -15,15 +15,19 @@ test('unknown languages in a link or in storage are ignored', () => {
     assert.equal(pickLanguage('?lang=toString', 'xx', ['ru-RU']), 'ru');
 });
 
-test('index.html shows the English strings before the script runs', () => {
-    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+for (const page of ['index.html', 'map.html'])
+    test(`${page} shows the English strings before the script runs`, () => checkPage(page));
+
+/** @param {string} page */
+function checkPage(page) {
+    const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
     const plain = (text) => text.replace(/\s+/g, ' ').trim();
     const texts = [...html.matchAll(/<[^>]*\sdata-i18n="(\w+)"[^>]*>([^<]*)</g)];
     const labels = [...html.matchAll(/(?:aria-label|alt)="([^"]*)"\s+data-i18n-\w+="(\w+)"/g)];
     assert.equal(texts.length + labels.length, html.match(/\sdata-i18n/g)?.length);
     for (const [, key, text] of texts) assert.equal(plain(text), plain(STRINGS.en[key]));
     for (const [, text, key] of labels) assert.equal(text, STRINGS.en[key]);
-});
+}
 
 test('Serbian opens in the script the browser asks for', () => {
     for (const tag of ['sr', 'sr-RS', 'sr-Cyrl-ME'])

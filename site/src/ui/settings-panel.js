@@ -31,7 +31,7 @@ function timeIcon(time) {
  * @property {boolean} [linkOnly]
  */
 
-// One control per URL setting. Later presets (night, summer, weather) add a
+// One control per URL setting. Later presets (summer, weather) add a
 // row here and a field in presets.js. A control with `button` is a round
 // toggle button beside the panel instead of a row inside it.
 /** @type {SettingControl[]} */

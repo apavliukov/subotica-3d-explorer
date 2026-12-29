@@ -90,7 +90,8 @@ main {
 }
 [data-poster='noon'] .poster[data-time='noon'],
 [data-poster='golden'] .poster[data-time='golden'],
-[data-poster='dusk'] .poster[data-time='dusk'] {
+[data-poster='dusk'] .poster[data-time='dusk'],
+[data-poster='night'] .poster[data-time='night'] {
     display: block;
 }
 /* The live scene fades in over the poster. */
@@ -581,8 +582,8 @@ button {
     font-weight: 400;
     -webkit-text-stroke: 0.4px;
 }
-/* The narrowest phones: the icon goes above the name. */
-@media (max-width: 359px) {
+/* Four names side by side need the full card: on phones the icon goes above. */
+@media (max-width: 479px) {
     .welcome-time .choice label {
         flex-direction: column;
         gap: 2px;

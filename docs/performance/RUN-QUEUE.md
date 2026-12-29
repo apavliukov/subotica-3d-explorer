@@ -13,15 +13,14 @@ runs what, and when.
 ## When a run happens
 
 A run is the final green tick before a release, after the automated tests.
-It does not follow each change.
+It does not follow each change or each task pull request.
 
-1. The work thread finishes the code. Tests pass, the code review is done and
-   the work is committed.
-2. The owner reviews the code and the look, and says it is ready to release.
-3. The work thread requests the run.
-4. The dispatcher measures everything accepted for the release in one build.
-5. No regression: the owner releases. A regression: investigate the cause, fix it,
-   get the fix accepted and run again.
+1. Task pull requests are reviewed, accepted by the owner and merged into the release branch.
+2. The release manager finishes the branch and opens its pull request into `main`.
+3. The release manager requests the run of that commit.
+4. The dispatcher measures it against `main`, which is the previous release.
+5. No regression: the owner releases. A regression: investigate the cause, fix it in a
+   task pull request, and run again.
 
 Reported lag or stutter is a reason to investigate, but a device run still needs
 the owner's word. The owner can ask for an early run at any time, for example when
@@ -36,8 +35,8 @@ suggest this, but does not request it on its own.
 | Text, documentation, translations or tests | No |
 | In doubt | Yes |
 
-The work thread decides this itself. Work that needs no run is ready once the
-tests pass and the owner accepts it.
+The work thread names the device risk of its change in its pull request. The release
+manager collects them for the request.
 
 ## Which device
 
@@ -62,14 +61,17 @@ needs the phone check when one of these risks applies, unless the owner waives i
 
 ## Requesting a run
 
-1. Check that the work is committed, tests pass and the owner has explicitly
-   accepted it as ready to release. Otherwise do not send a request.
+The release manager requests the run of a release. A work thread requests only an early
+run that the owner asked for.
+
+1. Check that the work is committed and pushed, CI is green and the owner has explicitly
+   accepted it. Otherwise do not send a request.
 2. Find the dispatcher with `t3_thread_list` and `titleContains` "Прогоны".
 3. Send it one message with `t3_thread_send`:
 
    ```text
    Run request
-   Branch and commit:
+   Pull request, branch and commit:
    Phone risk: none, or which one from the list above
    Risky places: where a visitor sees the change, with coordinates if possible
    Settings: lights and URL parameters that matter
@@ -80,16 +82,51 @@ needs the phone check when one of these risks applies, unless the owner waives i
 4. Set the thread's own title and end the turn. Do not wait, poll or start
    a device run.
 
+## Checks in the pull request
+
+The pull request of a release into `main` has two required checks, "Iris Xe" and
+"Samsung". They are commit statuses, set by hand:
+
+```sh
+gh api "repos/apavliukov/subotica-3d-explorer/statuses/<full commit SHA>" \
+  -f context='Iris Xe' -f state=success \
+  -f description='No regression, measured on 1a2b3c4' -f target_url='<link to the report>'
+```
+
+| Result | State | Description | Set by |
+| --- | --- | --- | --- |
+| Queued or being measured | `pending` | `Waiting for the device` | Dispatcher |
+| Measured, no regression | `success` | `No regression, measured on <commit>` | Dispatcher |
+| Regression | `failure` | What got slower, and where | Dispatcher |
+| No risk for this device | `success` | `Not needed: <reason>` | Release manager |
+| The owner waived the run | `success` | `Waived by the owner on <date>` | Whoever got the owner's word |
+
+Never write "no regression" for a run that did not happen.
+
+A status belongs to one commit, so any new commit opens both checks again. The dispatcher
+commits the report and its files under `docs/performance/` to the release branch,
+pushes, and sets the statuses on that new commit. Carry a result over to a later commit
+only when nothing that a visitor downloads has changed:
+
+```sh
+git diff --stat <measured commit> <new commit> -- site scripts docs/survey Dockerfile
+```
+
+An empty output allows it. So does a change of tests only. Anything else needs a new run
+of the places it touches, or the owner's waiver.
+
 ## Thread titles
 
 T3 has no custom statuses, so the title shows the state. Keep the plain
-name of the thread after the mark. T3 itself shows when a thread is done or
-needs input, so there is no mark for that.
+name of the thread after the mark, and the release number such as `[1.2.0]`
+before it. T3 itself shows when a thread is done or
+needs input, so there is no mark for that. The marks go on the thread that requested
+the run: the release manager's for a release, a work thread's for an early run.
 
 | Title | Meaning |
 | --- | --- |
-| `⏳ <name>: ждёт прогона (<device>)` | Accepted by the owner, queued or being measured |
-| `✅ <name>: можно вливать` | Accepted and measured, or the owner waived the run |
+| `⏳ <name>: ждёт прогона (<device>)` | Queued or being measured |
+| `✅ <name>: можно вливать` | Measured without a regression, or the owner waived the run |
 | `❗ <name>: просадка` | The run found a regression |
 | `<name>` | At work, or waiting for the owner's review |
 
@@ -115,7 +152,7 @@ The owner answers in the dispatcher thread.
 | Answer | Effect |
 | --- | --- |
 | "телефон готов" or "ноутбук готов" | Starts the queue on that device |
-| "выпускаем без прогона" | Records the skipped run as debt. It is measured on `main` after the release |
+| "выпускаем без прогона" | Sets the checks to "Waived by the owner" and records the run as debt. It is measured on `main` after the release |
 | "позже" | Leaves the queue as it is |
 
 A waived run never waives tests or the visual review. The owner alone
@@ -126,21 +163,20 @@ decides on merge and release.
 - Only the dispatcher runs Iris and Samsung.
 - Refuse a request without the owner's explicit acceptance. Do not queue it or build
   it. Answer once with what is missing.
-- Collect everything planned for the same release into one run. If more work for that
-  release is still under review, wait for it unless the owner says to start.
+- Measure a release once, from its pull request into `main`.
 - Check the device first. If it is not ready, name it in the title and stop.
   Do not poll: the owner writes when it is ready.
-- By default compare `main` with one combined build of all accepted branches,
-  three rounds, reversing the order every other round. Merge the branches
-  in a temporary clone, never in a work tree.
+- By default compare the pull request's commit with `main`, three rounds, reversing the
+  order every other round. Build in a temporary clone, never in a work tree.
 - After a regression, find the cause from the section and light that
-  regressed. If that is not enough, measure the branches one by one on Iris, on that
-  section only. Do not measure branches alone in advance, unless the owner asks.
+  regressed. If that is not enough, measure the merge commits of the tasks one by one on
+  Iris, on that section only. Do not measure branches alone in advance, unless the owner asks.
 - Check that the route reaches the risky places. The classic route misses
   much of the square. State what the run did not cover.
-- A result is valid for the commit it measured. A later commit that affects
-  rendering needs a new acceptance and request.
-- Send each thread its result once and update its title. Use ✅ when
+- A result is valid for the commit it measured. See
+  [the checks](#checks-in-the-pull-request) for later commits.
+- Push only the report to the release branch, nothing else.
+- Send the requesting thread its result once and update its title. Use ✅ when
   there is no regression. After an early run of unaccepted work use the
   plain name and say that the review is open.
 - Keep the live queue in `build/bench/queue.md` of the main checkout:

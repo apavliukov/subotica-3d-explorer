@@ -18,7 +18,7 @@ FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a728
 WORKDIR /app
 COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
-COPY site/index.html site/sound.html site/places.html site/finds.html site/worker.js site/vite.config.js site/vite.sound.config.js ./
+COPY site/index.html site/map.html site/worker.js site/vite.config.js site/vite.map.config.js ./
 COPY site/src/ ./src/
 COPY site/scripts/ ./scripts/
 COPY site/public/_headers ./public/_headers
@@ -36,6 +36,7 @@ RUN pnpm lint && pnpm typecheck && pnpm format:check
 FROM walk-source AS walk-test
 COPY docs/performance/audits/2026-12-26-firefox/run.json.gz /docs/performance/audits/2026-12-26-firefox/
 COPY site/test/ ./test/
+ARG ALLOW_STALE_POSTERS=
 RUN mkdir -p /build/import && cp public/scene.json /build/import/scene.json && pnpm test
 
 FROM walk-source AS walk-build
