@@ -3,6 +3,20 @@
 What changed for visitors in each release. [RELEASING.md](docs/RELEASING.md) covers
 how a release is made.
 
+## 1.2.0 (2026-12-29)
+
+More of the real square, checked against photos.
+
+- The Holy Trinity column, the reaper, the busts and the bronze jugs in the City Hall
+  park have new, detailed models. A statue of Bíró Károly stands by the square.
+- Two bearded atlantes and an eagle guard the library door.
+- A yellow circle is laid on Liberty Square, next to a red post box, older trees and
+  gyros and pizza kiosks.
+- The car park south of City Hall has marked bays and ten parked cars. Pavements no
+  longer cut across its entrances.
+- The jugs are dry, so they no longer sound like water, in the walk and on the map.
+- The site loads only its own files and visitor statistics from Cloudflare.
+
 ## 1.1.1 (2026-12-29)
 
 - One map of the square at `/map` replaces the pages of sounds, places and finds. A
