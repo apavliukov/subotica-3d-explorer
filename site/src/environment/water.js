@@ -44,13 +44,16 @@ export function waterInView(camera, frustum, bounds = waterBounds) {
     return false;
 }
 
-// A basin surface. `strength` scales the ripples stirred by the jets.
-export function createWaterSurfaceMaterial({ color = '#2f5d66', strength = 1 } = {}) {
-    const material = new MeshStandardMaterial({ color, roughness: 0.06, metalness: 0.1 });
+export function createWaterSurfaceMaterial() {
+    const material = new MeshStandardMaterial({
+        color: '#2f5d66',
+        roughness: 0.06,
+        metalness: 0.1,
+    });
     material.envMapIntensity = 1.6;
     material.onBeforeCompile = (shader) => {
         shader.uniforms.uWaterTime = waterTime;
-        shader.uniforms.uRipple = { value: strength };
+        shader.uniforms.uRipple = { value: 1 };
         shader.vertexShader = shader.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vWaterPos;')
             .replace(
