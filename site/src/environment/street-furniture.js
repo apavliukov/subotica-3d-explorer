@@ -12,6 +12,7 @@ import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
 import { streetLampRadius, streetLamps } from './street-lamps.js';
+import { hitsRectangle } from './collision.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 
@@ -203,7 +204,7 @@ function postBoxParts() {
 }
 
 // Estimated from 20261219_140111, 140119 and 140157. The older trees grow
-// straight out of the paving. Positive tilt leans west, away from Lilly.
+// straight out of the paving. Yaw determines the direction of the lean.
 const matureTrees = [
     // x, z, yaw, scale, tilt
     [33, -75, 2.8, 1.48, 0.06],
@@ -473,11 +474,7 @@ export function createFurnitureCollisionCheck(data) {
     );
     return (x, z) =>
         supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||
-        benches.some(([px, pz, cos, sin]) => {
-            const dx = x - px;
-            const dz = z - pz;
-            const across = Math.max(0, Math.abs(dx * cos - dz * sin) - benchWidth / 2);
-            const depth = Math.max(0, Math.abs(dx * sin + dz * cos) - benchDepth / 2);
-            return across ** 2 + depth ** 2 < radius ** 2;
-        });
+        benches.some(([px, pz, cos, sin]) =>
+            hitsRectangle(x - px, z - pz, cos, sin, benchWidth, benchDepth, radius),
+        );
 }

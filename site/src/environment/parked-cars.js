@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
+import { hitsRectangle } from './collision.js';
 
 /** @import { Scene } from 'three' */
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -364,10 +365,7 @@ export function addParkedCars(scene, data, hitsFurniture = () => false) {
     const radius = data.player_radius_m;
     return (px, pz) =>
         hitsFurniture(px, pz) ||
-        cars.some(({ x, z, sin, cos }) => {
-            const [dx, dz] = [px - x, pz - z];
-            const across = Math.max(0, Math.abs(dx * cos - dz * sin) - carWidth / 2);
-            const along = Math.max(0, Math.abs(dx * sin + dz * cos) - carLength / 2);
-            return across ** 2 + along ** 2 < radius ** 2;
-        });
+        cars.some(({ x, z, sin, cos }) =>
+            hitsRectangle(px - x, pz - z, cos, sin, carWidth, carLength, radius),
+        );
 }

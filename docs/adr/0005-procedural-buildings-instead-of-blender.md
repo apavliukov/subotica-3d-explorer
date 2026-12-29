@@ -6,8 +6,14 @@ pilot. Recorded retrospectively on 2026-12-22.
 The original brief suggested Blender for detailed assets. We rebuilt the roof
 caps at Трг слободе 2 in Blender and compared them with the procedural version
 from the same street cameras. The difference barely registered at street
-scale, while the GLB added a request, two draw calls and loader code. The walk
-ships procedural geometry only.
+scale, while the GLB added a request, two draw calls and loader code. We generate
+building geometry in code.
+
+The library atlantes and eagle are also generated in code, but carving them
+takes seconds and simplifying them requires WebAssembly. We bake these meshes
+ahead of time and ship the compact mesh data. After editing the
+[sculpture scripts](../../site/scripts/sculpture/), run `pnpm bake-sculptures`
+in `site/` and commit the updated `library-sculptures.data.js`.
 
 ## Consequences
 

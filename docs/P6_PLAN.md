@@ -110,7 +110,6 @@ No audio context starts before interaction.
   surface and a sky reflection that follows the time preset.
 - Jets: animated translucent columns or GPU particles with a small splash
   ring. Stay within 10,000 additional triangles or 2,000 particles.
-- Ћупови basin in the northwest garden: ripples only.
 
 Check: water reads as moving in a 5 s clip. Paused tabs stop animating.
 
