@@ -48,6 +48,8 @@ hardware coverage explicitly. Preserve browser access.
 Follow [the release rules](docs/RELEASING.md). `main` holds the released code. Each
 release has a branch, `release/X.Y`, and takes work through pull requests.
 
+- A release branch is cut from `main` only when the previous release is live. Until then,
+  threads for the next release discuss and plan, and change no code.
 - Start thread titles with the release, `[1.2.0] <name>`, and cut `1.2.0/<task>` from the
   release branch.
 - When the work is done and tested, push the task branch and open a pull request into the
