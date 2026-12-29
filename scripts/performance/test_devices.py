@@ -61,6 +61,13 @@ class DeviceTests(unittest.TestCase):
         ):
             devices.Iris({}).ready()
 
+    def test_laptop_stays_awake(self):
+        state = '{"administrator": false, "ac": "Online", "locked": false, "desktop": true}'
+        laptop = devices.Iris({})
+        with patch.object(laptop, "powershell", return_value=state) as powershell:
+            laptop.ready()
+        self.assertIn("60 * 15", powershell.call_args.args[0])
+
     def test_names(self):
         self.assertIsNone(devices.open_device({}))
         self.assertIsNone(devices.open_device({"DEVICE": "local"}))

@@ -51,6 +51,38 @@ class Iris:
     gpu = "0x000046A6"
     budget = "standard"
     screens = ("window", "full")
+    # Nobody touches the laptop during a walk and WebGL does not count as
+    # activity, so hold the display on. The holder outlasts one recording and
+    # the pause before the next, then exits by itself and the laptop may sleep.
+    AWAKE_MINUTES = 15
+    AWAKE = r"""
+$hold = @'
+$t = Add-Type -PassThru -Name Power -Namespace Bench -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);'
+$t::SetThreadExecutionState([uint32]2147483651) | Out-Null
+Start-Sleep -Seconds (60 * MINUTES)
+'@
+$code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($hold))
+$file = "$env:TEMP\subotica-bench-awake.xml"
+Set-Content $file -Encoding Unicode @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+<Principals><Principal id="A"><UserId>$(whoami)</UserId>
+<LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+<Settings><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries></Settings>
+<Actions Context="A"><Exec><Command>conhost.exe</Command>
+<Arguments>--headless powershell.exe -NoProfile -EncodedCommand $code</Arguments></Exec></Actions>
+</Task>
+"@
+schtasks /create /tn SuboticaBenchAwake /xml $file /f
+if ($LASTEXITCODE) { throw 'Cannot create the awake task' }
+schtasks /run /tn SuboticaBenchAwake
+if ($LASTEXITCODE) { throw 'Cannot run the awake task' }
+# The holder keeps running without its task.
+Start-Sleep -Seconds 2
+schtasks /delete /tn SuboticaBenchAwake /f
+Remove-Item $file
+"""
     # Ordinary users may register tasks for themselves. A task reaches the
     # desktop, which a process started by the SSH service cannot.
     # Priority 4 is normal; tasks default to below normal.
@@ -149,6 +181,7 @@ $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
             raise RuntimeError("Plug the laptop in")
         if state["locked"] or not state["desktop"]:
             raise RuntimeError("Sign in on the laptop and leave it unlocked")
+        self.powershell(self.AWAKE.replace("MINUTES", str(self.AWAKE_MINUTES)))
         return state
 
     @contextlib.contextmanager
