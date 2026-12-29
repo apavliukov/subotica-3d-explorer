@@ -99,6 +99,21 @@ Fountain, langos at (68.0, 5.7) and pastry at (65.6, 2.5) in scene metres.
 - **Invented.** The furnishings, the cook and the baker. Food pictures replace
   the names and lettering on the signs.
 
+## Sri Chinmoy peace memorial
+
+[OSM node 11799600577](https://www.openstreetmap.org/node/11799600577)
+places Споменик Шри Чинмоју between the Blue Fountain and Holy Trinity.
+[Köztérkép record 28130](https://www.kozterkep.hu/28130/szabadka-sri-chinmoy-bekevaros)
+identifies a marble memorial stone by Sava Halugin, installed in 1995.
+The [site terms, section II.C](https://www.kozterkep.hu/oldalak/jogi-nyilatkozat)
+allow reuse of factual catalogue data. Photographs by Dr. Pinczés Sándor /
+Köztérkép (241962 and 241963) were viewed to check the object type.
+No photograph, texture, inscription or scan is included.
+
+The walk uses a schematic marker made from simple solids. Its 0.9 m square
+base, 1.1 m height, orientation and colour are estimates pending field photos.
+The obstacle radius is half the base diagonal.
+
 ## Recommended sources and publication terms
 
 ### Project license and third-party material
