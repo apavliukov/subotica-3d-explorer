@@ -1,4 +1,4 @@
-/* The map of plan-map.js, the same on every map page. */
+/* The map of plan-map.js. */
 .plan-map {
     position: relative;
     overflow: hidden;
@@ -51,7 +51,21 @@
 .plan-zoom button:focus-visible {
     outline-offset: -3px;
 }
-.plan-map .pin[hidden] {
+.plan-board {
+    position: absolute;
+    inset: 0;
+    /* Keeps a raised pin below the zoom buttons. */
+    isolation: isolate;
+    pointer-events: none;
+}
+.plan-board > * {
+    position: absolute;
+}
+.plan-board > button {
+    pointer-events: auto;
+}
+.plan-board[hidden],
+.plan-board > [hidden] {
     display: none;
 }
 @media (pointer: coarse) {

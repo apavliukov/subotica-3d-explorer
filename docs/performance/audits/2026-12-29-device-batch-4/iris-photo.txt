@@ -1,0 +1,120 @@
+night-main-1 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 noon    longest 667 ms, over 100: 1 frames 2 until 0.68 s
+   turn 1 golden  longest 767 ms, over 100: 1 frames 2 until 0.77 s
+   turn 1 dusk    longest 33 ms, over 100: 0 frames 2 until 0.02 s
+   turn 1 night   longest 717 ms, over 100: 1 frames 2 until 0.72 s
+   turn 2 noon    longest 617 ms, over 100: 1 frames 2 until 0.63 s
+   turn 2 golden  longest 767 ms, over 100: 1 frames 3 until 0.84 s
+   turn 2 dusk    longest 33 ms, over 100: 0 frames 2 until 0.03 s
+   turn 2 night   longest 17 ms, over 100: 0 frames 2 until 0.03 s
+   save fresh1 noon longest 67 ms, file after 119 ms, frames 2
+   save rest1  longest 17 ms, file after 77 ms, frames 1
+   save fresh2 golden longest 67 ms, file after 131 ms, frames 4
+   save rest2  longest 33 ms, file after 91 ms, frames 1
+   quick changes longest 33 frames 10 until 0.8 s
+   picture 1 (1953, 1105) differs in 0.0 % of pixels
+   picture 2 (1953, 1105) differs in 2.093 % of pixels
+night-main-2 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 noon    longest 733 ms, over 100: 1 frames 2 until 0.74 s
+   turn 1 golden  longest 800 ms, over 100: 1 frames 2 until 0.81 s
+   turn 1 dusk    longest 33 ms, over 100: 0 frames 2 until 0.02 s
+   turn 1 night   longest 783 ms, over 100: 1 frames 2 until 0.79 s
+   turn 2 noon    longest 683 ms, over 100: 1 frames 2 until 0.69 s
+   turn 2 golden  longest 833 ms, over 100: 1 frames 3 until 0.9 s
+   turn 2 dusk    longest 34 ms, over 100: 0 frames 2 until 0.02 s
+   turn 2 night   longest 18 ms, over 100: 0 frames 2 until 0.03 s
+   save fresh1 noon longest 50 ms, file after 107 ms, frames 2
+   save rest1  longest 17 ms, file after 76 ms, frames 1
+   save fresh2 golden longest 50 ms, file after 112 ms, frames 4
+   save rest2  longest 34 ms, file after 103 ms, frames 1
+   quick changes longest 33 frames 10 until 0.8 s
+   picture 1 (1953, 1105) differs in 0.0 % of pixels
+   picture 2 (1953, 1105) differs in 2.091 % of pixels
+night-photo-1 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 noon    longest 617 ms, over 100: 1 frames 82 until 2.33 s
+   turn 1 golden  longest 733 ms, over 100: 1 frames 80 until 2.4 s
+   turn 1 dusk    longest 17 ms, over 100: 0 frames 83 until 1.67 s
+   turn 1 night   longest 767 ms, over 100: 1 frames 83 until 2.43 s
+   turn 2 noon    longest 633 ms, over 100: 1 frames 83 until 2.29 s
+   turn 2 golden  longest 67 ms, over 100: 0 frames 82 until 1.71 s
+   turn 2 dusk    longest 17 ms, over 100: 0 frames 83 until 1.67 s
+   turn 2 night   longest 18 ms, over 100: 0 frames 83 until 1.68 s
+   save fresh1 noon longest 67 ms, file after 125 ms, frames 4
+   save rest1  longest 17 ms, file after 80 ms, frames 1
+   save fresh2 golden longest 833 ms, file after 136 ms, frames 5
+   save rest2  longest 33 ms, file after 92 ms, frames 1
+   quick changes longest 33 frames 108 until 2.13 s
+   picture 1 (1953, 1105) differs in 0.0 % of pixels
+   picture 2 (1953, 1105) differs in 2.098 % of pixels
+night-photo-2 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 noon    longest 700 ms, over 100: 1 frames 82 until 2.4 s
+   turn 1 golden  longest 783 ms, over 100: 1 frames 82 until 2.43 s
+   turn 1 dusk    longest 18 ms, over 100: 0 frames 82 until 1.65 s
+   turn 1 night   longest 800 ms, over 100: 1 frames 83 until 2.46 s
+   turn 2 noon    longest 667 ms, over 100: 1 frames 83 until 2.32 s
+   turn 2 golden  longest 67 ms, over 100: 0 frames 82 until 1.86 s
+   turn 2 dusk    longest 17 ms, over 100: 0 frames 83 until 1.67 s
+   turn 2 night   longest 18 ms, over 100: 0 frames 83 until 1.68 s
+   save fresh1 noon longest 167 ms, file after 230 ms, frames 4
+   save rest1  longest 17 ms, file after 83 ms, frames 1
+   save fresh2 golden longest 84 ms, file after 118 ms, frames 4
+   save rest2  longest 33 ms, file after 116 ms, frames 1
+   quick changes longest 34 frames 109 until 2.13 s
+   picture 1 (1953, 1105) differs in 0.026 % of pixels
+   picture 2 (1953, 1105) differs in 0.0 % of pixels
+noon-main-1 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 golden  longest 983 ms, over 100: 2 frames 3 until 1.95 s
+   turn 1 dusk    longest 600 ms, over 100: 1 frames 2 until 0.6 s
+   turn 1 noon    longest 50 ms, over 100: 0 frames 2 until 0.06 s
+   turn 2 golden  longest 33 ms, over 100: 0 frames 4 until 0.36 s
+   turn 2 dusk    longest 18 ms, over 100: 0 frames 4 until 0.56 s
+   turn 2 noon    longest 17 ms, over 100: 0 frames 2 until 0.03 s
+   save fresh1 golden longest 100 ms, file after 163 ms, frames 4
+   save rest1  longest 50 ms, file after 121 ms, frames 1
+   save fresh2 dusk longest 67 ms, file after 124 ms, frames 2
+   save rest2  longest 17 ms, file after 96 ms, frames 1
+   quick changes longest 33 frames 7 until 0.68 s
+   picture 1 (1953, 1105) differs in 2.099 % of pixels
+   picture 2 (1953, 1105) differs in 0.0 % of pixels
+noon-main-2 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 golden  longest 1050 ms, over 100: 2 frames 3 until 2.13 s
+   turn 1 dusk    longest 583 ms, over 100: 1 frames 1 until 0.58 s
+   turn 1 noon    longest 33 ms, over 100: 0 frames 2 until 0.05 s
+   turn 2 golden  longest 33 ms, over 100: 0 frames 5 until 3.34 s
+   turn 2 dusk    longest 17 ms, over 100: 0 frames 2 until 0.02 s
+   turn 2 noon    longest 18 ms, over 100: 0 frames 2 until 0.03 s
+   save fresh1 golden longest 67 ms, file after 135 ms, frames 5
+   save rest1  longest 33 ms, file after 90 ms, frames 1
+   save fresh2 dusk longest 67 ms, file after 103 ms, frames 2
+   save rest2  longest 17 ms, file after 86 ms, frames 1
+   quick changes longest 17 frames 6 until 0.65 s
+   picture 1 (1953, 1105) differs in 2.096 % of pixels
+   picture 2 (1953, 1105) differs in 0.0 % of pixels
+noon-photo-1 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 golden  longest 983 ms, over 100: 2 frames 82 until 3.6 s
+   turn 1 dusk    longest 517 ms, over 100: 1 frames 80 until 2.25 s
+   turn 1 noon    longest 17 ms, over 100: 0 frames 83 until 1.68 s
+   turn 2 golden  longest 34 ms, over 100: 0 frames 82 until 2.58 s
+   turn 2 dusk    longest 17 ms, over 100: 0 frames 82 until 1.66 s
+   turn 2 noon    longest 50 ms, over 100: 0 frames 83 until 1.68 s
+   save fresh1 golden longest 200 ms, file after 236 ms, frames 4
+   save rest1  longest 50 ms, file after 105 ms, frames 1
+   save fresh2 dusk longest 84 ms, file after 148 ms, frames 4
+   save rest2  longest 33 ms, file after 82 ms, frames 1
+   quick changes longest 17 frames 101 until 1.97 s
+   picture 1 (1953, 1105) differs in 0.008 % of pixels
+   picture 2 (1953, 1105) differs in 0.0 % of pixels
+noon-photo-2 [1386, 806, 1.5] draws at rest 0 errors []
+   turn 1 golden  longest 1000 ms, over 100: 2 frames 83 until 3.63 s
+   turn 1 dusk    longest 550 ms, over 100: 1 frames 83 until 2.2 s
+   turn 1 noon    longest 17 ms, over 100: 0 frames 82 until 1.66 s
+   turn 2 golden  longest 33 ms, over 100: 0 frames 83 until 2.55 s
+   turn 2 dusk    longest 17 ms, over 100: 0 frames 82 until 1.67 s
+   turn 2 noon    longest 33 ms, over 100: 0 frames 82 until 1.68 s
+   save fresh1 golden longest 233 ms, file after 274 ms, frames 4
+   save rest1  longest 34 ms, file after 134 ms, frames 1
+   save fresh2 dusk longest 83 ms, file after 150 ms, frames 4
+   save rest2  longest 33 ms, file after 86 ms, frames 1
+   quick changes longest 18 frames 101 until 1.98 s
+   picture 1 (1953, 1105) differs in 0.012 % of pixels
+   picture 2 (1953, 1105) differs in 0.0 % of pixels

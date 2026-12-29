@@ -44,8 +44,7 @@ export function waterInView(camera, frustum, bounds = waterBounds) {
     return false;
 }
 
-// A basin surface. `strength` scales the ripples: the Blue Fountain basins
-// are stirred by jets, the garden basin is almost still.
+// A basin surface. `strength` scales the ripples stirred by the jets.
 export function createWaterSurfaceMaterial({ color = '#2f5d66', strength = 1 } = {}) {
     const material = new MeshStandardMaterial({ color, roughness: 0.06, metalness: 0.1 });
     material.envMapIntensity = 1.6;

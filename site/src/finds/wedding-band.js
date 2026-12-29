@@ -1,12 +1,13 @@
+import { complexion, hairColour, tailoring } from '../environment/npc-colours.js';
 import { CylinderGeometry, Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
 import { bandBeat } from '../environment/soundscape.js';
-import { figure, skin } from './figure.js';
+import { figure } from './figure.js';
 import { oval, piece } from './parts.js';
 
 const shirt = 0xfff8e8,
     brass = 0xe6ad37,
-    vest = 0x283047;
+    vest = tailoring(0x283047);
 
 /** @returns {import('../kit/detail-mesh.js').DetailPart[]} */
 function uniform() {
@@ -21,9 +22,11 @@ function uniform() {
     ];
 }
 
-function trumpeter(hair) {
+function trumpeter(hair, skin, style) {
     const player = figure(shirt, {
-        hair,
+        hair: hairColour(hair),
+        skin: complexion(skin),
+        style,
         left: [-0.06, 1.46, 0.38],
         right: [0.05, 1.54, 0.31],
         extras: uniform(),
@@ -87,6 +90,9 @@ function drum(centre, axis, radius, depth) {
 function snareDrummer() {
     const hand = [0.245, 1.15, 0.35];
     const player = figure(shirt, {
+        skin: complexion(0x8b4e37),
+        hair: hairColour(0x2a1b1d),
+        style: 'bun',
         left: [-hand[0], hand[1], hand[2]],
         right: hand,
         extras: [...uniform(), ...drum([0, 0.922, 0.36], [0, 1, 0], 0.205, 0.089)],
@@ -111,7 +117,8 @@ function bassDrummer() {
     const extras = [...uniform(), ...drum(BASS.centre, [1, 0, 0], BASS.radius, BASS.depth)];
     for (const side of [-1, 1])
         extras.push([rod([side * 0.168, 1.34, 0], [side * 0.31, 1.14, 0.09], 0.084, 0.069), shirt]);
-    const player = figure(shirt, { left: [], right: [], extras });
+    const skin = complexion(0xc8916b);
+    const player = figure(shirt, { skin, hair: hairColour(0x543324), left: [], right: [], extras });
     for (const side of [-1, 1]) {
         const hand = [side * 0.07, 0.03, 0.26];
         const tip = [side * -0.122, -0.17, 0.4];
@@ -130,7 +137,12 @@ function bassDrummer() {
 
 export function weddingBand() {
     const band = new Group();
-    band.add(trumpeter(0x553622), snareDrummer(), trumpeter(0x77716a), bassDrummer());
+    band.add(
+        trumpeter(0x312126, 0x694131, 'curls'),
+        snareDrummer(),
+        trumpeter(0x99918a, 0xe4b998, 'short'),
+        bassDrummer(),
+    );
     band.children.forEach((player, i) => {
         player.position.set(1.25 + i * 0.94, 0, 0.54 + i * 0.25);
         player.rotation.y = -0.65 - i * 0.16;

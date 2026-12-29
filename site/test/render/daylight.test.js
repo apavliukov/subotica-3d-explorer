@@ -36,7 +36,6 @@ test('the sun covers the study square and tower with one cached shadow pass', ()
         }
     }
     assert.ok(sun.shadow.getFrustum().containsPoint(new Vector3(0, 76, -23)));
-    assert.equal(scene.background, scene.environment);
     assert.ok(
         /** @type {DataTexture} */ (scene.environment).image.data?.some(
             (value) => DataUtils.fromHalfFloat(value) > 1,
@@ -174,7 +173,7 @@ test('night picks a phase once per entry and respects a fixed phase', (t) => {
     random.mock.restore();
 
     const fixed = new Scene();
-    addDaylight(fixed, 'night', undefined, 'full');
+    addDaylight(fixed, 'night', undefined, { phase: 'full' });
     const full = must(fixed.getObjectByName('Moon'));
     assert.ok(full instanceof Mesh && full.material.uniforms.sun.value.z === 1);
 });

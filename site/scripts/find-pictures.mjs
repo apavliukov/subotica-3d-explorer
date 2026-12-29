@@ -1,5 +1,5 @@
 // @ts-nocheck: uses the untyped Playwright from photo-studio.mjs.
-// Photographs each local find in the walk for finds.html. Run it in site/,
+// Photographs each local find in the walk for the map page. Run it in site/,
 // with find ids as arguments to retake only those, and commit
 // src/assets/finds/. photo-studio.mjs lists the options.
 import { mkdir } from 'node:fs/promises';

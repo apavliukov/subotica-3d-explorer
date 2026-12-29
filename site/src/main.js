@@ -1,4 +1,5 @@
 import { addDaylight } from './render/daylight.js';
+import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
@@ -228,8 +229,13 @@ async function initialize() {
     const scene = createWorld(data, cityArms, (update) => {
         updateHands = update;
     });
-    const phase = new URLSearchParams(location.search).get('moon') ?? '';
-    const setTime = addDaylight(scene, presets.time, renderer, phase);
+    // A random sky and moon phase for each visit and time of day. ?clouds=cumulus
+    // and the other names in render/clouds.js keep one sky, ?moon= one phase.
+    const query = new URLSearchParams(location.search);
+    const setTime = addDaylight(scene, presets.time, renderer, {
+        phase: query.get('moon') ?? '',
+        clouds: query.get('clouds'),
+    });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
@@ -390,6 +396,7 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
+    const moveClouds = createCloudMotion(clock);
     const life = squareModule
         ? (await squareModule)?.addLivingSquare(
               scene,
@@ -442,6 +449,8 @@ async function initialize() {
     function watchWater() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
+        // A new sky also needs some frames on the welcome card or a pause.
+        moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);
@@ -645,6 +654,7 @@ async function initialize() {
             if (!photographing || contextLost) return;
             lightTransition.clear();
             useRatio(fullRatio());
+            setTime.finishSky();
             drawScene();
         },
         onChange(active) {
@@ -1227,7 +1237,9 @@ async function initialize() {
             moving ||
             turning ||
             animating ||
-            (life && !photographing && clock.active && !document.hidden)
+            (life && !photographing && clock.active && !document.hidden) ||
+            // A photo keeps the walk still, but a new sky must still appear.
+            (photographing && setTime.appearing() && !document.hidden)
         )
             requestFrame();
     }

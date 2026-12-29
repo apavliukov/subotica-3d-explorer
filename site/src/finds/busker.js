@@ -2,7 +2,7 @@ import { CylinderGeometry } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
 import { oval, piece } from './parts.js';
 
-const latin = 'Svira i održava ravnotežu boce na glavi.';
+const latin = 'Legendarna baka svira svoje pjesme i drži bocu na glavi.';
 export const busker = {
     id: 'busker',
     x: 45,
@@ -11,14 +11,14 @@ export const busker = {
     radius: 1.1,
     trigger: 5,
     note: {
-        en: 'She plays with a bottle balanced on her head.',
-        hu: 'Egy palackot egyensúlyoz a fején, miközben zenél.',
-        sr: 'Свира и држи флашу у равнотежи на глави.',
-        'sr-Latn': 'Svira i drži flašu u ravnoteži na glavi.',
+        en: 'The legendary granny plays her songs with a bottle balanced on her head.',
+        hu: 'A legendás nagymama a saját dalait játssza, és közben egy palackot egyensúlyoz a fején.',
+        sr: 'Легендарна бака свира своје песме и држи флашу на глави.',
+        'sr-Latn': 'Legendarna baka svira svoje pesme i drži flašu na glavi.',
         hr: latin,
         bs: latin,
-        cnr: latin,
-        ru: 'Она играет и удерживает бутылку на голове.',
+        cnr: 'Legendarna baka svira svoje pjesme i drži flašu na glavi.',
+        ru: 'Легендарная бабушка играет свои песни и удерживает бутылку на голове.',
     },
     build() {
         const skin = 0xdba27d,

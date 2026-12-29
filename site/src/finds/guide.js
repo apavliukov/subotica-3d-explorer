@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear } from '../environment/npc-colours.js';
 import { Group } from 'three';
 import { taperedRod as rod } from '../kit/detail-mesh.js';
 import { figure } from './figure.js';
@@ -24,8 +25,12 @@ export const guide = {
     build() {
         const group = new Group();
         group.rotation.y = -0.61;
-        const leader = figure(0x954036, {
+        const leader = figure(outerwear(0x954036), {
             walking: true,
+            skin: complexion(0x965535),
+            hair: hairColour(0x322027),
+            style: 'bun',
+            skirt: true,
             right: [0.38, 1.82, 0.19],
             extras: [
                 [rod([0.38, 1.685, 0.19], [0.38, 2.72, 0.19], 0.018, 0.014), 0x41312a],
@@ -35,9 +40,25 @@ export const guide = {
         });
         group.add(
             leader,
-            figure(0x30496c, { walking: true, hair: 0xc9bca7 }),
-            figure(0xe0a436, { walking: true, hair: 0x66332a }),
-            figure(0x477864, { walking: true }),
+            figure(outerwear(0x30496c), {
+                walking: true,
+                skin: complexion(0xeac09f),
+                hair: hairColour(0xc9bca7),
+                trousers: 0x63594f,
+            }),
+            figure(outerwear(0xe0a436), {
+                walking: true,
+                skin: complexion(0x653f32),
+                hair: hairColour(0x271c21),
+                style: 'curls',
+                trousers: 0x34456b,
+            }),
+            figure(outerwear(0x477864), {
+                walking: true,
+                skin: complexion(0xc68b63),
+                hair: hairColour(0x54301d),
+                style: 'long',
+            }),
         );
         group.children[1].position.x = -0.53;
         group.children[2].position.x = 0.45;

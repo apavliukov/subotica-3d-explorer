@@ -1,0 +1,66 @@
+# Version updates. Dependabot reads this file from main only. What happens to its
+# pull requests: docs/DEPLOYMENT.md, "Dependency updates".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: cron
+      cronjob: '0 6 1,15 * *'
+      timezone: Europe/Belgrade
+    cooldown:
+      default-days: 7
+    groups:
+      # Three.js can change the picture and the frame rate, so it comes alone.
+      three:
+        patterns: ['three', '@types/three']
+      tools:
+        patterns: ['*']
+        exclude-patterns: ['three', '@types/three']
+    ignore:
+      # Follows the major version of Node.js in the Dockerfile.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  # The scene import: numpy, pyproj, shapely.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: '0 6 1,15 * *'
+      timezone: Europe/Belgrade
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: '0 6 1,15 * *'
+      timezone: Europe/Belgrade
+    cooldown:
+      default-days: 7
+    groups:
+      images:
+        patterns: ['*']
+    ignore:
+      # A new Node.js line or Python version is a decision of its own.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+      - dependency-name: python
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: '0 6 1,15 * *'
+      timezone: Europe/Belgrade
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

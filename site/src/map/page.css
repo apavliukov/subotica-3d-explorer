@@ -1,0 +1,636 @@
+:root {
+    color-scheme: light dark;
+    --page: light-dark(#f7f4ed, #14201f);
+    --land: light-dark(#fffdf8, #1d2d2b);
+    --house: light-dark(#ddd5c4, #35504c);
+    --ink: light-dark(#1d2b2a, #eaf0ee);
+    --water: light-dark(#1f6f9f, #6cc3ec);
+    --tower: light-dark(#ac603d, #e0916b);
+    --listener: light-dark(#c2185b, #ff6fa5);
+    font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+    gap: 20px;
+    align-items: start;
+    max-width: 1200px;
+    margin: auto;
+    padding: 24px 20px;
+}
+
+header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 16px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.15;
+}
+
+h2 {
+    margin: 18px 0 4px;
+    font-size: 17px;
+}
+
+p {
+    margin: 0 0 12px;
+}
+
+a {
+    color: inherit;
+}
+
+small {
+    display: block;
+    font-size: 13px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--listener);
+    outline-offset: 2px;
+}
+
+/* The layer switch. */
+#layers {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: flex;
+    max-width: 100%;
+    padding: 3px;
+    border: 1px solid var(--house);
+    border-radius: 10px;
+    background: var(--land);
+}
+
+#layers a {
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+#layers a:hover {
+    background: color-mix(in srgb, var(--house) 45%, transparent);
+}
+
+#layers a[aria-current] {
+    background: var(--ink);
+    color: var(--land);
+}
+
+/* The plan. It stays light in both colour schemes, and so do its marks. */
+.plan {
+    position: sticky;
+    top: 16px;
+}
+
+.plan small {
+    margin-top: 8px;
+}
+
+.frame {
+    --land: #fffdf8;
+    --ink: #1d2b2a;
+    --water: #1f6f9f;
+    --tower: #ac603d;
+    --listener: #c2185b;
+    position: relative;
+    color: var(--ink);
+}
+
+#map {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--land);
+}
+
+.plan-map {
+    box-shadow: 0 0 0 1px var(--house);
+}
+
+.north {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--land);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.range {
+    fill: var(--water);
+    fill-opacity: 0.12;
+    stroke: var(--water);
+    stroke-width: 0.7;
+}
+
+.range.far {
+    stroke-dasharray: 2.5 2;
+}
+
+.range.near {
+    fill-opacity: 0.3;
+}
+
+/* Gold with a dark rim, clear of the brick red of City Hall under it. */
+circle.tower {
+    fill: #ffcf3f;
+    stroke: #4a2210;
+    stroke-width: 0.9;
+}
+
+.pin,
+.captions li::before,
+.thumbnails button::before {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--land);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pin {
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: 2px solid var(--land);
+    box-shadow: 0 2px 5px #0003;
+    cursor: pointer;
+}
+
+.pin::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+}
+
+.pin[aria-pressed='true'] {
+    z-index: 1;
+    background: var(--tower);
+}
+
+.map-label {
+    transform: translate(-50%, calc(-100% - 2px));
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-shadow:
+        0 0 2px var(--land),
+        0 0 2px var(--land),
+        0 0 3px var(--land),
+        0 0 4px var(--land);
+}
+
+.map-label.below {
+    transform: translate(-50%, 2px);
+}
+
+.listener {
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--listener);
+    box-shadow: 0 0 4px #0009;
+    cursor: grab;
+    touch-action: none;
+}
+
+.listener:active {
+    cursor: grabbing;
+}
+
+.listener::after {
+    content: '';
+    position: absolute;
+    inset: -15px;
+    border-radius: 50%;
+}
+
+/* The panels. */
+.panel {
+    padding: 16px;
+    border: 1px solid var(--house);
+    border-radius: 8px;
+    background: var(--land);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.panel .row button,
+.sources button,
+.power {
+    padding: 5px 9px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.panel .row button[aria-pressed='true'],
+.power[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--land);
+}
+
+.panel .row button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.panel .row button:enabled:hover,
+.sources button:hover,
+.power:hover {
+    border-color: var(--water);
+    background: var(--water);
+    color: var(--land);
+}
+
+.panel .power {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 9px 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.sources {
+    display: grid;
+    gap: 10px;
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.sources li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+}
+
+.sources button {
+    justify-self: start;
+    text-align: left;
+}
+
+.sources meter {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 12px;
+}
+
+.sources output {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sources .link,
+.sources .link:hover {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.legend {
+    display: grid;
+    gap: 4px;
+    margin: 18px 0 0;
+    padding: 0;
+    font-size: 14px;
+    list-style: none;
+}
+
+.legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border: 1.5px solid var(--water);
+    border-radius: 50%;
+    vertical-align: -2px;
+}
+
+.legend .near {
+    background: color-mix(in srgb, var(--water) 42%, transparent);
+}
+
+.legend .far {
+    border-style: dashed;
+    background: color-mix(in srgb, var(--water) 12%, transparent);
+}
+
+.legend .tower {
+    border-color: #4a2210;
+    background: #ffcf3f;
+}
+
+/* One card per place: the button covers it, and the link stays above. */
+.captions {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+}
+
+.captions li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 2px 10px;
+    padding: 11px 12px;
+    border-radius: 6px;
+}
+
+.captions li.selected {
+    background: var(--ink);
+    color: var(--land);
+}
+
+.captions li::before {
+    content: attr(data-number);
+    grid-row: span 2;
+}
+
+.captions li.selected::before,
+.thumbnails button[aria-pressed='true']::before {
+    background: var(--tower);
+}
+
+.captions button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.captions button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+}
+
+.captions button:focus-visible {
+    outline: none;
+}
+
+.captions button:focus-visible::after {
+    outline: 3px solid var(--listener);
+    outline-offset: 2px;
+}
+
+.captions a {
+    grid-column: 2;
+    justify-self: start;
+    position: relative;
+    z-index: 1;
+    font-size: 14px;
+    line-height: 32px;
+}
+
+.summary a {
+    display: inline-block;
+    margin-top: 6px;
+    line-height: 32px;
+}
+
+.captions a::after,
+.summary a::after {
+    content: ' ↗';
+}
+
+.captions strong,
+.summary :is(strong, span) {
+    display: block;
+}
+
+.captions strong,
+.summary strong {
+    font-size: 16px;
+}
+
+/* The selected place under the map on a phone. The list below has names only. */
+.summary {
+    display: none;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.scene {
+    margin-bottom: 12px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.scene img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.scene p {
+    margin: 0;
+    padding: 12px 16px;
+}
+
+.scene .row {
+    padding: 0 16px 14px;
+}
+
+.thumbnails {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.thumbnails button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.thumbnails button[aria-pressed='true'] {
+    outline: 3px solid var(--tower);
+}
+
+.thumbnails button:focus-visible {
+    outline: 3px solid var(--listener);
+}
+
+.thumbnails img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.thumbnails button::before {
+    content: attr(data-number);
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+}
+
+/* Pointing at a pin or a card changes its background, the same in each layer.
+   A touch screen would keep the colour after a tap. */
+@media (hover: hover) {
+    .pin:not([aria-pressed='true']):hover,
+    .captions li:not(.selected):hover::before,
+    .thumbnails button:not([aria-pressed='true']):hover::before {
+        background: color-mix(in srgb, var(--tower) 55%, var(--ink));
+    }
+
+    .captions li:not(.selected):hover {
+        background: color-mix(in srgb, var(--house) 45%, transparent);
+    }
+}
+
+@media (pointer: coarse) {
+    .panel .row button,
+    .sources button {
+        padding-block: 8px;
+    }
+}
+
+/* The article column on pavliukov.com is 720 px wide on a desktop. */
+@media (max-width: 860px) {
+    main {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 680px) {
+    main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plan {
+        position: static;
+    }
+
+    .summary {
+        display: block;
+    }
+
+    .captions :is(span, a) {
+        display: none;
+    }
+
+    .captions li {
+        align-items: center;
+        padding-block: 8px;
+    }
+
+    .captions li::before {
+        grid-row: auto;
+    }
+
+    #layers {
+        justify-self: stretch;
+    }
+
+    #layers a {
+        flex: 1 1 auto;
+        padding: 9px 6px;
+        font-size: 14px;
+    }
+
+    .map-label {
+        font-size: 12px;
+    }
+}
+
+/* Inside a frame, in the middle of an article about one layer. */
+.embedded main {
+    padding: 1px;
+}
+
+.embedded :is(h1, #layers, .cross-link) {
+    display: none;
+}
+
+.embedded header {
+    position: absolute;
+    z-index: 2;
+    top: 11px;
+    left: 11px;
+    display: block;
+}
+
+.embedded .language-list {
+    right: auto;
+    left: 0;
+}
+
+.embedded .language-toggle::after {
+    display: none;
+}
+
+/* The frame is as tall as its content, so nothing scrolls. */
+.embedded .plan {
+    position: static;
+}
