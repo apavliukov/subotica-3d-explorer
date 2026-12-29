@@ -1,6 +1,7 @@
 # Build and deploy the walk
 
-GitHub Actions checks pull requests targeting `main` and pushes to `main`.
+GitHub Actions checks pull requests and pushes to `main` and `release/**`. Only a
+version tag publishes. [RELEASING.md](RELEASING.md) covers how a release is made.
 Production deployment is opt-in.
 
 ## Prepare Cloudflare
@@ -64,7 +65,7 @@ Domains & Routes**.
 Set GitHub Actions repository secrets `CLOUDFLARE_ACCOUNT_ID` and
 `CLOUDFLARE_API_TOKEN` for the target account. Use a token scoped to the
 Worker and its custom domain. Set the Actions repository variable
-`DEPLOY_PRODUCTION` to `true` to publish on pushes to `main`. Remove it
+`DEPLOY_PRODUCTION` to `true` to publish on tags such as `v1.1.0`. Remove it
 to disable automatic publishing. Only the publish step receives credentials.
 It uploads the same directory that passed validation and runs `make check-live`.
 A failed public check fails the job without rolling back the deployment.
@@ -118,7 +119,7 @@ entry script cannot report its own failure.
 
 ## Restore an earlier release
 
-From a clean checkout of a known good revision with the Worker, run
+From a clean checkout of the last good release tag, run
 `make deploy` and `make check-live`. For older static releases, restore the
 corresponding Cloudflare version and check whether logging is still active.
 

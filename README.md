@@ -26,7 +26,8 @@ refined from photos taken on field walks in December 2026.
   approach. Wind moves the trees, falling leaves and the flag above the entrance.
   Use `?life=0` to disable the living square for comparison.
 - An opening camera flight, a positioned soundscape (fountains, clock,
-  birds, footsteps), and three times of day: noon, golden hour and dusk.
+  birds, footsteps), and four times of day: noon, golden hour, dusk and
+  night.
 - Collisions with walls, fences and closed gates, a minimap, an overhead
   view, and a touch layout with a joystick for phones.
 
@@ -57,7 +58,7 @@ stays out of the image. Closing photo mode restores the walking field of view
 and keeps the chosen direction and light.
 
 The walk opens in winter at golden hour. Combine `?season=autumn` with
-`&time=noon` or `&time=dusk` to change both independently. Add `&mute=1`
+`&time=noon`, `&time=dusk` or `&time=night` to change both independently. Add `&mute=1`
 to start with sound off.
 
 ## Map of the square

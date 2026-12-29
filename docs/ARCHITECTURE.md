@@ -90,6 +90,18 @@ combine the imported walking polygon with furniture placed by the client.
 Camera movement, view changes, reset and resize request new frames. An idle
 view retains the last frame. See the [performance measurements](PERFORMANCE.md).
 
+### Sky and clouds
+
+[clouds.js](../site/src/render/clouds.js) paints the clouds into a texture, and a
+dome around the camera shows them over the gradient of `daylight.js`. Two textures
+take turns, so the clouds drift and change while the walk draws frames.
+Reflections use the plain gradient. The clouds thin out toward the horizon, which
+keeps the fog color, and behind the City Hall tower.
+
+`SKIES` holds five kinds of sky. Each load and each change of the time of day picks
+another one at random; `?clouds=mixed`, `cirrus`, `cumulus`, `mackerel` or `broken`
+fixes one. Posters use `mixed`.
+
 ### Sky shading
 
 An optional setting: walls and ground that see less of the sky receive less of
@@ -143,7 +155,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
-| `render/` | Daylight, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene
@@ -214,7 +226,7 @@ Python installs dependencies with hashes and Node uses
 `pnpm install --frozen-lockfile`.
 [CI](../.github/workflows/ci.yml) runs `make lint` (ESLint, the type check and
 a Prettier check on the client, in Docker), then `make deploy-dry-run` on pull requests
-targeting `main` and pushes to `main`.
+and pushes to `main` and `release/**`, and on version tags.
 
 1. `make build` generates the scene, runs Node tests against it and builds
    the Vite client in a fresh directory, all in Docker. A successful build
@@ -223,7 +235,7 @@ targeting `main` and pushes to `main`.
    checks the headers and OSM download, enforces asset limits and serves
    the build locally for the [HTTP probe](../scripts/check_walk_http.py).
    Wrangler validates the Worker and assets without publishing.
-3. On pushes to `main` with `DEPLOY_PRODUCTION=true`, Wrangler deploys
+3. On a version tag such as `v1.1.0` with `DEPLOY_PRODUCTION=true`, Wrangler deploys
    [site/worker.js](../site/worker.js) and the verified assets using
    [wrangler.json](../wrangler.json). Matching files are served directly.
    Fingerprinted JS and CSS can be cached for a year. The page and scene

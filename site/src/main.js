@@ -1,4 +1,5 @@
 import { addDaylight } from './render/daylight.js';
+import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
@@ -227,7 +228,13 @@ async function initialize() {
     const scene = createWorld(data, cityArms, (update) => {
         updateHands = update;
     });
-    const setTime = addDaylight(scene, presets.time, renderer);
+    // A random sky and moon phase for each visit and time of day. ?clouds=cumulus
+    // and the other names in render/clouds.js keep one sky, ?moon= one phase.
+    const query = new URLSearchParams(location.search);
+    const setTime = addDaylight(scene, presets.time, renderer, {
+        phase: query.get('moon') ?? '',
+        clouds: query.get('clouds'),
+    });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
     let composerEffects = 'none';
@@ -388,6 +395,7 @@ async function initialize() {
     // Animated features register here; P6.1+ read presets.time and presets.mute,
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
+    const moveClouds = createCloudMotion(clock);
     const life = squareModule
         ? (await squareModule)?.addLivingSquare(
               scene,
@@ -440,6 +448,8 @@ async function initialize() {
     function watchWater() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
+        // A new sky also needs some frames on the welcome card or a pause.
+        moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);
@@ -643,6 +653,7 @@ async function initialize() {
             if (!photographing || contextLost) return;
             lightTransition.clear();
             useRatio(fullRatio());
+            setTime.finishSky();
             drawScene();
         },
         onChange(active) {
@@ -720,15 +731,24 @@ async function initialize() {
         if (photographing) return;
         if (currentView === 'walk' && isPlaying() && !flight && !presets.cinema) {
             const rect = canvas.getBoundingClientRect();
-            const place = lock.isLocked
-                ? !signHint.hidden && aimed
-                : signTarget(
-                      walking,
-                      rect.width,
-                      rect.height,
-                      event.clientX - rect.left,
-                      event.clientY - rect.top,
-                  );
+            const hint = signHint.getBoundingClientRect();
+            // The hint lets touches through, so a thumb can still walk or look
+            // from there. A tap on it opens the sign the visitor aims at.
+            const onHint =
+                event.clientX >= hint.left &&
+                event.clientX <= hint.right &&
+                event.clientY >= hint.top &&
+                event.clientY <= hint.bottom;
+            const place =
+                lock.isLocked || onHint
+                    ? !signHint.hidden && aimed
+                    : signTarget(
+                          walking,
+                          rect.width,
+                          rect.height,
+                          event.clientX - rect.left,
+                          event.clientY - rect.top,
+                      );
             if (place) {
                 readSign(place);
                 return;
@@ -1122,14 +1142,7 @@ async function initialize() {
         }
         sound.update(walking.position, heading, delta, moving ? (fast ? FAST : 1) * step : 0);
         // getWorldDirection above refreshes the camera matrices for projection.
-        if (
-            walks &&
-            !flight &&
-            !photographing &&
-            !document.hidden &&
-            !presets.cinema &&
-            (lock.isLocked || gamepadUsed)
-        ) {
+        if (walks && !flight && !document.hidden && !presets.cinema) {
             const place = signTarget(walking, viewWidth, viewHeight);
             if (place && place !== aimed) setText(element('#sign-name'), place.name);
             aimed = place;
@@ -1223,7 +1236,9 @@ async function initialize() {
             moving ||
             turning ||
             animating ||
-            (life && !photographing && clock.active && !document.hidden)
+            (life && !photographing && clock.active && !document.hidden) ||
+            // A photo keeps the walk still, but a new sky must still appear.
+            (photographing && setTime.appearing() && !document.hidden)
         )
             requestFrame();
     }

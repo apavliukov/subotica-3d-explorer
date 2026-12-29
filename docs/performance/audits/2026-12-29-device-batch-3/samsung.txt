@@ -1,0 +1,36 @@
+features-all-1.json
+   noon first Band, standing               60.1 p95 16.7 max 16.8 cpu 3.8 stalls 0 mp 0.55
+   noon first Kiosks, standing             60.1 p95 16.7 max 16.8 cpu 2.83 stalls 0 mp 0.55
+   noon first Signs by New Fountain        60.1 p95 16.7 max 16.9 cpu 2.46 stalls 0 mp 0.55
+   noon first Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.48 stalls 0 mp 0.55
+   noon first Balloon, standing            60.1 p95 16.7 max 16.9 cpu 3.51 stalls 0 mp 0.55
+   noon first West sky over the fountain   60.1 p95 16.7 max 16.8 cpu 2.96 stalls 0 mp 0.55
+   noon first Straight up                  60.1 p95 16.7 max 16.8 cpu 2.84 stalls 0 mp 0.55
+   stalls: []
+   noon warm Band, standing               60.1 p95 16.7 max 16.9 cpu 4.17 stalls 0 mp 0.55
+   noon warm Kiosks, standing             60.1 p95 16.7 max 16.8 cpu 2.99 stalls 0 mp 0.55
+   noon warm Signs by New Fountain        60.1 p95 16.7 max 16.8 cpu 2.42 stalls 0 mp 0.55
+   noon warm Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.44 stalls 0 mp 0.55
+   noon warm Balloon, standing            60.1 p95 16.7 max 16.8 cpu 3.25 stalls 0 mp 0.55
+   noon warm West sky over the fountain   60.1 p95 16.7 max 16.8 cpu 2.34 stalls 0 mp 0.55
+   noon warm Straight up                  60.1 p95 16.7 max 16.8 cpu 2.78 stalls 0 mp 0.55
+   stalls: []
+   golden first Band, standing               60.1 p95 16.7 max 16.8 cpu 4.25 stalls 0 mp 0.55
+   golden first Kiosks, standing             60.1 p95 16.7 max 16.8 cpu 3.46 stalls 0 mp 0.55
+   golden first Signs by New Fountain        60.1 p95 16.7 max 16.8 cpu 3.04 stalls 0 mp 0.55
+   golden first Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.82 stalls 0 mp 0.55
+   golden first Balloon, standing            60.1 p95 16.7 max 16.8 cpu 3.53 stalls 0 mp 0.55
+   golden first West sky over the fountain   60.1 p95 16.7 max 16.8 cpu 3.72 stalls 0 mp 0.55
+   golden first Straight up                  60.1 p95 16.7 max 16.8 cpu 3.55 stalls 0 mp 0.55
+   stalls: []
+   golden warm Band, standing               60.1 p95 16.7 max 16.8 cpu 4.2 stalls 0 mp 0.55
+   golden warm Kiosks, standing             60.1 p95 16.7 max 16.8 cpu 3.59 stalls 0 mp 0.55
+   golden warm Signs by New Fountain        60.1 p95 16.7 max 16.8 cpu 2.83 stalls 0 mp 0.55
+   golden warm Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.85 stalls 0 mp 0.55
+   golden warm Balloon, standing            60.1 p95 16.7 max 16.8 cpu 4.07 stalls 0 mp 0.55
+   golden warm West sky over the fountain   60.1 p95 16.7 max 16.8 cpu 3.27 stalls 0 mp 0.55
+   golden warm Straight up                  60.1 p95 16.7 max 16.8 cpu 3.45 stalls 0 mp 0.55
+   stalls: []
+switch-all-1.json
+  switch max [('dusk', 350), ('noon', 200), ('default', 184), ('dusk', 33), ('noon', 33), ('default', 34), ('dusk', 50), ('noon', 89), ('default', 50)]
+   {"ready": 981.9000000003725, "tasks": [[493, 399], [982, 756]], "welcomeDraws": 0, "afterSwitchDraws": 0, "walkDraws": 14100, "mapOpen": 49.900000000001455, "mapClose": 16.80000000000291, "pauseDraws": 0} []

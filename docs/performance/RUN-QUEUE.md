@@ -15,7 +15,8 @@ runs what, and when.
 A run is the final green tick before a release, after the automated tests.
 It does not follow each change.
 
-1. The work thread finishes the code. Tests pass and the work is committed.
+1. The work thread finishes the code. Tests pass, the code review is done and
+   the work is committed.
 2. The owner reviews the code and the look, and says it is ready to release.
 3. The work thread requests the run.
 4. The dispatcher measures everything accepted for the release in one build.
@@ -38,6 +39,27 @@ suggest this, but does not request it on its own.
 The work thread decides this itself. Work that needs no run is ready once the
 tests pass and the owner accepts it.
 
+## Which device
+
+**Iris Xe: every run.** It is the weaker target and usually free. It gets the full
+comparison with `main`.
+
+**Samsung: a short check, about five minutes, only for a risk that Iris cannot
+show:**
+
+- new shaders or effects, because a phone compiles them differently;
+- drawing that never rests, because of heat and battery;
+- large textures or much more memory;
+- touch controls.
+
+The phone records only the new build, because the budget limits are absolute.
+Compare it with `main` there only after a miss. In every device batch of
+28 December 2026 the phone held 60 FPS, while Iris fell to about 45 to 55 at golden
+hour. The phone stopped at its 60 Hz limit, so its headroom is unknown.
+
+The owner uses the phone. Do not hold the Iris run for it. The release still
+needs the phone check when one of these risks applies, unless the owner waives it.
+
 ## Requesting a run
 
 1. Check that the work is committed, tests pass and the owner has explicitly
@@ -48,7 +70,7 @@ tests pass and the owner accepts it.
    ```text
    Run request
    Branch and commit:
-   Devices: Iris, Samsung or both
+   Phone risk: none, or which one from the list above
    Risky places: where a visitor sees the change, with coordinates if possible
    Settings: lights and URL parameters that matter
    Accepted by the owner: when, and in which thread
@@ -61,7 +83,8 @@ tests pass and the owner accepts it.
 ## Thread titles
 
 T3 has no custom statuses, so the title shows the state. Keep the plain
-name of the thread after the mark. T3 itself shows when a thread is done or
+name of the thread after the mark, and the release number such as `[1.2.0]`
+before it. T3 itself shows when a thread is done or
 needs input, so there is no mark for that.
 
 | Title | Meaning |
@@ -111,8 +134,9 @@ decides on merge and release.
 - By default compare `main` with one combined build of all accepted branches,
   three rounds, reversing the order every other round. Merge the branches
   in a temporary clone, never in a work tree.
-- Measure a single branch only when the combined build regresses or the
-  owner asks.
+- After a regression, find the cause from the section and light that
+  regressed. If that is not enough, measure the branches one by one on Iris, on that
+  section only. Do not measure branches alone in advance, unless the owner asks.
 - Check that the route reaches the risky places. The classic route misses
   much of the square. State what the run did not cover.
 - A result is valid for the commit it measured. A later commit that affects
@@ -125,5 +149,5 @@ decides on merge and release.
   read after a context compaction.
 
 One recording takes about six minutes on the classic route, so three rounds of
-two builds take about 35 minutes per device, plus cooling on the phone.
-Both devices can record at the same time.
+two builds take about 35 minutes on Iris. Extra routes add to that. The phone can
+record at the same time.

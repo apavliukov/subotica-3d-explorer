@@ -93,7 +93,7 @@ test('the clock is idle until a feature animates and caps long steps', () => {
 });
 
 test('evening presets enable bloom and remember a manual opt-out', () => {
-    for (const time of ['golden', 'dusk']) {
+    for (const time of ['golden', 'dusk', 'night']) {
         const query = '?time=' + time;
         assert.equal(readPresets(query).lens, true);
         const settings = readSettings(query + '&lens=0');
@@ -102,9 +102,9 @@ test('evening presets enable bloom and remember a manual opt-out', () => {
     }
 });
 
-test('the time button cycles noon, golden and dusk, and leaves night for noon', () => {
+test('the time button cycles noon, golden, dusk and night', () => {
     assert.equal(nextTime('noon'), 'golden');
     assert.equal(nextTime('golden'), 'dusk');
-    assert.equal(nextTime('dusk'), 'noon');
+    assert.equal(nextTime('dusk'), 'night');
     assert.equal(nextTime('night'), 'noon');
 });

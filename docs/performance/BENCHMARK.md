@@ -64,7 +64,9 @@ once as administrator. Add the same public key to `.ssh/authorized_keys` of
 the ordinary user who sits at the desktop, and name that user in the `iris`
 host of `~/.ssh/config` (or `IRIS_SSH=user@host`). The runner refuses an
 administrator. A temporary scheduled task opens Chrome on the desktop with
-a fresh profile. Keep the laptop on AC power, signed in and unlocked.
+a fresh profile. Before a series wake the laptop, unlock it and leave it on
+AC power. The runner then keeps the display on until 15 minutes after the
+last recording starts. Normal sleep settings stay in place.
 `window` is 1280 × 720 at DPR 1. `full` is native full screen.
 
 **Samsung phone.** Turn on wireless debugging and Stay awake, then
