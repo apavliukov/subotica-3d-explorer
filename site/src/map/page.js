@@ -79,6 +79,8 @@ function reportHeight() {
     new ResizeObserver(() => {
         const height = Math.ceil(main.getBoundingClientRect().height);
         window.parent.postMessage({ type: 'subotica-map:height', height }, EMBEDDER);
+        // The name used by /sound: articles that frame the old address wait for it.
+        window.parent.postMessage({ type: 'subotica-sound:height', height }, EMBEDDER);
     }).observe(main);
 }
 

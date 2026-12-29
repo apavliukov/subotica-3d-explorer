@@ -17,6 +17,10 @@ the map and the language stay when the layer changes.
 Add `&lang=en` to fix the language. Without it the page follows the visitor's
 last choice, then the browser. In development the address is `/map.html`.
 
+`/sound`, `/places` and `/finds` were separate pages. `site/worker.js` redirects
+them to their layers and keeps the rest of the query, so old links and frames
+still work. The live check in `scripts/check_walk_http.py` opens all three.
+
 The same addresses work in a frame on pavliukov.com:
 
 ```html
@@ -30,7 +34,8 @@ The same addresses work in a frame on pavliukov.com:
 - Inside a frame the page shows one layer: it hides its title, the layer switch
   and the links between layers. The language menu stays.
 - It posts `{ type: 'subotica-map:height', height }` to the parent page, at load
-  and after every change of its content height in pixels.
+  and after every change of its content height in pixels. It sends the same
+  height as `subotica-sound:height` for articles that still frame `/sound`.
 - Several frames can share one article. They use the same files, about 170 kB
   compressed for the plan and code plus a 185 kB flag for the language menu, so the browser can reuse them. Pictures
   load with the scenes, recordings only once something plays.
