@@ -258,10 +258,8 @@ Measure the frame rate with `?perf=1` at noon and golden.
 Done (checked in Chromium on a desktop window and a 844×390 touch layout):
 
 - A round button under the settings button cycles noon → golden → dusk
-  → noon (`nextTime` in `presets.js`). Its line icon shows the current
-  time: sun, low sun over the horizon, setting half sun, and a moon for
-  night when a link chose it. An unready time from a link moves on to
-  noon.
+  → night → noon (`nextTime` in `presets.js`). Its line icon shows the
+  current time: sun, low sun over the horizon, setting half sun, moon.
 - Hotkey `T`, shown on the button and in the key list.
 - The settings panel shows the icons in its segmented control. The
   welcome card has the same control with the ready times only, above

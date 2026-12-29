@@ -48,8 +48,9 @@ import:
 lint:
 	docker build --target walk-lint --output type=cacheonly .
 
+# ALLOW_STALE_POSTERS=1 skips the poster fingerprint test on a release branch.
 test:
-	docker build --target walk-test --output type=cacheonly .
+	docker build --target walk-test --build-arg ALLOW_STALE_POSTERS=$(ALLOW_STALE_POSTERS) --output type=cacheonly .
 
 # The images the page shows while the scene loads. make test fails when the
 # scene or its rendering changed since they were taken.

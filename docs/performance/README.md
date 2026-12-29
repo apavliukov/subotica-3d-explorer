@@ -11,8 +11,11 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 | --- | --- | --- | --- |
 | 2026-12-29 | 8251bc1 + square details | [Post box, kiosks and trees](audits/2026-12-29-square-details/README.md) | Six extra draws on the approach. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |
+| 2026-12-29 | e3cb084 vs clouds with the pause fix, people | [Fourth device batch](audits/2026-12-29-device-batch-4/README.md) | The pause on a light switch is fixed. Whole routes lose up to 2.0% on Iris Xe, the tour group at night 6.9% from the clouds. Samsung holds 60 FPS. |
 | 2026-12-29 | b9adc76 vs finds, signs, clouds | [Third device batch](audits/2026-12-29-device-batch-3/README.md) | Walk within the FPS budget on both devices. Light switches on Iris Xe got worse, up to 1.4 s first and 167 ms later: prepare the skies ahead. |
+| 2026-12-28 | bdd4879 + clouds | [Clouds](audits/2026-12-28-clouds/README.md) | Five skies in four presets, slow drift. 0.2 to 0.5 ms per frame on UHD 620 standing still. Device timing waits for acceptance. |
 | 2026-12-28 | 0b05118 + bdd4879 + finds | [Signs, kiosks and night](audits/2026-12-28-finds-interface/README.md#with-place-signs-kiosks-and-night) | Functional checks. Finds now draw from 80 m. Measured in the third batch. |
+| 2026-12-28 | 728049f + NPC appearance | [Walkers](audits/2026-12-28-npc/README.md) and [event figures](audits/2026-12-28-event-figures/README.md) | Visual checks. One additional pedestrian draw. Measured with clouds in the fourth device batch. |
 | 2026-12-28 | e512409 vs finds, interface, night kiosks | [Second device batch](audits/2026-12-28-device-batch-2/README.md) | No regression. Samsung within budget. Iris Xe has 117 ms gaps at resolution steps, in main as well: make the step cheaper. |
 | 2026-12-28 | 934f001 vs night, kiosks, seasons, finds | [First device batch](audits/2026-12-28-device-batch/README.md) | Three rounds on Iris Xe and Samsung. All warm sections within budget on the tested routes. The finds were not drawn: remeasure. |
 | 2026-12-28 | 934f001 + kiosks | [Food kiosks](audits/2026-12-28-food-kiosks/README.md) | Visual check. Four meshes. Timing is in both device batches above. |

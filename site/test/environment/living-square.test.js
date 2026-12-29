@@ -8,7 +8,7 @@ import { addLivingSquare } from '../../src/environment/living-square.js';
 import { bicyclePose, gait, population, pose } from '../../src/environment/square-paths.js';
 import { definitions } from '../../src/finds/index.js';
 import { must } from '../must.js';
-import { foot } from '../../src/environment/walkers.js';
+import { foot, walkers } from '../../src/environment/walkers.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
 import { createFlightPath } from '../../src/render/camera-flight.js';
@@ -70,6 +70,27 @@ test('cyclists keep clear of the finds and never pass behind the wedding', () =>
             const { x, z } = bicyclePose(index, t);
             for (const find of definitions) assert.ok(Math.hypot(x - find.x, z - find.z) > 5);
             assert.ok(z < wedding.z - 5 || x > wedding.x + 60);
+        }
+    }
+});
+
+test('pedestrian variants fill their batches and keep their colours through a stride', () => {
+    const scene = new Scene();
+    const show = walkers(scene);
+    const view = landingView(16 / 9);
+    show(0, view, false);
+    const [people] = scene.children;
+    const clothing = people.getObjectByName('Pedestrian clothing');
+    assert.ok(people instanceof InstancedMesh && clothing instanceof InstancedMesh);
+    const batches = [people, clothing];
+    const colours = batches.map((batch) => batch.instanceColor?.array.slice());
+    for (let frame = 1; frame <= 32; frame++) {
+        show(frame / 30, view, false);
+        for (const [i, batch] of batches.entries()) {
+            assert.equal(batch.count, batch.instanceMatrix.count);
+            assert.ok(batch.instanceMatrix.array.every(Number.isFinite));
+            assert.ok(batch.instanceColor);
+            assert.deepEqual(batch.instanceColor.array, colours[i]);
         }
     }
 });

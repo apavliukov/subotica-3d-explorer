@@ -1,0 +1,36 @@
+features-all-1.json
+   noon first Wedding and band, standing   60.1 p95 16.7 max 16.8 cpu 4.03 stalls 0 mp 0.55
+   noon first Passers-by at the fountain   60.1 p95 16.7 max 16.8 cpu 3.2 stalls 0 mp 0.55
+   noon first Selfie, standing             60.1 p95 16.7 max 16.8 cpu 2.57 stalls 0 mp 0.55
+   noon first Tour group, standing         60.1 p95 16.7 max 16.8 cpu 3.61 stalls 0 mp 0.55
+   noon first Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.76 stalls 0 mp 0.55
+   noon first West sky over the fountain   60.1 p95 16.7 max 16.9 cpu 2.67 stalls 0 mp 0.55
+   noon first Straight up                  60.1 p95 16.7 max 16.8 cpu 2.84 stalls 0 mp 0.55
+   stalls: []
+   noon warm Wedding and band, standing   60.1 p95 16.7 max 16.8 cpu 4.14 stalls 0 mp 0.55
+   noon warm Passers-by at the fountain   60.1 p95 16.7 max 16.9 cpu 3.56 stalls 0 mp 0.55
+   noon warm Selfie, standing             60.1 p95 16.7 max 16.8 cpu 2.64 stalls 0 mp 0.55
+   noon warm Tour group, standing         60.1 p95 16.7 max 16.9 cpu 3.69 stalls 0 mp 0.55
+   noon warm Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.62 stalls 0 mp 0.55
+   noon warm West sky over the fountain   60.1 p95 16.7 max 16.9 cpu 2.8 stalls 0 mp 0.55
+   noon warm Straight up                  60.1 p95 16.7 max 16.8 cpu 2.76 stalls 0 mp 0.55
+   stalls: []
+   golden first Wedding and band, standing   60.1 p95 16.7 max 16.8 cpu 4.48 stalls 0 mp 0.55
+   golden first Passers-by at the fountain   60.1 p95 16.7 max 16.8 cpu 3.53 stalls 0 mp 0.55
+   golden first Selfie, standing             60.1 p95 16.7 max 16.8 cpu 3.35 stalls 0 mp 0.55
+   golden first Tour group, standing         60.1 p95 16.7 max 16.8 cpu 3.53 stalls 0 mp 0.55
+   golden first Cyclists and musicians       60.1 p95 16.7 max 16.8 cpu 3.6 stalls 0 mp 0.55
+   golden first West sky over the fountain   60.1 p95 16.7 max 16.8 cpu 3.24 stalls 0 mp 0.55
+   golden first Straight up                  60.1 p95 16.7 max 16.8 cpu 3.24 stalls 0 mp 0.55
+   stalls: []
+   golden warm Wedding and band, standing   60.1 p95 16.7 max 16.9 cpu 4.35 stalls 0 mp 0.55
+   golden warm Passers-by at the fountain   60.1 p95 16.7 max 16.8 cpu 3.67 stalls 0 mp 0.55
+   golden warm Selfie, standing             60.1 p95 16.7 max 16.8 cpu 3.04 stalls 0 mp 0.55
+   golden warm Tour group, standing         60.1 p95 16.7 max 16.9 cpu 3.58 stalls 0 mp 0.55
+   golden warm Cyclists and musicians       60.1 p95 16.7 max 16.9 cpu 3.73 stalls 0 mp 0.55
+   golden warm West sky over the fountain   60.1 p95 16.7 max 16.9 cpu 3.63 stalls 0 mp 0.55
+   golden warm Straight up                  60.1 p95 16.7 max 16.8 cpu 3.29 stalls 0 mp 0.55
+   stalls: []
+earlystart-all-1 ready 1472 pressed 2168 gaps after press [(2092, 17), (2758, 17), (3074, 17), (5371, 17)]
+earlyt-all-1 ready 563 pressed 1256 gaps after press [(502, 283), (170, 158), (1534, 25), (2134, 17)]
+switch-all-1 ready 602 idle-after-ready gaps [832, 26, 18, 17] | T [('default', 200), ('dusk', 350), ('noon', 34), ('default', 117), ('dusk', 50), ('noon', 33), ('default', 67), ('dusk', 50), ('noon', 33)] | {'welcomeDraws': 0, 'afterSwitchDraws': 0, 'walkDraws': 11807, 'mapOpen': 50, 'mapClose': 17, 'pauseDraws': 0} []

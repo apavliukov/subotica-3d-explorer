@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { installMonitor } from '../src/monitor.js';
 import worker from '../worker.js';
 
@@ -41,6 +42,24 @@ test('runtime errors reach the Worker once without exception text', async (t) =>
             location: '2:42',
         },
     ]);
+});
+
+test('the retired pages lead to their layers of the map and keep the language', async () => {
+    const registry = readFileSync(new URL('../src/map/layers.js', import.meta.url), 'utf8');
+    for (const [from, to] of [
+        ['/sound', '/map?layer=sounds'],
+        ['/places', '/map?layer=places'],
+        ['/finds', '/map?layer=scenes'],
+        ['/sound/', '/map?layer=sounds'],
+        ['/finds.html?lang=hu', '/map?lang=hu&layer=scenes'],
+    ]) {
+        const response = await worker.fetch(new Request(origin + from));
+        assert.equal(response.status, 301, from);
+        assert.equal(response.headers.get('Location'), to);
+        // Vite globs keep Node from importing the registry of layers.
+        const layer = new URL(to, origin).searchParams.get('layer');
+        assert.ok(registry.includes(`id: '${layer}'`), `No layer ${layer}`);
+    }
 });
 
 test('unknown routes, cross-origin and invalid reports do not log', async (t) => {

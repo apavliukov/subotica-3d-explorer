@@ -27,3 +27,7 @@ between two lamps. Checked from (53, −74) and at each window. The estimated
 8.8 m centre spacing leaves 5.48 m between the collision circles.
 Tree positions, sizes and lean are estimates from that frame, 140111 and 140157.
 The closest new trunk is 19.21 m from the centre of the 16 m circle.
+
+Pictures after merging release/1.2: [before](before.webp) and [after](after.webp)
+from (53, −46), the [post box](post-box.webp) and [night](night.webp), when the
+kiosks are shut. Clouds are random.

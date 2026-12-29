@@ -15,8 +15,8 @@
 // The settings panel edits the same settings and writes them back to the
 // URL, so a link always reproduces the current view.
 export const TIME_PRESETS = ['noon', 'golden', 'dusk', 'night'];
-// Time presets the scene can already light. The others stay listed but off.
-export const READY_TIMES = ['noon', 'golden', 'dusk'];
+// Time presets the interface offers. A preset missing here opens only from a link.
+export const READY_TIMES = ['noon', 'golden', 'dusk', 'night'];
 
 // The time after `time` for the T key and the time button: the ready times
 // in a loop. An unready time from a link moves on to the first one.
@@ -25,8 +25,9 @@ export function nextTime(time) {
     return READY_TIMES[(index + 1) % READY_TIMES.length];
 }
 
+// Low sun, lamps and lit windows glow. Noon draws without the effect chain.
 export function defaultBloom(time) {
-    return time === 'golden' || time === 'dusk';
+    return time !== 'noon';
 }
 
 // Vegetation is built once when the walk opens.

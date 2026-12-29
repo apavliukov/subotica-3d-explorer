@@ -8,9 +8,25 @@ const kinds = new Set([
     'rejection',
 ]);
 
+// The separate pages that /map replaced, with the layer that shows each now.
+// Links and frames elsewhere still use these addresses.
+const retiredPages = new Map([
+    ['/sound', 'sounds'],
+    ['/places', 'places'],
+    ['/finds', 'scenes'],
+]);
+
 export default {
     async fetch(request) {
         const url = new URL(request.url);
+        const layer = retiredPages.get(url.pathname.replace(/(\.html|\/)$/, ''));
+        if (layer) {
+            url.searchParams.set('layer', layer);
+            return new Response(null, {
+                status: 301,
+                headers: { Location: `/map${url.search}` },
+            });
+        }
         if (url.pathname !== '/client-error' || url.search)
             return new Response(null, { status: 404 });
         if (request.method !== 'POST')

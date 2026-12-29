@@ -1,3 +1,4 @@
+import { complexion, hairColour, outerwear } from './npc-colours.js';
 import { BoxGeometry, CapsuleGeometry, CylinderGeometry, SphereGeometry } from 'three';
 import { detailGeometry, taperedRod } from '../kit/detail-mesh.js';
 
@@ -147,7 +148,7 @@ export function pizzaInterior() {
 /**
  * A person at the table, from the shoes up. Arms belong to `workerArms` when
  * they move on their own.
- * @param {{ skin: string, hair: string, shirt: string, scarf?: string }} look
+ * @param {{ skin: number, hair: number, shirt: number, scarf?: string }} look
  */
 function person({ skin, hair, shirt, scarf }) {
     const { box, ball, tin, parts } = kit();
@@ -205,7 +206,7 @@ function arm(side, hand, shirt, skin) {
 
 /** @returns {Worker} */
 export function langosCook() {
-    const [shirt, skin] = ['#4f7d8c', '#d9a07a'];
+    const [shirt, skin] = [outerwear(0x4f7d8c), complexion(0xd9a07a)];
     /** @type {[number, number]} */
     const pivot = [1.37, 0.36];
     const hand = [0.1, 1.2, 0.8];
@@ -222,7 +223,7 @@ export function langosCook() {
         ]);
     return {
         still: [
-            ...person({ skin, hair: '', shirt, scarf: '#c8483a' }),
+            ...person({ skin, hair: 0, shirt, scarf: '#c8483a' }),
             ...arm(-1, [-0.12, 1.06, 0.8], shirt, skin),
         ],
         moving: detailGeometry(moving).translate(0, -pivot[0], -pivot[1]),
@@ -234,12 +235,12 @@ export function langosCook() {
 
 /** @returns {Worker} */
 export function pastryBaker() {
-    const [shirt, skin] = ['#f0ece2', '#d49a76'];
+    const [shirt, skin] = [outerwear(0xf0ece2), complexion(0xd49a76)];
     /** @type {[number, number]} */
     const pivot = [0.88, 0.36];
     /** @type {DetailPart[]} */
     const moving = [
-        ...person({ skin, hair: '#4a3427', shirt }),
+        ...person({ skin, hair: hairColour(0x4a3427), shirt }),
         ...arm(-1, [-0.2, 1.09, 0.82], shirt, skin),
         ...arm(1, [0.2, 1.09, 0.82], shirt, skin),
         [
