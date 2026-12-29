@@ -42,6 +42,9 @@ Sections at dusk that were over the allowance after three rounds:
 | Blue Fountain, standing | −12.5, 7.1, 14.0, 2.1, −5.4% | 2.1% | Within the allowance, noisy |
 | Opening view, standing | 5.1, 23.5, 1.2, −6.1, −0.9% | 1.2% | Within the allowance, noisy |
 
+**Accepted by the owner on 29 December 2026:** the 7.2% between the fountains at dusk. The gap at a
+resolution step becomes a separate task.
+
 The gain comes from standing at the New Fountain and the park to Strossmayerova, 7 to 10% faster at golden
 hour and dusk. The cause was not looked for.
 
