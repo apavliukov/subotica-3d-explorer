@@ -59,6 +59,11 @@ on this section at night, would tell.
 
 **Accepted by the owner on 30 December 2026 for 1.3.0:** the losses above. The cause is to be studied and optimized in release 1.5, after the fair.
 
+**Not measured: the sleigh fix.** After the run the trim of the sleigh was changed to stop it from flickering
+([pull request 43](https://github.com/apavliukov/subotica-3d-explorer/pull/43), 3240714), and the pictures it changes were retaken (4a09a63).
+The owner waived a new run on both devices for this fix only, on 30 December 2026. Nothing else in `site`, `scripts`, `docs/survey` or
+the `Dockerfile` differs from the measured ca25066.
+
 **Falling snow** costs 1.0% at golden hour and 0.4% at night over the whole route, less than the spread between rounds.
 
 ## Gaps
