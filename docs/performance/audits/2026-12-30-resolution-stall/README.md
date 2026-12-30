@@ -4,7 +4,7 @@ Question: why does the walk stop for about 0.1 s on Iris Xe, and how to avoid it
 
 **Mostly resizing the canvas, which blocks the page.** The adaptive resolution now resizes only the effect chain and
 leaves the canvas alone. On Iris Xe the gaps from 95 ms fall from 157 in 398 steps to 2 in 396. **The stall is shorter, not
-gone:** a gap of about 50 ms remains at the third frame after a step. Its cause is open.
+gone:** a gap of about 50 ms remains at the third frame after a step. It comes from resizing the effect targets.
 
 ## Evidence in the 1.2 recordings
 
@@ -68,12 +68,29 @@ gaps up to 100 ms in the control, 10 steps up to 67 ms in the change.
 ## The gap that remains
 
 On Iris Xe it comes at the third frame, with 3 ms of JavaScript and an ordinary GPU time. It grows with the new size: 50 ms
-up to 1815 pixels of width, 67 ms at 1960 and 2153. So the allocation of the new effect targets in the GPU process is likely, but not proven.
-On UHD 620 the parts differ too little to tell.
+up to 1815 pixels of width, 67 ms at 1960 and 2153. On UHD 620 the parts
+differ too little to tell where it comes from.
 
 [variants.py](variants.py) makes a build that takes turns between no change, all targets, the two full targets, bloom with
-SMAA, and a chain prepared in advance that allocates nothing. [variants_report.py](variants_report.py) compares them. A trial on UHD 620
-works: gaps of 50 ms came only with new allocations, but in 4 of 26 steps. **The Iris Xe run is pending.**
+SMAA, and a chain prepared in advance that allocates nothing. On Iris Xe, two recordings, golden to night
+([variants_report.py](variants_report.py)):
+
+| Variant | Events | Median longest gap | From 50 ms | Mean at the third frame |
+| --- | ---: | ---: | ---: | ---: |
+| Nothing | 98 | 33 ms | 3 | 20 ms |
+| All targets | 98 | 50 ms | 72 | 53 ms |
+| Two full targets with depth | 103 | 50 ms | 54 | 35 ms |
+| Bloom and SMAA | 99 | 34 ms | 44 | 38 ms |
+| Prepared chain | 100 | 33 ms | 0 | 22 ms |
+
+**Resizing the targets causes the rest, and both groups add to it.** Reusing existing targets costs nothing visible. That the time goes into
+the allocation itself is an inference, not traced. Steps were forced every 1.2 s, so the counts say nothing about a real walk.
+
+Ways to remove it, not built. The memory is calculated from the target formats for 2153 × 1346, not measured:
+
+- **Targets of a constant size, drawn in part.** About 137 MB at every scale, now 41 to 137 MB. Bloom, SMAA and the last
+  pass of three.js need changed shaders that stay inside the drawn part.
+- **A prepared chain for each scale.** About 410 MB for five scales, and a slower start.
 
 ## Not solved
 
@@ -85,4 +102,4 @@ works: gaps of 50 ms came only with new allocations, but in 4 of 26 steps. **The
 
 `width` and `height` in a profile are now the pixels of the drawn scene. The canvas can be larger.
 
-Raw: [iris.tar.xz](iris.tar.xz), [uhd620.tar.xz](uhd620.tar.xz).
+Raw: [iris.tar.xz](iris.tar.xz), [iris-variants.tar.xz](iris-variants.tar.xz), [uhd620.tar.xz](uhd620.tar.xz).

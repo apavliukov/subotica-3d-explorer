@@ -9,7 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
-| 2026-12-30 | ece9370 + fixed canvas | [Resolution stall](audits/2026-12-30-resolution-stall/README.md) | All 43 gaps in the 1.2 Iris Xe recordings follow a canvas resize. Steps now resize only the effect chain: gaps from 95 ms fall from 157 to 2 there, but about 50 ms remain at the third frame. Cause of the rest pending. |
+| 2026-12-30 | ece9370 + fixed canvas | [Resolution stall](audits/2026-12-30-resolution-stall/README.md) | All 43 gaps in the 1.2 Iris Xe recordings follow a canvas resize. Steps now resize only the effect chain: gaps from 95 ms fall from 157 to 2 there, but about 50 ms remain at the third frame, from resizing the effect targets. |
 | 2026-12-30 | c6da6ed + small corrections | [Lamp, statue, kiosks and post box](audits/2026-12-30-small-corrections/README.md) | One extra instanced mesh and 3,240 more triangles. UHD 620 visual check only. Iris Xe pending. |
 | 2026-12-30 | c6da6ed + winter fountains | [Fountains in winter](audits/2026-12-30-winter-fountains/README.md) | One tent mesh on a shared material, light frames and swans on one glowing material. Winter draws no fountain water. First season switch 233–367 ms against 417–517 ms before, on a busy UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-30 | 74c6e9e + cycleway | [Roundabout shops](audits/2026-12-30-cycle-strip/README.md) | Two surface outlines changed. Same walking mask. UHD 620 visual check only. |
