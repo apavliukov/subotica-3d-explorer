@@ -118,6 +118,60 @@ test('one positioned source per fountain', () => {
     assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length);
 });
 
+test('fountains rest in winter, download their water once and return in autumn', async () => {
+    const requests = [];
+    const audio = fakeAudio();
+    const sound = createSoundscape({
+        ...quiet,
+        createContext: audio.createContext,
+        load: async (url) => {
+            requests.push(url);
+            return new ArrayBuffer(0);
+        },
+        water: false,
+    });
+    const downloads = () => requests.filter((url) => url === SAMPLES.water.url).length;
+    const playing = () =>
+        audio.log.nodes.filter(
+            (node) => Reflect.get(node, 'loopStart') === SAMPLES.water.loopStart && !node.stopTime,
+        ).length;
+    sound.resume();
+    await settle();
+    assert.equal(audio.count('Panner'), 0);
+    assert.equal(downloads(), 0);
+    sound.setWater(true);
+    sound.setWater(true);
+    await settle();
+    assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length);
+    assert.equal(playing(), FOUNTAIN_SOURCES.length);
+    sound.setWater(false);
+    assert.equal(playing(), 0);
+    sound.setWater(true);
+    await settle();
+    assert.equal(playing(), FOUNTAIN_SOURCES.length);
+    assert.equal(downloads(), 1);
+});
+
+test('water that arrives after the season has changed stays silent', async () => {
+    /** @type {(value: ArrayBuffer) => void} */
+    let arrive = () => {};
+    const audio = fakeAudio();
+    const sound = createSoundscape({
+        ...quiet,
+        createContext: audio.createContext,
+        load: (url) =>
+            url === SAMPLES.water.url
+                ? new Promise((resolve) => (arrive = resolve))
+                : new Promise(() => {}),
+    });
+    sound.resume();
+    sound.setWater(false);
+    const before = audio.log.nodes.length;
+    arrive(new ArrayBuffer(0));
+    await settle();
+    assert.equal(audio.log.nodes.length, before);
+});
+
 test('the band downloads once, after sound is on, and only where asked for', async () => {
     const requests = [];
     const load = async (url) => {
@@ -141,7 +195,7 @@ test('the band downloads once, after sound is on, and only where asked for', asy
     sound.resume();
     await settle();
     const samples = Object.values(SAMPLES).map(({ url }) => url);
-    assert.deepEqual(requests, [...samples, WEDDING_BAND.url]);
+    assert.deepEqual(requests.toSorted(), [...samples, WEDDING_BAND.url].toSorted());
     assert.equal(audio.count('Panner'), FOUNTAIN_SOURCES.length + 1);
 
     createSoundscape({ ...quiet, createContext: fakeAudio().createContext, load }).resume();

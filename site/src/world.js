@@ -75,8 +75,16 @@ function buildingGeometry(building, height = building.height_m.value) {
 /**
  * @param {HTMLImageElement} [arms]
  * @param {((update: (date: Date) => void) => void)} [registerClock]
+ * @param {import('./environment/season.js').SeasonState} [season]
+ * @param {import('./environment/seasonal-obstacles.js').SeasonalObstacles} [obstacles]
  */
-export function createWorld(data, arms = undefined, registerClock) {
+export function createWorld(
+    data,
+    arms = undefined,
+    registerClock = undefined,
+    season = undefined,
+    obstacles = undefined,
+) {
     const scene = new Scene();
 
     // Smaller triangles keep the base plane below paving and grass at grazing angles.
@@ -99,7 +107,7 @@ export function createWorld(data, arms = undefined, registerClock) {
             continue;
         }
         if (surface.kind === 'fountain') {
-            addFountains(scene, surface, shapes, surfaceMaterial);
+            addFountains(scene, surface, shapes, surfaceMaterial, season, obstacles);
             continue;
         }
         const geometry = new ShapeGeometry(shapes);
