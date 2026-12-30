@@ -18,7 +18,7 @@ From the root of a fresh checkout with Docker running, use:
 make check-snapshot
 ```
 
-The first build may need network access to pull the digest-pinned Python 3.14.4
+The first build may need network access to pull the digest-pinned Python 3.14.10
 image. The check uses only the Python standard library. It verifies the compressed
 file against [SHA256SUMS](SHA256SUMS), opens it as gzip, and parses the full
 OSM 0.6 XML. Success prints the verified hash and counts of nodes, ways and
