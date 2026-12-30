@@ -213,6 +213,9 @@ async function initialize() {
                   return null;
               })
             : null;
+    const decorations = import('./environment/winter-decorations.js').catch((error) => {
+        console.warn('Winter decorations unavailable.', error);
+    });
     const renderer = createWalkRenderer(canvas, context);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
     // Count every pass of a frame, postprocessing included; render() resets.
@@ -245,6 +248,7 @@ async function initialize() {
         },
         season,
         obstacles,
+        (await decorations)?.addWinterDecorations,
     );
     // Keep the poster still through welcome redraws, including the full-resolution frame.
     let onPoster = Boolean(document.documentElement.dataset.poster);
