@@ -20,6 +20,7 @@ const statues = [
     [-78.24, -63.98, 3.65, 'trinity'],
     [-61.87, -70.41, memorialSide / Math.SQRT2, 'chinmoy'],
     [13.59, -68.21, 0.65, 'mayor'], // Bíró Károly, node 8828246857
+    [11.1, -65.5, Math.hypot(0.59, 0.47), 'model'],
     [11.7, -68.85, 0.54, 'column'], // Estimated from opening photographs
 ];
 
@@ -139,6 +140,58 @@ function peaceMemorial() {
     return stone;
 }
 
+// D33. A bronze relief on a tapered dark stone pedestal. The streets and
+// rooflines are schematic, with City Hall and its tower at the centre.
+function cityModel() {
+    const model = sculpture();
+    const { box, rod, parts } = model;
+    const bronze = '#49564e';
+    const edge = '#8c8971';
+    const stone = '#403d46';
+    parts.push([
+        new CylinderGeometry(1, 0.89, 0.88, 4)
+            .rotateY(Math.PI / 4)
+            .scale(0.78, 1, 0.62)
+            .translate(0, 0.44, 0),
+        stone,
+    ]);
+    box(0, 0.89, 0, 1.18, 0.04, 0.94, '#24272a');
+    box(0, 0.918, 0, 1.15, 0.016, 0.91, edge);
+    box(0, 0.935, 0, 1.12, 0.02, 0.88, bronze);
+    box(0, 0.715, 0.44, 0.34, 0.16, 0.015, '#232526');
+    for (const x of [-0.145, 0.145]) {
+        for (const y of [0.66, 0.77]) box(x, y, 0.45, 0.009, 0.009, 0.006, edge);
+    }
+    function block(x, z, width, depth, height) {
+        box(x, 0.945 + height / 2, z, width, height, depth, '#687165');
+        parts.push([
+            new CylinderGeometry(0.45, 1, 0.028, 4)
+                .rotateY(Math.PI / 4)
+                .scale(width * 0.73, 1, depth * 0.73)
+                .translate(x, 0.959 + height, z),
+            '#364942',
+        ]);
+    }
+    for (let i = 0; i < 7; i++) {
+        const x = (i - 3) * 0.145;
+        block(x, -0.32, 0.123, 0.12, 0.04 + 0.012 * (i % 3));
+        block(x, 0.32, 0.128, 0.13, 0.035 + 0.014 * (i % 2));
+    }
+    for (const x of [-0.46, 0.46]) {
+        for (const z of [-0.16, 0, 0.16]) block(x, z, 0.11, 0.13, 0.048);
+    }
+    for (const z of [-0.1, 0.1]) block(0, z, 0.36, 0.066, 0.078);
+    for (const x of [-0.146, 0, 0.146]) block(x, 0, 0.063, 0.13, 0.067);
+    box(-0.08, 1.03, 0.1, 0.062, 0.17, 0.062, bronze);
+    rod([-0.08, 1.115, 0.1], [-0.08, 1.205, 0.1], 0.052, 0.009, bronze, 8);
+    rod([-0.08, 1.205, 0.1], [-0.08, 1.23, 0.1], 0.006, 0.002, edge);
+    for (const x of [-0.29, 0.29]) {
+        rod([x, 0.945, 0], [x, 0.961, 0], 0.076, 0.076, edge, 12);
+        rod([x, 0.961, 0], [x, 0.965, 0], 0.06, 0.06, bronze, 12);
+    }
+    return model;
+}
+
 export function addNorthwestGarden(scene, data) {
     const { parts, place, oval } = sculpture();
     const [cx, cz, radius] = jugs;
@@ -150,6 +203,8 @@ export function addNorthwestGarden(scene, data) {
             place(reaper(), x, 0, z, -2.18);
         } else if (type === 'mayor') {
             place(biro(), x, 0, z, 1.32);
+        } else if (type === 'model') {
+            place(cityModel(), x, 0, z, Math.PI / 2);
         } else if (type === 'column') {
             place(biroColumn(r), x, 0, z, 1.57);
         } else if (type === 'chinmoy') {
