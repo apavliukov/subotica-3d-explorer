@@ -21,6 +21,9 @@ measurement between them, because it is the most expensive addition planned with
 The owner approved the [map](v1.4/fair-map.html) on 30 December 2026. Counts are estimates from photos. D-numbers are frames of the
 [photo review](V1_3_PHOTOS.md). Drawings: [stall bodies](v1.4/STALLS.md), [goods, furniture, lights and people](v1.4/GOODS.md).
 
+The research in `docs/v1.4/` was written before the map and numbers the stalls in its own way (H1, L3). Where it differs, this
+specification and the map decide.
+
 | Stretch | Places on the map | Step |
 | --- | --- | --- |
 | Main row on Трг републике, house side | 1–17 | 1, 9, 13, 14 and 16 first, then the rest |
@@ -31,6 +34,7 @@ The owner approved the [map](v1.4/fair-map.html) on 30 December 2026. Counts are
 
 - **Across the street:** house, footway and trees, stalls, an aisle of about 8 m, stalls, about 1 m, lawn rail. House stalls stand on the
   aisle side of the trees and leave the footway free. Lawn stalls stand between the trunks. See [the width](v1.4/WIDTH.md).
+  Measured from the house wall: house stalls 5.1–7.5 m, lawn stalls 15.6–18.0 m, rail 19.0 m.
 - The stand with hot cherry wine and chocolate (9) is in the middle of the house side, with its advertising board (D22, D81) in our own lettering.
 - Grills at the Holy Trinity are trailers and tents with tables, not huts, except the timber hut (37) and the doughnuts (34).
 - **Four stall bodies:** log hut with a pink or grey roof, plank hut, wooden frame with a white
