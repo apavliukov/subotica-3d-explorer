@@ -1,5 +1,5 @@
 // Adaptive resolution: keeps continuous frames near the frame-rate target
-// by lowering the drawing buffer's pixel ratio, and raises it again when
+// by lowering the pixel ratio of the scene, and raises it again when
 // frames have room to spare. A still scene draws one full-resolution frame,
 // so a pause or a view to study is always sharp.
 //
@@ -29,6 +29,16 @@ export function effectsRatio(ratio, width, height) {
     return Math.min(ratio, Math.sqrt(EFFECTS_PIXELS / Math.max(width * height, 1)));
 }
 
+// The pixel ratios of a frame in motion: `ratio` lowered by the adaptive `scale`.
+// Resizing the canvas makes the page wait for the GPU, twice, once for each side:
+// 50 to 120 ms on Intel graphics. Resizing the targets of the effect chain takes
+// under 1 ms. So the canvas keeps its size when the chain draws the scene, and the
+// last pass stretches the picture. Direct drawing has only the canvas to resize.
+export function frameRatios(ratio, scale, chained) {
+    const scene = ratio * scale;
+    return { canvas: chained ? ratio : scene, scene };
+}
+
 export function createRenderScale({ min = MIN_SCALE } = {}) {
     let scale = 1;
     let total = 0;
@@ -53,7 +63,7 @@ export function createRenderScale({ min = MIN_SCALE } = {}) {
                     : mean < FAST
                       ? Math.min(1, scale * UP)
                       : scale;
-            // Ignore steps too small to change the buffer by a few pixels.
+            // Ignore steps too small to change the picture by a few pixels.
             if (Math.abs(next - scale) < 0.01) return false;
             scale = next;
             return true;

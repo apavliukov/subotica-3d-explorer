@@ -16,7 +16,7 @@
  * @property {number} calls
  * @property {number} triangles
  * @property {number} scale      adaptive resolution, 1 is full
- * @property {number} width      drawing buffer
+ * @property {number} width      pixels of the drawn scene; the canvas can be larger
  * @property {number} height
  */
 

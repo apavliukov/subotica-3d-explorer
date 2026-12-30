@@ -47,7 +47,7 @@ import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
-import { createRenderScale, effectsRatio } from './render/render-scale.js';
+import { createRenderScale, effectsRatio, frameRatios } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
 import { createLazyModels } from './render/lazy-models.js';
@@ -256,6 +256,8 @@ async function initialize() {
     });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
+    // The ratio the scene is drawn at. The canvas can be sharper: frameRatios().
+    let sceneRatio = renderer.getPixelRatio();
     let composerEffects = 'none';
     let composerBuild = 0;
     let effectsReady = Promise.resolve();
@@ -296,6 +298,8 @@ async function initialize() {
         }
         disposeComposer(composer);
         composer = next;
+        // A new chain starts at the ratio of the canvas.
+        sceneRatio = renderer.getPixelRatio();
         if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
         // Materials compile again for the effect chain's targets.
         warmUp = true;
@@ -1149,9 +1153,10 @@ async function initialize() {
         return effectsRatio(fullRatio(), worldElement.clientWidth, worldElement.clientHeight);
     }
 
-    function useRatio(ratio) {
-        if (ratio === renderer.getPixelRatio()) return;
-        renderer.setPixelRatio(ratio);
+    function useRatio(canvasRatio, ratio = canvasRatio) {
+        if (canvasRatio !== renderer.getPixelRatio()) renderer.setPixelRatio(canvasRatio);
+        if (ratio === sceneRatio) return;
+        sceneRatio = ratio;
         composer?.setPixelRatio(ratio);
     }
 
@@ -1251,7 +1256,11 @@ async function initialize() {
         if (recent && !fixed) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
         const busy = moving || turning || animating || recent;
-        useRatio(busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio());
+        if (busy) {
+            const chained = Boolean(composer) && !isOverhead;
+            const ratios = frameRatios(motionRatio(), fixed ? 1 : scaler.scale, chained);
+            useRatio(ratios.canvas, ratios.scene);
+        } else useRatio(fullRatio());
         lastDrawn = time;
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);
@@ -1288,13 +1297,15 @@ async function initialize() {
                 calls,
                 triangles,
                 reason,
-                scale: renderer.getPixelRatio() / fullRatio(),
+                scale: sceneRatio / fullRatio(),
             });
         }
         profiler?.end({
             interval: continuous ? seconds * 1000 : null,
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
-            scale: renderer.getPixelRatio() / fullRatio(),
+            scale: sceneRatio / fullRatio(),
+            width: Math.floor(viewWidth * sceneRatio),
+            height: Math.floor(viewHeight * sceneRatio),
         });
         if (
             moving ||

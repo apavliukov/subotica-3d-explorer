@@ -528,7 +528,9 @@ has 2.9 times the pixels of the default buffer.
   lower the pixel ratio by 15% after each second that averages under
   about 36 FPS, down to 55%, and raise it by 8% above about 52 FPS.
   Intervals over 100 ms are ignored as presentation stalls. A still view
-  draws one full-resolution frame 0.3 s after the last movement.
+  draws one full-resolution frame 0.3 s after the last movement. Since 1.3
+  a step resizes only the effect chain, not the canvas
+  ([why](performance/audits/2026-12-30-resolution-stall/README.md)).
 - Performance overlay (`?perf=1`, P or the settings panel): FPS, mean,
   p95 and longest frame over 2 s, calls, triangles, resolution scale,
   stalls over 100 ms and what keeps the walk rendering.
