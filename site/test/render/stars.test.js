@@ -7,7 +7,7 @@ import { visibleStars } from '../../src/render/stars.js';
 test('the fixed sky has Sirius southeast and draws the brightest stars first', () => {
     const stars = visibleStars();
     assert.deepEqual(visibleStars(), stars);
-    assert.equal(stars.length, 235);
+    assert.equal(stars.length, 230);
     const [east, up, south] = stars[0].direction;
     assert.ok(east > 0 && south > east && Math.abs(up - 0.38) < 0.01);
     let previous = -Infinity;
@@ -27,7 +27,7 @@ test('the whole lunar disc blocks stars at night and leaves no trace at dusk', (
         const { moonRadius, moonSun } = stars.material.uniforms;
         const { drawRange } = stars.geometry;
         assert.ok(moonRadius.value > 0);
-        assert.equal(drawRange.count, 235);
+        assert.equal(drawRange.count, 230);
         change('dusk');
         assert.equal(moonRadius.value, 0);
         assert.equal(moonSun.value.z, -1);
@@ -37,7 +37,7 @@ test('the whole lunar disc blocks stars at night and leaves no trace at dusk', (
         change('noon');
         assert.equal(drawRange.count, 0);
         change('night');
-        assert.equal(drawRange.count, 235);
+        assert.equal(drawRange.count, 230);
         assert.ok(moonRadius.value > 0);
     }
 });

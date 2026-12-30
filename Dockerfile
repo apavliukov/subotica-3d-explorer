@@ -22,7 +22,7 @@ COPY site/index.html site/map.html site/worker.js site/vite.config.js site/vite.
 COPY site/src/ ./src/
 COPY site/scripts/ ./scripts/
 COPY site/public/_headers ./public/_headers
-COPY site/public/favicon.ico site/public/favicon.svg site/public/favicon-96x96.png site/public/apple-touch-icon.png site/public/web-app-manifest-192x192.png site/public/web-app-manifest-512x512.png site/public/site.webmanifest site/public/social-preview.jpg site/public/star-credits.txt ./public/
+COPY site/public/favicon.ico site/public/favicon.svg site/public/favicon-96x96.png site/public/apple-touch-icon.png site/public/web-app-manifest-192x192.png site/public/web-app-manifest-512x512.png site/public/site.webmanifest site/public/social-preview.jpg ./public/
 COPY docs/survey/subotica-2026-12-18.osm.gz ./public/data/
 COPY --from=walk-data /generated/scene.json ./public/scene.json
 
