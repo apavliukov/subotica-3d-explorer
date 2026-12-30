@@ -138,3 +138,17 @@ obscuring identifiable faces and license plates where needed.
 - Follow [OSMF attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) and [ODbL sections 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/). Keep a visible [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) link in the scene and extract description. Public use of a derivative database carries share-alike and access obligations. Publish the source extract and machine-readable derivative database under ODbL with notice and license link alongside releases. Separate data, code and art. Retain attribution on exported views. The link preview `site/public/social-preview.jpg` goes without it: the guidance exempts static images of fewer than 100 features, and the page it links to carries the credit.
 - Supplement with dated personal observations and ground photos with authorship recorded. Check rights and exclude faces and license plates before publishing or sending to a model. Verify attribution and adaptation rights per third-party image. Skip unverified images and commercial panoramas. OSM licensing does not cover unrelated photos.
 - Defer satellite imagery, cadastral records and elevation data. Rights and accuracy remain unverified for this site. A flat walking prototype can proceed without them.
+
+## Stars over Subotica
+
+The [star catalogue](../site/src/render/star-catalogue.js) adapts David Nash's
+[HYG 4.1](https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/hygdata_v41.csv)
+(Astronexus). The [original](https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md)
+and the reduced catalogue use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The site includes [the attribution and changes](../site/public/star-credits.txt).
+
+Exclude the Sun, keep visual magnitude at most 4 and declination above −44°,
+and convert right ascension from hours to degrees. Round the two coordinates,
+visual magnitude and B-V colour index to tenths, then sort by magnitude.
+The walk uses latitude 46.1° N and fixed local sidereal time 73° for a late
+December evening in every season. The Moon keeps its own position and phase.
