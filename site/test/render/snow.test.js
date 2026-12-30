@@ -35,9 +35,24 @@ test('cover switches in place, reuses the map and respects material exceptions',
     const setSnow = addSnow(scene, renderer);
     const key = () => bench.material.customProgramCacheKey();
     const dry = key();
+    const version = bench.material.version;
+    const shader = /** @type {any} */ ({
+        uniforms: {},
+        fragmentShader: '#include <common>\n#include <normal_fragment_maps>',
+    });
+    bench.material.onBeforeCompile(shader, renderer);
+    const { snowEnabled, snowCover } = shader.uniforms;
+    assert.match(shader.fragmentShader, /if \(snowEnabled\)/);
+    assert.equal(snowEnabled.value, false);
+    const baked = snowCover.value;
+    assert.ok(baked);
     assert.equal(setSnow(false), false);
-    assert.equal(passes, 0);
+    assert.equal(passes, 3);
     assert.equal(setSnow(true), true);
+    assert.equal(snowEnabled.value, true);
+    assert.equal(snowCover.value, baked);
+    assert.equal(key(), dry);
+    assert.equal(bench.material.version, version);
     assert.equal(target, screen);
     assert.equal(passes, 3);
     assert.match(key(), /^snow-top /);
@@ -51,6 +66,7 @@ test('cover switches in place, reuses the map and respects material exceptions',
         assert.doesNotMatch(mesh.material.customProgramCacheKey(), /^snow-/);
     assert.equal(setSnow(true), false);
     assert.equal(setSnow(false), true);
+    assert.equal(snowEnabled.value, false);
     assert.equal(key(), dry);
     setSnow(true);
     assert.equal(passes, 3);

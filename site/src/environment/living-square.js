@@ -1,3 +1,4 @@
+import { createSeason } from './season.js';
 import { squareBreeze } from './square-breeze.js';
 import { eveningLights } from './evening-lights.js';
 import { cyclists } from './cyclists.js';
@@ -7,7 +8,7 @@ import { walkers } from './walkers.js';
 export function addLivingSquare(
     scene,
     clock,
-    season = 'winter',
+    season = createSeason(),
     stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
     cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
 ) {

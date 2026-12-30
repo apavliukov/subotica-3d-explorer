@@ -46,6 +46,7 @@ const PLACE = 'vec3 place = cameraPosition - vViewPosition * mat3(viewMatrix);';
 const COVER = `place.xz / ${(2 * EXTENT).toFixed(1)} + 0.5`;
 
 const COMMON = /* glsl */ `#include <common>
+uniform bool snowEnabled;
 uniform sampler2D snowCover;
 uniform sampler2D snowGrain;`;
 
@@ -65,7 +66,7 @@ const SETTLE = /* glsl */ `
     normal = normalize(mix(normal, drift, snow));`;
 
 const top = (kind) => /* glsl */ `${HOOK}
-{
+if (snowEnabled) {
   float up = dot(nonPerturbedNormal, viewMatrix[1].xyz);
   // Walls are most of the picture and skip the texture reads.
   ${
@@ -98,7 +99,7 @@ const top = (kind) => /* glsl */ `${HOOK}
 }`;
 
 const GROUND = /* glsl */ `${HOOK}
-{
+if (snowEnabled) {
   ${PLACE}
   vec4 grain = texture2D(snowGrain, place.xz / 6.3);
   float patches = texture2D(snowGrain, place.zx / 17.0).r;
@@ -285,10 +286,13 @@ void main() {
  *   that changed anything.
  */
 export function addSnow(scene, renderer) {
-    let active = false;
+    // The first frame for each light compiles one shader for both seasons.
+    // Bake the static map alongside the scene even on an autumn link so the
+    // first switch never has to render it. Autumn skips all snow texture reads.
     const uniforms = {
-        snowCover: { value: /** @type {import('three').Texture | null} */ (null) },
-        snowGrain: { value: /** @type {import('three').Texture | null} */ (null) },
+        snowEnabled: { value: false },
+        snowCover: { value: coverMap(scene, renderer) },
+        snowGrain: { value: grainTexture() },
     };
     /** @type {Map<import('three').Material, string>} */
     const kinds = new Map();
@@ -315,12 +319,9 @@ export function addSnow(scene, renderer) {
         const body = kind === 'ground' ? GROUND : top(kind);
         chainShader(
             material,
-            () => (active ? `snow-${kind} ` : ''),
+            () => `snow-${kind} `,
             (shader) => {
-                // Always: Three.js keeps the uniforms of the last compile when it
-                // returns to a program it already has.
                 Object.assign(shader.uniforms, uniforms);
-                if (!active) return;
                 shader.fragmentShader = shader.fragmentShader
                     .replace('#include <common>', COMMON)
                     .replace(HOOK, body);
@@ -328,11 +329,8 @@ export function addSnow(scene, renderer) {
         );
     }
     return (enabled) => {
-        if (enabled === active) return false;
-        uniforms.snowCover.value ??= coverMap(scene, renderer);
-        uniforms.snowGrain.value ??= grainTexture();
-        active = enabled;
-        for (const material of kinds.keys()) material.needsUpdate = true;
+        if (enabled === uniforms.snowEnabled.value) return false;
+        uniforms.snowEnabled.value = enabled;
         return true;
     };
 }
