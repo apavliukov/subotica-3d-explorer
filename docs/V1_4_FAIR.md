@@ -1,7 +1,9 @@
 # Winter fair specification
 
-Task 8 of the [release 1.3 plan](V1_3_PLAN.md#8-winter-fair). The owner moved it to release 1.4 on
-30 December 2026.
+The main part of the [release 1.4 plan](V1_4_PLAN.md), which has the order, owners and budget. It was task 8 of the
+[release 1.3 plan](V1_3_PLAN.md#8-winter-fair).
+
+![Map of the fair with 46 numbered places](v1.4/fair-map.png)
 
 ## Problem
 
@@ -16,17 +18,21 @@ measurement between them, because it is the most expensive addition planned with
 
 ## Contents
 
-All counts are estimates from photos. D-numbers are frames of the
-[photo review](V1_3_PHOTOS.md).
+The owner approved the [map](v1.4/fair-map.html) on 30 December 2026. Counts are estimates from photos. D-numbers are frames of the
+[photo review](V1_3_PHOTOS.md). Drawings: [stall bodies](v1.4/STALLS.md), [goods, furniture, lights and people](v1.4/GOODS.md).
 
-| Stretch | Stalls | Step |
-| --- | ---: | --- |
-| Трг републике, two rows facing an aisle | 24–28 | First ten, then the rest |
-| Holy Trinity: grills, beer and plastic tables, parasols | 6 | 2 |
-| Yellow house to the kiosks | 6–8 | 2 |
-| East front of City Hall | 6 | 2 |
-| North corner of City Hall | 2 | 2 |
+| Stretch | Places on the map | Step |
+| --- | --- | --- |
+| Main row on Трг републике, house side | 1–17 | 1, 9, 13, 14 and 16 first, then the rest |
+| Main row, lawn side | 18–30 | 20, 22, 23, 25 and 29 first, then the rest |
+| Holy Trinity: grills, tables, parasols | 31–37 | 2 |
+| By the kiosks | 38–40 | 2 |
+| City Hall, arcade and east front | 41–46 | 2 |
 
+- **Across the street:** house, footway and trees, stalls, an aisle of about 8 m, stalls, about 1 m, lawn rail. House stalls stand on the
+  aisle side of the trees and leave the footway free. Lawn stalls stand between the trunks. See [the width](v1.4/WIDTH.md).
+- The stand with hot cherry wine and chocolate (9) is in the middle of the house side, with its advertising board (D22, D81) in our own lettering.
+- Grills at the Holy Trinity are trailers and tents with tables, not huts, except the timber hut (37) and the doughnuts (34).
 - **Four stall bodies:** log hut with a pink or grey roof, plank hut, wooden frame with a white
   pyramid tent, red grill or food trailer.
 - **Goods:** honey, cheese, toys, sweet rolls and poppy pastries, mulled wine, sausages, textiles, ceramics,
@@ -36,10 +42,10 @@ All counts are estimates from photos. D-numbers are frames of the
   two price boards. On the counter: finished cakes in paper and trays of coatings, such as cinnamon,
   sugar and poppy seed. A small grill turns the dough on spits. A work table at the back. Keep it this simple.
 - **Between the stalls:** parasols, tables in black covers, barrel tables with checked cloths, gas
-  heaters, crates. Garlands on the stalls and between tree crowns.
+  heaters, crates. Garlands on the stalls and between tree crowns, a few across the aisle.
 - **People:** sellers and standing visitors from the existing figure kit.
 - Stalls have a modelled back, because visitors walk behind them.
-- No brand names. Signs name the goods or use our own lettering.
+- No brand names. Signs name the goods or use our own lettering. The sign over the chimney cakes says "Kürtőskalács".
 
 ## Behaviour
 
@@ -53,25 +59,27 @@ All counts are estimates from photos. D-numbers are frames of the
 - Every stall blocks walking. The aisle, crossings, doors and passers-by paths stay open.
 - Existing scenes stay reachable: the cat bench and paths along the east front, the visitor at (0, −77), the
   balloon at (−53, −72) and the Hausbrandt terrace. Move stalls first; move a scene only with the owner's word.
+- The snow cover is baked once at the start. Stalls that load later take part in it, or their roofs stay bare and snow lies under them.
 - Settled snow lies on roofs, tents and parasols, and not under them.
 - `/map` follows [its rules](MAP_PAGE.md), if the fair gets a place, find or sound of its own.
 
 ## Two steps
 
-1. About ten stalls on Трг републике with all four bodies, the chimney cake stall, garlands and people. Show the
+1. The ten outlined stalls on Трг републике with all four bodies, the chimney cake stall, garlands and people. Show the
    owner day and night pictures. Measure on the local Intel GPU with snow on: winter with and without the
    fair, same viewpoints, alternating runs, plus the pause on a season change. Report GPU and frame time,
    draw calls, triangles, memory and download size, and an estimate for the full fair.
 2. The other stretches, only after the owner accepts the look and the cost.
 
-If the full fair costs too much, keep Трг републике and the Holy Trinity and drop the rest.
+The [plan](V1_4_PLAN.md#budget) has the budget, the threshold of the early run and what is cut first.
 
 ## Implementation notes
 
 - New files `site/src/environment/winter-fair*.js` and one call in `world.js`.
 - Merge or instance per material. One stall must not mean its own draw calls.
-- Load it with a dynamic `import()` if the entry would exceed the start-up limit of [issue 25](https://github.com/apavliukov/subotica-3d-explorer/issues/25).
-- Starts after snow, the winter fountains (they add seasonal collisions) and the two tree rows.
+- Load it with a dynamic `import()`. The entry is close to the start-up limit of [issue 25](https://github.com/apavliukov/subotica-3d-explorer/issues/25).
+- Starts after the width of the street is corrected.
+- Spread the work of a season change over several frames: the first change in 1.3 takes 83–100 ms on Iris Xe.
 
 ## Acceptance
 
@@ -84,7 +92,7 @@ If the full fair costs too much, keep Трг републике and the Holy Tri
 ## Device risk
 
 Iris Xe: high, drawing cost and the pause on a season change. Samsung: memory, download and heat.
-Both are checked in the single release 1.3 run.
+The Iris Xe is checked in an early run after step 1 and both in the release 1.4 run.
 
 ## Out of scope
 

@@ -1,7 +1,7 @@
 # Photo review of 29 December 2026
 
 The owner's 82 photos of the winter square, compared with the scene. The result feeds the
-[release 1.3 plan](V1_3_PLAN.md) and the [winter fair specification](V1_3_FAIR.md).
+[release 1.3 plan](V1_3_PLAN.md) and the [winter fair specification](V1_4_FAIR.md).
 
 Frames are numbered D01–D82. The photos and the index from numbers to files stay outside Git, because
 the photos show faces and number plates and the file names hold the time. All 82 were viewed; 27 viewpoints

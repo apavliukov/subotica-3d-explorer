@@ -170,6 +170,8 @@ Codex runs at medium effort. Tasks in one wave share no files except `world.js`.
 
 ## Moved to 1.4
 
+The [release 1.4 plan](V1_4_PLAN.md) says what it takes from this list.
+
 - New Fountain surroundings: pampas grass, thin cypresses, bollards, grey granite, bench backs (D47–D54).
 - City Hall walls: open white-stone arcade at the north corner and grey brick on the east front (D31, D34, D55, D63).
 - Conifers, clipped bushes and hedges in the park (D01–D05).
@@ -179,7 +181,7 @@ Codex runs at medium effort. Tasks in one wave share no files except `world.js`.
 ### 8. Winter fair
 
 New files `environment/winter-fair*.js`.
-Frames D07–D39, D78–D82. See the [specification](V1_3_FAIR.md).
+Frames D07–D39, D78–D82. See the [specification](V1_4_FAIR.md).
 
 Step 1 is about ten stalls on Трг републике, including the chimney cake stall of D13. Measure it with snow. Step 2
 adds the other stretches after the owner accepts the look and the cost. If it costs too much, keep
