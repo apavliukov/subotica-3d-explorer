@@ -55,7 +55,7 @@ export async function firstFrameFingerprint(scenePath) {
     hash.update(
         await readFile(new URL('../src/assets/subotica-coat-of-arms.webp', import.meta.url)),
     );
-    hash.update(await readFile(new URL('../src/assets/serbia.png', import.meta.url)));
+    hash.update(await readFile(new URL('../src/assets/serbia.webp', import.meta.url)));
     for (const chunk of result.output) {
         hash.update(chunk.type === 'chunk' ? chunk.code : chunk.source);
     }

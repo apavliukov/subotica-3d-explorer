@@ -73,19 +73,21 @@ Depths are estimates. The photos stay in the local fieldwork folder.
 [bake-sculptures.mjs](../../site/scripts/bake-sculptures.mjs) carves the figures from
 the strokes in [sculpture/](../../site/scripts/sculpture/) as a distance field,
 simplifies the surface and shades the folds in the vertex colors. The client loads
-the packed result, `library-sculptures.data.js`, and joins it to the library mesh.
+the packed result, `library-sculptures.data.js`, after the first frame and adds it to
+the library as a second mesh ([lazy models](../ARCHITECTURE.md#lazy-models)).
 After editing the strokes, run `pnpm bake-sculptures` in `site/` and commit the
 file. A test compares the recorded hash of the strokes.
 
-| Library | Before | After |
+| | Library | Sculptures |
 | --- | ---: | ---: |
-| Triangles | 3,230 | 35,810 |
-| Vertices | 9,690 | 22,945 |
-| Scene meshes | 127 | 127 |
-| Packed sculptures, gzip | none | 357 KB |
+| Triangles | 1,702 | 34,108 |
+| Vertices | 5,106 | 17,839 |
+| Download with gzip | in the main bundle | 358 KB, after the first frame |
 
-There is no distant version. A coarser copy would save about 25,000 triangles across
-the street and cost an extra draw call. Samsung and Iris Xe timing is pending.
+There is no distant version. A walking frame leaves the figures out beyond 150 m,
+where they are at most 10 pixels tall in a window 800 pixels high. The opening view, 183 m
+away behind City Hall, then draws 34,100 fewer triangles. The effect on Iris Xe is
+measured in the release 1.3 run, which decides whether the distance rule stays.
 
 ## Walk comparison
 

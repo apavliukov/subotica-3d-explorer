@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-30 | 622569b + lazy models | [Lazy library sculptures](audits/2026-12-30-lazy-models/README.md) | Main bundle 621 to 261 KB with gzip. 34,100 fewer triangles in the opening view. Same picture on UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-29 | d0e9b08 vs live season switch | [Season switch](audits/2026-12-29-season-switch/README.md) | UHD 620 only: 50–220 ms per switch, nothing kept. Samsung and Iris Xe pending. |
 | 2026-12-29 | d0e9b08 + stars | [Stars and Moon](audits/2026-12-29-stars/README.md) | One draw at night or dusk. Checked camera motion at full and reduced resolution on UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-29 | Opening sky | [Poster comparison](audits/2026-12-29-opening-sky/README.md) | Four lights at two widths on UHD 620. No sky drift on the welcome card. |
