@@ -13,7 +13,7 @@ const iron = '#353935';
 const cord = '#77715f';
 
 /** @type {(paths: readonly (readonly Flat[])[], put: (point: Flat) => Point) => Point[][]} */
-const lay = (paths, put) => paths.map((path) => path.map(put));
+const lay = (paths, put) => paths.map((path) => path.map((point) => put(point)));
 
 /** @param {readonly Flat[]} points @param {number} segments @returns {Flat[]} */
 const bend = (points, segments) =>

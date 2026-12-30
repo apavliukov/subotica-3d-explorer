@@ -83,13 +83,14 @@ function leaves(lines, count) {
     const positions = [];
     const [from, to, along, across, out] = Array.from({ length: 5 }, () => new Vector3());
     for (let i = 0; i < count; i++) {
-        const line = lines[(i * 7) % lines.length];
-        const at = 2 + ((i * 5) % (line.length - 5));
+        // Steps without a common factor with the number of lines or rings, so that no leaf repeats.
+        const line = lines[(i * 5) % lines.length];
+        const at = 2 + ((i * 11) % (line.length - 5));
         from.fromArray(line[at]);
         to.fromArray(line[at + 2]);
         along.subVectors(to, from);
         // Two neighbouring lines give the direction along the surface.
-        out.fromArray(lines[(i * 7 + 1) % lines.length][at + 1])
+        out.fromArray(lines[(i * 5 + 1) % lines.length][at + 1])
             .sub(from)
             .cross(along)
             .normalize();

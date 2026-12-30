@@ -87,3 +87,33 @@ test('the opening flight keeps clear of them', () => {
         assert.ok(solid.every((point) => point.distanceTo(at) > 1));
     }
 });
+
+test('the year and its net hang in one plane between the trunks', () => {
+    const hanging = points('Hanging year');
+    const [west, east] = [new Vector3(46.21, 0, -90.3), new Vector3(62.09, 0, -94.04)];
+    const across = east
+        .clone()
+        .sub(west)
+        .normalize()
+        .cross(new Vector3(0, 1, 0));
+    for (const point of hanging) {
+        const off = Math.abs(point.clone().sub(west).dot(across));
+        assert.ok(off < 0.1, `${off.toFixed(2)} m out of the plane`);
+    }
+});
+
+test('no two leaves of a deer lie in one place', () => {
+    const { position } = named('Wire deer').geometry.attributes;
+    // Only the flat leaves are drawn from both sides: a triangle and its mirror. More is a copy.
+    const copies = new Map();
+    for (let i = 0; i < position.count; i += 3) {
+        const corners = [i, i + 1, i + 2].map((j) =>
+            [position.getX(j), position.getY(j), position.getZ(j)].map((v) => v.toFixed(4)).join(),
+        );
+        const key = corners.sort().join(' ');
+        copies.set(key, (copies.get(key) ?? 0) + 1);
+    }
+    const counts = [...copies.values()];
+    assert.ok(Math.max(...counts) === 2);
+    assert.equal(counts.filter((count) => count === 2).length, 2 * (46 + 16));
+});
