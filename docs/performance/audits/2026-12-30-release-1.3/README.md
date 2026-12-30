@@ -2,7 +2,7 @@
 
 Question: does [pull request 41](https://github.com/apavliukov/subotica-3d-explorer/pull/41) make the walk slower?
 
-**Yes, in places. The owner has to decide.** Whole routes on Iris Xe lose at most 4.0%, inside the 5% allowance, but six
+**Yes, in places. Accepted by the owner.** Whole routes on Iris Xe lose at most 4.0%, inside the 5% allowance, but six
 sections are over it. The clearest is the walk along the main front at night: 12.2%, over the limit in every round.
 Two sections fall just below 40 FPS in one round of three. The gaps over 100 ms of 1.2.0 are gone. Samsung holds 60 FPS.
 
@@ -57,6 +57,8 @@ the GPU mean stays under 20 ms. All sections and rounds: [iris.txt](iris.txt).
 Autumn loses nothing on the same route, which points at winter things and not at the trees. Builds without the snow shader and without the wire decorations,
 on this section at night, would tell.
 
+**Accepted by the owner on 30 December 2026 for 1.3.0:** the losses above. The cause is to be studied and optimized in release 1.5, after the fair.
+
 **Falling snow** costs 1.0% at golden hour and 0.4% at night over the whole route, less than the spread between rounds.
 
 ## Gaps
@@ -94,7 +96,8 @@ Opening view, golden hour, fixed scale, eight rounds, rotating order. GPU mean o
 | 150 m rule | 17.73 ms | 40.8 | 4 of 8 rounds |
 | No figures | 17.71 ms | 40.6 | 3 of 8 rounds |
 
-The rule needed seven of eight, so by the plan in the [audit](../2026-12-30-lazy-models/README.md#for-the-release-run) the range goes to `Infinity`. The figures cost nothing measurable
+The rule needed seven of eight, so by the plan in the [audit](../2026-12-30-lazy-models/README.md#for-the-release-run) the range goes to `Infinity`.
+The owner agreed on 30 December 2026 to remove the rule. The measured build still has it. The figures cost nothing measurable
 here. Lazy loading stays. No interval of 95 ms or more appears when the figures arrive after an immediate start or
 when the classic route crosses 150 m, on either device. [Table](iris-opening.txt).
 

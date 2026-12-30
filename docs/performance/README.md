@@ -9,7 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
-| 2026-12-30 | 5403621 (1.2.0) vs ca25066 (1.3) | [Release 1.3](audits/2026-12-30-release-1.3/README.md) | Whole routes on Iris Xe lose up to 4.0%. The main front at night loses 12.2% and five more sections are over 5%: owner's decision. No gaps over 100 ms. The 150 m rule for the library figures saves nothing. Samsung holds 60 FPS. |
+| 2026-12-30 | 5403621 (1.2.0) vs ca25066 (1.3) | [Release 1.3](audits/2026-12-30-release-1.3/README.md) | Whole routes on Iris Xe lose up to 4.0%. The main front at night loses 12.2% and five more sections are over 5%: accepted by the owner for 1.3.0, to be optimized in 1.5. No gaps over 100 ms. The 150 m rule for the library figures saves nothing. Samsung holds 60 FPS. |
 | 2026-12-30 | e5aad80 + tree rows | [Trees and city model](audits/2026-12-30-tree-rows/README.md) | Three pairs with snow on UHD 620. The row views keep the same draw count. One more draw by Bíró. Iris Xe and Samsung unmeasured. |
 | 2026-12-30 | e5aad80 + leaf lighting | [Autumn leaves at night](audits/2026-12-30-autumn-leaves/README.md) | The same street lighting on a direct start and after a season change. No extra draws. UHD 620 visual check only. |
 | 2026-12-30 | 536420e + wire decorations | [Deer, snowflakes, stars and 2027](audits/2026-12-30-wire-decorations/README.md) | Five winter meshes with 50,900 triangles on two existing materials, in a chunk of their own. First season switch 250–267 ms against 200–233 ms without them on UHD 620. Iris Xe and Samsung unmeasured. |
