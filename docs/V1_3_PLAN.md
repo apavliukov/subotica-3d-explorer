@@ -25,7 +25,8 @@ The contents are approved. The release thread and the owner may still cut the re
 ## Decisions by the owner
 
 - The fair and the New Year decorations always come with winter. They are not dated events.
-- The fair is built in two steps, with a measurement between them.
+- The fair is built in two steps, with a measurement between them. On 30 December the owner moved all of it to 1.4,
+  and with it the optional tasks 9 and 10.
 - Some lamps carry a snowflake or stars, not all of them. Decorations glow at night.
 - There are no night photos. Most decorations use diodes. Make a version, and the owner judges it.
 - In winter the Blue Fountain stands under its white tent. This replaces the earlier choice to
@@ -45,7 +46,7 @@ The contents are approved. The release thread and the owner may still cut the re
 | Sri Chinmoy memorial | `1.3.0/chinmoy-statue` | Merged, PR #20. Schematic until the owner has photos |
 | Cycle strip at the circle, two service ways | `1.3.0/cycle-strip` | Merged, PR #27 |
 | Lazy loading of heavy models | `1.3.0/lazy-models` | Merged, PR #26. Spec in issue 25 |
-| New tasks 1–5 below | See each task | In progress |
+| New tasks 1–7 below | See each task | In progress |
 
 ## New tasks
 
@@ -128,42 +129,28 @@ snow is recorded. Conifers, bushes and hedges wait for 1.4.
 
 ### 7. Winter decorations
 
-Branch `1.3.0/winter-decorations`. New files `environment/winter-decorations*.js`. Lamp glow in
-`environment/evening-lights.js`. Frames D02–D06, D19, D40–D43, D55, D73.
-The swans and the wire fountain are in task 5. Use the glow of `kit/glow.js`.
+New files `environment/winter-*.js`. The swans and the wire fountain are in task 5. Both parts use the glow of
+`kit/glow.js`: everything glows at dusk and at night, without real lights. Each part first shows the owner a few
+pieces at night and continues after their word on colour and brightness. Done when all pieces stand where the photos
+show them, block walking where they are solid, and leave with winter.
 
-- Tall tree with a green fence before the theatre.
-- Sleigh with presents, Santa and two wire deer on the north lawn.
+#### 7a. Wire and diodes
+
+Branch `1.3.0/wire-decorations`. Agent: Claude. Frames D03, D05, D06, D19, D55, D72, D73.
+
+- Two wire deer on the north lawn.
 - Snowflakes on some lamps, stars on others.
 - "2027" in tubes of diodes on a net between trees north of the kiosks.
-- Everything glows at dusk and at night, without real lights.
 
-First show the owner one deer, one snowflake, "2027" and the tree at night. Continue after their word on colour and
-brightness. Done when all pieces stand where the photos show them, block walking where they are solid, and
-leave with winter.
+The owner approved the first deer, snowflake and "2027" on 30 December: warm white deer, cold white tubes, stars like
+the snowflakes.
 
-### 8. Winter fair
+#### 7b. Tree, sleigh and Santa
 
-Branches `1.3.0/fair` and `1.3.0/fair-rest`. New files `environment/winter-fair*.js`.
-Frames D07–D39, D78–D82. See the [specification](V1_3_FAIR.md).
+Branch `1.3.0/winter-decorations`. Agent: Codex. Frames D02–D04, D40–D43.
 
-Step 1 is about ten stalls on Трг републике, including the chimney cake stall of D13. Measure it with snow. Step 2
-adds the other stretches after the owner accepts the look and the cost. If it costs too much, keep
-Трг републике and the Holy Trinity.
-
-### 9. Figures on the Lilly corner, if time allows
-
-Branch `1.3.0/lilly-figures`. File `buildings/korzo-shops.js`, new figure module. Frames D67–D70.
-
-Two stone figures on consoles at the first floor: a hooded woman with a sickle, a man with a hammer and an
-anvil. Below, a small arched door with a portrait medallion. Baked geometry goes through the loader of issue 25.
-
-### 10. Roof pigeons, if time allows
-
-Branch `1.3.0/roof-pigeons`. New file `environment/roof-pigeons.js`. Frames D34, D44, D45, D64–D66.
-
-One instanced flock sits on the edges of City Hall and nearby roofs, one flies between them. Simple shapes and weak
-textures are enough. The flying flock must not keep a paused walk drawing.
+- Tall tree with a green fence before the theatre.
+- Sleigh with presents and Santa on the north lawn.
 
 ## Order and owners
 
@@ -176,15 +163,9 @@ Codex runs at medium effort. Tasks in one wave share no files except `world.js`.
 | 1 | 3. Paving | Codex | L | Cycle strip | Low: shimmer | None |
 | 2 | 4. Small corrections | Codex | S–M | Snow | None | None |
 | 2 | 5. Fountains in winter | Claude | M | Snow | Low: pause on a season change | Low |
-| 3 | 6. Two tree rows | Claude | M | 4 | Medium: crowns and shadows | Memory |
-| 3 | 7. Winter decorations | Codex | L | 4, 5 | Medium | Glow at night |
-| 4 | 8. Fair, step 1 | Claude | L | 5, 6, 7 | High | Memory, download |
-| 5 | 8. Fair, step 2 | Claude | L | The owner's word on step 1 | High | Memory, heat |
-| Any | 9. Lilly figures | Codex | M | Issue 25 | Low | Download |
-| Any | 10. Roof pigeons | Codex | M | Snow | Low to medium | Heat |
-
-The fair waits for the decorations because both add glow in `evening-lights.js`. Paving affects only its
-look, so the fair does not wait for it.
+| 3 | 6. Two tree rows | Codex | M | 4 | Medium: crowns and shadows | Memory |
+| 3 | 7a. Wire and diodes | Claude | M | 4, 5 | Low to medium: thin wire | Glow at night |
+| 3 | 7b. Tree, sleigh and Santa | Codex | M | 4, 5 | Medium | Glow at night |
 
 ## Moved to 1.4
 
@@ -192,7 +173,30 @@ look, so the fair does not wait for it.
 - City Hall walls: open white-stone arcade at the north corner and grey brick on the east front (D31, D34, D55, D63).
 - Conifers, clipped bushes and hedges in the park, planter and bench by Bíró Károly (D01–D05, D33).
 - Kerbed tree islands and the zone sign in the car park (D56, D57), relief garlands and floodlights on the yellow house (D64–D66).
-- Tasks 9 and 10, if they do not fit.
+- Tasks 8–10 below keep their numbers from this plan. The fair comes first, the other two are optional.
+
+### 8. Winter fair
+
+New files `environment/winter-fair*.js`.
+Frames D07–D39, D78–D82. See the [specification](V1_3_FAIR.md).
+
+Step 1 is about ten stalls on Трг републике, including the chimney cake stall of D13. Measure it with snow. Step 2
+adds the other stretches after the owner accepts the look and the cost. If it costs too much, keep
+Трг републике and the Holy Trinity.
+
+### 9. Figures on the Lilly corner, optional
+
+File `buildings/korzo-shops.js`, new figure module. Frames D67–D70.
+
+Two stone figures on consoles at the first floor: a hooded woman with a sickle, a man with a hammer and an
+anvil. Below, a small arched door with a portrait medallion. Baked geometry goes through the loader of issue 25.
+
+### 10. Roof pigeons, optional
+
+New file `environment/roof-pigeons.js`. Frames D34, D44, D45, D64–D66.
+
+One instanced flock sits on the edges of City Hall and nearby roofs, one flies between them. Simple shapes and weak
+textures are enough. The flying flock must not keep a paused walk drawing.
 
 ## Not confirmed
 

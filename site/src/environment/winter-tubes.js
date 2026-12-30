@@ -1,7 +1,7 @@
 // Shapes bent from tubes of diodes: a snowflake under a lamp, stars around a
 // lantern and the year on a net between two trees. Shapes and sizes are fitted to
-// field frames D06, D19, D55, D72 and D73 and can be off by about 10%. No frame shows them lit,
-// so the glow is a guess.
+// field frames D06, D19, D55, D72 and D73 and can be off by about 10%. No frame shows them lit.
+// The owner approved the glow on 30 December 2026.
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { coolWhite, wireGeometry } from '../kit/glow.js';
 

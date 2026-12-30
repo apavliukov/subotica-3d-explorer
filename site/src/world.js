@@ -29,7 +29,6 @@ import {
 import { createLandmarkFacade } from './buildings/landmark-facades.js';
 import { squareEdges } from './environment/fountain-square.js';
 import { addFountains } from './environment/fountains.js';
-import { addWinterLights } from './environment/winter-lights.js';
 import {
     applyFinishes,
     facadeMaterial,
@@ -119,7 +118,6 @@ export function createWorld(
         scene.add(paving);
     }
     addStreetFurniture(scene, data);
-    addWinterLights(scene, season);
 
     const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
     const hallWall = new MeshStandardMaterial({ color: masonry.civicWall, roughness: 0.88 });

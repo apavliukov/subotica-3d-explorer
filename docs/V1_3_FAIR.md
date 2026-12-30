@@ -1,6 +1,7 @@
 # Winter fair specification
 
-Task 8 of the [release 1.3 plan](V1_3_PLAN.md#8-winter-fair).
+Task 8 of the [release 1.3 plan](V1_3_PLAN.md#8-winter-fair). The owner moved it to release 1.4 on
+30 December 2026.
 
 ## Problem
 
@@ -11,7 +12,7 @@ fair on 29 December 2026 and wants it in the walk.
 ## Solution
 
 A winter fair that is part of the winter season, not a dated event. It is built in two steps with a
-measurement between them, because it is the most expensive addition of release 1.3.
+measurement between them, because it is the most expensive addition planned with release 1.3.
 
 ## Contents
 

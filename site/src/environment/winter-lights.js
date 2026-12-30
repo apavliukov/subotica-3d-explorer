@@ -1,6 +1,7 @@
 // The New Year decorations of diodes that stand or hang around City Hall in
 // winter. Nothing here is in the way of a visitor: the deer stand behind
-// the rail of a closed lawn, and the rest hangs overhead.
+// the rail of a closed lawn, and the rest hangs overhead. `main.js` loads this
+// module apart from the main bundle and adds it before the light and the snow.
 import { Mesh } from 'three';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 import { glowGeometry, glowMaterial } from '../kit/glow.js';
@@ -50,11 +51,14 @@ export function addWinterLights(scene, season = createSeason()) {
     // Snow settles on the plates below the hooves, not on the wire.
     const plates = new Mesh(detailGeometry(deer.bases), detailMaterial);
     plates.name = 'Wire deer plates';
-    standInWinter(scene, season, [
+    const parts = [
         glowing('Wire deer', deer.glow),
         plates,
         glowing('Lamp snowflakes', facadeLamps.flatMap(lampSnowflake)),
         glowing('Lamp stars', starLamps.flatMap(lampStars)),
         glowing('Hanging year', hangingYear()),
-    ]);
+    ];
+    // The same flags that world.js gives everything it builds.
+    for (const part of parts) part.castShadow = part.receiveShadow = true;
+    standInWinter(scene, season, parts);
 }

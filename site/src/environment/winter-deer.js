@@ -1,6 +1,6 @@
 // Deer of gold rods, wire mesh and strings of diodes on the north lawn. Shapes,
 // sizes and places are fitted to field frames D03 and D05 and can be off by
-// about 10%. No frame shows them lit, so the glow is a guess.
+// about 10%. No frame shows them lit. The owner approved the glow on 30 December 2026.
 import {
     BufferAttribute,
     BufferGeometry,
@@ -348,7 +348,7 @@ const FAWN = {
         ],
     ],
     leaves: 16,
-    // It looks back past the stag, half towards the rail.
+    // It faces the stag, half towards the rail.
     place: { x: 0, z: 0, turn: 0 },
     bases: [
         [-0.42, 0, 0.75, 0.75],
