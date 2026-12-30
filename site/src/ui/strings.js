@@ -31,7 +31,7 @@ const en = {
     close: 'Close',
     blueFountain: 'Blue Fountain',
     blueNote:
-        'Built in 2001 with ceramics from the Zsolnay factory in Pécs. This spot was first meant for another Zsolnay fountain, the green one, which went to the main square instead.',
+        'Built in 2001 with ceramics from the Zsolnay factory in Pécs. This spot was first meant for another Zsolnay fountain, the green one, which went to the main square instead. In winter a white tent covers it.',
     newFountain: 'New Fountain',
     newNote:
         'Opened in August 2020 where the Green Fountain had stood since 1985. The old fountain’s ceramic parts spent over a decade in storage before it was built. Locals used to say “see you at the Green Fountain”.',
@@ -115,6 +115,7 @@ const en = {
     soundsTitle: 'How the square sounds',
     soundsHelp:
         'Tap the map or drag the pink dot to move. You always face north, the top of the map.',
+    fountainSeason: 'The fountains run in autumn. In winter they are silent.',
     listener: 'Listener. Arrow keys move it.',
     soundOn: 'Turn sound on',
     soundOff: 'Turn sound off',
@@ -162,7 +163,7 @@ const sr = {
     close: 'Затвори',
     blueFountain: 'Плава фонтана',
     blueNote:
-        'Подигнута је 2001. године од керамике из фабрике Жолнаи у Печују. На овом месту је прво требало да стоји друга Жолнаи фонтана, зелена, али је она постављена на главни трг.',
+        'Подигнута је 2001. године од керамике из фабрике Жолнаи у Печују. На овом месту је прво требало да стоји друга Жолнаи фонтана, зелена, али је она постављена на главни трг. Зими је покривена белим шатором.',
     newFountain: 'Нова фонтана',
     newNote:
         'Пуштена је у рад у августу 2020. на месту где је од 1985. стајала Зелена фонтана. Њени керамички делови су пре постављања више од деценије чекали у магацинима. Суботичани су говорили: „Видимо се код Зелене фонтане“.',
@@ -245,6 +246,7 @@ const sr = {
     soundsTitle: 'Како звучи трг',
     soundsHelp:
         'Додирните мапу или превуците ружичасту тачку да се померите. Увек гледате ка северу, врху мапе.',
+    fountainSeason: 'Фонтане раде у јесен. Зими се не чују.',
     listener: 'Слушалац. Померају га тастери са стрелицама.',
     soundOn: 'Укључи звук',
     soundOff: 'Искључи звук',
@@ -314,7 +316,7 @@ export const STRINGS = {
         close: 'Bezárás',
         blueFountain: 'Kék szökőkút',
         blueNote:
-            '2001-ben épült a pécsi Zsolnay-gyár kerámiájából. Ide eredetileg egy másik Zsolnay-szökőkutat, a zöldet szánták, az azonban végül a főtérre került.',
+            '2001-ben épült a pécsi Zsolnay-gyár kerámiájából. Ide eredetileg egy másik Zsolnay-szökőkutat, a zöldet szánták, az azonban végül a főtérre került. Télen fehér sátor takarja.',
         newFountain: 'Új szökőkút',
         newNote:
             '2020 augusztusában adták át a Zöld szökőkút helyén, amely 1985 óta állt itt. A régi kút kerámiaelemei felállításuk előtt több mint egy évtizedig raktárban vártak. A szabadkaiak így beszéltek meg találkozót: „Találkozunk a Zöld szökőkútnál!”',
@@ -397,6 +399,7 @@ export const STRINGS = {
         soundsTitle: 'Hogyan szól a tér',
         soundsHelp:
             'Koppintson a térképre, vagy húzza a rózsaszín pontot. Mindig északra, a térkép teteje felé néz.',
+        fountainSeason: 'A szökőkutak ősszel működnek, télen nem hallani őket.',
         listener: 'Hallgató. A nyílbillentyűk mozgatják.',
         soundOn: 'Hang bekapcsolása',
         soundOff: 'Hang kikapcsolása',
@@ -446,7 +449,7 @@ export const STRINGS = {
         close: 'Zatvori',
         blueFountain: 'Plava fontana',
         blueNote:
-            'Podignuta je 2001. od keramike iz tvornice Zsolnay u Pečuhu. Na ovom je mjestu prvo trebala stajati druga Zsolnayeva fontana, zelena, ali je postavljena na glavni trg.',
+            'Podignuta je 2001. od keramike iz tvornice Zsolnay u Pečuhu. Na ovom je mjestu prvo trebala stajati druga Zsolnayeva fontana, zelena, ali je postavljena na glavni trg. Zimi je pokrivena bijelim šatorom.',
         newFountain: 'Nova fontana',
         newNote:
             'Puštena je u rad u kolovozu 2020. na mjestu gdje je od 1985. stajala Zelena fontana. Njeni keramički dijelovi su prije postavljanja više od decenije čekali u skladištima. Subotičani su govorili: „Vidimo se kod Zelene fontane”.',
@@ -529,6 +532,7 @@ export const STRINGS = {
         soundsTitle: 'Kako zvuči trg',
         soundsHelp:
             'Dodirnite kartu ili povucite ružičastu točku da se pomaknete. Uvijek gledate prema sjeveru, vrhu karte.',
+        fountainSeason: 'Fontane rade u jesen. Zimi se ne čuju.',
         listener: 'Slušatelj. Pomiču ga tipke sa strelicama.',
         soundOn: 'Uključi zvuk',
         soundOff: 'Isključi zvuk',
@@ -576,7 +580,7 @@ export const STRINGS = {
         close: 'Zatvori',
         blueFountain: 'Plava fontana',
         blueNote:
-            'Podignuta je 2001. od keramike iz fabrike Zsolnay u Pečuhu. Na ovom mjestu je prvo trebala stajati druga Zsolnay fontana, zelena, ali je postavljena na glavni trg.',
+            'Podignuta je 2001. od keramike iz fabrike Zsolnay u Pečuhu. Na ovom mjestu je prvo trebala stajati druga Zsolnay fontana, zelena, ali je postavljena na glavni trg. Zimi je pokrivena bijelim šatorom.',
         newFountain: 'Nova fontana',
         newNote:
             'Puštena je u rad u augustu 2020. na mjestu gdje je od 1985. stajala Zelena fontana. Njeni keramički dijelovi su prije postavljanja više od decenije čekali u skladištima. Subotičani su govorili: „Vidimo se kod Zelene fontane”.',
@@ -659,6 +663,7 @@ export const STRINGS = {
         soundsTitle: 'Kako zvuči trg',
         soundsHelp:
             'Dodirnite kartu ili povucite ružičastu tačku da se pomjerite. Uvijek gledate prema sjeveru, vrhu karte.',
+        fountainSeason: 'Fontane rade u jesen. Zimi se ne čuju.',
         listener: 'Slušalac. Pomjeraju ga tipke sa strelicama.',
         soundOn: 'Uključi zvuk',
         soundOff: 'Isključi zvuk',
@@ -706,7 +711,7 @@ export const STRINGS = {
         close: 'Zatvori',
         blueFountain: 'Plava fontana',
         blueNote:
-            'Podignuta je 2001. od keramike iz fabrike Zsolnay u Pečuju. Na ovom mjestu je prvo trebala stajati druga Zsolnay fontana, zelena, ali je postavljena na glavni trg.',
+            'Podignuta je 2001. od keramike iz fabrike Zsolnay u Pečuju. Na ovom mjestu je prvo trebala stajati druga Zsolnay fontana, zelena, ali je postavljena na glavni trg. Zimi je pokrivena bijelim šatorom.',
         newFountain: 'Nova fontana',
         newNote:
             'Puštena je u rad u avgustu 2020. na mjestu gdje je od 1985. stajala Zelena fontana. Njeni keramički dijelovi su prije postavljanja više od decenije čekali u skladištima. Subotičani su govorili: „Vidimo se kod Zelene fontane”.',
@@ -789,6 +794,7 @@ export const STRINGS = {
         soundsTitle: 'Kako zvuči trg',
         soundsHelp:
             'Dodirnite mapu ili prevucite ružičastu tačku da se pomjerite. Uvijek gledate prema sjeveru, vrhu mape.',
+        fountainSeason: 'Fontane rade u jesen. Zimi se ne čuju.',
         listener: 'Slušalac. Pomjeraju ga tasteri sa strelicama.',
         soundOn: 'Uključi zvuk',
         soundOff: 'Isključi zvuk',
@@ -836,7 +842,7 @@ export const STRINGS = {
         close: 'Закрыть',
         blueFountain: 'Голубой фонтан',
         blueNote:
-            'Построен в 2001 году из керамики фабрики Жолнаи в Пече. Сначала здесь хотели поставить другой фонтан Жолнаи, зелёный, но он достался главной площади.',
+            'Построен в 2001 году из керамики фабрики Жолнаи в Пече. Сначала здесь хотели поставить другой фонтан Жолнаи, зелёный, но он достался главной площади. Зимой его накрывают белым шатром.',
         newFountain: 'Новый фонтан',
         newNote:
             'Открыт в августе 2020 года на месте Зелёного фонтана, стоявшего здесь с 1985-го. Керамика для того фонтана больше десяти лет пролежала на складах, прежде чем её собрали. Горожане договаривались: «Увидимся у Зелёного фонтана».',
@@ -919,6 +925,7 @@ export const STRINGS = {
         soundsTitle: 'Как звучит площадь',
         soundsHelp:
             'Нажмите на карту или перетащите розовую точку, чтобы перейти. Вы всегда смотрите на север, к верху карты.',
+        fountainSeason: 'Фонтаны работают осенью. Зимой их не слышно.',
         listener: 'Слушатель. Его двигают клавиши со стрелками.',
         soundOn: 'Включить звук',
         soundOff: 'Выключить звук',

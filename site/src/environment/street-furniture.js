@@ -163,43 +163,91 @@ const squares = [
     },
 ];
 
-// OSM node 10968134967. The wreath hides the base in 20261219_140119.
+// OSM node 10968134967. The front faces Liberty Square.
 const postBox = facing(40.51, -77.09, 52, -61);
 
 function postBoxParts() {
-    const red = '#b7202c';
-    const trim = '#801526';
-    const slab = (width, depth, height, y) =>
-        new BoxGeometry(width, height, depth).translate(0, y, 0);
+    const red = '#b4202b';
+    const trim = '#8f1823';
+    const brass = '#b69b61';
+    const patina = '#554935';
     /** @type {DetailPart[]} */
-    const parts = [
-        [slab(0.68, 0.5, 0.12, 0.06), trim],
-        [slab(0.62, 0.44, 1.23, 0.725), red],
-        [slab(0.65, 0.47, 0.045, 0.17), trim],
-        [slab(0.65, 0.47, 0.04, 1.02), trim],
-        [slab(0.72, 0.52, 0.055, 1.35), trim],
-        [
-            new CylinderGeometry(0.15, 0.51, 0.085, 4)
+    const parts = [];
+    const block = (w, h, d, x, y, z, color) =>
+        parts.push([new BoxGeometry(w, h, d).translate(x, y, z), color]);
+    const square = (bottom, top, y, height, color) =>
+        parts.push([
+            new CylinderGeometry(top / Math.SQRT2, bottom / Math.SQRT2, height, 4)
                 .rotateY(Math.PI / 4)
-                .scale(1, 1, 0.73)
-                .translate(0, 1.42, 0),
-            red,
-        ],
-        [
-            new CylinderGeometry(0.038, 0.038, 0.015, 10)
+                .translate(0, y + height / 2, 0),
+            color,
+        ]);
+
+    // D75–D77. Two stone steps, a moulded foot and a gently flared casting.
+    square(0.63, 0.63, 0, 0.09, '#d1cfc5');
+    square(0.57, 0.55, 0.09, 0.09, '#ede9dc');
+    square(0.52, 0.52, 0.18, 0.07, trim);
+    square(0.53, 0.45, 0.25, 0.05, red);
+    square(0.47, 0.43, 0.3, 0.025, trim);
+    square(0.42, 0.49, 0.325, 1.025, red);
+    square(0.48, 0.48, 1, 0.013, trim);
+    square(0.49, 0.49, 1.17, 0.013, trim);
+    square(0.5, 0.58, 1.35, 0.067, trim);
+    square(0.6, 0.6, 1.417, 0.02, red);
+    square(0.6, 0.12, 1.437, 0.095, red);
+
+    // Envelopes and raised monograms on all four sides.
+    for (let side = 0; side < 4; side++) {
+        const start = parts.length;
+        block(0.105, 0.072, 0.012, 0, 1.265, 0.245, patina);
+        for (const s of [-1, 1])
+            parts.push([
+                taperedRod([s * 0.05, 1.297, 0.252], [0, 1.26, 0.252], 0.004, 0.004),
+                brass,
+            ]);
+        parts.push([
+            new CylinderGeometry(0.049, 0.049, 0.014, 12)
                 .rotateX(Math.PI / 2)
-                .translate(0, 1.17, 0.224),
-            '#c99c54',
-        ],
-        [new BoxGeometry(0.52, 0.69, 0.012).translate(0, 0.6, 0.222), trim],
-        [new BoxGeometry(0.5, 0.67, 0.012).translate(0, 0.6, 0.226), red],
-    ];
-    for (const x of [-0.17, 0.17]) {
-        parts.push(
-            [new BoxGeometry(0.19, 0.06, 0.012).translate(x, 1.17, 0.222), '#321d21'],
-            [new BoxGeometry(0.21, 0.022, 0.055).translate(x, 1.215, 0.23), trim],
-        );
+                .translate(0, 1.09, 0.239),
+            patina,
+        ]);
+        for (const x of [-0.02, 0, 0.02]) block(0.006, 0.056, 0.006, x, 1.09, 0.248, brass);
+        block(0.06, 0.007, 0.006, 0, 1.11, 0.248, brass);
+        for (const [shape] of parts.slice(start)) shape.rotateY((side * Math.PI) / 2);
     }
+    for (const s of [-1, 1]) {
+        block(0.127, 0.1, 0.012, s * 0.143, 1.09, 0.239, patina);
+        for (const y of [1.067, 1.09, 1.113])
+            block(0.092, 0.005, 0.004, s * 0.143, y, 0.246, brass);
+        block(0.012, 0.153, 0.012, s * 0.085, 1.578, 0, patina);
+        parts.push([
+            new CylinderGeometry(0.002, 0.018, 0.048, 6).translate(s * 0.085, 1.673, 0),
+            brass,
+        ]);
+    }
+    block(0.16, 0.055, 0.012, 0, 1.57, 0, patina);
+    block(0.135, 0.025, 0.014, 0, 1.57, 0, brass);
+
+    // Brass flap with a scalloped surround and a shield below.
+    for (const x of [-0.081, 0, 0.081])
+        parts.push([
+            new CylinderGeometry(0.071, 0.071, 0.022, 12)
+                .rotateX(Math.PI / 2)
+                .translate(x, 0.87, 0.235),
+            patina,
+        ]);
+    block(0.29, 0.089, 0.025, 0, 0.857, 0.246, patina);
+    block(0.253, 0.059, 0.013, 0, 0.857, 0.264, brass);
+    block(0.131, 0.105, 0.024, 0, 0.552, 0.224, patina);
+    parts.push([
+        new CylinderGeometry(0.072, 0.072, 0.024, 8)
+            .rotateX(Math.PI / 2)
+            .translate(0, 0.524, 0.224),
+        patina,
+    ]);
+    for (const x of [-0.035, 0, 0.035])
+        block(0.018, x === 0 ? 0.087 : 0.057, 0.01, x, 0.545, 0.24, brass);
+    block(0.101, 0.011, 0.01, 0, 0.511, 0.24, brass);
     return parts;
 }
 

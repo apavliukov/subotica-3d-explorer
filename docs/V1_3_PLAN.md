@@ -97,13 +97,15 @@ the documents, as [ADR 0004](adr/0004-own-photos-and-licensed-sources.md) asks.
 ### 5. Fountains in winter
 
 Branch `1.3.0/winter-fountains`. Files `environment/fountains.js`, `water.js`, `soundscape.js`, new
-`environment/fountain-tent.js` and seasonal collisions.
-Frame D04 and frames 086, 087 and 142 of the [earlier walks](p3/PHOTO_ROUTE.md).
+`environment/fountain-tent.js`, `environment/winter-new-fountain.js`, `kit/glow.js` and seasonal collisions.
+Frames D04, D47–D51 and frames 086, 087 and 142 of the [earlier walks](p3/PHOTO_ROUTE.md).
 
 - **Blue Fountain:** a long white barrel vault over the whole basin along its 55° axis. Flat closed ends,
   visible seams between the bays, and a small low vault as an entrance on the long side facing the square.
   Fit its height to the lamps and benches in frames 086 and 087. The tent is closed: nothing inside.
-- **New Fountain:** no jets or water in winter, only the dry pad.
+- **New Fountain:** no jets or water in winter. The wire fountain stands on the dry pad and the three swans on their
+  frame between the benches. Both glow at dusk and at night, without real lights, in a way that task 7 reuses.
+  There are no night photos, so the owner judges colour and brightness.
 - Both are silent in winter. Autumn keeps today's look and sound. `/map` follows [its rules](MAP_PAGE.md).
 - Seasonal collisions: the tent blocks walking in winter only. A visitor who stands there when winter begins is
   moved to free paving. The decorations and the fair use the same mechanism.
@@ -127,11 +129,11 @@ snow is recorded. Conifers, bushes and hedges wait for 1.4.
 ### 7. Winter decorations
 
 Branch `1.3.0/winter-decorations`. New files `environment/winter-decorations*.js`. Lamp glow in
-`environment/evening-lights.js`. Frames D02–D06, D19, D40–D43, D47–D51, D55, D73.
+`environment/evening-lights.js`. Frames D02–D06, D19, D40–D43, D55, D73.
+The swans and the wire fountain are in task 5. Use the glow of `kit/glow.js`.
 
 - Tall tree with a green fence before the theatre.
 - Sleigh with presents, Santa and two wire deer on the north lawn.
-- Swans and the wire fountain on the dry New Fountain.
 - Snowflakes on some lamps, stars on others.
 - "2027" in tubes of diodes on a net between trees north of the kiosks.
 - Everything glows at dusk and at night, without real lights.

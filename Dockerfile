@@ -1,4 +1,4 @@
-FROM python:3.14.4-slim-trixie@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 AS python
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS python
 
 WORKDIR /app
 COPY scripts/check_snapshot.py scripts/
@@ -14,7 +14,7 @@ ENTRYPOINT ["python", "-B", "scripts/import_buildings.py"]
 FROM import-buildings AS walk-data
 RUN python -B scripts/import_buildings.py --output /generated
 
-FROM node:24.18.0-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS walk-source
+FROM node:24.24.0-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS walk-source
 WORKDIR /app
 COPY site/package.json site/pnpm-lock.yaml site/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts

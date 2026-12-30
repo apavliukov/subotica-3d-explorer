@@ -1,11 +1,11 @@
-import { CylinderGeometry, PlaneGeometry } from 'three';
+import { CylinderGeometry, ExtrudeGeometry, PlaneGeometry, Shape } from 'three';
 import { sculpture, turned } from './garden-sculpture.js';
 
-// Opening photographs, 4 June 2021. A warm bronze casting on a thin oval plate.
-const bronze = '#946747';
-const coat = '#704b38';
-const shadow = '#493129';
-const highlight = '#bb9069';
+// D33. Polished ridges catch the light against the dark brown casting.
+const bronze = '#765a46';
+const coat = '#5a4437';
+const shadow = '#33281f';
+const highlight = '#a98d6d';
 
 function head() {
     const face = sculpture();
@@ -43,9 +43,20 @@ function head() {
 export function biro() {
     const statue = sculpture();
     const { parts, oval, rod, place } = statue;
+    // Follow the staggered shoes. The outline is drawn in X, -Z before rotation.
+    const plate = new Shape();
+    plate.moveTo(-0.24, 0.41);
+    plate.lineTo(-0.09, 0.51);
+    plate.lineTo(0.016, 0.45);
+    plate.lineTo(0.22, -0.08);
+    plate.lineTo(0.258, -0.48);
+    plate.lineTo(0.16, -0.604);
+    plate.lineTo(0.014, -0.57);
+    plate.lineTo(-0.065, -0.23);
+    plate.lineTo(-0.237, 0.1);
     parts.push([
-        new CylinderGeometry(0.64, 0.65, 0.055, 24).scale(0.45, 1, 1).translate(0, 0.028, 0),
-        coat,
+        new ExtrudeGeometry(plate, { depth: 0.045, bevelEnabled: false }).rotateX(-Math.PI / 2),
+        bronze,
     ]);
     for (const s of [-1, 1]) {
         const x = s * 0.117,

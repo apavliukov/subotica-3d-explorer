@@ -151,6 +151,7 @@ export function createSoundsLayer({ plan, group, pins, panel, scene, open, claim
         text('h2', 'listenHere'),
         text('small', 'levelHelp'),
         rows,
+        text('small', 'fountainSeason'),
         text('h2', 'moreSounds'),
         node('div', 'row', [walk, fast, hour, chime]),
         legend,

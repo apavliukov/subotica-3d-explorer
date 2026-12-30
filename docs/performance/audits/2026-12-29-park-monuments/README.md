@@ -61,8 +61,8 @@ in the combined pre-release check.
 
 The control here includes the six views' changes above. Same browser, noon
 lighting and 1.65 m eye height. All cameras aim at (13.59, 1.1, −68.21).
-The [unveiling photographs](https://www.subotica.com/vesti/otkriven-spomenik-karolju-birou-id41214.html)
-informed the stride, folded coat and separate domed column. Heights of
+The owner’s [frame D33](../../../DATA_SOURCES.md#blue-fountain-lawn-by-bíró-károly)
+confirms the stride, folded coat and separate domed column. Heights of
 2.12 m and 2.89 m respectively are estimates. Walk tests cover both
 footprints and the gap between them.
 
