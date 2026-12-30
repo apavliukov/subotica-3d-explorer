@@ -83,7 +83,7 @@ The [plan](V1_4_PLAN.md#budget) has the budget, the threshold of the early run a
 - Merge or instance per material. One stall must not mean its own draw calls.
 - Load it with a dynamic `import()`. The entry is close to the start-up limit of [issue 25](https://github.com/apavliukov/subotica-3d-explorer/issues/25).
 - Starts after the width of the street is corrected.
-- Spread the work of a season change over several frames: the first change in 1.3 takes 83–100 ms on Iris Xe.
+- Spread the work of a season change over several frames: the first change in 1.3 took 83–133 ms on Iris Xe.
 
 ## Acceptance
 

@@ -19,7 +19,7 @@ Branches are `1.4.0/<task>` from `release/1.4`. Codex runs at medium effort, at 
 
 | # | Task | Agent | Starts after |
 | --- | --- | --- | --- |
-| 1 | Winter speed: fix what the Iris Xe diagnosis names, at equal look. Remove the 150 m rule | Claude | The diagnosis |
+| 1 | Winter speed: save about 1 ms of GPU time at the trees of Republic Square, at equal look. Find the cause of the long first season change. Remove the 150 m rule | Claude | Now |
 | 2 | Width of Трг републике: lawn, rail, trees, lamps, brick bands. See [the measurements](v1.4/WIDTH.md) | Codex | Now |
 | 3 | Grey boxes for the first ten stalls: places, collisions, loading, snow, season change, local cost | Claude | 1, 2 |
 | 4 | Stall bodies, then goods and furniture. See [bodies](v1.4/STALLS.md) and [goods](v1.4/GOODS.md) | Codex | 3 |
@@ -34,7 +34,16 @@ to move to a later release.
 ## Winter speed
 
 Release 1.3 on [Iris Xe](performance/audits/2026-12-30-release-1.3/README.md): the trees of Republic Square at golden hour 44.1 to 42.3 FPS, the
-main front at night 49.7 to 44.3. Autumn loses nothing. The minimum is 40, and the first stalls stand in the first of these views.
+main front at night 49.7 to 44.3. The minimum is 40, and the first stalls stand in the first of these views.
+
+A diagnostic run on 30 December 2026 compared 1.3 without snow, without decorations and without both. It is inconclusive: the laptop
+ran about 20% slower than in the release run, and even 1.2.0 showed no difference from 1.3. No cause is named. What is known:
+
+- In the release run 1.3 costs roughly 0.2–1.1 ms of GPU time more than 1.2.0. Frames sit at the 16.7 ms of the display, so a small cost
+  takes many FPS.
+- The trees of Republic Square take 16.8–17.0 ms. Any saving in this view helps, whether or not winter causes it.
+- On the main front part of the cost is there in autumn too. This comes from two autumn rounds and is a lead, not proof.
+- The first switch to autumn took 100–133 ms, also without snow and decorations. Something else that changes with the season causes it.
 
 ## Budget
 
@@ -55,7 +64,8 @@ The entry stays under 275 KB with gzip, so the fair loads with `import()`. The n
 | Under 40, or a loss over 5% | Cut and measure once more |
 | Still under 40 | The owner decides |
 
-If 1.3.0 itself runs under 42 in that session, compare the paired loss. The gain of task 1 is room for the fair, so measure task 1 separately.
+If 1.3.0 itself runs under 42 in that session, compare the paired loss. Start the run
+with a short check of 1.2.0 along the main front at night: about 14.7 ms, or the laptop is slow and the run stops. The gain of task 1 is room for the fair, so measure task 1 separately.
 Cut in this order: small goods, standing visitors, garlands between crowns, furniture, number of stalls. Keep the variety.
 
 ## Moved to a later release
