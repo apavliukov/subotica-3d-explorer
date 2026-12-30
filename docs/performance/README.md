@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-30 | c6da6ed + paving | [City Hall paving](audits/2026-12-30-paving/README.md) | Six more static meshes and 3,603 more triangles before culling. Same walking mask. UHD 620 visual check only. Iris Xe and Samsung pending. |
 | 2026-12-30 | 9a5f86e + theatre | [National Theatre portico](audits/2026-12-30-theatre/README.md) | 2,375 more triangles in the same draw. Autumn and snow checked on UHD 620. Iris Xe and Samsung unmeasured. |
 | 2026-12-30 | c6da6ed + small corrections | [Lamp, statue, kiosks and post box](audits/2026-12-30-small-corrections/README.md) | One extra instanced mesh and 3,240 more triangles. UHD 620 visual check only. Iris Xe pending. |
 | 2026-12-30 | c6da6ed + winter fountains | [Fountains in winter](audits/2026-12-30-winter-fountains/README.md) | One tent mesh on a shared material, light frames and swans on one glowing material. Winter draws no fountain water. First season switch 233–367 ms against 417–517 ms before, on a busy UHD 620. Iris Xe and Samsung pending. |
