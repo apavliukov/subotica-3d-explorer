@@ -5,6 +5,7 @@ import data from '../../../build/import/scene.json' with { type: 'json' };
 import { createCollisionCheck, EYE_HEIGHT } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import { addLivingSquare } from '../../src/environment/living-square.js';
+import { createSeason } from '../../src/environment/season.js';
 import { bicyclePose, gait, population, pose } from '../../src/environment/square-paths.js';
 import { definitions } from '../../src/finds/index.js';
 import { must } from '../must.js';
@@ -177,7 +178,7 @@ test('pigeons flush in sequence and settle until the visitor leaves and returns'
 test('the autumn opening gust moves crowns, drops leaves and leaves the flag attached', () => {
     const scene = new Scene();
     const clock = createAnimationClock();
-    const life = addLivingSquare(scene, clock, 'autumn');
+    const life = addLivingSquare(scene, clock, createSeason('autumn'));
     const view = landingView(16 / 9);
     const eye = new Vector3().fromArray(spawn);
     life.show(view, true, false, eye);
