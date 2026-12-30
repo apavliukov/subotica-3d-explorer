@@ -191,14 +191,19 @@ obscuring identifiable faces and license plates where needed.
 
 ## Stars over Subotica
 
-The [star catalogue](../site/src/render/star-catalogue.js) adapts David Nash's
-[HYG 4.1](https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/hygdata_v41.csv)
-(Astronexus). The [original](https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md)
-and the reduced catalogue use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-The site includes [the attribution and changes](../site/public/star-credits.txt).
+The [star catalogue](../site/src/render/star-catalogue.js) comes from
+[Wikidata](https://www.wikidata.org/), read through its query service on
+30 December 2026. Its data is
+[CC0](https://www.wikidata.org/wiki/Wikidata:Licensing), so the site needs no
+attribution. Do not fill gaps from HYG (CC BY-SA 4.0) or the Yale Bright Star
+Catalogue (rights unclear).
 
-Exclude the Sun, keep visual magnitude at most 4 and declination above −44°,
-and convert right ascension from hours to degrees. Round the two coordinates,
-visual magnitude and B-V colour index to tenths, then sort by magnitude.
+Take objects with an apparent magnitude (P1215) in both the V band (Q4892529)
+and the B band (Q6746395), right ascension (P6257) and declination (P6258).
+Where a band has several values, use the brightest. Keep V at most 4 and
+declination above −44°. Leave out clusters, nebulae, galaxies, novae, supernovae,
+planets, Mira variables and objects with a B-V colour index outside −0.4 to 2.2.
+Of the objects closer than 0.15° keep the brightest. Round the two coordinates,
+V and B-V to tenths, then sort by magnitude.
 The walk uses latitude 46.1° N and fixed local sidereal time 73° for a late
 December evening in every season. The Moon keeps its own position and phase.

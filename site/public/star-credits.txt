@@ -1,9 +1,0 @@
-Star data adapted from the HYG Database v4.1 by David Nash (Astronexus).
-https://github.com/astronexus/HYG-Database/tree/main/hyg
-
-The original data and this selection are licensed under CC BY-SA 4.0.
-https://creativecommons.org/licenses/by-sa/4.0/
-
-The walk selects bright stars that can rise above Subotica, converts right
-ascension to degrees, rounds positions, magnitudes and B-V indices to tenths
-and orders the entries by brightness.
