@@ -44,6 +44,15 @@ The brief leaves the exact center open. We chose the centroid of [City Hall, rel
 
 The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
 
+## Blue Fountain lawn by Bíró Károly
+
+The owner's 2026-12-29 photo D33 shows the rail, bench and planter beside
+the statue. The corner is partly hidden. The owner estimated about 5 m
+from the figure to the lawn and selected the straight cut in option 1.
+This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
+Extending the two sides to (8.59, −59.96) and (8.59, −72.47) adds about
+374 m² in the model. The endpoints and angles are inferred, not surveyed.
+
 ## South parking and Liberty Square
 
 The owner's 19 December 2026 photographs stay local. The scene uses the
