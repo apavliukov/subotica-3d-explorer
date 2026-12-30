@@ -72,6 +72,7 @@ build: test bundle
 verify: check-snapshot import build
 	cmp build/import/scene.json build/walk/scene.json
 	cmp site/public/_headers build/walk/_headers
+	cmp site/public/star-credits.txt build/walk/star-credits.txt
 	cmp docs/survey/subotica-2026-12-18.osm.gz build/walk/data/subotica-2026-12-18.osm.gz
 	$(PYTHON) scripts/check_walk_http.py --local
 
