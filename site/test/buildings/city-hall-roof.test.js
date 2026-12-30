@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createTowerGeometry } from '../../src/buildings/city-hall-facade.js';
 import { createCityHallRoof } from '../../src/buildings/city-hall-roof.js';
@@ -166,4 +166,42 @@ test('the shield faces the square above the central entrance', () => {
     assert.ok(normals.getZ(0) > 0);
     assert.ok(uv.getX(0) < uv.getX(1) && uv.getY(0) > uv.getY(uv.count - 1));
     assert.equal(must(createCityHallRoof(part)).getObjectByName(arms.name), undefined);
+});
+
+test('east cupola has a ten-bay drum, three rolled seams and an open sun cross', () => {
+    const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
+    const roof = must(createCityHallRoof(part));
+    const { position } = roof.geometry.attributes;
+    const center = new Vector3(46 * 0.808 + 3 * 0.589, 27.48, -46 * 0.589 + 3 * 0.808);
+    const ring = (height) => {
+        const points = new Set();
+        for (let i = 0; i < position.count; i++) {
+            const x = position.getX(i),
+                z = position.getZ(i);
+            if (
+                position.getY(i) === Math.fround(height) &&
+                Math.hypot(x - center.x, z - center.z) < 2.3
+            )
+                points.add([x, z].join());
+        }
+        return points.size;
+    };
+    assert.equal(ring(19.74), 10);
+    for (const height of [23.26, 23.8, 24.34]) assert.equal(ring(height), 24);
+
+    // From either approach the viewer sees sky between the bars and the ring.
+    for (const side of [-1, 1]) {
+        const direction = new Vector3(-0.808 * side, 0, 0.589 * side).normalize();
+        const hits = (x, y) => {
+            const origin = center
+                .clone()
+                .add(new Vector3(0.589 * x, y, 0.808 * x))
+                .addScaledVector(direction, -3);
+            return new Raycaster(origin, direction, 0, 6).intersectObject(roof).length > 0;
+        };
+        assert.ok(hits(0, 0.2));
+        assert.ok(hits(0.2, 0));
+        assert.ok(hits(0.29, 0.29));
+        assert.ok(!hits(0.18, 0.18));
+    }
 });

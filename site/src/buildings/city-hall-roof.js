@@ -299,15 +299,96 @@ export function createCityHallRoof(part, material = detailMaterial, arms = undef
         );
     }
     for (const corner of corners) finial(corner, 22, 0.85);
-    for (const center of [w, m]) {
-        profile(center, 8, [
-            [17, 1.6],
-            [21, 1.6, masonry.copper],
-            [22, 1.4, masonry.shadow],
-            [22.2, 1.9, masonry.copper],
-            [24.6, 0.15, masonry.copper],
-        ]);
-        finial(center, 24.6, 0.55);
+    profile(w, 8, [
+        [17, 1.6],
+        [21, 1.6, masonry.copper],
+        [22, 1.4, masonry.shadow],
+        [22.2, 1.9, masonry.copper],
+        [24.6, 0.15, masonry.copper],
+    ]);
+    finial(w, 24.6, 0.55);
+
+    // East cupola. The drum sits astride the ridge, with one arched light per bay.
+    const patina = '#a6cfac';
+    const seam = '#527e70';
+    const iron = '#282635';
+    const drum = profile(m, 10, [
+        [17, 2],
+        [19.74, 2, seam],
+        [19.82, 2.04, patina],
+        [19.9, 2, seam],
+        [22.26, 2, patina],
+    ]);
+    // Three scallops per bay. Join the wavy hem to the drum underneath
+    // and to a level ring above, so snow can settle on the flared skirt.
+    const rim = (step, radius, y) => {
+        const angle = -Math.PI / 2 - ((step - 2.5) * 2 * Math.PI) / 120;
+        const [x, , z] = ridge(radius * Math.cos(angle), radius * Math.sin(angle));
+        return [m[0] + x, y, m[2] + z];
+    };
+    // Five hem segments share each straight edge of the 24-sided skirt.
+    const skirt = (step) => {
+        const start = step - (step % 5);
+        const a = rim(start, 2.12, 22.34);
+        const b = rim(start + 5, 2.12, 22.34);
+        return a.map((v, i) => v + ((b[i] - v) * (step - start)) / 5);
+    };
+    const hem = (step) => rim(step, 2.23, 22.03 + 0.16 * Math.abs(Math.sin((step * Math.PI) / 4)));
+    for (let k = 0; k < 120; k++) {
+        const a = hem(k),
+            b = hem(k + 1);
+        fan(a, [b, skirt(k + 1), skirt(k)], patina);
+        fan(b, [a, rim(k, 1.88, 22.26), rim(k + 1, 1.88, 22.26)], seam);
+    }
+    profile(m, 24, [
+        [22.34, 2.12],
+        [22.85, 1.73, patina],
+        [23.2, 1.6, patina],
+        [23.26, 1.65, seam],
+        [23.74, 1.53, patina],
+        [23.8, 1.57, seam],
+        [24.28, 1.43, patina],
+        [24.34, 1.47, seam],
+        [24.76, 1.15, patina],
+        [24.83, 1.18, seam],
+        [25.12, 0.73, patina],
+        [25.22, 0.1, seam],
+    ]);
+
+    const crown = Array.from({ length: 25 }, (_, k) => rim(k * 5, 0.1, 25.22));
+    fan([m[0], 25.22, m[2]], crown, iron);
+
+    // Dark triangular vents above each rolled seam, following the pitch.
+    for (const [y, radius, taper] of [
+        [23.26, 1.65, 0.06],
+        [23.8, 1.57, 0.07],
+        [24.34, 1.47, 0.19],
+    ]) {
+        for (let k = 0; k < 120; k += 5) {
+            const peak = rim(k + 2.5, radius - taper, y + 0.25);
+            fan(peak, [rim(k + 0.8, radius, y + 0.025), rim(k + 4.2, radius, y + 0.025)], iron);
+        }
+    }
+
+    // The sun faces the east approach. Give both sides the same open silhouette.
+    const sun = (x, y) => [m[0] + 0.589 * x, 27.48 + y, m[2] + 0.808 * x];
+    function wrought(points) {
+        fan(points[0], points.slice(1), iron);
+        fan(points[0], points.slice(1).reverse(), iron);
+    }
+    wrought([sun(-0.06, -2.32), sun(0.06, -2.32), sun(0.035, 0.4), sun(-0.035, 0.4)]);
+    wrought([sun(-0.4, -0.04), sun(0.4, -0.04), sun(0.4, 0.04), sun(-0.4, 0.04)]);
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 5; i++) {
+            const y = -2.12 + i * 0.31;
+            const x = side * (0.32 - i * 0.032);
+            wrought([sun(0, y), sun(x, y + 0.18), sun(x, y + 0.26), sun(0, y + 0.1)]);
+        }
+    }
+    const ray = (k, r) => sun(r * Math.cos((k * Math.PI) / 12), r * Math.sin((k * Math.PI) / 12));
+    for (let k = 0; k < 24; k++) {
+        wrought([ray(k, 0.36), ray(k, 0.46), ray(k + 1, 0.46), ray(k + 1, 0.36)]);
+        wrought([ray(k, 0.46), ray(k + 0.5, 0.79), ray(k + 1, 0.46)]);
     }
     // Seat the skirt inside the return at wall[26]–wall[27]. Its front
     // edge meets the cornice without exposing the dark underside below it.
@@ -360,6 +441,17 @@ export function createCityHallRoof(part, material = detailMaterial, arms = undef
                 }
             },
         ],
+        ...drum.map((point, i) => [
+            point,
+            drum[(i + 1) % drum.length],
+            (length, rect, polygon) => {
+                const x = length / 2;
+                polygon(arch(x, 19.9, 1, 21.12, 0.56), seam, 0.025);
+                polygon(arch(x, 19.95, 0.9, 21.12, 0.5), '#405368', 0.05);
+                rect(x - 0.03, 19.95, 0.06, 1.66, iron, 0.07);
+                for (const y of [20.36, 20.74, 21.12]) rect(x - 0.45, y, 0.9, 0.05, iron, 0.07);
+            },
+        ]),
         ...turretWalls.map((point, i) => [
             point,
             turretWalls[(i + 1) % 4],
