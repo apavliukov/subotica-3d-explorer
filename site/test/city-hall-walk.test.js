@@ -460,6 +460,12 @@ test('northwest lawns and jug seats block shortcuts while the paved circle stays
     }
 });
 
+test('the peace memorial blocks the full diagonal of its square base', () => {
+    const edge = -61.87 + 0.9 / Math.SQRT2 + scene.player_radius_m;
+    assert.ok(hitsFurniture(edge - 0.01, -70.41));
+    assert.ok(!hitsFurniture(edge + 0.01, -70.41));
+});
+
 test('garden details leave the paths and all four fieldwork viewpoints clear', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
@@ -538,6 +544,7 @@ test('black railings follow the north and south lawns and leave the jug approach
         [-94, -80],
         [-70, -41],
         [-5, -76],
+        [8.59, -68.21],
         [-23.3, -58.8],
         [-58.3, -58.8],
         [48, 36.9],
@@ -550,6 +557,14 @@ test('black railings follow the north and south lawns and leave the jug approach
             `missing railing near ${x}, ${z}`,
         );
     }
+});
+
+test('the lawn stops five metres west of Bíró and leaves the column accessible', () => {
+    assert.ok(outsideWalkable(8.5, -68.21));
+    for (let z = -74; z <= -59; z += 0.25) {
+        assert.ok(!blocked(10, z), `blocked approach at 10, ${z}`);
+    }
+    assert.ok(!blocked(0, -77), 'visitor beside the northern rail');
 });
 
 test('the monuments and the mayor’s column have walkable paving around solid bases', () => {

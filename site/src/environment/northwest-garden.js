@@ -1,11 +1,13 @@
 import { biro, biroColumn } from './biro.js';
 import { BoxGeometry, CylinderGeometry, Mesh } from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
-import { bronzeBust, reaper, sculpture } from './garden-sculpture.js';
+import { bronzeBust, reaper, sculpture, turned } from './garden-sculpture.js';
 import { gardenJugs } from './garden-jugs.js';
 import { holyTrinity } from './holy-trinity.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
+
+const memorialSide = 0.9;
 
 // OSM artwork centres, December 18. Dimensions and poses are estimates.
 /** @type {[x: number, z: number, radius: number]} */
@@ -16,7 +18,7 @@ const statues = [
     [-83.46, -48.06, 0.48, 'bust'],
     [-84.35, -51.89, 0.48, 'bust-moustache'],
     [-78.24, -63.98, 3.65, 'trinity'],
-    [-61.87, -70.41, 0.56, 'standing'],
+    [-61.87, -70.41, memorialSide / Math.SQRT2, 'chinmoy'],
     [13.59, -68.21, 0.65, 'mayor'], // Bíró Károly, node 8828246857
     [11.7, -68.85, 0.54, 'column'], // Estimated from opening photographs
 ];
@@ -116,10 +118,29 @@ function addRails(parts, data) {
     return posts;
 }
 
+// A schematic marble marker for OSM node 11799600577. Dimensions are estimates.
+function peaceMemorial() {
+    const stone = sculpture();
+    stone.box(0, 0.39, 0, memorialSide, 0.78, memorialSide, '#d6d5ce');
+    stone.box(0, 0.79, 0, memorialSide - 0.02, 0.02, memorialSide - 0.02, '#e6e4dc');
+    const cap = turned(
+        [
+            [0.26, 0.8],
+            [0.32, 0.82],
+            [0.35, 0.87],
+            [0.35, 0.97],
+            [0.32, 1.04],
+            [0.25, 1.08],
+            [0, 1.1],
+        ],
+        16,
+    );
+    stone.parts.push([cap.scale(1.18, 1, 0.9), '#e2e0db']);
+    return stone;
+}
+
 export function addNorthwestGarden(scene, data) {
     const { parts, place, oval } = sculpture();
-    const stone = '#bcb7a6',
-        bronze = '#53675e';
     const [cx, cz, radius] = jugs;
     place(gardenJugs(radius), cx, 0, cz, -Math.PI / 4);
     for (const [x, z, r, type] of statues) {
@@ -131,25 +152,8 @@ export function addNorthwestGarden(scene, data) {
             place(biro(), x, 0, z, 1.32);
         } else if (type === 'column') {
             place(biroColumn(r), x, 0, z, 1.57);
-        } else if (type === 'standing') {
-            parts.push([new CylinderGeometry(r, r, 0.16, 12).translate(x, 0.08, z), stone]);
-            for (const side of [-1, 1]) {
-                parts.push([
-                    taperedRod([x + side * 0.23, 0.16, z], [x + side * 0.11, 1.08, z], 0.09, 0.14),
-                    bronze,
-                ]);
-                parts.push([
-                    taperedRod(
-                        [x + side * 0.21, 1.52, z],
-                        [x + side * 0.32, 1.07, z + 0.22],
-                        0.09,
-                        0.06,
-                    ),
-                    bronze,
-                ]);
-            }
-            oval(x, 1.29, z, 0.29, 0.43, 0.19, bronze);
-            oval(x, 1.8, z, 0.14, 0.19, 0.16, bronze);
+        } else if (type === 'chinmoy') {
+            place(peaceMemorial(), x, 0, z, -0.32);
         } else {
             // City Hall architects Marcell Komor and Dezső Jakab, facing the path.
             const bust = bronzeBust(type === 'bust-moustache');

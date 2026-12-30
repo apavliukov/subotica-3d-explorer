@@ -44,6 +44,15 @@ The brief leaves the exact center open. We chose the centroid of [City Hall, rel
 
 The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
 
+## Blue Fountain lawn by Bíró Károly
+
+The owner's 2026-12-29 photo D33 shows the rail, bench and planter beside
+the statue. The corner is partly hidden. The owner estimated about 5 m
+from the figure to the lawn and selected the straight cut in option 1.
+This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
+Extending the two sides to (8.59, −59.96) and (8.59, −72.47) adds about
+374 m² in the model. The endpoints and angles are inferred, not surveyed.
+
 ## South parking and Liberty Square
 
 The owner's 19 December 2026 photographs stay local. The scene uses the
@@ -99,6 +108,21 @@ Fountain, langos at (68.0, 5.7) and pastry at (65.6, 2.5) in scene metres.
 - **Invented.** The furnishings, the cook and the baker. Food pictures replace
   the names and lettering on the signs.
 
+## Sri Chinmoy peace memorial
+
+[OSM node 11799600577](https://www.openstreetmap.org/node/11799600577)
+places Споменик Шри Чинмоју between the Blue Fountain and Holy Trinity.
+[Köztérkép record 28130](https://www.kozterkep.hu/28130/szabadka-sri-chinmoy-bekevaros)
+identifies a marble memorial stone by Sava Halugin, installed in 1995.
+The [site terms, section II.C](https://www.kozterkep.hu/oldalak/jogi-nyilatkozat)
+allow reuse of factual catalogue data. Photographs by Dr. Pinczés Sándor /
+Köztérkép (241962 and 241963) were viewed to check the object type.
+No photograph, texture, inscription or scan is included.
+
+The walk uses a schematic marker made from simple solids. Its 0.9 m square
+base, 1.1 m height, orientation and colour are estimates pending field photos.
+The obstacle radius is half the base diagonal.
+
 ## Recommended sources and publication terms
 
 ### Project license and third-party material
@@ -123,3 +147,17 @@ obscuring identifiable faces and license plates where needed.
 - Follow [OSMF attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) and [ODbL sections 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/). Keep a visible [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) link in the scene and extract description. Public use of a derivative database carries share-alike and access obligations. Publish the source extract and machine-readable derivative database under ODbL with notice and license link alongside releases. Separate data, code and art. Retain attribution on exported views. The link preview `site/public/social-preview.jpg` goes without it: the guidance exempts static images of fewer than 100 features, and the page it links to carries the credit.
 - Supplement with dated personal observations and ground photos with authorship recorded. Check rights and exclude faces and license plates before publishing or sending to a model. Verify attribution and adaptation rights per third-party image. Skip unverified images and commercial panoramas. OSM licensing does not cover unrelated photos.
 - Defer satellite imagery, cadastral records and elevation data. Rights and accuracy remain unverified for this site. A flat walking prototype can proceed without them.
+
+## Stars over Subotica
+
+The [star catalogue](../site/src/render/star-catalogue.js) adapts David Nash's
+[HYG 4.1](https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/hygdata_v41.csv)
+(Astronexus). The [original](https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md)
+and the reduced catalogue use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The site includes [the attribution and changes](../site/public/star-credits.txt).
+
+Exclude the Sun, keep visual magnitude at most 4 and declination above −44°,
+and convert right ascension from hours to degrees. Round the two coordinates,
+visual magnitude and B-V colour index to tenths, then sort by magnitude.
+The walk uses latitude 46.1° N and fixed local sidereal time 73° for a late
+December evening in every season. The Moon keeps its own position and phase.

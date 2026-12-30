@@ -10,11 +10,13 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
 | 2026-12-29 | d0e9b08 vs live season switch | [Season switch](audits/2026-12-29-season-switch/README.md) | UHD 620 only: 50–220 ms per switch, nothing kept. Samsung and Iris Xe pending. |
+| 2026-12-29 | d0e9b08 + stars | [Stars and Moon](audits/2026-12-29-stars/README.md) | One draw at night or dusk. Checked camera motion at full and reduced resolution on UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-29 | Opening sky | [Poster comparison](audits/2026-12-29-opening-sky/README.md) | Four lights at two widths on UHD 620. No sky drift on the welcome card. |
 | 2026-12-29 | 273129e (1.1.1) vs 934a358 (1.2) | [Release 1.2](audits/2026-12-29-release-1.2/README.md) | Whole routes on Iris Xe lose up to 2.9%. The opening view at golden hour loses 8.1% on the route and 2.5% alone, accepted by the owner. Fewer gaps over 100 ms. Samsung holds 60 FPS. JavaScript grows by 370 kB with gzip. |
 | 2026-12-29 | 934f001 (1.0.0) vs 273129e (1.1.1) | [Release 1.1.1](audits/2026-12-29-release-1.1.1/README.md) | Measured after the release. Whole routes on Iris Xe are as fast or faster. The walk between the fountains at dusk loses 7.2%. A 117 ms gap at each resolution step in the opening view at dusk. Samsung holds 60 FPS. |
 | 2026-12-29 | 8251bc1 + cars | [Parked cars](audits/2026-12-29-parked-cars/README.md) | Ten instanced cars add three draw calls and 0.1–0.3 ms of GPU time on UHD 620. Samsung and Iris Xe pending. |
 | 2026-12-29 | 8251bc1 + square details | [Post box, kiosks and trees](audits/2026-12-29-square-details/README.md) | Six extra draws on the approach. Iris Xe and Samsung pending. |
+| 2026-12-29 | Sri Chinmoy memorial | [Before](audits/2026-12-29-peace-memorial/before.webp) and [after](audits/2026-12-29-peace-memorial/after.webp) | Noon at (−57, −73) on UHD 620. Same garden batch, no additional draws. Iris Xe and Samsung unmeasured. |
 | 2026-12-29 | 273129e + atlantes | [Library atlantes](audits/2026-12-29-atlantes/README.md) | Visual checks. 32,580 more triangles and 357 kB of download, no new draws. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + park monuments | [Northwest garden and south busts](audits/2026-12-29-park-monuments/README.md) | Nine matched views including Bíró Károly. One fewer draw where jug water was visible. Iris Xe and Samsung pending. |
 | 2026-12-29 | 7f891e1 + ground | [South parking and Liberty Square](audits/2026-12-29-ground/README.md) | Ten paired views. Walking mask unchanged. Device timing pending. |

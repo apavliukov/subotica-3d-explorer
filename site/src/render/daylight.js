@@ -14,6 +14,7 @@ import {
     Vector3,
 } from 'three';
 import { createCloudDome, createSkyPicker } from './clouds.js';
+import { createStars } from './stars.js';
 
 /** @import { Clouds } from './clouds.js' */
 
@@ -33,6 +34,7 @@ import { createCloudDome, createSkyPicker } from './clouds.js';
  * @property {number} [soil] Color below the horizon, seen in reflections.
  * @property {number} glow
  * @property {Clouds} clouds
+ * @property {number} [stars] Magnitude of the faintest star. No stars without it.
  */
 
 /** @type {Record<string, Lighting>} */
@@ -94,6 +96,7 @@ const lighting = {
         band: 0xb8748c,
         zenith: 0x2b3a70,
         glow: 0xff6631,
+        stars: 0.4,
         clouds: {
             veil: 0.55,
             opacity: 0.8,
@@ -119,6 +122,7 @@ const lighting = {
         zenith: 0x0b1430,
         soil: 0x16161c,
         glow: 0x000000,
+        stars: 4,
         clouds: {
             veil: 0.12,
             opacity: 0.4,
@@ -201,14 +205,15 @@ export function addDaylight(
     renderer,
     { phase = '', clouds, onPoster } = {},
 ) {
-    const showMoon = addMoon(scene, phase);
+    const moon = addMoon(scene, phase);
     const fog = new Fog(0xdbe6ed, 120, 390);
     scene.fog = fog;
     const fill = new HemisphereLight();
     const sun = new DirectionalLight();
-    const { dome, paint, appearing, finish } = createCloudDome(renderer, onPoster);
+    const { dome, uniforms, paint, appearing, finish } = createCloudDome(renderer, onPoster);
+    const stars = createStars(uniforms, moon, Boolean(renderer));
     const pickSky = createSkyPicker(clouds);
-    scene.add(fill, sun, dome);
+    scene.add(fill, sun, dome, stars.points);
     const shadow = sun.shadow;
     Object.assign(shadow.camera, {
         left: -215,
@@ -235,7 +240,8 @@ export function addDaylight(
         const first = !current;
         current = preset;
         const opening = first && onPoster?.() ? POSTER_SKY : undefined;
-        showMoon(preset === lighting.night, opening?.moon);
+        moon.show(preset === lighting.night, opening?.moon);
+        stars.show(preset.stars);
         fill.color.set(preset.sky);
         fill.groundColor.set(preset.ground);
         fill.intensity = preset.fill;
