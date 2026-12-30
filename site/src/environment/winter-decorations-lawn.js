@@ -1,6 +1,6 @@
 // The sleigh and Santa stand behind the north rail, estimated from D02–D04.
 // Local X follows the rail towards the deer, positive Z points into the lawn.
-import { ExtrudeGeometry, IcosahedronGeometry, Shape } from 'three';
+import { ExtrudeGeometry, IcosahedronGeometry, Shape, Vector2 } from 'three';
 import { diodeGeometry, wireGeometry } from '../kit/glow.js';
 import { sculpture } from './garden-sculpture.js';
 
@@ -25,8 +25,9 @@ function sleigh() {
     rim.bezierCurveTo(-0.65, 1.34, -0.54, 1.75, 0.05, 1.22);
     rim.bezierCurveTo(0.6, 0.84, 0.7, 1.75, 1.42, 1.49);
     const edge = rim.getPoints(12);
-    const panel = rim.clone();
-    panel.bezierCurveTo(1.34, 0.23, -1.03, 0.05, -1.46, 1.58);
+    // Ends inside the thicker rim: level tops would flicker as the camera turns.
+    const panel = new Shape(edge.map(({ x, y }) => new Vector2(x, y - 0.1)));
+    panel.bezierCurveTo(1.34, 0.23, -1.03, 0.05, -1.46, 1.48);
     for (const { x, y } of edge.slice().reverse()) rim.lineTo(x, y - 0.21);
     for (const side of [-1, 1]) {
         const z = side * 0.61;
