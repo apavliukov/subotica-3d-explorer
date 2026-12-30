@@ -46,7 +46,7 @@ The 104 lines total about 6.12 km inside the square, including parallel paths. O
 
 ## Blue Fountain lawn by Bíró Károly
 
-The owner's 2026-12-29 photo D33 shows the rail, bench and planter beside
+The owner's 2026-12-29 photo D33 shows the rail, bench and city model beside
 the statue. The corner is partly hidden. The owner estimated about 5 m
 from the figure to the lawn and selected the straight cut in option 1.
 This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
@@ -57,6 +57,16 @@ D33 also shows the stride, folded coat, dark bronze with worn highlights,
 small uneven footplate and separate domed column. The figure stands at
 OSM node 8828246857. The outline under the shoes and the column position
 are estimates.
+
+A closer look at D33 shows roofs and a tower above a tapered stone pedestal
+with a plaque. The owner identified the miniature of the city centre. Its
+layout, dimensions and distance to the bench are estimates. The bench faces
+the model across the paved strip along the cut.
+
+D01 shows five trunks parallel to the main front. The owner places the last
+one level with the lawn corner. D09, D21–23, D78 and D80 show the second row
+on Трг републике and round brick edging. The house-side count and all trunk
+positions are estimates. Leave the cafe terrace and central aisle open.
 
 ## Liberty Square street furniture
 

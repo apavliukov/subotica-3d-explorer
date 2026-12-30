@@ -1,0 +1,36 @@
+baseline ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)
+current ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL ES 3.2)
+[ 'winter', undefined ]
+baseline hall {"gpu":10.627249,"disjoint":false,"meanMs":16.666666666666668,"p95":16.799999999999272,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":125,"calls":140,"triangles":403154,"points":0,"lines":0}
+baseline aisle {"gpu":11.628499,"disjoint":false,"meanMs":16.666666666666668,"p95":16.700000000000728,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":199,"calls":179,"triangles":484186,"points":0,"lines":0}
+baseline model {"gpu":10.452582,"disjoint":false,"meanMs":16.666666666666668,"p95":16.799999999999272,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":273,"calls":65,"triangles":217780,"points":0,"lines":0}
+baseline corner {"gpu":13.906499,"disjoint":false,"meanMs":22.778333333333347,"p95":50,"w":960,"h":540,"pos":[18,1.65,-64],"frame":347,"calls":79,"triangles":284216,"points":0,"lines":0}
+[ 'autumn', 55 ]
+[ 'winter', undefined ]
+[ 'winter', undefined ]
+current hall {"gpu":11.733333,"disjoint":false,"meanMs":16.666666666666668,"p95":16.799999999999272,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":124,"calls":140,"triangles":422954,"points":0,"lines":0}
+current aisle {"gpu":10.855749,"disjoint":false,"meanMs":16.666666666666668,"p95":16.700000000004366,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":200,"calls":179,"triangles":503986,"points":0,"lines":0}
+current model {"gpu":11.553332,"disjoint":false,"meanMs":16.666666666666668,"p95":16.700000000004366,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":274,"calls":66,"triangles":242948,"points":0,"lines":0}
+current corner {"gpu":9.517582,"disjoint":false,"meanMs":16.665000000000024,"p95":16.700000000004366,"w":960,"h":540,"pos":[18,1.65,-64],"frame":348,"calls":80,"triangles":309384,"points":0,"lines":0}
+[ 'autumn', 70 ]
+[ 'winter', undefined ]
+[ 'winter', undefined ]
+current hall {"gpu":10.941166,"disjoint":false,"meanMs":16.665000000000024,"p95":16.700000000004366,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":430,"calls":140,"triangles":422954,"points":0,"lines":0}
+current aisle {"gpu":11.359999,"disjoint":false,"meanMs":16.666666666666668,"p95":16.80000000000291,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":504,"calls":179,"triangles":503986,"points":0,"lines":0}
+current model {"gpu":11.756915,"disjoint":false,"meanMs":16.665000000000024,"p95":16.799999999995634,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":578,"calls":66,"triangles":242948,"points":0,"lines":0}
+current corner {"gpu":12.061832,"disjoint":false,"meanMs":16.666666666666668,"p95":16.700000000004366,"w":960,"h":540,"pos":[18,1.65,-64],"frame":652,"calls":80,"triangles":309384,"points":0,"lines":0}
+[ 'winter', undefined ]
+baseline hall {"gpu":10.648999,"disjoint":false,"meanMs":16.664999999999903,"p95":16.80000000000291,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":430,"calls":140,"triangles":403154,"points":0,"lines":0}
+baseline aisle {"gpu":11.013999,"disjoint":false,"meanMs":16.666666666666668,"p95":16.79999999998836,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":504,"calls":179,"triangles":484186,"points":0,"lines":0}
+baseline model {"gpu":10.544416,"disjoint":false,"meanMs":16.664999999999903,"p95":16.70000000001164,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":578,"calls":65,"triangles":217780,"points":0,"lines":0}
+baseline corner {"gpu":9.591583,"disjoint":false,"meanMs":16.664999999999903,"p95":16.80000000000291,"w":960,"h":540,"pos":[18,1.65,-64],"frame":652,"calls":79,"triangles":284216,"points":0,"lines":0}
+[ 'winter', undefined ]
+baseline hall {"gpu":8.478415,"disjoint":false,"meanMs":16.665000000000145,"p95":16.70000000001164,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":726,"calls":140,"triangles":403154,"points":0,"lines":0}
+baseline aisle {"gpu":12.066582,"disjoint":false,"meanMs":16.94333333333343,"p95":16.80000000000291,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":800,"calls":179,"triangles":484186,"points":0,"lines":0}
+baseline model {"gpu":10.265833,"disjoint":false,"meanMs":16.666666666666668,"p95":16.70000000001164,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":874,"calls":65,"triangles":217780,"points":0,"lines":0}
+baseline corner {"gpu":11.603083,"disjoint":false,"meanMs":16.664999999999903,"p95":16.70000000001164,"w":960,"h":540,"pos":[18,1.65,-64],"frame":948,"calls":79,"triangles":284216,"points":0,"lines":0}
+[ 'winter', undefined ]
+current hall {"gpu":10.005249,"disjoint":false,"meanMs":16.666666666666668,"p95":16.80000000000291,"w":960,"h":540,"pos":[-25,1.65,-28],"frame":726,"calls":140,"triangles":422954,"points":0,"lines":0}
+current aisle {"gpu":11.410249,"disjoint":false,"meanMs":16.666666666666668,"p95":16.80000000000291,"w":960,"h":540,"pos":[-52,1.65,-97],"frame":800,"calls":179,"triangles":503986,"points":0,"lines":0}
+current model {"gpu":8.875915,"disjoint":false,"meanMs":16.666666666666668,"p95":16.79999999998836,"w":960,"h":540,"pos":[12.8,1.65,-64.4],"frame":874,"calls":66,"triangles":242948,"points":0,"lines":0}
+current corner {"gpu":9.382833,"disjoint":false,"meanMs":16.665000000000145,"p95":16.70000000001164,"w":960,"h":540,"pos":[18,1.65,-64],"frame":948,"calls":80,"triangles":309384,"points":0,"lines":0}

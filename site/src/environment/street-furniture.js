@@ -6,7 +6,15 @@ import {
     gardenBusts,
     gardenObstacles,
 } from './city-hall-gardens.js';
-import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4, Vector3 } from 'three';
+import {
+    BoxGeometry,
+    Color,
+    CylinderGeometry,
+    InstancedMesh,
+    Matrix4,
+    RingGeometry,
+    Vector3,
+} from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
@@ -29,6 +37,7 @@ const lampRadius = 0.19;
 const treeRadius = 0.57;
 const iron = '#353935';
 const bark = '#645749';
+const matureTint = new Color(0xb6b1ab);
 
 function facing(x, z, towardX, towardZ) {
     return [x, z, Math.atan2(towardX - x, towardZ - z)];
@@ -62,6 +71,17 @@ function fountainBenches() {
     return benches;
 }
 
+// D09, D21–23 and D78–80. The two rows flank the brick courses.
+// Estimate the house-side spacing between the lamps, leaving the footway clear.
+const promenadeTrees = [
+    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+    ...[-46.5, -39.6, -34, -28.5, -23, -17, -10.5, -4, 1, 8].map((x, i) => [
+        x,
+        0.294 * x - 85.7,
+        2.4 * i,
+    ]),
+].map(([x, z, yaw], i) => [x, z, yaw, 1.69 + 0.09 * Math.sin(i * 2.4)]);
+
 const squares = [
     {
         benches: [
@@ -72,6 +92,7 @@ const squares = [
             [-80.28, -86.34, 0.6],
             [-76.26, -88.8, 0.6],
             ...fountainBenches(),
+            facing(9.12, -65.5, 11.1, -65.5), // D33, against the rail behind the city model.
         ],
         lamps: [
             [-105, -19, 0],
@@ -90,8 +111,7 @@ const squares = [
             [-64, -62, 3],
             [-112, -42, 2],
             [-98, -14, 5],
-            // Трг републике tree pits sit on paving, 3 m outside the lawn.
-            ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+            ...promenadeTrees,
         ],
         park: true,
     },
@@ -253,7 +273,7 @@ function postBoxParts() {
 
 // Estimated from 20261219_140111, 140119 and 140157. The older trees grow
 // straight out of the paving. Yaw determines the direction of the lean.
-const matureTrees = [
+const kioskTrees = [
     // x, z, yaw, scale, tilt
     [33, -75, 2.8, 1.48, 0.06],
     [42, -83, 1.2, 1.42, 0.08],
@@ -262,6 +282,15 @@ const matureTrees = [
     [63.5, -82, -0.35, 1.58, 0.13],
     [63, -88, 0.4, 1.65, 0.14],
     [62.5, -94, -0.2, 1.5, 0.09],
+];
+const matureTrees = [
+    ...kioskTrees,
+    // D01. Parallel to the front, ending level with the cut by Bíró.
+    [-16, -38.25, 1.8, 1.56, 0.08],
+    [-10, -42.64, 4.2, 1.69, 0.1],
+    [-1, -49.22, 2.5, 1.62, 0.06],
+    [4.5, -53.24, 0.5, 1.72, 0.12],
+    [10, -57.26, 3.6, 1.54, 0.1],
 ];
 
 function bollardParts() {
@@ -402,6 +431,18 @@ function treeParts(park) {
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
         ...bareTreeParts(),
     ];
+    if (park) {
+        // D80. The dark rim shows through the joints between ochre bricks.
+        const step = (2 * Math.PI) / sides;
+        for (let i = 0; i < sides; i++) {
+            parts.push([
+                new RingGeometry(0.47, 0.55, 3, 1, i * step, step - 0.025)
+                    .rotateX(-Math.PI / 2)
+                    .translate(0, rim + 0.006, 0),
+                i % 3 === 0 ? '#d2aa70' : '#e6c585',
+            ]);
+        }
+    }
     return parts;
 }
 
@@ -441,8 +482,13 @@ function addInstances(scene, name, placements, geometry, material = detailMateri
     const mesh = new InstancedMesh(geometry, material, placements.length);
     mesh.name = name;
     const matrix = new Matrix4();
-    for (const [index, [x, z, angle = 0]] of placements.entries()) {
-        matrix.makeRotationY(angle).setPosition(x, 0, z);
+    for (const [index, [x, z, angle = 0, scale = 1]] of placements.entries()) {
+        matrix.makeRotationY(angle);
+        if (scale !== 1) {
+            matrix.scale(new Vector3(scale, scale, scale));
+            mesh.setColorAt(index, matureTint);
+        }
+        matrix.setPosition(x, 0, z);
         mesh.setMatrixAt(index, matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -497,6 +543,7 @@ export function addStreetFurniture(scene, data) {
         const pose = new Matrix4().makeRotationY(yaw).multiply(new Matrix4().makeRotationZ(tilt));
         pose.scale(new Vector3(scale, scale, scale)).setPosition(x, -0.16, z);
         trees.setMatrixAt(i, pose);
+        if (i >= kioskTrees.length) trees.setColorAt(i, matureTint);
     }
     scene.add(trees);
 }
@@ -506,7 +553,7 @@ export function createFurnitureCollisionCheck(data) {
     const radius = data.player_radius_m;
     const supports = squares.flatMap(({ lamps, trees }) => [
         ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
-        ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
+        ...trees.map(([x, z, , scale = 1]) => [x, z, (radius + treeRadius * scale) ** 2]),
     ]);
     for (const { places } of streetLamps)
         for (const [x, z] of places) supports.push([x, z, (radius + streetLampRadius) ** 2]);

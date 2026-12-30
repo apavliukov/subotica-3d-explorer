@@ -123,6 +123,7 @@ Frames D01, D05, D09, D15–D23, D78, D80.
 - The row by the main front outside the rail, and the second row on Трг републике on the building side with
   round brick pits.
 - Dark, thick, crooked trunks. Crowns meet over the aisle.
+- The owner added the bench and miniature city centre by Bíró Károly (D33).
 
 Done when stall positions can rely on the trunks, walkers' paths are free, and the local cost with
 snow is recorded. Conifers, bushes and hedges wait for 1.4.
@@ -171,7 +172,7 @@ Codex runs at medium effort. Tasks in one wave share no files except `world.js`.
 
 - New Fountain surroundings: pampas grass, thin cypresses, bollards, grey granite, bench backs (D47–D54).
 - City Hall walls: open white-stone arcade at the north corner and grey brick on the east front (D31, D34, D55, D63).
-- Conifers, clipped bushes and hedges in the park, planter and bench by Bíró Károly (D01–D05, D33).
+- Conifers, clipped bushes and hedges in the park (D01–D05).
 - Kerbed tree islands and the zone sign in the car park (D56, D57), relief garlands and floodlights on the yellow house (D64–D66).
 - Tasks 8–10 below keep their numbers from this plan. The fair comes first, the other two are optional.
 

@@ -15,7 +15,7 @@ were also rendered at `02efb25`, at noon. The findings describe that commit, bef
 | Трг републике, D07–D15, D19–D29, D78–D82 | The fair; second row of old trees on the building side, with round brick pits; yellow bands and cross strips; asphalt pavement along the houses; garlands between crowns | Trees are thin and pale. Real ones are dark, thick and crooked, and their crowns meet over the aisle | Houses, lantern type, lawn-side tree row |
 | Holy Trinity, D15–D19 | Grill stalls, beer tables, plastic tables, parasols; stars on lamps | Paving; yellow curved band around the area (D16, D18) | Column, benches |
 | North corner of City Hall, D30–D37 | Food trailers, bars, two small stalls at the arcade; yellow bands | The corner is an open arcade in white stone on a grey granite base (D31, D34). The scene has a red wall with glazed arches | Position of the Bíró statue |
-| Bíró Károly, D33 | Planter and bench beside the lawn; yellow band under the plate | Bronze is dark brown, nearly black in the folds. The model is light reddish brown. Its oval plate should be a small irregular one | Pose, coat on the left arm, column with dome |
+| Bíró Károly, D33 | City centre relief and bench beside the lawn; yellow band under the plate | Bronze is dark brown, nearly black in the folds. The model is light reddish brown. Its oval plate should be a small irregular one | Pose, coat on the left arm, column with dome |
 | East front of City Hall, D34, D38, D39, D55, D63 | About six stalls, photo booth, parasols, red three-wheeler; stars on lamps; bins, tree guards | Upper wall is dark grey brick between red parts (D55, D63) | Arches, lamps |
 | Theatre, D40–D43 | Three-line sign: НАРОДНО ПОЗОРИШТЕ / NÉPSZÍNHÁZ / NARODNO KAZALIŠTE; Corinthian capitals; tree with green fence | The portico is too low. Model ridge 10.85 m, photos suggest 13–16 m, to be fitted. Upper wing walls are ochre, not white. Doors and frames are light wood | Six columns, pediment, glass block |
 | City Hall roof, D46 | Openwork sun cross; scalloped tiers; arched windows in the drum | The cupola is a dark plain cone. It is light green | Position, tile zigzag |
@@ -37,7 +37,7 @@ No frame shows the decorations at night. Most of them use diodes, says the owner
 
 ## Frames for other 1.3 tasks
 
-- Bíró lawn: D33 (ground, planter, bench, rail end), D30–D32 (paving beside it).
+- Bíró lawn: D33 (ground, city centre relief, bench, rail end), D30–D32 (paving beside it).
 - Winter trees: D01, D05, D09, D19–D23, D33, D71, D78, D80.
 - Snow: none. The day was dry, with at most a trace near the monument in D40. Roof shapes for snow: D32, D78, D80.
 - Stars in the sky: none.
