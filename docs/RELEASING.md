@@ -119,6 +119,8 @@ then shows only its own changes.
 
 8. When CI is green, publish the notes of this version with
    `gh release create vX.Y.Z --verify-tag --notes-file <file>`.
+9. When the release is live and checked, the release manager removes its worktrees:
+   the task ones and `release/X.Y`. See [Cleaning up worktrees](#cleaning-up-worktrees).
 
 GitHub protects `main`: a pull request, the full CI check, both device checks, and a
 branch that is up to date with `main`. The merged code is then exactly the measured code.
@@ -140,6 +142,20 @@ as a patch, on the owner's word. See
 
 The changelog is written by hand, for visitors. Commit subjects here have no
 `feat:` or `fix:` prefixes, so `commit-and-tag-version` would generate empty lists.
+
+## Cleaning up worktrees
+
+Each worktree takes about 270 MB. Keep those of a release until it is live: a regression
+from the device run is fixed there. Then remove each one that passes these checks:
+
+- its last commit is in `main`: `git merge-base --is-ancestor <branch> origin/main`;
+- `git status` is clean and no process runs in it;
+- its ignored files, mostly in `build/`, hold nothing worth keeping. Name drafts such
+  as sounds or recordings to the owner first.
+
+Use `git worktree remove <path>` without `--force`, so Git refuses if something is left.
+Keep the branches. Leave unmerged work, such as research, and tell the owner about it.
+Ask the dispatcher to clear old recordings in `build/bench`.
 
 ## Going back
 
