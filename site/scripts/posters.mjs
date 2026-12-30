@@ -18,13 +18,14 @@ const viewport = { width: 2160, height: 900 };
 const sky = new URLSearchParams(POSTER_SKY);
 const QUALITY = 0.6;
 
-// The shared picture: from the lawn by the Blue Fountain, where the whole
-// tower fits. A place the visitor cannot stand on would fall back to the start.
+// The shared picture: across the north lawn, where the whole tower fits and the
+// winter tent of the Blue Fountain stays small. A place the visitor cannot stand on
+// would fall back to the start.
 const PREVIEW = {
     viewport: { width: 1200, height: 630 },
     time: 'golden',
-    position: { x: -40, z: -70 },
-    target: { x: 0, y: 18.5, z: -24 },
+    position: { x: -33, z: -87 },
+    target: { x: 0, y: 14, z: 0 },
 };
 
 await mkdir(posters, { recursive: true });

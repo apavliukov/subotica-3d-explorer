@@ -3,6 +3,28 @@
 What changed for visitors in each release. [RELEASING.md](docs/RELEASING.md) covers
 how a release is made.
 
+## 1.3.0 (2026-12-30)
+
+Snow and New Year decorations, and a choice of season.
+
+- The square lies under snow in winter. Snowfall can be switched on with J or the
+  snowflake button.
+- The season changes during the walk, next to the light: winter or autumn, with G or
+  from the menu.
+- A fir with lights stands by the theatre, Santa and a sleigh on the lawn. Wire deer,
+  snowflakes, stars and "2027" glow at night.
+- The Blue Fountain spends the winter under its white tent. The New Fountain is dry,
+  with a fountain and swans of light. Autumn keeps the water and its sound.
+- Real stars stand over Subotica at dusk and at night, and the crescent moon has lost its
+  dark outline.
+- The National Theatre, the east cupola of City Hall, the paving, lamps, kiosks and
+  post box follow new photos.
+- Two more rows of trees, and a lawn, a bench and a model of the city centre by Bíró Károly.
+- The first sky matches the picture shown while the walk loads, and people cast softer
+  shadows.
+- The library sculptures load after the start, and the picture stutters less when its
+  resolution adapts.
+
 ## 1.2.0 (2026-12-29)
 
 More of the real square, checked against photos.
