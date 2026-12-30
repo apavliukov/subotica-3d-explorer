@@ -217,6 +217,9 @@ async function initialize() {
         console.warn('Winter decorations unavailable, continuing without.', error);
         return null;
     });
+    const decorations = import('./environment/winter-decorations.js').catch((error) => {
+        console.warn('Winter decorations unavailable.', error);
+    });
     const renderer = createWalkRenderer(canvas, context);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
     // Count every pass of a frame, postprocessing included; render() resets.
@@ -249,6 +252,7 @@ async function initialize() {
         },
         season,
         obstacles,
+        (await decorations)?.addWinterDecorations,
     );
     // Before the light and the snow, which prepare the scene once.
     (await winterLights)?.addWinterLights(scene, season);
