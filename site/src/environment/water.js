@@ -51,6 +51,7 @@ export function createWaterSurfaceMaterial() {
         metalness: 0.1,
     });
     material.envMapIntensity = 1.6;
+    material.userData.snowless = true;
     material.onBeforeCompile = (shader) => {
         shader.uniforms.uWaterTime = waterTime;
         shader.uniforms.uRipple = { value: 1 };

@@ -86,6 +86,7 @@ export function createWorld(data, arms = undefined, registerClock) {
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
+    ground.userData.surface = 'ground';
     /** @type {Set<import('three').Object3D>} */
     const flatSurfaces = new Set([ground]);
     scene.add(ground);
@@ -104,6 +105,7 @@ export function createWorld(data, arms = undefined, registerClock) {
         const geometry = new ShapeGeometry(shapes);
         geometry.rotateX(-Math.PI / 2);
         const paving = new Mesh(geometry, surfaceMaterial(surface));
+        paving.userData.surface = surface.kind;
         flatSurfaces.add(paving);
         scene.add(paving);
     }
@@ -134,6 +136,7 @@ export function createWorld(data, arms = undefined, registerClock) {
                     theatre.forecourt,
                     surfaceMaterial({ kind: 'plaza', material: 'stone' }),
                 );
+                paving.userData.surface = 'plaza';
                 flatSurfaces.add(paving);
                 scene.add(paving);
             }
@@ -174,6 +177,7 @@ export function createWorld(data, arms = undefined, registerClock) {
         }
     }
     const cityHallMaterial = createCityHallMaterial();
+    cityHallMaterial.userData.snowMosaic = true;
     for (const part of data.building_parts) {
         const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
         const tower = createTowerGeometry(part, registerClock);

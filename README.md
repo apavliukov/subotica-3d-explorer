@@ -42,6 +42,7 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
 | `G` / `T` | Next season / next time of day |
+| `J` | Toggle snowfall in winter |
 | `C` | Open or close photo mode |
 | `M` | Open or close the overhead map |
 | `N` | Show or hide the minimap |

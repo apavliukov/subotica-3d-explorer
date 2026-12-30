@@ -1,0 +1,586 @@
+{
+  "base": {
+    "winter": {
+      "readyMs": 7784.5,
+      "initialPrograms": 49,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 54,
+          "maxGapMs": 1466.5,
+          "newPrograms": 17
+        },
+        {
+          "key": "G",
+          "syncMs": 14,
+          "maxGapMs": 100.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 17,
+          "maxGapMs": 100.0,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 18,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 17,
+          "maxGapMs": 83.4,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 29,
+          "maxGapMs": 133.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "T",
+          "syncMs": 96,
+          "maxGapMs": 1783.3,
+          "newPrograms": 21
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 1016.6,
+          "newPrograms": 13
+        },
+        {
+          "key": "G",
+          "syncMs": 13,
+          "maxGapMs": 66.5,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 54,
+          "maxGapMs": 183.3,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        }
+      ]
+    },
+    "autumn": {
+      "readyMs": 5300.6,
+      "initialPrograms": 44,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 359,
+          "maxGapMs": 383.3,
+          "newPrograms": 21
+        },
+        {
+          "key": "G",
+          "syncMs": 33,
+          "maxGapMs": 216.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 18,
+          "maxGapMs": 66.7,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 19,
+          "maxGapMs": 183.3,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 13,
+          "maxGapMs": 150.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 24,
+          "maxGapMs": 300.0,
+          "newPrograms": 1
+        },
+        {
+          "key": "T",
+          "syncMs": 239,
+          "maxGapMs": 1266.6,
+          "newPrograms": 20
+        },
+        {
+          "key": "G",
+          "syncMs": 26,
+          "maxGapMs": 816.7,
+          "newPrograms": 14
+        },
+        {
+          "key": "G",
+          "syncMs": 36,
+          "maxGapMs": 100.0,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 183.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 21,
+          "maxGapMs": 183.4,
+          "newPrograms": 1
+        }
+      ]
+    }
+  },
+  "shared": {
+    "winter": {
+      "readyMs": 8668.5,
+      "initialPrograms": 49,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 30,
+          "maxGapMs": 383.3,
+          "newPrograms": 6
+        },
+        {
+          "key": "G",
+          "syncMs": 25,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 27,
+          "maxGapMs": 116.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 50.1,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 15,
+          "maxGapMs": 100.1,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 17,
+          "maxGapMs": 100.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "T",
+          "syncMs": 161,
+          "maxGapMs": 2266.6,
+          "newPrograms": 21
+        },
+        {
+          "key": "G",
+          "syncMs": 18,
+          "maxGapMs": 216.7,
+          "newPrograms": 2
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 66.6,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 24,
+          "maxGapMs": 166.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 18,
+          "maxGapMs": 116.7,
+          "newPrograms": 0
+        }
+      ]
+    },
+    "autumn": {
+      "readyMs": 16412.6,
+      "initialPrograms": 48,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 983,
+          "maxGapMs": 1216.6,
+          "newPrograms": 7
+        },
+        {
+          "key": "G",
+          "syncMs": 130,
+          "maxGapMs": 266.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 22,
+          "maxGapMs": 133.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 27,
+          "maxGapMs": 166.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 22,
+          "maxGapMs": 133.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 33,
+          "maxGapMs": 233.3,
+          "newPrograms": 1
+        },
+        {
+          "key": "T",
+          "syncMs": 188,
+          "maxGapMs": 1399.9,
+          "newPrograms": 23
+        },
+        {
+          "key": "G",
+          "syncMs": 79,
+          "maxGapMs": 216.6,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 107,
+          "maxGapMs": 449.9,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 176,
+          "maxGapMs": 216.7,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 45,
+          "maxGapMs": 183.3,
+          "newPrograms": 1
+        }
+      ]
+    }
+  },
+  "baked": {
+    "winter": {
+      "readyMs": 10611.6,
+      "initialPrograms": 49,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 51,
+          "maxGapMs": 400.0,
+          "newPrograms": 6
+        },
+        {
+          "key": "G",
+          "syncMs": 98,
+          "maxGapMs": 433.2,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 41,
+          "maxGapMs": 250.0,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 24,
+          "maxGapMs": 100.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 29,
+          "maxGapMs": 216.6,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 19,
+          "maxGapMs": 250.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "T",
+          "syncMs": 135,
+          "maxGapMs": 2733.2,
+          "newPrograms": 21
+        },
+        {
+          "key": "G",
+          "syncMs": 21,
+          "maxGapMs": 133.3,
+          "newPrograms": 2
+        },
+        {
+          "key": "G",
+          "syncMs": 10,
+          "maxGapMs": 116.7,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 23,
+          "maxGapMs": 200.1,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 10,
+          "maxGapMs": 33.3,
+          "newPrograms": 0
+        }
+      ]
+    },
+    "autumn": {
+      "readyMs": 3804.5,
+      "initialPrograms": 50,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 56,
+          "maxGapMs": 150.0,
+          "newPrograms": 4
+        },
+        {
+          "key": "G",
+          "syncMs": 20,
+          "maxGapMs": 116.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 10,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 13,
+          "maxGapMs": 66.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 12,
+          "maxGapMs": 83.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 37,
+          "maxGapMs": 133.5,
+          "newPrograms": 1
+        },
+        {
+          "key": "T",
+          "syncMs": 97,
+          "maxGapMs": 400.1,
+          "newPrograms": 23
+        },
+        {
+          "key": "G",
+          "syncMs": 10,
+          "maxGapMs": 33.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 28,
+          "maxGapMs": 100.1,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 18,
+          "maxGapMs": 83.3,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 15,
+          "maxGapMs": 66.6,
+          "newPrograms": 1
+        }
+      ]
+    }
+  },
+  "finalrun": {
+    "winter": {
+      "readyMs": 5744.2,
+      "initialPrograms": 49,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 26,
+          "maxGapMs": 183.4,
+          "newPrograms": 2
+        },
+        {
+          "key": "G",
+          "syncMs": 13,
+          "maxGapMs": 33.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 16,
+          "maxGapMs": 66.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 19,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 11,
+          "maxGapMs": 100.0,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 7,
+          "maxGapMs": 66.6,
+          "newPrograms": 0
+        },
+        {
+          "key": "T",
+          "syncMs": 90,
+          "maxGapMs": 1233.2,
+          "newPrograms": 21
+        },
+        {
+          "key": "G",
+          "syncMs": 11,
+          "maxGapMs": 150.1,
+          "newPrograms": 2
+        },
+        {
+          "key": "G",
+          "syncMs": 10,
+          "maxGapMs": 50.1,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 12,
+          "maxGapMs": 66.6,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 11,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        }
+      ]
+    },
+    "autumn": {
+      "readyMs": 3612.2,
+      "initialPrograms": 50,
+      "presses": [
+        {
+          "key": "G",
+          "syncMs": 15,
+          "maxGapMs": 33.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 19,
+          "maxGapMs": 66.7,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 8,
+          "maxGapMs": 50.0,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 17,
+          "maxGapMs": 83.4,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 8,
+          "maxGapMs": 49.9,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 15,
+          "maxGapMs": 66.6,
+          "newPrograms": 1
+        },
+        {
+          "key": "T",
+          "syncMs": 86,
+          "maxGapMs": 366.6,
+          "newPrograms": 23
+        },
+        {
+          "key": "G",
+          "syncMs": 9,
+          "maxGapMs": 33.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 12,
+          "maxGapMs": 66.6,
+          "newPrograms": 1
+        },
+        {
+          "key": "G",
+          "syncMs": 9,
+          "maxGapMs": 33.4,
+          "newPrograms": 0
+        },
+        {
+          "key": "G",
+          "syncMs": 11,
+          "maxGapMs": 50.0,
+          "newPrograms": 1
+        }
+      ]
+    }
+  }
+}

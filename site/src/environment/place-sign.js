@@ -52,8 +52,11 @@ function signGeometry() {
 export function createPlaceSigns() {
     const group = new Group();
     const geometry = signGeometry();
+    // The tilted brass face must stay legible even when nearby furniture is snowy.
+    const material = detailMaterial.clone();
+    material.userData.snowless = true;
     for (const { place, front } of signs) {
-        const mesh = new Mesh(geometry, detailMaterial);
+        const mesh = new Mesh(geometry, material);
         mesh.name = `Information sign: ${place.name}`;
         mesh.position.set(place.x, 0, place.z);
         mesh.rotation.y = Math.atan2(front.x, front.z);

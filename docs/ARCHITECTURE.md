@@ -112,7 +112,9 @@ nothing. On a change every part first frees what it built, and only then the new
 is built, so one season at a time takes memory. `main.js` then redraws the kept sun
 shadows and warms up the next frame behind the same fade as a change of light.
 
-The garden trees, crowns and falling leaves of `square-breeze.js` follow it today. Two
+The garden trees, crowns, falling leaves and snow follow it. Winter enables the
+cover shader on opaque Lambert and Standard materials. Set `material.userData.snowless`
+on a separate material for exceptions such as signs, people, flags and water. Two
 rules for new parts:
 
 - Build with shared materials where possible. A material created after the start misses

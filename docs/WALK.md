@@ -28,6 +28,9 @@ all targets.
   (low sun), **Dusk** (after sunset) or **Night**. **G** and **T** move on to the
   next one without opening the panel. The walk goes on from the same place. Share
   the current URL to keep the choice.
+- Winter starts with snow on the ground. Press **J** or tap the snowflake below
+  **Speed** on touch screens to start or stop falling snow. Switching to autumn
+  clears the snow and turns snowfall off.
 - All lights but noon enable bloom by default. Switch it off in **Settings**
   or use `?time=golden&lens=0` on slower devices.
 - Select **Speed** before walking or tap **F** while walking to cycle through

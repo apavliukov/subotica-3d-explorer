@@ -12,7 +12,7 @@ import {
     TorusGeometry,
     Vector3,
 } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { detailGeometry, livingMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { headOvals } from './npc-head.js';
 import { bicyclePose } from './square-paths.js';
 
@@ -75,19 +75,19 @@ function bicycle(scene, index, wheel) {
         rod([0, 1.43, side * 0.18], elbow, 0.061, jacket);
         rod(elbow, [0.34, 1.07, side * 0.2], 0.049, jacket);
     }
-    bike.add(new Mesh(detailGeometry(parts), detailMaterial));
+    bike.add(new Mesh(detailGeometry(parts), livingMaterial));
     const shadows = contactShadows('Tyre contact shadows', 2);
     bike.add(shadows);
     const wheels = [-0.55, 0.55].map((x, i) => {
         shadows.setMatrixAt(i, new Matrix4().makeScale(0.33, 1, 0.122).setPosition(x, 0.004, 0));
-        const mesh = new Mesh(wheel, detailMaterial);
+        const mesh = new Mesh(wheel, livingMaterial);
         mesh.position.set(x, radius, 0);
         bike.add(mesh);
         return mesh;
     });
     const legs = new InstancedMesh(
         detailGeometry([[new SphereGeometry(0.5, 8, 6), steel]]),
-        detailMaterial,
+        livingMaterial,
         8,
     );
     legs.frustumCulled = false;
