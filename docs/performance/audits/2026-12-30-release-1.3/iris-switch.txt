@@ -1,0 +1,48 @@
+seasondusk-all-1.json
+   [('g', 'autumn', 100, 0), ('g', 'winter', 66, 0), ('g', 'autumn', 67, 0), ('g', 'winter', 33, 0), ('j', 'winter', 100, 0), ('j', 'winter', 67, 0)] [] {'welcomeDraws': 0}
+seasondusk-all-2.json
+   [('g', 'autumn', 100, 0), ('g', 'winter', 50, 0), ('g', 'autumn', 50, 0), ('g', 'winter', 34, 0), ('j', 'winter', 116, 1), ('j', 'winter', 50, 0)] [] {'welcomeDraws': 0}
+seasondusk-main-1.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 34, 0), ('g', 'winter', 34, 0), ('g', 'winter', 150, 1), ('j', 'winter', 83, 0), ('j', 'winter', 66, 0)] [] {'welcomeDraws': 0}
+seasondusk-main-2.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 50, 0), ('g', 'winter', 34, 0), ('g', 'winter', 100, 0), ('j', 'winter', 83, 0), ('j', 'winter', 50, 0)] [] {'welcomeDraws': 0}
+seasongolden-all-1.json
+   [('g', 'autumn', 100, 0), ('g', 'winter', 50, 0), ('g', 'autumn', 84, 0), ('g', 'winter', 83, 0), ('j', 'winter', 83, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasongolden-all-2.json
+   [('g', 'autumn', 100, 0), ('g', 'winter', 34, 0), ('g', 'autumn', 100, 0), ('g', 'winter', 83, 0), ('j', 'winter', 116, 1), ('j', 'winter', 50, 0)] [] {'welcomeDraws': 164}
+seasongolden-main-1.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 34, 0), ('g', 'winter', 133, 1), ('g', 'winter', 100, 1), ('j', 'winter', 83, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasongolden-main-2.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 66, 0), ('g', 'winter', 50, 0), ('g', 'winter', 50, 0), ('j', 'winter', 83, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasonnight-all-1.json
+   [('g', 'autumn', 83, 0), ('g', 'winter', 34, 0), ('g', 'autumn', 116, 1), ('g', 'winter', 67, 0), ('j', 'winter', 66, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasonnight-all-2.json
+   [('g', 'autumn', 83, 0), ('g', 'winter', 34, 0), ('g', 'autumn', 83, 0), ('g', 'winter', 34, 0), ('j', 'winter', 100, 0), ('j', 'winter', 67, 0)] [] {'welcomeDraws': 0}
+seasonnight-main-1.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 33, 0), ('g', 'winter', 34, 0), ('g', 'winter', 166, 1), ('j', 'winter', 83, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasonnight-main-2.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 33, 0), ('g', 'winter', 34, 0), ('g', 'winter', 150, 1), ('j', 'winter', 67, 0), ('j', 'winter', 67, 0)] [] {'welcomeDraws': 0}
+seasonnoon-all-1.json
+   [('g', 'autumn', 84, 0), ('g', 'winter', 33, 0), ('g', 'autumn', 67, 0), ('g', 'winter', 34, 0), ('j', 'winter', 66, 0), ('j', 'winter', 17, 0)] [] {'welcomeDraws': 0}
+seasonnoon-all-2.json
+   [('g', 'autumn', 83, 0), ('g', 'winter', 34, 0), ('g', 'autumn', 50, 0), ('g', 'winter', 17, 0), ('j', 'winter', 83, 0), ('j', 'winter', 33, 0)] [] {'welcomeDraws': 0}
+seasonnoon-main-1.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 34, 0), ('g', 'winter', 33, 0), ('g', 'winter', 33, 0), ('j', 'winter', 34, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+seasonnoon-main-2.json
+   [('g', 'winter', 34, 0), ('g', 'winter', 33, 0), ('g', 'winter', 33, 0), ('g', 'winter', 33, 0), ('j', 'winter', 33, 0), ('j', 'winter', 34, 0)] [] {'welcomeDraws': 0}
+load-all-1.json
+  ready 1442 pressed 2900 figures there 2914 longest gaps after the press [(67, 8993), (50, 3710), (34, 7510), (34, 5743)] from the first second [(1517, 2826), (417, 910), (300, 1210), (167, 360)]
+load-all-2.json
+  ready 1400 pressed 2790 figures there 2809 longest gaps after the press [(83, 8909), (34, 8942), (34, 5509), (34, 3926)] from the first second [(1483, 2759), (400, 875), (267, 1159), (150, 342)]
+load-all-3.json
+  ready 1401 pressed 2825 figures there 2873 longest gaps after the press [(50, 2920), (34, 7404), (34, 7187), (33, 8904)] from the first second [(1517, 2787), (383, 870), (284, 1154), (150, 354)]
+load-main-1.json
+  ready 1099 pressed 2172 figures there None longest gaps after the press [(51, 2792), (34, 5658), (33, 8258), (33, 8224)] from the first second [(1083, 2141), (550, 958), (150, 341), (67, 408)]
+load-main-2.json
+  ready 1187 pressed 2217 figures there None longest gaps after the press [(34, 6702), (34, 6586), (33, 8285), (33, 8252)] from the first second [(1033, 2202), (583, 1019), (167, 335), (83, 419)]
+load-main-3.json
+  ready 1097 pressed 2266 figures there None longest gaps after the press [(34, 7506), (34, 7322), (34, 7273), (34, 6472)] from the first second [(1183, 2239), (517, 956), (184, 356), (66, 422)]
+switch-all-1.json
+   [('t', 'default', 1300, 2), ('t', 'dusk', 1000, 1), ('t', 'night', 50, 0), ('t', 'noon', 17, 0), ('t', 'default', 83, 0), ('t', 'dusk', 50, 0), ('t', 'night', 34, 0), ('t', 'noon', 50, 0), ('t', 'default', 100, 0)] [] {'welcomeDraws': 0, 'afterSwitchDraws': 0, 'walkDraws': 13365, 'pauseDraws': 0}
+switch-main-1.json
+   [('t', 'default', 983, 2), ('t', 'dusk', 716, 1), ('t', 'night', 50, 0), ('t', 'noon', 34, 0), ('t', 'default', 100, 0), ('t', 'dusk', 34, 0), ('t', 'night', 34, 0), ('t', 'noon', 17, 0), ('t', 'default', 116, 1)] [] {'welcomeDraws': 0, 'afterSwitchDraws': 0, 'walkDraws': 12768, 'pauseDraws': 0}
