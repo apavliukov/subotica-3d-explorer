@@ -28,7 +28,9 @@ import {
 import { addNorthwestGarden } from '../../src/environment/northwest-garden.js';
 import { addFountains } from '../../src/environment/fountains.js';
 import { createWalkCamera, OPENING_TARGET } from '../../src/render/walk-view.js';
+import { createSeason } from '../../src/environment/season.js';
 import { EYE_HEIGHT, polygons } from '../../src/world.js';
+import { withoutCanvas } from '../without-canvas.js';
 
 function frustumOf(camera) {
     camera.updateMatrixWorld();
@@ -103,25 +105,6 @@ test('splash rings stay within the triangle budget', () => {
     assert.ok(triangles < 10000, `${triangles} triangles`);
 });
 
-// The ceramic draws its tiles on a canvas, which Node lacks. The geometry does
-// not depend on it.
-function withoutCanvas(build) {
-    /** @type {any} */
-    const nothing = new Proxy(() => {}, {
-        get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : nothing),
-        apply: () => nothing,
-        set: () => true,
-    });
-    const global = /** @type {any} */ (globalThis);
-    const { document } = global;
-    global.document = { createElement: () => ({ getContext: () => nothing }) };
-    try {
-        build();
-    } finally {
-        global.document = document;
-    }
-}
-
 test('the registered bounds hold all fountain water, so none stands still in view', () => {
     const world = new Scene();
     withoutCanvas(() => {
@@ -129,7 +112,13 @@ test('the registered bounds hold all fountain water, so none stands still in vie
             const shapes = polygons(surface.geometry).map(
                 ([outline]) => new Shape(outline.slice(0, -1).map(([x, z]) => new Vector2(x, -z))),
             );
-            addFountains(world, surface, shapes, () => new MeshBasicMaterial());
+            addFountains(
+                world,
+                surface,
+                shapes,
+                () => new MeshBasicMaterial(),
+                createSeason('autumn'),
+            );
         }
     });
     let checked = 0;

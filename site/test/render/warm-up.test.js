@@ -30,3 +30,22 @@ test('culling comes back even when the frame throws', () => {
     );
     assert.equal(mesh.frustumCulled, true);
 });
+
+test('a mesh of another season prepares its shaders, draws nothing and hides again', () => {
+    const scene = new Group();
+    const waiting = new Mesh();
+    waiting.visible = false;
+    waiting.userData.seasonal = true;
+    const hidden = new Mesh();
+    hidden.visible = false;
+    scene.add(waiting, hidden);
+    let freed = 0;
+    waiting.geometry.addEventListener('dispose', () => freed++);
+    drawEverything(scene, () => {
+        assert.ok(waiting.visible && !hidden.visible);
+        assert.equal(waiting.geometry.drawRange.count, 0);
+    });
+    assert.ok(!waiting.visible);
+    assert.equal(waiting.geometry.drawRange.count, Infinity);
+    assert.equal(freed, 1);
+});

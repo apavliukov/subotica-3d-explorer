@@ -22,6 +22,7 @@ import { SERBIA } from './ui/flags.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
 import { createSeason } from './environment/season.js';
+import { createSeasonalObstacles, stepAside } from './environment/seasonal-obstacles.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
 import { addParkedCars } from './environment/parked-cars.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
@@ -233,9 +234,18 @@ async function initialize() {
         () => arms,
         () => undefined,
     );
-    const scene = createWorld(data, cityArms, (update) => {
-        updateHands = update;
-    });
+    // Everything seasonal subscribes to this one state, see season.js.
+    const season = createSeason(presets.season);
+    const obstacles = createSeasonalObstacles();
+    const scene = createWorld(
+        data,
+        cityArms,
+        (update) => {
+            updateHands = update;
+        },
+        season,
+        obstacles,
+    );
     // Keep the poster still through welcome redraws, including the full-resolution frame.
     let onPoster = Boolean(document.documentElement.dataset.poster);
     const query = new URLSearchParams(location.search);
@@ -316,7 +326,10 @@ async function initialize() {
     const hitsFurniture = addParkedCars(scene, data, kiosks.hits);
     kiosks.light(presets.time);
     const blocked = (x, z) =>
-        outsideWalkable(x, z) || hitsFurniture(x, z) || hitsSign(x, z, data.player_radius_m);
+        outsideWalkable(x, z) ||
+        hitsFurniture(x, z) ||
+        hitsSign(x, z, data.player_radius_m) ||
+        obstacles.hits(x, z, data.player_radius_m);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
     const lock = new PointerLockControls(walking, canvas);
@@ -409,8 +422,6 @@ async function initialize() {
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
     const moveClouds = createCloudMotion(clock);
-    // Everything seasonal subscribes to this one state, see season.js.
-    const season = createSeason(presets.season);
     const life = squareModule
         ? (await squareModule)?.addLivingSquare(scene, clock, season, await decodedFlag, cityArms)
         : null;
@@ -434,7 +445,9 @@ async function initialize() {
         muted: presets.mute,
         active: false,
         band: finds ? WEDDING_BAND : null,
+        water: false,
     });
+    season.subscribe((name) => sound.setWater(name !== 'winter'));
     for (const type of ['pointerdown', 'keydown']) {
         window.addEventListener(type, () => sound.resume(), { capture: true });
     }
@@ -594,6 +607,8 @@ async function initialize() {
         snow.setLight(presets.time);
         if (changingSeason) {
             season.set(presets.season);
+            // Something of the new season may stand where the visitor does.
+            if (!flight) stepAside(walking.position, blocked);
             setTime.refreshShadows();
         }
         // Sun shadows and the sky change the material programs, and a new season

@@ -172,12 +172,13 @@ Benches and the Liberty Square trees use selected mapped nodes. Frames 045,
 and tree surrounds. Furniture dimensions, orientations and the placement
 of the lamps and park trees are visual estimates. Solid furniture stops
 movement at its footprint.
-Three more lamp types follow the owner's frames. Single lanterns line both
+Four more lamp types follow the owner's frames. Single lanterns line both
 sides of Korzo (060, 067, 097–098) and stand in side streets (058, 092, 107,
 118 and 144). A lamp with five lanterns stands on each side of the main entrance
 (005–007). Tall posts with two hanging shades follow the park front of City
 Hall and the bank opposite (028–029, 031), and the tall post in 012 marks
-Strossmayerova. Frame 010 shows a tall lamp beside the entrance wing. The
+Strossmayerova. Frame 010 shows a tall lamp beside the entrance wing. D06
+shows a single curved arm facing the square. Both wings use this form. The
 GPS tags give the camera position only, so exact points, spacing and
 dimensions are estimates. So are the lamps in streets without a clear frame.
 Street and raised views are under `build/p1.4/`.

@@ -136,7 +136,15 @@ export async function loadSkyVolume(url) {
     }
 }
 
-/** Whether a mesh hides the sky: buildings do, thin instanced furniture does not. */
+/**
+ * Whether a mesh hides the sky: buildings do, thin instanced furniture does not.
+ * One volume serves the whole year, so it leaves out what stands for a season.
+ */
 export function hidesSky(object) {
-    return object instanceof Mesh && object.castShadow && !(object instanceof InstancedMesh);
+    return (
+        object instanceof Mesh &&
+        object.castShadow &&
+        !(object instanceof InstancedMesh) &&
+        !object.userData.seasonal
+    );
 }
