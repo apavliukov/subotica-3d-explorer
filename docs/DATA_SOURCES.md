@@ -71,8 +71,9 @@ The owner's 19 December 2026 photographs stay local. The scene uses the
   the exit, 13151630310 and 6119198903 at the entrance. Marks are estimated.
   The [December 21 curbs](p5/roads/README.md) still govern the school tree
   row and the curve along Трг републике. Node 6119198910 is an uncontrolled
-  cycle crossing. The track stops at node 6119198911. Keep the paving on
-  service ways 473411717 and 738622852 pending confirmation of vehicle use.
+  cycle crossing. At node 6119198911 follow way 652826617 along the shops
+  to the west boundary. The owner chose this route on 2026-12-30. Keep
+  the existing crossing surface and omit the branch on way 652826616.
   At the northeast cut, sidewalk 1028186353 follows the west curb of
   Вука Караџића (way 77409611) with an estimated 2 m width.
 - **Circle.** Fit a ground plane to frames 140111, 140119 and 140157 using
@@ -87,6 +88,19 @@ The owner's 19 December 2026 photographs stay local. The scene uses the
   30° spacing. Frame 140003 supplies the interlocking pavement pattern.
   Its limits are estimates. The double lines near Jovan Nenad are omitted
   pending a field check.
+
+## Service access near the roundabout and Forum Garni
+
+Owner's observations, 2026-12-30. Both areas retain their existing surfaces
+and walking limits.
+
+- Way 473411717. Drivers can follow the frontage lane to the white building
+  with columns. They stop there. Do not draw a through connection to the
+  main road. The presence of a dropped kerb is uncertain.
+- Way 738622852. The yard by Forum Garni and Трг цара Јована Ненада 11
+  has parking and access on foot and by car. Keep the yard closed in the
+  walk. The surface, use by hotel guests and extent of any perimeter walls
+  need field confirmation.
 
 ## Food kiosks by City Hall
 
