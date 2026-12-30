@@ -1,19 +1,25 @@
 """Build the rendered surfaces and the connected walking area for the study square."""
 
+import re
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import atan2, pi
-import re
 
+from osm_geometry import tags, validate
 from shapely import (
-    LineString, Point, Polygon, box, get_parts, is_valid_reason, make_valid, polygonize,
-    set_precision, union_all,
+    LineString,
+    Point,
+    Polygon,
+    box,
+    get_parts,
+    is_valid_reason,
+    make_valid,
+    polygonize,
+    set_precision,
+    union_all,
 )
 from shapely.affinity import affine_transform, rotate, translate
 from shapely.geometry import mapping, shape
-
-from osm_geometry import tags, validate
-
 
 BOUNDS = (-150, -150, 150, 150)
 SPAWN = (-28.26, -55.83)
@@ -626,9 +632,10 @@ def northwest_garden(ways, cycle_clearance):
     west = union_all(plots).difference(cycle_clearance).buffer(-1).buffer(1, quad_segs=5)
 
     # Blue Fountain. The northeast edge parallels the houses on Трг републике.
-    # Stop at the perpendicular from the joint between refs 11 and 5.
+    # Extend both sides to 5 m west of Bíró Károly (owner estimate, frame D33).
     park = Polygon([(-71.37, -17.6), (-70.6, -12.9), (-67, -4.7),
-                    (-13.65, -43.7), (-4.7, -76.38), (-57.23, -91.83),
+                    (-13.65, -43.7), (8.59, -59.96), (8.59, -72.47),
+                    (-4.7, -76.38), (-57.23, -91.83),
                     (-64, -90.2), (-69.1, -78.9), (-71.3, -65),
                     (-69.5, -41.1)])
     court = Point(-40.82, -58.8).buffer(17.5, quad_segs=24)

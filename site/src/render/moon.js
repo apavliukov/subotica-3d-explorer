@@ -56,18 +56,23 @@ const fragmentShader = /* glsl */ `
         float light = dot(normal, sun);
         float lit = sun.z == -1.0 ? 0.0 : smoothstep(-0.6 * pixel, 0.6 * pixel, light);
         float distanceToRim = max(r - 1.0, 0.0);
-        float halo = 0.5 * (1.0 + sun.z) * (0.26 * exp(-2.3 * distanceToRim)
+        float halo = step(0.999, sun.z) * (0.26 * exp(-2.3 * distanceToRim)
                    + 0.13 * exp(-0.56 * distanceToRim)) * (1.0 - smoothstep(6.0, 8.0, r));
         vec3 silver = vec3(1.0, 0.985, 0.955) * (0.76 + 0.39 * max(light, 0.0));
         if (mask > 0.0 && lit > 0.0) silver *= surface();
-        vec3 face = mix(vec3(0.017, 0.024, 0.052), silver, lit);
+        // Leave the unlit side transparent. Only a full moon has a circular halo.
+        float face = mask * lit;
         vec3 haze = vec3(0.19, 0.24, 0.34);
-        gl_FragColor = vec4(mix(haze, face, mask), mix(halo, 1.0, mask));
+        gl_FragColor = vec4(mix(haze, silver, face), mix(halo, 1.0, face));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
     }
 `;
 
+/**
+ * @param {import('three').Scene} scene
+ * @param {string} phase
+ */
 export function addMoon(scene, phase = '') {
     const sun = new Vector3();
     const material = new ShaderMaterial({
@@ -86,13 +91,25 @@ export function addMoon(scene, phase = '') {
     scene.add(moon);
 
     const fixed = phases.indexOf(phase);
-    return (night, opening = '') => {
+    /** @param {boolean} night */
+    const show = (night, opening = '') => {
         moon.visible = night;
-        if (!night) return;
+        if (!night) {
+            sun.set(0, 0, -1);
+            return;
+        }
         const selected = fixed < 0 ? phases.indexOf(opening) : fixed;
         const index = selected < 0 ? Math.floor(Math.random() * phases.length) : selected;
         const angle = (index * 2 * Math.PI) / phases.length;
         // Northern hemisphere. The waxing limb is on the right.
         sun.set(Math.sin(angle), 0, -Math.cos(angle));
+    };
+    return {
+        show,
+        place: moon.position,
+        sun,
+        get radius() {
+            return moon.visible ? radius : 0;
+        },
     };
 }
