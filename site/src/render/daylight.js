@@ -195,9 +195,10 @@ function skyTexture(horizon, sunlight, preset) {
  * @param {import('three').WebGLRenderer} [renderer]
  * @param {{ phase?: string, clouds?: string | null, onPoster?: () => boolean }} [fixed] A moon phase and a
  *   sky to keep instead of random ones.
- * @returns {((time: string) => void) & { appearing: () => boolean, finishSky: () => void }} Sets the time;
- *   `appearing` tells whether the new sky still needs frames and
- *   `finishSky` completes it at once.
+ * @returns {((time: string) => void) & { appearing: () => boolean, finishSky: () => void, refreshShadows: () => void, shadowsPending: () => boolean }} Sets the time;
+ *   `appearing` tells whether the new sky still needs frames, `finishSky` completes it at once and
+ *   `refreshShadows` redraws the kept sun shadows after the scene changed. `shadowsPending`
+ *   tells whether the next frame redraws them.
  */
 export function addDaylight(
     scene,
@@ -263,5 +264,12 @@ export function addDaylight(
         if (renderer) renderer.toneMappingExposure = preset.exposure;
     }
     setTime(initial);
-    return Object.assign(setTime, { appearing, finishSky: finish });
+    return Object.assign(setTime, {
+        appearing,
+        finishSky: finish,
+        refreshShadows() {
+            shadow.needsUpdate = sun.castShadow;
+        },
+        shadowsPending: () => shadow.needsUpdate,
+    });
 }

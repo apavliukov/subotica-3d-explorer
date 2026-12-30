@@ -1,5 +1,4 @@
 import { entrance, roofOrnaments } from './library-ornament.js';
-import { addSculptures } from './library-sculptures.js';
 import { arch, archedWindow, createFacadeRelief, framedWindow } from '../kit/facade-relief.js';
 import { masonry } from '../kit/materials.js';
 import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
@@ -191,6 +190,9 @@ const outline = [
     [131.92, 26.25],
 ];
 
+/** The two ends of the frontage on the square, seen from it left to right. */
+export const entranceFront = [outline[8], outline[0]];
+
 /** @param {SceneBuilding} building */
 export function libraryFacade(building) {
     const ring = pinnedRing(building, {
@@ -198,11 +200,11 @@ export function libraryFacade(building) {
         height: { origin: 'estimated', rule: '9 m fallback' },
     });
     if (!ring || !sameRing(ring, outline)) return null;
+    // render/lazy-models.js finds the mesh by this name and adds the sculptures.
     const mesh = createFacadeRelief(building, 8, 9, 'City Library facade', [
         [outline[7], outline[8], libraryReturn],
-        [outline[8], outline[0], libraryFront],
+        [entranceFront[0], entranceFront[1], libraryFront],
         [outline[0], outline[1], librarySide],
     ]);
-    if (mesh) addSculptures(mesh.geometry, outline[8], outline[0]);
     return mesh ? { mesh, palette: [slate, plaster], wallHeight: eaves } : null;
 }

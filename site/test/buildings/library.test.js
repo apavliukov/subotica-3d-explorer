@@ -4,6 +4,7 @@ import { Color } from 'three';
 import { masonry } from '../../src/kit/materials.js';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createLandmarkFacade } from '../../src/buildings/landmark-facades.js';
+import { createLibrarySculptures } from '../../src/buildings/library-sculptures.js';
 import { createCollisionCheck } from '../../src/world.js';
 import { must } from '../must.js';
 import { modelledFacade } from './modelled-facade.js';
@@ -50,20 +51,6 @@ test('library roof faces up, crest clears the ridge and relief leaves the walk i
     }
     assert.equal(new Set(ridge).size, 2);
     assert.equal(ridge.length, 8);
-    // Both sculpted heads project about a metre from the entrance plane.
-    const [a, b] = [library.geometry.coordinates[0][8], library.geometry.coordinates[0][0]];
-    const dx = b[0] - a[0],
-        dz = b[1] - a[1];
-    const heads = new Set();
-    heights.forEach((y, i) => {
-        if (y < 4.1 || y > 4.6) return;
-        const x = position.getX(i) - a[0],
-            z = position.getZ(i) - a[1];
-        if ((z * dx - x * dz) / Math.hypot(dx, dz) > 1) {
-            heads.add(Math.sign(x * dx + z * dz - (dx * dx + dz * dz) / 2));
-        }
-    });
-    assert.deepEqual(heads, new Set([-1, 1]));
     assert.equal(Math.min(...heights), 0);
     assert.equal(Math.max(...heights), 16.5);
     for (const [x, z] of [
@@ -73,6 +60,24 @@ test('library roof faces up, crest clears the ridge and relief leaves the walk i
         [135, 17],
     ])
         assert.equal(blocked(x, z), false);
+});
+
+test('both sculpted heads project about a metre from the entrance plane', async () => {
+    const { position } = (await createLibrarySculptures()).geometry.attributes;
+    const [a, b] = [library.geometry.coordinates[0][8], library.geometry.coordinates[0][0]];
+    const dx = b[0] - a[0],
+        dz = b[1] - a[1];
+    const heads = new Set();
+    for (let i = 0; i < position.count; i++) {
+        const y = position.getY(i);
+        if (y < 4.1 || y > 4.6) continue;
+        const x = position.getX(i) - a[0],
+            z = position.getZ(i) - a[1];
+        if ((z * dx - x * dz) / Math.hypot(dx, dz) > 1) {
+            heads.add(Math.sign(x * dx + z * dz - (dx * dx + dz * dz) / 2));
+        }
+    }
+    assert.deepEqual(heads, new Set([-1, 1]));
 });
 
 test('library return has three ground-floor windows and no inferred upper glazing', () => {

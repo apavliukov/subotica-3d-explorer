@@ -123,6 +123,25 @@ or the settings panel turns it on; only then does the browser download the
 file. Without the file the walk runs unshaded, and the loading posters never
 show the shading.
 
+### Lazy models
+
+A heavy model that the first frame cannot show does not belong in the main bundle.
+[lazy-models.js](../site/src/render/lazy-models.js) lists such models and loads them
+with a dynamic `import()` one after another, once the first frame is drawn. The library
+[sculptures](p3/LIBRARY.md) are the only one so far. A test keeps the code that the start
+waits for under 275 KB with gzip.
+
+- A model names its parent object. Without the parent, for example after an OSM edit
+  unpins the building, nothing downloads. After a failed download the walk goes on
+  without the model.
+- `world.js`, the evening lights and other parts prepare the scene once, at the start. A
+  lazy model must bring what they add to a vertex: `applyFinishes` and `nightLight`.
+  Changes to a shared material reach it by themselves.
+- The sun shadows are kept between frames, so they are redrawn when a model arrives.
+- Beyond its `range` a model is left out of walking frames. Frames that redraw the
+  shadows, the map and photo mode always include it.
+- The profiler waits for every model before it records, and a photo waits up to three seconds.
+
 ### Loading posters
 
 While the scene loads, the page shows a photograph of its first frame for the
@@ -156,7 +175,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
-| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, lazy models, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene

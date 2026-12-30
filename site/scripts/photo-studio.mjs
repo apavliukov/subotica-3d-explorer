@@ -91,7 +91,8 @@ export async function photograph(context, address) {
             border: 0 !important; border-radius: 0 !important; }
             .viewport > :not(#world), .credits, .poster { display: none !important; }`,
     });
-    await page.waitForSelector('#world.drawn', { timeout: 120000 });
+    // Set after the first frame, once the lazy models have arrived or failed.
+    await page.waitForSelector('#world.complete', { timeout: 120000 });
     // The full-resolution frame follows, and the canvas finishes fading in.
     await page.waitForTimeout(2000);
     return { page, png: (await page.screenshot({ type: 'png' })).toString('base64') };
