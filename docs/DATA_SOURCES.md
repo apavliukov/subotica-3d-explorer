@@ -53,6 +53,23 @@ This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
 Extending the two sides to (8.59, −59.96) and (8.59, −72.47) adds about
 374 m² in the model. The endpoints and angles are inferred, not surveyed.
 
+D33 also shows the stride, folded coat, dark bronze with worn highlights,
+small uneven footplate and separate domed column. The figure stands at
+OSM node 8828246857. The outline under the shoes and the column position
+are estimates.
+
+## Liberty Square street furniture
+
+The owner's 29 December 2026 photographs stay private. D06 shows a single
+arm on the tall lamp by the main facade. D71 and D72 show the gyros kiosk
+on the left and pizza on the right from the circle, with dark menu boards,
+a white pizza fascia, small panes and overlapping roof scales. Spacing and
+dimensions are estimates. Food drawings and generic labels replace brands.
+
+D74–D77 show the post box at OSM node 10968134967, including the two white
+stone steps, flared red casting, brass flap, plates, monograms, arms and
+roof crest. The reliefs are simplified and the dimensions estimated.
+
 ## South parking and Liberty Square
 
 The owner's 19 December 2026 photographs stay local. The scene uses the

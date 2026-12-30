@@ -22,7 +22,7 @@ No new shader, texture or animation loop.
 Checked the box from (43, −73) and the leaning row from (60, −68) at 1.65 m.
 The box uses OSM node 10968134967. The owner confirmed the rectangular
 footprint hidden in 20261219_140119. Dimensions are estimates.
-The owner's street view places gyros on the left and pizza on the right
+The owner's [D71 and D72](../../../DATA_SOURCES.md#liberty-square-street-furniture) place gyros on the left and pizza on the right
 between two lamps. Checked from (53, −74) and at each window. The estimated
 8.8 m centre spacing leaves 5.48 m between the collision circles.
 Tree positions, sizes and lean are estimates from that frame, 140111 and 140157.

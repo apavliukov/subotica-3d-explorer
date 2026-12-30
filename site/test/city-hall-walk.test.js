@@ -368,6 +368,23 @@ test('mapped bollards stop movement at the footplate plus player clearance', () 
     }
 });
 
+test('both wings have one lamp arm pointing out towards the square', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    const lamps = group.getObjectByName('Facade lamps');
+    assert.ok(lamps instanceof InstancedMesh);
+    assert.equal(lamps.count, 2);
+    lamps.geometry.computeBoundingBox();
+    const bounds = must(lamps.geometry.boundingBox);
+    assert.ok(bounds.min.x < -1 && bounds.max.x < 0.2);
+    const pose = new Matrix4();
+    for (let i = 0; i < lamps.count; i++) {
+        lamps.getMatrixAt(i, pose);
+        const arm = new Vector3(-1, 0, 0).transformDirection(pose);
+        assert.ok(arm.x < 0 && arm.z < 0);
+    }
+});
+
 test('the post box and mature trees stand on paving outside the Liberty Square circle', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
@@ -406,6 +423,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Square lamps',
         'Entrance lamps',
         'Road lamps',
+        'Facade lamps',
         'Street lamps',
         'Square benches',
         'Street bollards',
