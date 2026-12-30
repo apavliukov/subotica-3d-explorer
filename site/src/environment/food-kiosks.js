@@ -11,7 +11,7 @@ import {
     TorusGeometry,
     Vector2,
 } from 'three';
-import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
+import { detailGeometry, detailMaterial, livingMaterial, taperedRod } from '../kit/detail-mesh.js';
 import {
     langosCook,
     langosInterior,
@@ -58,7 +58,7 @@ export const foodKiosks = [
         chimney: true,
         label: '',
     },
-    // Estimated from the owner's street view and 20261219_140157.
+    // The owner's D71 and D72 show the pair and the passage.
     // Both hatches face the yellow circle, with a passage between them.
     {
         name: 'Gyros kiosk',
@@ -354,7 +354,7 @@ const letters = {
 function hatchSign(label) {
     /** @type {Picture} */
     const picture = [];
-    const ink = label === 'GYROS' ? '#164c68' : '#a82e23';
+    const ink = label === 'GYROS' ? '#f1d395' : '#a82e23';
     for (const [i, letter] of [...label].entries()) {
         for (const path of letters[letter].split(' ')) {
             for (let j = 0; j + 3 < path.length; j += 2) {
@@ -381,6 +381,37 @@ function hatchSign(label) {
     return picture;
 }
 
+// D72. A row of pointed slates on each sloping face. Leave the dark
+// course visible between them and reduce the count towards the crown.
+function roofScales(parts, lower, upper, row) {
+    const half = Math.sin(TURN / 2);
+    const inset = Math.cos(TURN / 2);
+    const rise = upper.y - lower.y;
+    const run = (lower.x - upper.x) * inset;
+    const length = Math.hypot(rise, run);
+    const count = Math.ceil((lower.x * half * 2) / 0.19);
+    const width = (lower.x * half) / count;
+    const top = (upper.x * half) / count;
+    for (let i = 0; i < count; i++) {
+        const offset = 2 * i + 1 - count;
+        const x = offset * width;
+        const u = offset * top;
+        const mid = (x + u) / 2;
+        const edge = (width + top) * 0.47;
+        const tile = polygon([
+            [x, 0],
+            [mid + edge, length / 2],
+            [u + top * 0.95, length],
+            [u - top * 0.95, length],
+            [mid - edge, length / 2],
+        ])
+            .rotateX(-Math.atan2(run, rise))
+            .translate(0, lower.y + 0.003, lower.x * inset + 0.003);
+        for (let panel = 0; panel < SIDES; panel++)
+            parts.push([tile.clone().rotateY(panel * TURN), slate[(i + row) % 2]]);
+    }
+}
+
 /**
  * @param {readonly (() => Picture)[]} pictures One for each front sign, left to right.
  * @param {boolean} chimney
@@ -388,6 +419,9 @@ function hatchSign(label) {
 function kioskParts(pictures, chimney, label) {
     /** @type {DetailPart[]} */
     const parts = [];
+    const gyros = label === 'GYROS';
+    const sign = gyros ? '#242229' : label ? '#fffaf0' : cream;
+    const boards = gyros ? '#583635' : slat;
     // The octagon turns so that panel 0 faces local +Z.
     const ring = (top, bottom, y, height, color) =>
         parts.push([
@@ -421,19 +455,26 @@ function kioskParts(pictures, chimney, label) {
                 0,
                 0.2 + i * 0.12,
                 0.005,
-                slat,
+                boards,
             );
         at(new BoxGeometry(side, 0.06, 0.07), panel, 0, 0.92, 0.02, wood);
         at(new BoxGeometry(side, 0.84, 0.04), panel, 0, 0.5, -0.03, frame);
-        // The serving hatch is open. Its neighbours keep their small panes and
-        // leave out the glass, so the counter shows without a transparent draw.
-        const hatch = panel === 0;
-        if (!front) at(new BoxGeometry(side - 0.1, 1.1, 0.02), panel, 0, 1.5, 0, glass);
-        if (!hatch) {
+        // Keep the serving hatch open. Opaque reflections behind the
+        // muntins avoid a transparent pass on the two glazed kiosks.
+        if (panel !== 0) {
+            if (!front || label)
+                at(
+                    new BoxGeometry(side - 0.1, 1.1, 0.02),
+                    panel,
+                    0,
+                    1.5,
+                    0,
+                    label ? (gyros ? '#36414a' : '#999991') : glass,
+                );
             for (const x of [-0.29, 0, 0.29])
-                at(new BoxGeometry(0.022, 1.1, 0.03), panel, x, 1.5, 0.012, slat);
+                at(new BoxGeometry(0.022, 1.1, 0.03), panel, x, 1.5, 0.012, boards);
             for (const y of [1.24, 1.5, 1.76])
-                at(new BoxGeometry(side - 0.2, 0.022, 0.03), panel, 0, y, 0.012, slat);
+                at(new BoxGeometry(side - 0.1, 0.022, 0.03), panel, 0, y, 0.012, boards);
         }
         if (front) at(new BoxGeometry(side, 0.045, 0.26), panel, 0, 0.97, 0.14, slat);
 
@@ -445,10 +486,10 @@ function kioskParts(pictures, chimney, label) {
                 .translate(cx * (wallRadius - 0.01), 1.1, cz * (wallRadius - 0.01)),
             wood,
         ]);
-        at(new BoxGeometry(side - 0.1, 0.38, 0.02), panel, 0, 2.415, 0.04, cream);
+        at(new BoxGeometry(side - 0.1, 0.38, 0.02), panel, 0, 2.415, 0.04, sign);
     }
 
-    // Food fills the three pale signs a visitor sees from the square, and a
+    // Food fills the three signs a visitor sees from the square, and a
     // larger picture hangs below the counter on each side of the hatch.
     for (const [i, picture] of pictures.entries()) {
         const panel = (i + SIDES - 1) % SIDES;
@@ -464,7 +505,7 @@ function kioskParts(pictures, chimney, label) {
         [1, pictures[2]],
     ])) {
         at(new BoxGeometry(0.6, 0.6, 0.03), board, 0, 0.51, 0.05, frame);
-        at(new BoxGeometry(0.54, 0.54, 0.01), board, 0, 0.51, 0.068, cream);
+        at(new BoxGeometry(0.54, 0.54, 0.01), board, 0, 0.51, 0.068, sign);
         draw(picture(), board, 0, 0.51, 0.078, 1.3);
     }
 
@@ -480,7 +521,8 @@ function kioskParts(pictures, chimney, label) {
             TURN / 2,
         ).toNonIndexed();
         course.computeVertexNormals();
-        parts.push([course, slate[i % 2]]);
+        parts.push([course, label ? '#424045' : slate[i % 2]]);
+        if (label) roofScales(parts, profile[i - 1], profile[i], i);
         for (let corner = 0; corner < SIDES; corner++) {
             const a = (corner + 0.5) * TURN;
             const point = ({ x, y }) => [x * Math.sin(a), y, x * Math.cos(a)];
@@ -550,7 +592,7 @@ export function addFoodKiosks(scene, data, hitsFurniture = () => false) {
         mesh.position.set(x, 0, z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        const worker = new Mesh(moving, detailMaterial);
+        const worker = new Mesh(moving, livingMaterial);
         worker.name = `${name} worker`;
         worker.position.set(0, ...pivot);
         worker.receiveShadow = true;

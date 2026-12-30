@@ -110,7 +110,6 @@ No audio context starts before interaction.
   surface and a sky reflection that follows the time preset.
 - Jets: animated translucent columns or GPU particles with a small splash
   ring. Stay within 10,000 additional triangles or 2,000 particles.
-- Ћупови basin in the northwest garden: ripples only.
 
 Check: water reads as moving in a 5 s clip. Paused tabs stop animating.
 
@@ -268,6 +267,9 @@ Done (checked in Chromium on a desktop window and a 844×390 touch layout):
 - All three controls edit the one `time` setting in `settings-panel.js`,
   stay in sync, and write the URL.
 
+Release 1.3 replaced the round button and the photo mode icons with one button that
+opens a panel of two rows, season and light. `G` moves on to the next season.
+
 Still open: check the card on a real phone in landscape.
 
 ## P6.G — Gamepad (optional) · S
@@ -373,6 +375,7 @@ the continuous window surrounds deferred.
 ## December 28 — next changes
 
 - [ ] **Winter fair on Liberty Square.** Shown only with the winter season.
+  - Planned for 1.3, see the [specification](V1_3_FAIR.md).
   - Huts in three variations, instanced, with string lights, standing
     visitors and steam. No brand names. Keep the walking routes open and add
     collisions.

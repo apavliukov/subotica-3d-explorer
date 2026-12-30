@@ -25,7 +25,7 @@ function stars() {
     return dots;
 }
 
-export const SERBIA = new URL('../assets/serbia.png', import.meta.url).href;
+export const SERBIA = new URL('../assets/serbia.webp', import.meta.url).href;
 
 const DRAWINGS = {
     en:

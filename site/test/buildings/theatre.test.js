@@ -86,7 +86,7 @@ test('the visible mesh has the two flat roofs, entrance ridge and grounded colum
     }
     assert.ok(Math.abs(must(roofs.get(9)) - area(lower)) < 0.001);
     assert.ok(Math.abs(must(roofs.get(22.43)) - area(upper)) < 0.001);
-    assert.ok(heights.some((y) => Math.abs(y - 10.85) < 1e-4));
+    assert.ok(heights.some((y) => Math.abs(y - 15.9) < 1e-4));
     assert.ok(Math.abs(Math.max(...heights) - 22.43) < 1e-4);
     assert.equal(Math.min(...heights), 0);
     // Disjoint ground contacts along the western frontage, independent of tessellation.
@@ -105,6 +105,51 @@ test('the visible mesh has the two flat roofs, entrance ridge and grounded colum
         [66, -30],
     ]) {
         assert.equal(blocked(x, z), false);
+    }
+});
+
+test('both portico slopes meet the glass at the ridge and at each eave', () => {
+    const { position, normal } = must(createTheatre(theatre)).geometry.attributes;
+    const [a, b, , , join, peak, j] = must(theatreZones(theatre)).historic;
+    const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const along = ([x, z]) => ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / span;
+    const t = (14.9 - along(peak)) / (along(join) - along(peak));
+    const right = peak.map((v, i) => v + t * (join[i] - v));
+    for (const [[x, z], height] of [
+        [j, 13.8],
+        [peak, 15.9],
+        [right, 13.8],
+    ]) {
+        const slopes = new Set();
+        for (let i = 0; i < position.count; i++) {
+            if (normal.getY(i) < 0.9 || Math.abs(position.getY(i) - height) > 0.001) continue;
+            if (Math.hypot(position.getX(i) - x, position.getZ(i) - z) < 0.001)
+                slopes.add(Math.sign(normal.getZ(i)));
+        }
+        assert.equal(slopes.size, height === 15.9 ? 2 : 1);
+    }
+});
+
+test('three separated lines of lettering face the square above the columns', () => {
+    const { position, normal } = must(createTheatre(theatre)).geometry.attributes;
+    const [a, b] = must(theatreZones(theatre)).historic;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const dx = (b[0] - a[0]) / length,
+        dz = (b[1] - a[1]) / length;
+    /** @type {number[][]} */
+    const rows = [[], [], []];
+    for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i) - a[0],
+            z = position.getZ(i) - a[1];
+        const y = position.getY(i);
+        if (y < 11.47 || y > 13.45 || Math.abs(z * dx - x * dz - 0.1) > 0.001) continue;
+        assert.ok(normal.getZ(i) * dx - normal.getX(i) * dz > 0.99);
+        rows[Math.floor((y - 11.47) / 0.72)].push(x * dx + z * dz);
+    }
+    for (const [i, row] of rows.entries()) {
+        const width = Math.max(...row) - Math.min(...row);
+        assert.ok(Math.abs(width - (i === 1 ? 5.8 : 10)) < 0.2);
+        assert.ok(Math.abs(Math.max(...row) + Math.min(...row) - 14.9) < 0.1);
     }
 });
 

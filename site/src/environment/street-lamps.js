@@ -1,5 +1,5 @@
 // Lamps around City Hall and along the streets, beyond the triple lanterns of
-// the squares. The owner's frames of 19 and 20 December 2026 show the three
+// the squares. The owner's frames of December 2026 show the four
 // types and which streets have them. Exact positions, spacing and dimensions
 // are estimates. See docs/WALK.md.
 import { CylinderGeometry } from 'three';
@@ -83,6 +83,21 @@ function roadParts() {
     return parts;
 }
 
+// D06. The post curves directly over the shade, without a central finial.
+function facadeParts() {
+    const parts = post(5.78, 0.17);
+    const point = (angle) => [0.48 * (Math.cos(angle) - 1), 5.78 + 0.38 * Math.sin(angle), 0];
+    const step = Math.PI / 8;
+    for (let i = 0; i < 8; i++)
+        parts.push([taperedRod(point(i * step), point((i + 1) * step), 0.026, 0.026, 5), iron]);
+    parts.push(
+        ring(0.06, 0.2, 0.1, -0.96, 5.68),
+        ring(0.2, 0.25, 0.08, -0.96, 5.6),
+        ring(0.14, 0.085, 0.16, -0.96, 5.44, 0, glass),
+    );
+    return parts;
+}
+
 // The arms of the tall lamps point across the street or the wall they follow.
 const strossmayer = 0.634;
 const park = -0.94;
@@ -131,7 +146,15 @@ export const streetLamps = [
             [-7.1, 68.2, park],
             [8.6, 56.4, park],
             [24, 47, park],
-            // Both wings beside the main entrance, frame 010.
+        ],
+    },
+    {
+        // D06. Local -X points away from the main facade, towards the square.
+        name: 'Facade lamps',
+        parts: facadeParts,
+        height: 5.6,
+        power: 1,
+        places: [
             [-38.5, -2, park],
             [7, -34.6, park],
         ],

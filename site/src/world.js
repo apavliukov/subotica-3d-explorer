@@ -75,8 +75,18 @@ function buildingGeometry(building, height = building.height_m.value) {
 /**
  * @param {HTMLImageElement} [arms]
  * @param {((update: (date: Date) => void) => void)} [registerClock]
+ * @param {import('./environment/season.js').SeasonState} [season]
+ * @param {import('./environment/seasonal-obstacles.js').SeasonalObstacles} [obstacles]
+ * @param {typeof import("./environment/winter-decorations.js").addWinterDecorations} [addWinterDecorations]
  */
-export function createWorld(data, arms = undefined, registerClock) {
+export function createWorld(
+    data,
+    arms = undefined,
+    registerClock = undefined,
+    season = undefined,
+    obstacles = undefined,
+    addWinterDecorations = undefined,
+) {
     const scene = new Scene();
 
     // Smaller triangles keep the base plane below paving and grass at grazing angles.
@@ -86,6 +96,7 @@ export function createWorld(data, arms = undefined, registerClock) {
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
+    ground.userData.surface = 'ground';
     /** @type {Set<import('three').Object3D>} */
     const flatSurfaces = new Set([ground]);
     scene.add(ground);
@@ -98,16 +109,18 @@ export function createWorld(data, arms = undefined, registerClock) {
             continue;
         }
         if (surface.kind === 'fountain') {
-            addFountains(scene, surface, shapes, surfaceMaterial);
+            addFountains(scene, surface, shapes, surfaceMaterial, season, obstacles);
             continue;
         }
         const geometry = new ShapeGeometry(shapes);
         geometry.rotateX(-Math.PI / 2);
         const paving = new Mesh(geometry, surfaceMaterial(surface));
+        paving.userData.surface = surface.kind;
         flatSurfaces.add(paving);
         scene.add(paving);
     }
     addStreetFurniture(scene, data);
+    addWinterDecorations?.(scene, season, obstacles);
 
     const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
     const hallWall = new MeshStandardMaterial({ color: masonry.civicWall, roughness: 0.88 });
@@ -134,6 +147,7 @@ export function createWorld(data, arms = undefined, registerClock) {
                     theatre.forecourt,
                     surfaceMaterial({ kind: 'plaza', material: 'stone' }),
                 );
+                paving.userData.surface = 'plaza';
                 flatSurfaces.add(paving);
                 scene.add(paving);
             }
@@ -174,6 +188,7 @@ export function createWorld(data, arms = undefined, registerClock) {
         }
     }
     const cityHallMaterial = createCityHallMaterial();
+    cityHallMaterial.userData.snowMosaic = true;
     for (const part of data.building_parts) {
         const materials = part.osm_id === CITY_HALL_TOWER ? towerMaterials : hallMaterials;
         const tower = createTowerGeometry(part, registerClock);

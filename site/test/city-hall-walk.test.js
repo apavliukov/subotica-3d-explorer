@@ -8,6 +8,7 @@ import {
     addStreetFurniture,
     createFurnitureCollisionCheck,
 } from '../src/environment/street-furniture.js';
+import { cafeTerrace } from '../src/buildings/hausbrandt.js';
 import { squareEdges } from '../src/environment/fountain-square.js';
 import { createCollisionCheck, movePlayer, polygons } from '../src/world.js';
 import { must } from './must.js';
@@ -368,6 +369,23 @@ test('mapped bollards stop movement at the footplate plus player clearance', () 
     }
 });
 
+test('both wings have one lamp arm pointing out towards the square', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    const lamps = group.getObjectByName('Facade lamps');
+    assert.ok(lamps instanceof InstancedMesh);
+    assert.equal(lamps.count, 2);
+    lamps.geometry.computeBoundingBox();
+    const bounds = must(lamps.geometry.boundingBox);
+    assert.ok(bounds.min.x < -1 && bounds.max.x < 0.2);
+    const pose = new Matrix4();
+    for (let i = 0; i < lamps.count; i++) {
+        lamps.getMatrixAt(i, pose);
+        const arm = new Vector3(-1, 0, 0).transformDirection(pose);
+        assert.ok(arm.x < 0 && arm.z < 0);
+    }
+});
+
 test('the post box and mature trees stand on paving outside the Liberty Square circle', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
@@ -406,6 +424,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'Square lamps',
         'Entrance lamps',
         'Road lamps',
+        'Facade lamps',
         'Street lamps',
         'Square benches',
         'Street bollards',
@@ -458,6 +477,12 @@ test('northwest lawns and jug seats block shortcuts while the paved circle stays
         const angle = (i * Math.PI) / 32;
         assert.ok(!blocked(-99.06 + 5 * Math.cos(angle), -33.94 + 5 * Math.sin(angle)));
     }
+});
+
+test('the peace memorial blocks the full diagonal of its square base', () => {
+    const edge = -61.87 + 0.9 / Math.SQRT2 + scene.player_radius_m;
+    assert.ok(hitsFurniture(edge - 0.01, -70.41));
+    assert.ok(!hitsFurniture(edge + 0.01, -70.41));
 });
 
 test('garden details leave the paths and all four fieldwork viewpoints clear', () => {
@@ -538,6 +563,7 @@ test('black railings follow the north and south lawns and leave the jug approach
         [-94, -80],
         [-70, -41],
         [-5, -76],
+        [8.59, -68.21],
         [-23.3, -58.8],
         [-58.3, -58.8],
         [48, 36.9],
@@ -550,6 +576,46 @@ test('black railings follow the north and south lawns and leave the jug approach
             `missing railing near ${x}, ${z}`,
         );
     }
+});
+
+test('the two tree rows follow the main front and leave the promenade and parasols clear', () => {
+    const group = new Group();
+    addStreetFurniture(group, scene);
+    const parasols = cafeTerrace(scene).filter((table) => table.parasol);
+    const matrix = new Matrix4();
+    const front = [];
+    let houses = 0;
+    for (const mesh of group.children) {
+        if (!(mesh instanceof InstancedMesh) || mesh.name !== 'Square trees') continue;
+        for (let i = 0; i < mesh.count; i++) {
+            mesh.getMatrixAt(i, matrix);
+            const { x, z } = new Vector3().setFromMatrixPosition(matrix);
+            if (x < -53 || x > 11) continue;
+            if (Math.abs(z + 0.731 * x + 49.95) < 0.1) front.push(x);
+            else if (Math.abs(z - 0.294 * x + 85.7) < 0.1) {
+                for (const table of parasols) assert.ok(Math.hypot(x - table.x, z - table.z) > 2.4);
+                houses++;
+            } else continue;
+            assert.ok(!outsideWalkable(x, z) && hitsFurniture(x, z));
+        }
+    }
+    assert.equal(front.length, 5);
+    assert.equal(houses, 10);
+    for (let x = -50; x <= 8; x += 0.25) {
+        for (const offset of [-1, 0, 1])
+            assert.ok(!blocked(x, 0.294 * x - 81.85 + offset), 'central aisle at ' + x);
+    }
+});
+
+test('the lawn stops five metres west of Bíró and leaves the column accessible', () => {
+    assert.ok(outsideWalkable(8.5, -68.21));
+    assert.ok(hitsFurniture(9.12, -65.5), 'bench against the rail');
+    assert.ok(hitsFurniture(11.1, -65.5), 'city model in front of the bench');
+    assert.ok(!blocked(11.1, -67), 'between the model and the column');
+    for (let z = -74; z <= -59; z += 0.25) {
+        assert.ok(!blocked(10, z), `blocked approach at 10, ${z}`);
+    }
+    assert.ok(!blocked(0, -77), 'visitor beside the northern rail');
 });
 
 test('the monuments and the mayor’s column have walkable paving around solid bases', () => {

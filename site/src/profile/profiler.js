@@ -344,9 +344,9 @@ export function createProfiler(host) {
         },
         /**
          * Last thing in the same frame.
-         * @param {{ interval: number | null, stage: string, scale: number }} frame
+         * @param {{ interval: number | null, stage: string, scale: number, width: number, height: number }} frame
          */
-        end({ interval, stage, scale }) {
+        end({ interval, stage, scale, width, height }) {
             if (!samples || !began) return;
             const { calls, triangles } = renderer.info.render;
             const { x, y, z, w } = camera.quaternion;
@@ -365,8 +365,8 @@ export function createProfiler(host) {
                 calls,
                 triangles,
                 scale,
-                width: gl.drawingBufferWidth,
-                height: gl.drawingBufferHeight,
+                width,
+                height,
             };
             timer.end(sample);
             sample.cpu = performance.now() - began;

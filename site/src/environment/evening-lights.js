@@ -19,6 +19,7 @@ import {
     Vector3,
 } from 'three';
 import { chainShader } from '../kit/chain-shader.js';
+import { GLOW_RANGE as RANGE } from '../kit/glow.js';
 import { streetLamps } from './street-lamps.js';
 import { glazing, masonry } from '../kit/materials.js';
 
@@ -136,9 +137,6 @@ function roomLight(x, y, z, nx, nz) {
     const level = 0.32 + 0.45 * noise(seed + 0.25);
     return /** @type {NightLight} */ ([r * level, g * level, b * level, 0]);
 }
-
-// Levels above one share the byte range of the attribute.
-const RANGE = 2;
 
 /** @param {Mesh} mesh */
 function addNightLight(mesh) {
@@ -322,15 +320,16 @@ const powers = {
 /**
  * Prepares the electric light of the whole scene. It starts switched off.
  * @param {import('three').Scene} scene
+ * @param {import('three').Material[]} [seasonal] Materials absent from the initial scene.
  * @returns {(time: string) => void} Sets the light for a time preset.
  */
-export function eveningLights(scene) {
+export function eveningLights(scene, seasonal = []) {
     const lamps = [];
     const walls = [];
     /** @type {Set<import('three').Material>} */
     const sources = new Set();
     /** @type {Set<import('three').Material>} */
-    const materials = new Set();
+    const materials = new Set(seasonal);
     /** @type {{ color: Color, day: Color }[]} */
     const splashes = [];
     /** @type {import('three').Material | undefined} */
@@ -358,6 +357,8 @@ export function eveningLights(scene) {
             addNightLight(mesh);
             sources.add(mesh.material);
         }
+        // Decorations bring their own light, see kit/glow.js.
+        else if (mesh.geometry.hasAttribute('nightLight')) sources.add(mesh.material);
         for (const material of [mesh.material].flat()) {
             if (material instanceof MeshStandardMaterial || material instanceof MeshLambertMaterial)
                 materials.add(material);

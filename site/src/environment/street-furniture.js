@@ -6,12 +6,21 @@ import {
     gardenBusts,
     gardenObstacles,
 } from './city-hall-gardens.js';
-import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4, Vector3 } from 'three';
+import {
+    BoxGeometry,
+    Color,
+    CylinderGeometry,
+    InstancedMesh,
+    Matrix4,
+    RingGeometry,
+    Vector3,
+} from 'three';
 import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
 import { streetLampRadius, streetLamps } from './street-lamps.js';
+import { hitsRectangle } from './collision.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 
@@ -28,6 +37,7 @@ const lampRadius = 0.19;
 const treeRadius = 0.57;
 const iron = '#353935';
 const bark = '#645749';
+const matureTint = new Color(0xb6b1ab);
 
 function facing(x, z, towardX, towardZ) {
     return [x, z, Math.atan2(towardX - x, towardZ - z)];
@@ -61,6 +71,17 @@ function fountainBenches() {
     return benches;
 }
 
+// D09, D21–23 and D78–80. The two rows flank the brick courses.
+// Estimate the house-side spacing between the lamps, leaving the footway clear.
+const promenadeTrees = [
+    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+    ...[-46.5, -39.6, -34, -28.5, -23, -17, -10.5, -4, 1, 8].map((x, i) => [
+        x,
+        0.294 * x - 85.7,
+        2.4 * i,
+    ]),
+].map(([x, z, yaw], i) => [x, z, yaw, 1.69 + 0.09 * Math.sin(i * 2.4)]);
+
 const squares = [
     {
         benches: [
@@ -71,6 +92,7 @@ const squares = [
             [-80.28, -86.34, 0.6],
             [-76.26, -88.8, 0.6],
             ...fountainBenches(),
+            facing(9.12, -65.5, 11.1, -65.5), // D33, against the rail behind the city model.
         ],
         lamps: [
             [-105, -19, 0],
@@ -89,8 +111,7 @@ const squares = [
             [-64, -62, 3],
             [-112, -42, 2],
             [-98, -14, 5],
-            // Трг републике tree pits sit on paving, 3 m outside the lawn.
-            ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+            ...promenadeTrees,
         ],
         park: true,
     },
@@ -162,49 +183,97 @@ const squares = [
     },
 ];
 
-// OSM node 10968134967. The wreath hides the base in 20261219_140119.
+// OSM node 10968134967. The front faces Liberty Square.
 const postBox = facing(40.51, -77.09, 52, -61);
 
 function postBoxParts() {
-    const red = '#b7202c';
-    const trim = '#801526';
-    const slab = (width, depth, height, y) =>
-        new BoxGeometry(width, height, depth).translate(0, y, 0);
+    const red = '#b4202b';
+    const trim = '#8f1823';
+    const brass = '#b69b61';
+    const patina = '#554935';
     /** @type {DetailPart[]} */
-    const parts = [
-        [slab(0.68, 0.5, 0.12, 0.06), trim],
-        [slab(0.62, 0.44, 1.23, 0.725), red],
-        [slab(0.65, 0.47, 0.045, 0.17), trim],
-        [slab(0.65, 0.47, 0.04, 1.02), trim],
-        [slab(0.72, 0.52, 0.055, 1.35), trim],
-        [
-            new CylinderGeometry(0.15, 0.51, 0.085, 4)
+    const parts = [];
+    const block = (w, h, d, x, y, z, color) =>
+        parts.push([new BoxGeometry(w, h, d).translate(x, y, z), color]);
+    const square = (bottom, top, y, height, color) =>
+        parts.push([
+            new CylinderGeometry(top / Math.SQRT2, bottom / Math.SQRT2, height, 4)
                 .rotateY(Math.PI / 4)
-                .scale(1, 1, 0.73)
-                .translate(0, 1.42, 0),
-            red,
-        ],
-        [
-            new CylinderGeometry(0.038, 0.038, 0.015, 10)
+                .translate(0, y + height / 2, 0),
+            color,
+        ]);
+
+    // D75–D77. Two stone steps, a moulded foot and a gently flared casting.
+    square(0.63, 0.63, 0, 0.09, '#d1cfc5');
+    square(0.57, 0.55, 0.09, 0.09, '#ede9dc');
+    square(0.52, 0.52, 0.18, 0.07, trim);
+    square(0.53, 0.45, 0.25, 0.05, red);
+    square(0.47, 0.43, 0.3, 0.025, trim);
+    square(0.42, 0.49, 0.325, 1.025, red);
+    square(0.48, 0.48, 1, 0.013, trim);
+    square(0.49, 0.49, 1.17, 0.013, trim);
+    square(0.5, 0.58, 1.35, 0.067, trim);
+    square(0.6, 0.6, 1.417, 0.02, red);
+    square(0.6, 0.12, 1.437, 0.095, red);
+
+    // Envelopes and raised monograms on all four sides.
+    for (let side = 0; side < 4; side++) {
+        const start = parts.length;
+        block(0.105, 0.072, 0.012, 0, 1.265, 0.245, patina);
+        for (const s of [-1, 1])
+            parts.push([
+                taperedRod([s * 0.05, 1.297, 0.252], [0, 1.26, 0.252], 0.004, 0.004),
+                brass,
+            ]);
+        parts.push([
+            new CylinderGeometry(0.049, 0.049, 0.014, 12)
                 .rotateX(Math.PI / 2)
-                .translate(0, 1.17, 0.224),
-            '#c99c54',
-        ],
-        [new BoxGeometry(0.52, 0.69, 0.012).translate(0, 0.6, 0.222), trim],
-        [new BoxGeometry(0.5, 0.67, 0.012).translate(0, 0.6, 0.226), red],
-    ];
-    for (const x of [-0.17, 0.17]) {
-        parts.push(
-            [new BoxGeometry(0.19, 0.06, 0.012).translate(x, 1.17, 0.222), '#321d21'],
-            [new BoxGeometry(0.21, 0.022, 0.055).translate(x, 1.215, 0.23), trim],
-        );
+                .translate(0, 1.09, 0.239),
+            patina,
+        ]);
+        for (const x of [-0.02, 0, 0.02]) block(0.006, 0.056, 0.006, x, 1.09, 0.248, brass);
+        block(0.06, 0.007, 0.006, 0, 1.11, 0.248, brass);
+        for (const [shape] of parts.slice(start)) shape.rotateY((side * Math.PI) / 2);
     }
+    for (const s of [-1, 1]) {
+        block(0.127, 0.1, 0.012, s * 0.143, 1.09, 0.239, patina);
+        for (const y of [1.067, 1.09, 1.113])
+            block(0.092, 0.005, 0.004, s * 0.143, y, 0.246, brass);
+        block(0.012, 0.153, 0.012, s * 0.085, 1.578, 0, patina);
+        parts.push([
+            new CylinderGeometry(0.002, 0.018, 0.048, 6).translate(s * 0.085, 1.673, 0),
+            brass,
+        ]);
+    }
+    block(0.16, 0.055, 0.012, 0, 1.57, 0, patina);
+    block(0.135, 0.025, 0.014, 0, 1.57, 0, brass);
+
+    // Brass flap with a scalloped surround and a shield below.
+    for (const x of [-0.081, 0, 0.081])
+        parts.push([
+            new CylinderGeometry(0.071, 0.071, 0.022, 12)
+                .rotateX(Math.PI / 2)
+                .translate(x, 0.87, 0.235),
+            patina,
+        ]);
+    block(0.29, 0.089, 0.025, 0, 0.857, 0.246, patina);
+    block(0.253, 0.059, 0.013, 0, 0.857, 0.264, brass);
+    block(0.131, 0.105, 0.024, 0, 0.552, 0.224, patina);
+    parts.push([
+        new CylinderGeometry(0.072, 0.072, 0.024, 8)
+            .rotateX(Math.PI / 2)
+            .translate(0, 0.524, 0.224),
+        patina,
+    ]);
+    for (const x of [-0.035, 0, 0.035])
+        block(0.018, x === 0 ? 0.087 : 0.057, 0.01, x, 0.545, 0.24, brass);
+    block(0.101, 0.011, 0.01, 0, 0.511, 0.24, brass);
     return parts;
 }
 
 // Estimated from 20261219_140111, 140119 and 140157. The older trees grow
-// straight out of the paving. Positive tilt leans west, away from Lilly.
-const matureTrees = [
+// straight out of the paving. Yaw determines the direction of the lean.
+const kioskTrees = [
     // x, z, yaw, scale, tilt
     [33, -75, 2.8, 1.48, 0.06],
     [42, -83, 1.2, 1.42, 0.08],
@@ -213,6 +282,15 @@ const matureTrees = [
     [63.5, -82, -0.35, 1.58, 0.13],
     [63, -88, 0.4, 1.65, 0.14],
     [62.5, -94, -0.2, 1.5, 0.09],
+];
+const matureTrees = [
+    ...kioskTrees,
+    // D01. Parallel to the front, ending level with the cut by Bíró.
+    [-16, -38.25, 1.8, 1.56, 0.08],
+    [-10, -42.64, 4.2, 1.69, 0.1],
+    [-1, -49.22, 2.5, 1.62, 0.06],
+    [4.5, -53.24, 0.5, 1.72, 0.12],
+    [10, -57.26, 3.6, 1.54, 0.1],
 ];
 
 function bollardParts() {
@@ -353,6 +431,18 @@ function treeParts(park) {
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
         ...bareTreeParts(),
     ];
+    if (park) {
+        // D80. The dark rim shows through the joints between ochre bricks.
+        const step = (2 * Math.PI) / sides;
+        for (let i = 0; i < sides; i++) {
+            parts.push([
+                new RingGeometry(0.47, 0.55, 3, 1, i * step, step - 0.025)
+                    .rotateX(-Math.PI / 2)
+                    .translate(0, rim + 0.006, 0),
+                i % 3 === 0 ? '#d2aa70' : '#e6c585',
+            ]);
+        }
+    }
     return parts;
 }
 
@@ -388,12 +478,17 @@ export function bareTreeParts() {
     return parts;
 }
 
-function addInstances(scene, name, placements, geometry) {
-    const mesh = new InstancedMesh(geometry, detailMaterial, placements.length);
+function addInstances(scene, name, placements, geometry, material = detailMaterial) {
+    const mesh = new InstancedMesh(geometry, material, placements.length);
     mesh.name = name;
     const matrix = new Matrix4();
-    for (const [index, [x, z, angle = 0]] of placements.entries()) {
-        matrix.makeRotationY(angle).setPosition(x, 0, z);
+    for (const [index, [x, z, angle = 0, scale = 1]] of placements.entries()) {
+        matrix.makeRotationY(angle);
+        if (scale !== 1) {
+            matrix.scale(new Vector3(scale, scale, scale));
+            mesh.setColorAt(index, matureTint);
+        }
+        matrix.setPosition(x, 0, z);
         mesh.setMatrixAt(index, matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -427,11 +522,13 @@ export function addStreetFurniture(scene, data) {
     addInstances(scene, 'Street bollards', bollards, detailGeometry(bollardParts()));
     for (const { name, places, parts } of streetLamps)
         addInstances(scene, name, places, detailGeometry(parts()));
+    const benchMaterial = detailMaterial.clone();
+    benchMaterial.userData.snowRim = true;
     const bench = detailGeometry(benchParts());
     const parkTree = detailGeometry(treeParts(true));
     const plazaTree = detailGeometry(treeParts(false));
     for (const square of squares) {
-        addInstances(scene, 'Square benches', square.benches, bench);
+        addInstances(scene, 'Square benches', square.benches, bench, benchMaterial);
         addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
         if (square.trees.length)
             addInstances(scene, 'Square trees', square.trees, square.park ? parkTree : plazaTree);
@@ -446,6 +543,7 @@ export function addStreetFurniture(scene, data) {
         const pose = new Matrix4().makeRotationY(yaw).multiply(new Matrix4().makeRotationZ(tilt));
         pose.scale(new Vector3(scale, scale, scale)).setPosition(x, -0.16, z);
         trees.setMatrixAt(i, pose);
+        if (i >= kioskTrees.length) trees.setColorAt(i, matureTint);
     }
     scene.add(trees);
 }
@@ -455,7 +553,7 @@ export function createFurnitureCollisionCheck(data) {
     const radius = data.player_radius_m;
     const supports = squares.flatMap(({ lamps, trees }) => [
         ...lamps.map(([x, z]) => [x, z, (radius + lampRadius) ** 2]),
-        ...trees.map(([x, z]) => [x, z, (radius + treeRadius) ** 2]),
+        ...trees.map(([x, z, , scale = 1]) => [x, z, (radius + treeRadius * scale) ** 2]),
     ]);
     for (const { places } of streetLamps)
         for (const [x, z] of places) supports.push([x, z, (radius + streetLampRadius) ** 2]);
@@ -473,11 +571,7 @@ export function createFurnitureCollisionCheck(data) {
     );
     return (x, z) =>
         supports.some(([px, pz, limit]) => (x - px) ** 2 + (z - pz) ** 2 < limit) ||
-        benches.some(([px, pz, cos, sin]) => {
-            const dx = x - px;
-            const dz = z - pz;
-            const across = Math.max(0, Math.abs(dx * cos - dz * sin) - benchWidth / 2);
-            const depth = Math.max(0, Math.abs(dx * sin + dz * cos) - benchDepth / 2);
-            return across ** 2 + depth ** 2 < radius ** 2;
-        });
+        benches.some(([px, pz, cos, sin]) =>
+            hitsRectangle(x - px, z - pz, cos, sin, benchWidth, benchDepth, radius),
+        );
 }

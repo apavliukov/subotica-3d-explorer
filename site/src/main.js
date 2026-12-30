@@ -1,4 +1,6 @@
 import { addDaylight } from './render/daylight.js';
+import { addSnow } from './render/snow.js';
+import { createSnowControls, SNOWFALL_KEY } from './ui/snow-controls.js';
 import { createCloudMotion } from './render/clouds.js';
 import { installMonitor } from './monitor.js';
 import { Euler, Frustum, Matrix4, Mesh, OrthographicCamera, Vector3 } from 'three';
@@ -19,12 +21,14 @@ import { createLanguageMenu } from './ui/language-menu.js';
 import { SERBIA } from './ui/flags.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
+import { createSeason } from './environment/season.js';
+import { createSeasonalObstacles, stepAside } from './environment/seasonal-obstacles.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
 import { addParkedCars } from './environment/parked-cars.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
+    nextSeason,
     nextTime,
-    readSeason,
     readSettings,
     resolvePresets,
     settingsSearch,
@@ -43,9 +47,10 @@ import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
 import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
-import { createRenderScale, effectsRatio } from './render/render-scale.js';
+import { createRenderScale, effectsRatio, frameRatios } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
+import { createLazyModels } from './render/lazy-models.js';
 import { drawEverything } from './render/warm-up.js';
 import { addSkyShading, loadSkyVolume } from './render/sky-shading.js';
 import skyVolumeUrl from 'virtual:sky-volume';
@@ -69,7 +74,7 @@ const start = element('#start');
 /** @type {HTMLButtonElement} */
 const intro = element('#intro');
 /** @type {HTMLFieldSetElement} */
-const welcomeTime = element('#welcome-time');
+const welcomeLook = element('#welcome-look');
 /** @type {HTMLButtonElement} */
 const reset = element('#reset');
 /** @type {HTMLButtonElement} */
@@ -105,6 +110,9 @@ const placeCard = element('#place-card');
 const photoToggle = element('#photo-toggle');
 const menuToggle = element('#menu-toggle');
 const settingsPanel = element('#settings');
+/** @type {HTMLButtonElement} */
+const lookToggle = element('#look-toggle');
+const lookPanel = element('#look');
 const flightOverlay = element('#flight');
 // The arrows walk too: the Desktop layout of a Steam Deck has no letter keys.
 const WALK_KEYS = {
@@ -187,7 +195,7 @@ async function initialize() {
         report('webgl-unavailable');
         // The card stays, because its text says what the place is. Search
         // engines see this branch: Googlebot renders pages without WebGL.
-        welcomeTime.hidden = true;
+        welcomeLook.hidden = true;
         element('.welcome .actions').replaceChildren(status);
         showStatus('needsWebgl');
         return;
@@ -205,6 +213,13 @@ async function initialize() {
                   return null;
               })
             : null;
+    const winterLights = import('./environment/winter-lights.js').catch((error) => {
+        console.warn('Winter decorations unavailable, continuing without.', error);
+        return null;
+    });
+    const decorations = import('./environment/winter-decorations.js').catch((error) => {
+        console.warn('Winter decorations unavailable.', error);
+    });
     const renderer = createWalkRenderer(canvas, context);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, presets.maxPixelRatio));
     // Count every pass of a frame, postprocessing included; render() resets.
@@ -226,23 +241,42 @@ async function initialize() {
         () => arms,
         () => undefined,
     );
-    const scene = createWorld(data, cityArms, (update) => {
-        updateHands = update;
-    });
-    // A random sky and moon phase for each visit and time of day. ?clouds=cumulus
-    // and the other names in render/clouds.js keep one sky, ?moon= one phase.
+    // Everything seasonal subscribes to this one state, see season.js.
+    const season = createSeason(presets.season);
+    const obstacles = createSeasonalObstacles();
+    const scene = createWorld(
+        data,
+        cityArms,
+        (update) => {
+            updateHands = update;
+        },
+        season,
+        obstacles,
+        (await decorations)?.addWinterDecorations,
+    );
+    // Before the light and the snow, which prepare the scene once.
+    (await winterLights)?.addWinterLights(scene, season);
+    // Keep the poster still through welcome redraws, including the full-resolution frame.
+    let onPoster = Boolean(document.documentElement.dataset.poster);
     const query = new URLSearchParams(location.search);
     const setTime = addDaylight(scene, presets.time, renderer, {
         phase: query.get('moon') ?? '',
         clouds: query.get('clouds'),
+        onPoster: () => onPoster,
     });
     /** @type {Awaited<ReturnType<typeof createWalkComposer>> | null} */
     let composer = null;
+    // The ratio the scene is drawn at. The canvas can be sharper: frameRatios().
+    let sceneRatio = renderer.getPixelRatio();
     let composerEffects = 'none';
     let composerBuild = 0;
     let effectsReady = Promise.resolve();
     // The next frame draws the whole scene to upload and compile everything.
     let warmUp = true;
+    const lazyModels = createLazyModels(scene, () => {
+        setTime.refreshShadows();
+        requestFrame();
+    });
 
     function disposeComposer(target) {
         if (!target) return;
@@ -274,6 +308,8 @@ async function initialize() {
         }
         disposeComposer(composer);
         composer = next;
+        // A new chain starts at the ratio of the canvas.
+        sceneRatio = renderer.getPixelRatio();
         if (composer) composer.setSize(worldElement.clientWidth, worldElement.clientHeight);
         // Materials compile again for the effect chain's targets.
         warmUp = true;
@@ -304,7 +340,10 @@ async function initialize() {
     const hitsFurniture = addParkedCars(scene, data, kiosks.hits);
     kiosks.light(presets.time);
     const blocked = (x, z) =>
-        outsideWalkable(x, z) || hitsFurniture(x, z) || hitsSign(x, z, data.player_radius_m);
+        outsideWalkable(x, z) ||
+        hitsFurniture(x, z) ||
+        hitsSign(x, z, data.player_radius_m) ||
+        obstacles.hits(x, z, data.player_radius_m);
     if (blocked(spawnX, spawnZ)) throw new Error(t('startObstructed'));
     if (import.meta.env.DEV) keepView(walking, { blocked, flying: () => Boolean(flight) });
     const lock = new PointerLockControls(walking, canvas);
@@ -398,13 +437,7 @@ async function initialize() {
     const clock = createAnimationClock();
     const moveClouds = createCloudMotion(clock);
     const life = squareModule
-        ? (await squareModule)?.addLivingSquare(
-              scene,
-              clock,
-              readSeason(location.search),
-              await decodedFlag,
-              cityArms,
-          )
+        ? (await squareModule)?.addLivingSquare(scene, clock, season, await decodedFlag, cityArms)
         : null;
     const finds = life
         ? await import('./finds/index.js')
@@ -416,6 +449,9 @@ async function initialize() {
         : null;
     touchHelp.classList.toggle('above-paving', Boolean(life));
     life?.light(presets.time);
+    const snow = createSnowControls(scene, clock, addSnow(scene, renderer), requestFrame, touch);
+    season.subscribe((name) => snow.setWinter(name === 'winter'));
+    snow.setLight(presets.time);
     // Browsers allow audio only after a gesture, so the context is built on
     // the first click or key press with sound on. It plays only while the
     // player walks or the intro flies; the welcome card and a pause are silent.
@@ -423,7 +459,9 @@ async function initialize() {
         muted: presets.mute,
         active: false,
         band: finds ? WEDDING_BAND : null,
+        water: false,
     });
+    season.subscribe((name) => sound.setWater(name !== 'winter'));
     for (const type of ['pointerdown', 'keydown']) {
         window.addEventListener(type, () => sound.resume(), { capture: true });
     }
@@ -446,11 +484,13 @@ async function initialize() {
             viewMatrix.multiplyMatrices(walking.projectionMatrix, walking.matrixWorldInverse),
         );
     }
-    function watchWater() {
+    function watchAnimation() {
         updateView();
         const playing = isPlaying() || Boolean(flight);
+        if (playing) onPoster = false;
         // A new sky also needs some frames on the welcome card or a pause.
         moveClouds(currentView === 'walk' && !document.hidden && (playing || setTime.appearing()));
+        snow.update(currentView === 'walk', playing && !document.hidden && !photographing);
         const shown =
             currentView === 'walk' && playing && !document.hidden && waterInView(walking, view);
         if (shown && !stopWater) stopWater = clock.add(water);
@@ -521,6 +561,7 @@ async function initialize() {
         walkHelp.hidden = !isWalk || gamepadUsed;
         gamepadHelp.hidden = !isWalk || !gamepadUsed;
         touchButtons.hidden = !isWalk;
+        snow.show(isWalk);
         overheadHelp.hidden = isWalk;
         // The overhead view is a map already: the minimap leaves and returns
         // with the street view, unless the visitor hid it.
@@ -548,6 +589,11 @@ async function initialize() {
     }
 
     function drawScene() {
+        // The sun shadows outlast this frame, and a photo or the map can show far models.
+        lazyModels.show(
+            walking.position,
+            currentView !== 'walk' || photographing || setTime.shadowsPending(),
+        );
         if (composer && currentView === 'walk') composer.render();
         else renderer.render(scene, currentView === 'walk' ? walking : overhead);
     }
@@ -557,8 +603,9 @@ async function initialize() {
         const previousRatio = presets.maxPixelRatio;
         const previousTime = presets.time;
         const changingLight = settings.time !== previousTime;
+        const changingSeason = settings.season !== presets.season;
         if (
-            changingLight &&
+            (changingLight || changingSeason) &&
             currentView === 'walk' &&
             drawn &&
             !contextLost &&
@@ -567,11 +614,20 @@ async function initialize() {
         )
             lightTransition.capture();
         presets = resolvePresets(settings);
+        if (changingLight) onPoster = false;
         setTime(presets.time);
         kiosks.light(presets.time);
         life?.light(presets.time);
-        // Sun shadows and the sky change the material programs.
-        if (changingLight) warmUp = true;
+        snow.setLight(presets.time);
+        if (changingSeason) {
+            season.set(presets.season);
+            // Something of the new season may stand where the visitor does.
+            if (!flight) stepAside(walking.position, blocked);
+            setTime.refreshShadows();
+        }
+        // Sun shadows and the sky change the material programs, and a new season
+        // brings new ones.
+        if (changingLight || changingSeason) warmUp = true;
         applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
@@ -585,7 +641,8 @@ async function initialize() {
             resize();
         }
         effectsReady = applyEffects();
-        if (changingLight) lightTransition.afterEffects(effectsReady, requestFrame);
+        if (changingLight || changingSeason)
+            lightTransition.afterEffects(effectsReady, requestFrame);
         perf.setEnabled(presets.perf);
         updateControls();
         sound.setMuted(presets.mute);
@@ -650,6 +707,11 @@ async function initialize() {
         look: onLook,
         redraw: requestFrame,
         async prepare() {
+            // A slow download may not hold the picture back for long.
+            await Promise.race([
+                lazyModels.ready,
+                new Promise((resolve) => setTimeout(resolve, 3000)),
+            ]);
             await effectsReady;
             if (!photographing || contextLost) return;
             lightTransition.clear();
@@ -692,7 +754,8 @@ async function initialize() {
         if (
             !toolMenu.hidden &&
             !tools.contains(/** @type {Node} */ (event.target)) &&
-            !settingsPanel.contains(/** @type {Node} */ (event.target))
+            !settingsPanel.contains(/** @type {Node} */ (event.target)) &&
+            !lookPanel.contains(/** @type {Node} */ (event.target))
         ) {
             setMenuOpen(false);
         }
@@ -787,20 +850,23 @@ async function initialize() {
 
     // Keys that work both on the welcome card and while walking.
     const toggleKeys = {
+        [`Key${SNOWFALL_KEY}`]: snow.toggle,
         KeyC: openPhoto,
         KeyR: resetView,
         KeyM: toggleMap,
         KeyN: toggleMinimap,
         KeyT: () => panel.set('time', nextTime(presets.time)),
+        KeyG: () => panel.set('season', nextSeason(presets.season)),
         KeyV: () => panel.set('mute', !presets.mute),
         KeyH: toggleLegend,
         KeyF: toggleFullscreen,
         KeyP: () => panel.set('perf', !presets.perf),
     };
 
-    // What the gamepad can move through: the settings, or else the welcome card.
+    // What the gamepad can move through: an open panel, or else the welcome card.
     function gamepadMenu() {
         if (!settingsPanel.hidden) return settingsPanel;
+        if (!lookPanel.hidden) return lookPanel;
         return welcome.hidden ? null : welcome;
     }
 
@@ -825,7 +891,7 @@ async function initialize() {
         const menu = gamepadMenu();
         const focused = /** @type {HTMLElement} */ (document.activeElement);
         if (menu && focused !== start && menuControls(menu).includes(focused)) focused.click();
-        else if (menu !== settingsPanel) beginGamepadWalk();
+        else if (!menu || menu === welcome) beginGamepadWalk();
     }
 
     function toggleSettings() {
@@ -840,6 +906,7 @@ async function initialize() {
         a: pressFocused,
         b() {
             if (!settingsPanel.hidden) toggleSettings();
+            else if (!lookPanel.hidden) panel.close();
             else if (currentView !== 'walk') toggleMap();
         },
         x: toggleSettings,
@@ -864,6 +931,7 @@ async function initialize() {
         down() {
             if (currentView === 'walk') resetView();
         },
+        left: toggleKeys.KeyG,
         right: toggleKeys.KeyP,
     };
 
@@ -903,12 +971,17 @@ async function initialize() {
     });
     window.addEventListener('keydown', (event) => {
         if (placeCard.open) return;
+        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         if (photo.active) {
-            if (
+            // Escape closes one layer at a time.
+            if (event.key === 'Escape' && !lookPanel.hidden) panel.close();
+            else if (
                 event.key === 'Escape' ||
                 (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey)
             )
                 photo.close();
+            else if ((event.code === 'KeyG' || event.code === 'KeyT') && plain && !event.repeat)
+                toggleKeys[event.code]();
             return;
         }
         setGamepadUsed(false);
@@ -916,13 +989,15 @@ async function initialize() {
             if (!event.repeat) flight.skip();
             return;
         }
-        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         const toggle = toggleKeys[event.code];
         if (
             toggle &&
             plain &&
             !event.repeat &&
-            !(event.target instanceof Element && event.target.closest('input, textarea, select'))
+            !(
+                event.target instanceof Element &&
+                event.target.closest('input:not([type=radio]), textarea, select')
+            )
         ) {
             if (event.code !== 'KeyR' || currentView === 'walk') toggle();
             return;
@@ -1063,7 +1138,7 @@ async function initialize() {
     resize();
     showStatus();
     updateControls();
-    for (const control of [start, intro, welcomeTime, reset, speed, mapToggle])
+    for (const control of [start, intro, welcomeLook, lookToggle, reset, speed, mapToggle])
         control.disabled = false;
 
     // Adaptive resolution while frames follow each other; a frame drawn this
@@ -1088,9 +1163,10 @@ async function initialize() {
         return effectsRatio(fullRatio(), worldElement.clientWidth, worldElement.clientHeight);
     }
 
-    function useRatio(ratio) {
-        if (ratio === renderer.getPixelRatio()) return;
-        renderer.setPixelRatio(ratio);
+    function useRatio(canvasRatio, ratio = canvasRatio) {
+        if (canvasRatio !== renderer.getPixelRatio()) renderer.setPixelRatio(canvasRatio);
+        if (ratio === sceneRatio) return;
+        sceneRatio = ratio;
         composer?.setPixelRatio(ratio);
     }
 
@@ -1111,7 +1187,7 @@ async function initialize() {
         const moving =
             walks && (keys.size > 0 || [stick.x, stick.y, move.x, move.y].some((axis) => axis));
         const turning = walks && (turn.x !== 0 || turn.y !== 0);
-        watchWater();
+        watchAnimation();
         // Continuous frames only while something animates on a visible tab.
         const animating = !photographing && clock.active && !document.hidden;
         const continuous = previous !== null;
@@ -1190,7 +1266,11 @@ async function initialize() {
         if (recent && !fixed) scaler.frame(sinceDrawn / 1000);
         else scaler.restart();
         const busy = moving || turning || animating || recent;
-        useRatio(busy ? motionRatio() * (fixed ? 1 : scaler.scale) : fullRatio());
+        if (busy) {
+            const chained = Boolean(composer) && !isOverhead;
+            const ratios = frameRatios(motionRatio(), fixed ? 1 : scaler.scale, chained);
+            useRatio(ratios.canvas, ratios.scene);
+        } else useRatio(fullRatio());
         lastDrawn = time;
         clearTimeout(settle);
         if (busy) settle = setTimeout(requestFrame, SETTLE);
@@ -1207,6 +1287,8 @@ async function initialize() {
             photoToggle.disabled = isOverhead || Boolean(flight);
             // Fades the scene in over the loading poster (style.css).
             worldElement.classList.add('drawn');
+            // The class tells photo-studio.mjs that nothing is missing any more.
+            lazyModels.start().then(() => worldElement.classList.add('complete'));
             setTimeout(() => {
                 for (const poster of worldElement.querySelectorAll('.poster')) poster.remove();
             }, 1000);
@@ -1225,13 +1307,15 @@ async function initialize() {
                 calls,
                 triangles,
                 reason,
-                scale: renderer.getPixelRatio() / fullRatio(),
+                scale: sceneRatio / fullRatio(),
             });
         }
         profiler?.end({
             interval: continuous ? seconds * 1000 : null,
             stage: isOverhead ? 'map' : flight ? 'flight' : moving ? 'walking' : 'standing',
-            scale: renderer.getPixelRatio() / fullRatio(),
+            scale: sceneRatio / fullRatio(),
+            width: Math.floor(viewWidth * sceneRatio),
+            height: Math.floor(viewHeight * sceneRatio),
         });
         if (
             moving ||
@@ -1260,6 +1344,7 @@ async function initialize() {
             async prepare(time) {
                 panel.set('time', time);
                 await effectsReady;
+                await lazyModels.ready;
             },
             busy: () =>
                 Boolean(flight) ||

@@ -11,6 +11,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 /** @import { BufferGeometry, ColorRepresentation } from 'three' */
 
 export const detailMaterial = new MeshLambertMaterial({ vertexColors: true });
+// People, animals and what they carry move about, so no snow settles on them.
+export const livingMaterial = new MeshLambertMaterial({ vertexColors: true });
+livingMaterial.userData.snowless = true;
 
 /** @typedef {[BufferGeometry, ColorRepresentation]} DetailPart A primitive and its colour. */
 

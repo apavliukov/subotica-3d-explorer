@@ -18,7 +18,14 @@ const scene = JSON.parse(
 // The hash covers geometry only, so texture changes need a look in the browser.
 stubCanvas();
 const { createWorld } = await import('../src/world.js');
-const root = createWorld(scene);
+const { addWinterLights } = await import('../src/environment/winter-lights.js');
+const { createLazyModels } = await import('../src/render/lazy-models.js');
+const { createSeason } = await import('../src/environment/season.js');
+const { addWinterDecorations } = await import('../src/environment/winter-decorations.js');
+const winter = createSeason();
+const root = createWorld(scene, undefined, undefined, winter, undefined, addWinterDecorations);
+addWinterLights(root, winter);
+await createLazyModels(root).start();
 
 const bytes = (array) => Buffer.from(array.buffer, array.byteOffset, array.byteLength);
 const hash = createHash('sha256');

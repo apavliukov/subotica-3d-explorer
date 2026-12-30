@@ -116,13 +116,17 @@ export const SKIES = {
  *
  * @param {string | null} [fixed]
  * @param {() => number} [random]
- * @returns {() => Shapes}
+ * @returns {(opening?: string) => Shapes}
  */
 export function createSkyPicker(fixed, random = Math.random) {
     const names = Object.keys(SKIES);
     let last = '';
-    return () => {
+    return (opening) => {
         if (fixed && Object.hasOwn(SKIES, fixed)) return SKIES[fixed];
+        if (opening && !last && Object.hasOwn(SKIES, opening)) {
+            last = opening;
+            return SKIES[last];
+        }
         const others = names.filter((name) => name !== last);
         last = others[Math.floor(random() * others.length)];
         return SKIES[last];
@@ -164,6 +168,44 @@ const MAPPING = /* glsl */ `
 	// A flat layer overhead shrinks toward the horizon. The offset stands for
 	// the curve of the Earth and keeps far clouds from collapsing into lines.
 	const float CURVE = 0.16;
+`;
+
+/**
+ * The sky as the dome shows it, for the uniforms that `createCloudDome` returns.
+ * `skyColor` also gives the share of the sky that clouds cover there. It needs
+ * the chunk `common`.
+ */
+export const SKY_LOOKUP = /* glsl */ `
+	uniform sampler2D gradient;
+	uniform sampler2D shown;
+	uniform sampler2D next;
+	uniform vec2 shownSlide;
+	uniform vec2 nextSlide;
+	uniform float fade;
+	uniform float peak;
+	uniform float presence;
+	${MAPPING}
+	// The clouds that the wind carried to this point of the layer.
+	vec4 clouds( sampler2D painted, vec2 plane ) {
+		float r = dot( plane, plane );
+		// Back from the layer to the sine of the altitude.
+		float up = ( sqrt( max( 1.0 + r - r * CURVE * CURVE, 0.0 ) ) - r * CURVE ) / ( 1.0 + r );
+		return texture2D( painted, vec2(
+			atan( plane.y, plane.x ) * RECIPROCAL_PI2 + 0.5,
+			asin( clamp( up, 0.0, 1.0 ) ) / PI_HALF ) );
+	}
+	vec3 skyColor( vec3 direction, out float covered ) {
+		float up = clamp( direction.y, 0.0, 1.0 );
+		// Half a texel up, the gradient holds the exact horizon color of the fog.
+		vec3 color = texture2D( gradient, vec2(
+			atan( direction.z, direction.x ) * RECIPROCAL_PI2 + 0.5,
+			asin( up ) / PI + 0.5 + 0.5 / 256.0 ) ).rgb;
+		vec2 plane = direction.xz / ( up + CURVE );
+		vec4 cloud = mix( clouds( shown, plane - shownSlide ), clouds( next, plane - nextSlide ), fade );
+		cloud *= vec4( vec3( sqrt( presence ) ), presence );
+		covered = cloud.a;
+		return color * ( 1.0 - cloud.a ) + cloud.rgb * cloud.rgb * peak;
+	}
 `;
 
 const PAINT = /* glsl */ `
@@ -402,7 +444,7 @@ const paintTarget = () =>
  *
  * @param {WebGLRenderer} [renderer]
  */
-export function createCloudDome(renderer) {
+export function createCloudDome(renderer, onPoster = () => false) {
     let shown = paintTarget();
     let next = paintTarget();
     const sky = {
@@ -434,37 +476,13 @@ export function createCloudDome(renderer) {
 					if ( ! isPerspectiveMatrix( projectionMatrix ) ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
 				}`,
             fragmentShader: /* glsl */ `
-				uniform sampler2D gradient;
-				uniform sampler2D shown;
-				uniform sampler2D next;
-				uniform vec2 shownSlide;
-				uniform vec2 nextSlide;
-				uniform float fade;
-				uniform float peak;
-				uniform float presence;
 				varying vec3 vDirection;
 				#include <common>
-				${MAPPING}
-				// The clouds that the wind carried to this point of the layer.
-				vec4 clouds( sampler2D painted, vec2 plane ) {
-					float r = dot( plane, plane );
-					// Back from the layer to the sine of the altitude.
-					float up = ( sqrt( max( 1.0 + r - r * CURVE * CURVE, 0.0 ) ) - r * CURVE ) / ( 1.0 + r );
-					return texture2D( painted, vec2(
-						atan( plane.y, plane.x ) * RECIPROCAL_PI2 + 0.5,
-						asin( clamp( up, 0.0, 1.0 ) ) / PI_HALF ) );
-				}
+				${SKY_LOOKUP}
 				void main() {
 					vec3 direction = normalize( vDirection );
-					float up = clamp( direction.y, 0.0, 1.0 );
-					// Half a texel up, the gradient holds the exact horizon color of the fog.
-					vec3 color = texture2D( gradient, vec2(
-						atan( direction.z, direction.x ) * RECIPROCAL_PI2 + 0.5,
-						asin( up ) / PI + 0.5 + 0.5 / 256.0 ) ).rgb;
-					vec2 plane = direction.xz / ( up + CURVE );
-					vec4 cloud = mix( clouds( shown, plane - shownSlide ), clouds( next, plane - nextSlide ), fade );
-					cloud *= vec4( vec3( sqrt( presence ) ), presence );
-					color = color * ( 1.0 - cloud.a ) + cloud.rgb * cloud.rgb * peak;
+					float covered;
+					vec3 color = skyColor( direction, covered );
 					gl_FragColor = vec4( color, 1.0 );
 					#include <tonemapping_fragment>
 					#include <colorspace_fragment>
@@ -621,9 +639,9 @@ export function createCloudDome(renderer) {
         // An effect pass can draw the dome twice in one frame.
         if (gap < 0.002) return;
         last = now;
-        advance(gap < LONGEST_GAP ? gap : 0);
+        if (!onPoster()) advance(gap < LONGEST_GAP ? gap : 0);
     };
-    return { dome, paint, advance, appearing, finish };
+    return { dome, uniforms: sky, paint, advance, appearing, finish };
 }
 
 /**

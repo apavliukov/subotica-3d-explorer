@@ -103,6 +103,107 @@ keeps the fog color, and behind the City Hall tower.
 another one at random; `?clouds=mixed`, `cirrus`, `cumulus`, `mackerel` or `broken`
 fixes one. Posters use `mixed`.
 
+### Seasons
+
+[season.js](../site/src/environment/season.js) holds the season of the walk as one
+value. A seasonal part of the scene subscribes with a function that builds it for a
+season and returns how to remove it; a part that only switches something returns
+nothing. On a change every part first frees what it built, and only then the new season
+is built, so one season at a time takes memory. `main.js` then redraws the kept sun
+shadows and warms up the next frame behind the same fade as a change of light.
+
+The garden trees, crowns, falling leaves, snow and both fountains follow it. Winter enables the
+cover shader on opaque Lambert and Standard materials. Set `material.userData.snowless`
+on a separate material for exceptions such as signs, people, flags and water. Two
+rules for new parts:
+
+- Build with shared materials where possible. A material created after the start misses
+  the sky shading, which prepares the materials it finds in the scene once.
+- Pose everything while building it. Photo mode draws a new season without an animated
+  frame.
+
+`SEASONS` in `presets.js` lists the seasons that the interface and the link offer.
+
+A mesh with shaders of its own joins the scene at the start and only switches `visible`,
+as the fountains do. Set `mesh.userData.seasonal`: the warm-up frame then compiles its
+shaders while it waits, and the sky shading, one volume for the whole year, leaves it out.
+Call `geometry.dispose()` when hiding it, to free its GPU memory. `standInWinter` in
+[seasonal-parts.js](../site/src/environment/seasonal-parts.js) does all this for winter
+meshes and, if asked, puts them in the way.
+
+#### Seasonal obstacles
+
+[seasonal-obstacles.js](../site/src/environment/seasonal-obstacles.js) holds what blocks the
+way in one season only. `main.js` creates one list next to the season and passes both to
+`createWorld`. A part adds a check and returns the removal as its clean-up:
+
+```js
+season.subscribe((name) => {
+    if (name !== 'winter') return;
+    return obstacles.add((x, z, clearance) => hitsStall(x, z, clearance));
+});
+```
+
+After a change `stepAside` moves a visitor who now stands inside something to the nearest
+free place. Walkers, riders, pigeons and finds follow fixed routes that no check moves, so
+keep new things off those routes; `fountain-tent.test.js` shows how to test that.
+
+#### Fountains in winter
+
+[fountain-tent.js](../site/src/environment/fountain-tent.js) covers the Blue Fountain with a
+closed white tent, 30.4 m long, 8.1 m wide and 3.2 m high, with a low vault over each side
+pool. The size is fitted to field frames 086 and 087 and can be off by about 10%.
+
+The New Fountain is a dry pad.
+[winter-new-fountain.js](../site/src/environment/winter-new-fountain.js) puts nine jets of metal
+frame and diodes on it, 4.65 m high, and three tinsel swans on a frame between the benches,
+fitted to field frames D48–D51 with the same tolerance. Their colours at night are a guess. Water is neither drawn nor heard in winter, and its recording
+downloads when it first runs.
+
+#### Glowing decorations
+
+[glow.js](../site/src/kit/glow.js) makes strings of diodes and other shapes that shine after
+sunset. No Three.js light is involved. Each part names its day colour and, if it shines, its
+light as linear red, green and blue up to 2:
+
+```js
+const strings = [[[0, 0, 0], [0, 2, 0]]];
+const mesh = new Mesh(
+    glowGeometry([
+        [wireGeometry(strings, 0.004), '#a3a8a6', [0.2, 0.18, 0.13]],
+        [diodeGeometry(strings, { spacing: 0.11, radius: 0.011 }), '#f1eedd', [2, 1.75, 1.3]],
+    ]),
+    glowMaterial,
+);
+```
+
+`glowGeometry` stores the light in the `nightLight` attribute that windows and lanterns use, so
+`evening-lights.js` switches it on with them. Use `glowMaterial` for every such mesh: one
+shader serves them all, and snow stays off. A faint light on the wire holds the shape together
+from far away, where single diodes are smaller than a pixel. The parts do not light the
+ground. Add the mesh to the scene before the evening lights are prepared, hidden if its season
+has not come.
+
+`warmWhite` and `coolWhite` are the two lights that the owner approved, and `dimmed` makes a
+fainter one.
+
+#### Wire and diode decorations
+
+[winter-lights.js](../site/src/environment/winter-lights.js) adds what hangs or stands around City
+Hall in winter. All of it is fitted to field frames with a tolerance of about 10%:
+
+- [winter-deer.js](../site/src/environment/winter-deer.js): a stag 5.8 m tall and a fawn of 2.2 m with
+  a red nose on the north lawn. They need no obstacle, because the lawn is closed all year.
+- [winter-tubes.js](../site/src/environment/winter-tubes.js): a snowflake on both facade lamps, stars on
+  six other lamps and "2027" between two trees north of the kiosks. They hang above 2.4 m.
+  The photos show stars near these six places, but not always on the very lamp. "2027" hangs about 7 m
+  nearer to the kiosks than in the photo, because its ropes reach trees that the scene has. Its
+  tubes are thicker than the real ones, so that the digits hold together from Liberty Square.
+
+`main.js` downloads this module beside the main bundle, which has no room for it under the start-up
+limit, and adds the meshes before the evening lights and the snow prepare the scene. If the
+download fails, the walk starts without the decorations.
+
 ### Sky shading
 
 An optional setting: walls and ground that see less of the sky receive less of
@@ -122,6 +223,25 @@ The shading is off by default, to keep GPU time for detail on City Hall. `?sky=1
 or the settings panel turns it on; only then does the browser download the
 file. Without the file the walk runs unshaded, and the loading posters never
 show the shading.
+
+### Lazy models
+
+A heavy model that the first frame cannot show does not belong in the main bundle.
+[lazy-models.js](../site/src/render/lazy-models.js) lists such models and loads them
+with a dynamic `import()` one after another, once the first frame is drawn. The library
+[sculptures](p3/LIBRARY.md) are the only one so far. A test keeps the code that the start
+waits for under 275 KB with gzip.
+
+- A model names its parent object. Without the parent, for example after an OSM edit
+  unpins the building, nothing downloads. After a failed download the walk goes on
+  without the model.
+- `world.js`, the evening lights and other parts prepare the scene once, at the start. A
+  lazy model must bring what they add to a vertex: `applyFinishes` and `nightLight`.
+  Changes to a shared material reach it by themselves.
+- The sun shadows are kept between frames, so they are redrawn when a model arrives.
+- Beyond its `range` a model is left out of walking frames. Frames that redraw the
+  shadows, the map and photo mode always include it.
+- The profiler waits for every model before it records, and a photo waits up to three seconds.
 
 ### Loading posters
 
@@ -156,7 +276,7 @@ café terrace. Tests in `site/test/` follow the same folders.
 | `kit/` | Shared building blocks: materials and textures, merged detail meshes, facade relief, balconies, and the pinned-footprint check. |
 | `buildings/` | One module per modeled building or frontage row. `landmark-facades.js` lists their facade builders. |
 | `environment/` | Street furniture, gardens, monuments, fountains, water and the soundscape. |
-| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, camera flight and the animation clock. |
+| `render/` | Daylight, clouds, sky shading, postprocessing, adaptive resolution, warm-up, lazy models, camera flight and the animation clock. |
 | `ui/` | Settings panel and presets, minimap, performance overlay, touch and gamepad controls. |
 
 A building module models one surveyed OSM footprint. Its builder takes a scene

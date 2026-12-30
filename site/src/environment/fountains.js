@@ -15,6 +15,11 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 import { createFountainCeramic, masonry } from '../kit/materials.js';
+import { createFountainTent } from './fountain-tent.js';
+import { createSeasonalObstacles } from './seasonal-obstacles.js';
+import { createSeason } from './season.js';
+import { setShown, standInWinter } from './seasonal-parts.js';
+import { createWinterNewFountain } from './winter-new-fountain.js';
 import {
     createJetMaterial,
     createSplashes,
@@ -27,6 +32,7 @@ import {
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
 
 /** @typedef {[number, number, number]} Vec3 */
+/** @typedef {[center: Vec3, radius: number]} WaterBound */
 
 const blue = { center: [-40.82, -58.8] };
 const modern = { center: [96.16, -9.37] };
@@ -35,6 +41,7 @@ const brightJet = '#cfdedb';
 
 function flatSurface(shape, material, height = 0) {
     const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), material);
+    mesh.userData.surface = 'fountain';
     mesh.position.y = height;
     return mesh;
 }
@@ -59,12 +66,30 @@ function jet(from, control, to, width, segments) {
 const isStream = ([, shade]) => shade === waterJet || shade === brightJet;
 
 // Jets and their splash rings as animated meshes.
-function addStreams(scene, name, parts, splashes, splashRadius) {
+function createStreams(name, parts, splashes, splashRadius) {
     const streams = new Mesh(jetGeometry(parts.filter(isStream)), createJetMaterial());
     streams.name = `${name} jets`;
     const rings = createSplashes(splashes, { radius: splashRadius });
     rings.name = `${name} splashes`;
-    scene.add(streams, rings);
+    return [streams, rings];
+}
+
+/**
+ * @param {import('./season.js').SeasonState} season
+ * @param {Mesh[]} parts Seen only while the water runs.
+ * @param {WaterBound[]} bounds
+ */
+function runOutsideWinter(season, parts, bounds) {
+    for (const part of parts) part.userData.seasonal = true;
+    season.subscribe((name) => {
+        const running = name !== 'winter';
+        setShown(parts, running);
+        if (!running) return;
+        const stops = bounds.map(([center, radius]) => registerWater(center, radius));
+        return () => {
+            for (const stop of stops) stop();
+        };
+    });
 }
 
 /**
@@ -85,7 +110,7 @@ function insetOutline(outline, width) {
     });
 }
 
-function blueFountain(scene, outline) {
+function blueFountain(scene, outline, season, obstacles) {
     const [x, z] = blue.center;
     const inset = insetOutline(outline, 0.4);
     const angle = (55 * Math.PI) / 180;
@@ -213,13 +238,11 @@ function blueFountain(scene, outline) {
     const water = new Mesh(mergeGeometries(pools), surface);
     water.name = 'Blue Fountain water';
     water.onBeforeRender = (renderer, scene) => followSky(surface, scene);
-    scene.add(basin, water);
     const waterworks = new Mesh(
         detailGeometry(parts.filter((part) => !isStream(part))),
         detailMaterial,
     );
     waterworks.name = 'Blue Fountain cascades';
-    scene.add(waterworks);
 
     // Splashes where jets land: the ten radial jets and four side arcs in the
     // central pool, and the end jets in the raised bowls.
@@ -232,14 +255,26 @@ function blueFountain(scene, outline) {
         for (const distance of [-0.61, 0.61]) splashes.push(along(distance, 0.24, side * 3.45));
         splashes.push(along(side * (bowl - 1.25), 1.085));
     }
-    addStreams(scene, 'Blue Fountain', parts, splashes, 0.14);
+    const works = [
+        basin,
+        water,
+        waterworks,
+        ...createStreams('Blue Fountain', parts, splashes, 0.14),
+    ];
+    scene.add(...works);
     // The basin is 28 m long and narrow. Three spheres cover all its water; one
     // around the whole basin would also animate it well outside the view.
-    registerWater([x, 1, z], 6.6);
-    for (const side of [-1, 1]) registerWater(along(side * 10, 1), 4.2);
+    runOutsideWinter(season, works, [
+        [[x, 1, z], 6.6],
+        [along(-10, 1), 4.2],
+        [along(10, 1), 4.2],
+    ]);
+
+    const tent = createFountainTent(x, z, angle);
+    standInWinter(scene, season, [tent.mesh], () => obstacles.add(tent.hits));
 }
 
-function newFountain(scene, shape, paving) {
+function newFountain(scene, shape, paving, season, obstacles) {
     const [x, z] = modern.center;
     const pad = flatSurface(shape, paving);
     pad.name = 'New Fountain paving';
@@ -286,15 +321,28 @@ function newFountain(scene, shape, paving) {
     const nozzles = new Mesh(detailGeometry(plates), detailMaterial);
     nozzles.name = 'New Fountain nozzles';
     scene.add(nozzles);
-    addStreams(scene, 'New Fountain', jets, splashes, 0.1);
-    registerWater([x, 1, z], 7);
+    const streams = createStreams('New Fountain', jets, splashes, 0.1);
+    scene.add(...streams);
+    runOutsideWinter(season, streams, [[[x, 1, z], 7]]);
+    // Winter leaves the dry pad with its nozzle plates to the decorations.
+    const winter = createWinterNewFountain();
+    standInWinter(scene, season, winter.meshes, () => obstacles.add(winter.hits));
 }
 
-export function addFountains(scene, surface, shapes, surfaceMaterial) {
+export function addFountains(
+    scene,
+    surface,
+    shapes,
+    surfaceMaterial,
+    season = createSeason(),
+    obstacles = createSeasonalObstacles(),
+) {
     const material = surfaceMaterial(surface);
     for (const shape of shapes) {
-        if (surface.sources.includes('way/470321158')) blueFountain(scene, shape.getPoints());
-        else if (surface.sources.includes('way/1088742036')) newFountain(scene, shape, material);
+        if (surface.sources.includes('way/470321158'))
+            blueFountain(scene, shape.getPoints(), season, obstacles);
+        else if (surface.sources.includes('way/1088742036'))
+            newFountain(scene, shape, material, season, obstacles);
         else scene.add(flatSurface(shape, material));
     }
 }

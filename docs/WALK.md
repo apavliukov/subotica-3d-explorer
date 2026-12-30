@@ -23,9 +23,15 @@ all targets.
 - Select **Start walking** or click the scene. Look with the
   mouse and move with **WASD**. **Esc** releases the mouse. **Reset view** returns
   to the starting point on the north side of City Hall.
-- Open **Settings** to switch between **Noon**, **Golden** (low sun) and
-  **Dusk** (after sunset). Share the current URL to keep the lighting.
-  Both evening presets enable bloom by default. Switch it off in the panel
+- Choose the season and the light on the welcome card, or with the button in the
+  tool menu that shows both: **Winter** or **Autumn**, and **Noon**, **Golden**
+  (low sun), **Dusk** (after sunset) or **Night**. **G** and **T** move on to the
+  next one without opening the panel. The walk goes on from the same place. Share
+  the current URL to keep the choice.
+- Winter starts with snow on the ground. Press **J** or tap the snowflake below
+  **Speed** on touch screens to start or stop falling snow. Switching to autumn
+  clears the snow and turns snowfall off.
+- All lights but noon enable bloom by default. Switch it off in **Settings**
   or use `?time=golden&lens=0` on slower devices.
 - Select **Speed** before walking or tap **F** while walking to cycle through
   1× (4 m/s), 2× (8 m/s) and 4× (16 m/s). Reloading restores 1×.
@@ -58,7 +64,7 @@ because their axes come in a different order. The names below follow the Xbox la
 | `X` / `Y` | Settings / overhead map |
 | `LB` / `RB` | Minimap / next time of day |
 | Directional pad on the welcome card and in the settings | Move the focus |
-| Directional pad up / down / right while walking | Sound / return to the start / performance overlay |
+| Directional pad up / down / left / right while walking | Sound / return to the start / next season / performance overlay |
 | `View` / `Menu` | Key list / pause |
 
 On a Steam Deck, add the browser to Steam as a non-Steam game, open the walk from
@@ -166,12 +172,13 @@ Benches and the Liberty Square trees use selected mapped nodes. Frames 045,
 and tree surrounds. Furniture dimensions, orientations and the placement
 of the lamps and park trees are visual estimates. Solid furniture stops
 movement at its footprint.
-Three more lamp types follow the owner's frames. Single lanterns line both
+Four more lamp types follow the owner's frames. Single lanterns line both
 sides of Korzo (060, 067, 097–098) and stand in side streets (058, 092, 107,
 118 and 144). A lamp with five lanterns stands on each side of the main entrance
 (005–007). Tall posts with two hanging shades follow the park front of City
 Hall and the bank opposite (028–029, 031), and the tall post in 012 marks
-Strossmayerova. Frame 010 shows a tall lamp beside the entrance wing. The
+Strossmayerova. Frame 010 shows a tall lamp beside the entrance wing. D06
+shows a single curved arm facing the square. Both wings use this form. The
 GPS tags give the camera position only, so exact points, spacing and
 dimensions are estimates. So are the lamps in streets without a clear frame.
 Street and raised views are under `build/p1.4/`.

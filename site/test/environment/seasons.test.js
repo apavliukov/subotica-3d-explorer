@@ -1,27 +1,76 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, Scene, Vector3 } from 'three';
+import { InstancedMesh, Matrix4, Mesh, Scene, Vector3 } from 'three';
+import { createSeason } from '../../src/environment/season.js';
 import { squareBreeze } from '../../src/environment/square-breeze.js';
-import { readSeason, readSettings, settingsSearch } from '../../src/ui/presets.js';
+
+const seasonal = (scene) =>
+    scene.children.map((child) => child.name).filter((name) => /garden|Autumn|leaves/.test(name));
 
 test('winter keeps the garden trees and flag without allocating autumn foliage', () => {
     const scene = new Scene();
     squareBreeze(scene);
-    assert.ok(scene.getObjectByName('Bare garden trees'));
     assert.ok(scene.getObjectByName('City Hall tricolour'));
-    assert.equal(scene.getObjectByName('Autumn crowns'), undefined);
-    assert.equal(scene.getObjectByName('Windblown leaves'), undefined);
-    assert.equal(readSeason(''), 'winter');
-    assert.equal(readSeason('?season=unknown'), 'winter');
+    assert.deepEqual(seasonal(scene), ['Bare garden trees']);
 });
 
-test('autumn survives a light change and adds crowns and falling leaves', () => {
-    const search = settingsSearch(readSettings('?time=dusk'), '?season=autumn');
+test('a change of season swaps the foliage and frees the old one', () => {
     const scene = new Scene();
-    squareBreeze(scene, readSeason(search));
-    assert.ok(scene.getObjectByName('Autumn crowns'));
-    assert.ok(scene.getObjectByName('Windblown leaves'));
-    assert.equal(readSettings(search).time, 'dusk');
+    const season = createSeason('winter');
+    const breeze = squareBreeze(scene, season);
+    const flag = scene.getObjectByName('City Hall tricolour');
+    const autumn = ['Autumn garden trunks', 'Autumn crowns', 'Windblown leaves'];
+    let freed = 0;
+    for (const next of ['autumn', 'winter', 'autumn']) {
+        const old = seasonal(scene).map((name) => scene.getObjectByName(name));
+        for (const mesh of old) {
+            assert.ok(mesh instanceof InstancedMesh);
+            mesh.addEventListener('dispose', () => freed++);
+            mesh.geometry.addEventListener('dispose', () => freed++);
+        }
+        freed = 0;
+        season.set(next);
+        assert.equal(freed, 2 * old.length);
+        assert.deepEqual(seasonal(scene), next === 'autumn' ? autumn : ['Bare garden trees']);
+        breeze(1, null, new Vector3(), false);
+    }
+    assert.equal(scene.getObjectByName('City Hall tricolour'), flag);
+});
+
+test('the crowns stand in place before the first animated frame', () => {
+    const scene = new Scene();
+    squareBreeze(scene, createSeason('autumn'));
+    const crowns = scene.getObjectByName('Autumn crowns');
+    assert.ok(crowns instanceof InstancedMesh);
+    const matrix = new Matrix4();
+    crowns.getMatrixAt(0, matrix);
+    assert.deepEqual(new Vector3().setFromMatrixPosition(matrix).toArray(), [-19, 0, -50]);
+});
+
+test('every part leaves the old season before any part builds the new one', () => {
+    const season = createSeason('winter');
+    const log = [];
+    const part = (name) => (value) => {
+        log.push(`${name} ${value}`);
+        return () => log.push(`${name} leaves ${value}`);
+    };
+    season.subscribe(part('snow'));
+    const removeFair = season.subscribe(part('fair'));
+    // A plain switch may return a value that is not a clean-up.
+    season.subscribe(() => true);
+    season.set('winter');
+    assert.deepEqual(log.splice(0), ['snow winter', 'fair winter']);
+    season.set('autumn');
+    assert.deepEqual(log.splice(0), [
+        'snow leaves winter',
+        'fair leaves winter',
+        'snow autumn',
+        'fair autumn',
+    ]);
+    removeFair();
+    season.set('winter');
+    assert.deepEqual(log, ['fair leaves autumn', 'snow leaves autumn', 'snow winter']);
+    assert.equal(season.value, 'winter');
 });
 
 const entranceOrder = [
@@ -53,7 +102,7 @@ test('the city flag has a rectangular fly, a fixed hoist and a limited animation
 test('the Serbian flag maps the full supplied image onto the entrance cloth', () => {
     const scene = new Scene();
     const image = /** @type {HTMLImageElement} */ ({ width: 1280, height: 853 });
-    squareBreeze(scene, 'winter', image);
+    squareBreeze(scene, createSeason('winter'), image);
     const flag = scene.getObjectByName('City Hall tricolour');
     assert.ok(flag instanceof Mesh);
     assert.equal(flag.material.map.image, image);

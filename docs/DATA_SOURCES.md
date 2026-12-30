@@ -44,6 +44,42 @@ The brief leaves the exact center open. We chose the centroid of [City Hall, rel
 
 The 104 lines total about 6.12 km inside the square, including parallel paths. One street can span multiple ways. Of 105 non-node highway features, 99 have surface and none has width. Only six footways explicitly indicate sidewalks. Avoid automatically adding sidewalks to every road. Routes across squares can duplicate mapped surfaces. Actual tree coverage is unknown.
 
+## Blue Fountain lawn by Bíró Károly
+
+The owner's 2026-12-29 photo D33 shows the rail, bench and city model beside
+the statue. The corner is partly hidden. The owner estimated about 5 m
+from the figure to the lawn and selected the straight cut in option 1.
+This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
+Extending the two sides to (8.59, −59.96) and (8.59, −72.47) adds about
+374 m² in the model. The endpoints and angles are inferred, not surveyed.
+
+D33 also shows the stride, folded coat, dark bronze with worn highlights,
+small uneven footplate and separate domed column. The figure stands at
+OSM node 8828246857. The outline under the shoes and the column position
+are estimates.
+
+A closer look at D33 shows roofs and a tower above a tapered stone pedestal
+with a plaque. The owner identified the miniature of the city centre. Its
+layout, dimensions and distance to the bench are estimates. The bench faces
+the model across the paved strip along the cut.
+
+D01 shows five trunks parallel to the main front. The owner places the last
+one level with the lawn corner. D09, D21–23, D78 and D80 show the second row
+on Трг републике and round brick edging. The house-side count and all trunk
+positions are estimates. Leave the cafe terrace and central aisle open.
+
+## Liberty Square street furniture
+
+The owner's 29 December 2026 photographs stay private. D06 shows a single
+arm on the tall lamp by the main facade. D71 and D72 show the gyros kiosk
+on the left and pizza on the right from the circle, with dark menu boards,
+a white pizza fascia, small panes and overlapping roof scales. Spacing and
+dimensions are estimates. Food drawings and generic labels replace brands.
+
+D74–D77 show the post box at OSM node 10968134967, including the two white
+stone steps, flared red casting, brass flap, plates, monograms, arms and
+roof crest. The reliefs are simplified and the dimensions estimated.
+
 ## South parking and Liberty Square
 
 The owner's 19 December 2026 photographs stay local. The scene uses the
@@ -62,8 +98,9 @@ The owner's 19 December 2026 photographs stay local. The scene uses the
   the exit, 13151630310 and 6119198903 at the entrance. Marks are estimated.
   The [December 21 curbs](p5/roads/README.md) still govern the school tree
   row and the curve along Трг републике. Node 6119198910 is an uncontrolled
-  cycle crossing. The track stops at node 6119198911. Keep the paving on
-  service ways 473411717 and 738622852 pending confirmation of vehicle use.
+  cycle crossing. At node 6119198911 follow way 652826617 along the shops
+  to the west boundary. The owner chose this route on 2026-12-30. Keep
+  the existing crossing surface and omit the branch on way 652826616.
   At the northeast cut, sidewalk 1028186353 follows the west curb of
   Вука Караџића (way 77409611) with an estimated 2 m width.
 - **Circle.** Fit a ground plane to frames 140111, 140119 and 140157 using
@@ -78,6 +115,19 @@ The owner's 19 December 2026 photographs stay local. The scene uses the
   30° spacing. Frame 140003 supplies the interlocking pavement pattern.
   Its limits are estimates. The double lines near Jovan Nenad are omitted
   pending a field check.
+
+## Service access near the roundabout and Forum Garni
+
+Owner's observations, 2026-12-30. Both areas retain their existing surfaces
+and walking limits.
+
+- Way 473411717. Drivers can follow the frontage lane to the white building
+  with columns. They stop there. Do not draw a through connection to the
+  main road. The presence of a dropped kerb is uncertain.
+- Way 738622852. The yard by Forum Garni and Трг цара Јована Ненада 11
+  has parking and access on foot and by car. Keep the yard closed in the
+  walk. The surface, use by hotel guests and extent of any perimeter walls
+  need field confirmation.
 
 ## Food kiosks by City Hall
 
@@ -98,6 +148,21 @@ Fountain, langos at (68.0, 5.7) and pastry at (65.6, 2.5) in scene metres.
   would hide the corner of City Hall, which the photo shows clear.
 - **Invented.** The furnishings, the cook and the baker. Food pictures replace
   the names and lettering on the signs.
+
+## Sri Chinmoy peace memorial
+
+[OSM node 11799600577](https://www.openstreetmap.org/node/11799600577)
+places Споменик Шри Чинмоју between the Blue Fountain and Holy Trinity.
+[Köztérkép record 28130](https://www.kozterkep.hu/28130/szabadka-sri-chinmoy-bekevaros)
+identifies a marble memorial stone by Sava Halugin, installed in 1995.
+The [site terms, section II.C](https://www.kozterkep.hu/oldalak/jogi-nyilatkozat)
+allow reuse of factual catalogue data. Photographs by Dr. Pinczés Sándor /
+Köztérkép (241962 and 241963) were viewed to check the object type.
+No photograph, texture, inscription or scan is included.
+
+The walk uses a schematic marker made from simple solids. Its 0.9 m square
+base, 1.1 m height, orientation and colour are estimates pending field photos.
+The obstacle radius is half the base diagonal.
 
 ## Recommended sources and publication terms
 
@@ -123,3 +188,22 @@ obscuring identifiable faces and license plates where needed.
 - Follow [OSMF attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) and [ODbL sections 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/). Keep a visible [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) link in the scene and extract description. Public use of a derivative database carries share-alike and access obligations. Publish the source extract and machine-readable derivative database under ODbL with notice and license link alongside releases. Separate data, code and art. Retain attribution on exported views. The link preview `site/public/social-preview.jpg` goes without it: the guidance exempts static images of fewer than 100 features, and the page it links to carries the credit.
 - Supplement with dated personal observations and ground photos with authorship recorded. Check rights and exclude faces and license plates before publishing or sending to a model. Verify attribution and adaptation rights per third-party image. Skip unverified images and commercial panoramas. OSM licensing does not cover unrelated photos.
 - Defer satellite imagery, cadastral records and elevation data. Rights and accuracy remain unverified for this site. A flat walking prototype can proceed without them.
+
+## Stars over Subotica
+
+The [star catalogue](../site/src/render/star-catalogue.js) comes from
+[Wikidata](https://www.wikidata.org/), read through its query service on
+30 December 2026. Its data is
+[CC0](https://www.wikidata.org/wiki/Wikidata:Licensing), so the site needs no
+attribution. Do not fill gaps from HYG (CC BY-SA 4.0) or the Yale Bright Star
+Catalogue (rights unclear).
+
+Take objects with an apparent magnitude (P1215) in both the V band (Q4892529)
+and the B band (Q6746395), right ascension (P6257) and declination (P6258).
+Where a band has several values, use the brightest. Keep V at most 4 and
+declination above −44°. Leave out clusters, nebulae, galaxies, novae, supernovae,
+planets, Mira variables and objects with a B-V colour index outside −0.4 to 2.2.
+Of the objects closer than 0.15° keep the brightest. Round the two coordinates,
+V and B-V to tenths, then sort by magnitude.
+The walk uses latitude 46.1° N and fixed local sidereal time 73° for a late
+December evening in every season. The Moon keeps its own position and phase.

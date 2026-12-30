@@ -1,4 +1,5 @@
-import { squareBreeze } from './square-breeze.js';
+import { createSeason } from './season.js';
+import { leafMaterial, squareBreeze } from './square-breeze.js';
 import { eveningLights } from './evening-lights.js';
 import { cyclists } from './cyclists.js';
 import { makeFlock } from './flock.js';
@@ -7,7 +8,7 @@ import { walkers } from './walkers.js';
 export function addLivingSquare(
     scene,
     clock,
-    season = 'winter',
+    season = createSeason(),
     stateFlag = /** @type {HTMLImageElement | undefined} */ (undefined),
     cityArms = /** @type {HTMLImageElement | undefined} */ (undefined),
 ) {
@@ -18,7 +19,7 @@ export function addLivingSquare(
     let landing = clock.elapsed.value;
     let stop;
     return {
-        light: eveningLights(scene),
+        light: eveningLights(scene, [leafMaterial]),
         // A skip and a complete flight both open on the same crossing.
         reset(secondsToLanding = 0) {
             landing = clock.elapsed.value + secondsToLanding;

@@ -4,7 +4,7 @@ import { createCollisionCheck } from '../../src/world.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, Scene, Vector3 } from 'three';
+import { InstancedMesh, Matrix4, Mesh, Scene, Vector3 } from 'three';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { createFinds, definitions } from '../../src/finds/index.js';
 import { WEDDING_BAND, bandBeat } from '../../src/environment/soundscape.js';
@@ -225,4 +225,26 @@ test('only the cat and the glove stay at night, and the rest return with the lig
         assert.ok(model(find).visible);
     }
     assert.ok(clock.active);
+});
+
+test('each event person has two soft contacts that follow walking feet', () => {
+    const { model, show } = openSquare();
+    const counts = { guide: 4, balloon: 1, wedding: 7, visitor: 1, restorer: 1, busker: 1 };
+    for (const find of definitions) {
+        const shadows = model(find).getObjectByName('Foot shadows');
+        if (!(find.id in counts)) {
+            assert.equal(shadows, undefined);
+            continue;
+        }
+        assert.ok(shadows instanceof InstancedMesh);
+        assert.equal(shadows.count, 2 * counts[find.id]);
+        assert.ok(shadows.material.transparent && !shadows.material.depthWrite);
+        const before = new Matrix4();
+        const after = new Matrix4();
+        shadows.getMatrixAt(0, before);
+        show(visible, find, { delta: 0.25 });
+        shadows.getMatrixAt(0, after);
+        assert.equal(!before.equals(after), ['guide', 'balloon'].includes(find.id));
+        assert.ok(Math.abs(after.elements[13] - (find.id === 'restorer' ? 1.325 : 0)) < 0.01);
+    }
 });
