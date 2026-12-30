@@ -2,8 +2,9 @@
 
 Question: why does the walk stop for about 0.1 s on Iris Xe, and how to avoid it without a softer picture?
 
-**Resizing the canvas blocks the page.** The adaptive resolution now resizes only the effect chain and leaves the
-canvas alone. On UHD 620 the gap after a step falls from 100 to 33 ms. **Iris Xe is pending.**
+**Mostly resizing the canvas, which blocks the page.** The adaptive resolution now resizes only the effect chain and
+leaves the canvas alone. On Iris Xe the gaps from 95 ms fall from 157 in 398 steps to 2 in 396. **The stall is shorter, not
+gone:** a gap of about 50 ms remains at the third frame after a step. Its cause is open.
 
 ## Evidence in the 1.2 recordings
 
@@ -24,7 +25,8 @@ In all adaptive Iris Xe recordings of the repository, noon without effects has n
 
 Setting the canvas width took 55 ms and the height 18 ms: each reallocates the canvas. After an explicit wait for the GPU (36 ms) the
 two still took 31 ms. So the block is about half waiting for queued frames and half allocation. Recreating the effect targets was the
-first guess, and it is wrong. The split was not measured on Iris Xe.
+first guess, and it is wrong. On Iris Xe the JavaScript of the step falls
+from 90 to 4 ms with an unchanged canvas, which confirms the cause there.
 
 ## Change
 
@@ -35,18 +37,43 @@ thresholds and the pixel limit are the same. [Pictures at scale 0.72](picture.pn
 Rejected: setting both sides at once (about half of the stall stays), and rarer steps (the stall stays, slow or
 soft periods last longer).
 
-## Result on UHD 620
+## Result
 
-[steps.py](steps.py) forces the same steps in both builds, [local.mjs](local.mjs) stands in the opening view,
-[gaps.py](gaps.py) reads the result. Golden hour, two rounds in reversed order, control ece9370:
+[steps.py](steps.py) forces the same steps in both builds. [gaps.py](gaps.py) takes the longest gap in the nine frames
+from a step on. Its first version looked at one interval only and missed the late gap: an earlier text of this audit
+said 33 ms for UHD 620. The dispatcher found it with [after11.py](after11.py).
 
-| | Steps | Median gap after a step | Longest | Over 95 ms |
+**Iris Xe**, 7fa6d5d against ece9370, native full screen, AC, classic route, two rounds in reversed order ([stall11.py](stall11.py)):
+
+| Light | Median, control | Median, change | Longest | From 95 ms |
 | --- | ---: | ---: | ---: | ---: |
-| Control | 16, 13 | 100, 100 ms | 183 ms | 11, 9 |
-| Change | 16, 13 | 33, 33 ms | 83 ms | 0, 0 |
+| Golden | 83 ms | 50 ms | 117 to 83 ms | 49 to 0 |
+| Dusk | 83 ms | 50 ms | 117 to 83 ms | 51 to 0 |
+| Night | 83 ms | 50 ms | 117 to 100 ms | 57 to 2 |
+| Noon, not changed | 83 ms | 83 ms | 133 to 117 ms | 36 to 40 |
 
-The last pass now covers the whole canvas. In a separate run at 1920 × 1080 and scale 0.72 the GPU median grew from
-22.2 to 22.8 ms, with blocks of 16 to 28 ms: too noisy to call. Other programs were running, load 8 to 16.
+At the same scale the GPU time differs by −0.4% in the median of 18 pairs, from −10.5 to +7.9%. Noon, where drawing did not change,
+spreads from −8 to +19%, so a small cost of the larger last pass stays unknown. Without forced steps, one recording each: 3 steps with
+gaps up to 100 ms in the control, 10 steps up to 67 ms in the change.
+
+**UHD 620**, opening view at golden hour ([local.mjs](local.mjs)):
+
+| | Steps | Median | Longest | From 95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Busy machine, control | 29 | 100 ms | 183 ms | 20 |
+| Busy machine, change | 29 | 50 ms | 100 ms | 1 |
+| Quiet machine, control | 14 | 75 ms | 100 ms | 1 |
+| Quiet machine, change | 19 | 33 ms | 67 ms | 0 |
+
+## The gap that remains
+
+On Iris Xe it comes at the third frame, with 3 ms of JavaScript and an ordinary GPU time. It grows with the new size: 50 ms
+up to 1815 pixels of width, 67 ms at 1960 and 2153. So the allocation of the new effect targets in the GPU process is likely, but not proven.
+On UHD 620 the parts differ too little to tell.
+
+[variants.py](variants.py) makes a build that takes turns between no change, all targets, the two full targets, bloom with
+SMAA, and a chain prepared in advance that allocates nothing. [variants_report.py](variants_report.py) compares them. A trial on UHD 620
+works: gaps of 50 ms came only with new allocations, but in 4 of 26 steps. **The Iris Xe run is pending.**
 
 ## Not solved
 
@@ -58,4 +85,4 @@ The last pass now covers the whole canvas. In a separate run at 1920 × 1080 and
 
 `width` and `height` in a profile are now the pixels of the drawn scene. The canvas can be larger.
 
-Raw: [uhd620.tar.xz](uhd620.tar.xz).
+Raw: [iris.tar.xz](iris.tar.xz), [uhd620.tar.xz](uhd620.tar.xz).
