@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-30 | ece9370 + fixed canvas | [Resolution stall](audits/2026-12-30-resolution-stall/README.md) | All 43 gaps in the 1.2 Iris Xe recordings follow a canvas resize. Steps now resize only the effect chain: 100 to 33 ms on UHD 620. Iris Xe pending. |
 | 2026-12-30 | 74c6e9e + cycleway | [Roundabout shops](audits/2026-12-30-cycle-strip/README.md) | Two surface outlines changed. Same walking mask. UHD 620 visual check only. |
 | 2026-12-30 | 622569b + lazy models | [Lazy library sculptures](audits/2026-12-30-lazy-models/README.md) | Main bundle 621 to 261 KB with gzip. 34,100 fewer triangles in the opening view. Same picture on UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-29 | d0e9b08 vs live season switch | [Season switch](audits/2026-12-29-season-switch/README.md) | UHD 620 only: 50–220 ms per switch, nothing kept. Samsung and Iris Xe pending. |

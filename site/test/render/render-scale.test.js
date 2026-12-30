@@ -4,6 +4,7 @@ import {
     createRenderScale,
     EFFECTS_PIXELS,
     effectsRatio,
+    frameRatios,
     MIN_SCALE,
 } from '../../src/render/render-scale.js';
 
@@ -42,4 +43,13 @@ test('the effects limit lowers only a view that exceeds it', () => {
     const ratio = effectsRatio(1.5, 1707, 1067);
     assert.ok(ratio < 1.5);
     assert.ok(Math.abs(1707 * ratio * 1067 * ratio - EFFECTS_PIXELS) < 1);
+});
+
+test('adaptive steps leave the canvas alone while the effect chain draws', () => {
+    assert.deepEqual(frameRatios(1.5, 1, true), { canvas: 1.5, scene: 1.5 });
+    assert.deepEqual(frameRatios(1.5, 0.6, true), { canvas: 1.5, scene: 1.5 * 0.6 });
+});
+
+test('direct drawing resizes the canvas itself', () => {
+    assert.deepEqual(frameRatios(1.5, 0.6, false), { canvas: 1.5 * 0.6, scene: 1.5 * 0.6 });
 });
