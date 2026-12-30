@@ -18,7 +18,9 @@ const scene = JSON.parse(
 // The hash covers geometry only, so texture changes need a look in the browser.
 stubCanvas();
 const { createWorld } = await import('../src/world.js');
+const { createLazyModels } = await import('../src/render/lazy-models.js');
 const root = createWorld(scene);
+await createLazyModels(root).start();
 
 const bytes = (array) => Buffer.from(array.buffer, array.byteOffset, array.byteLength);
 const hash = createHash('sha256');

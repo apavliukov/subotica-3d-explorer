@@ -47,6 +47,7 @@ import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/w
 import { createRenderScale, effectsRatio } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
+import { createLazyModels } from './render/lazy-models.js';
 import { drawEverything } from './render/warm-up.js';
 import { addSkyShading, loadSkyVolume } from './render/sky-shading.js';
 import skyVolumeUrl from 'virtual:sky-volume';
@@ -248,6 +249,10 @@ async function initialize() {
     let effectsReady = Promise.resolve();
     // The next frame draws the whole scene to upload and compile everything.
     let warmUp = true;
+    const lazyModels = createLazyModels(scene, () => {
+        setTime.refreshShadows();
+        requestFrame();
+    });
 
     function disposeComposer(target) {
         if (!target) return;
@@ -550,6 +555,11 @@ async function initialize() {
     }
 
     function drawScene() {
+        // The sun shadows outlast this frame, and a photo or the map can show far models.
+        lazyModels.show(
+            walking.position,
+            currentView !== 'walk' || photographing || setTime.shadowsPending(),
+        );
         if (composer && currentView === 'walk') composer.render();
         else renderer.render(scene, currentView === 'walk' ? walking : overhead);
     }
@@ -660,6 +670,11 @@ async function initialize() {
         look: onLook,
         redraw: requestFrame,
         async prepare() {
+            // A slow download may not hold the picture back for long.
+            await Promise.race([
+                lazyModels.ready,
+                new Promise((resolve) => setTimeout(resolve, 3000)),
+            ]);
             await effectsReady;
             if (!photographing || contextLost) return;
             lightTransition.clear();
@@ -1229,6 +1244,8 @@ async function initialize() {
             photoToggle.disabled = isOverhead || Boolean(flight);
             // Fades the scene in over the loading poster (style.css).
             worldElement.classList.add('drawn');
+            // The class tells photo-studio.mjs that nothing is missing any more.
+            lazyModels.start().then(() => worldElement.classList.add('complete'));
             setTimeout(() => {
                 for (const poster of worldElement.querySelectorAll('.poster')) poster.remove();
             }, 1000);
@@ -1282,6 +1299,7 @@ async function initialize() {
             async prepare(time) {
                 panel.set('time', time);
                 await effectsReady;
+                await lazyModels.ready;
             },
             busy: () =>
                 Boolean(flight) ||

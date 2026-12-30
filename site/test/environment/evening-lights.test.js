@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Color, InstancedMesh, Mesh, ShaderLib } from 'three';
 import data from '../../../build/import/scene.json' with { type: 'json' };
 import { cityHallLight, eveningLights, lampPool } from '../../src/environment/evening-lights.js';
+import { createLibrarySculptures } from '../../src/buildings/library-sculptures.js';
 import { masonry } from '../../src/kit/materials.js';
 import { stubCanvas } from '../../scripts/canvas-stub.mjs';
 import { createWorld } from '../../src/world.js';
@@ -48,6 +49,17 @@ test('brick stays dark while stone, gables, dials and the cross are lit', () => 
     assert.ok(gable(13.2) > gable(18) && gable(18) > gable(23));
     const slope = cityHallLight('City Hall roof', hex(masonry.civicWall), 20, 20, 20, 10);
     assert.deepEqual(slope, [0, 0, 0, 0]);
+});
+
+test('the sculptures that arrive after the start carry everything their material reads', async () => {
+    const { geometry, material } = await createLibrarySculptures();
+    const facade = named('City Library facade');
+    assert.equal(material, facade.material);
+    assert.deepEqual(
+        Object.keys(geometry.attributes).sort(),
+        Object.keys(facade.geometry.attributes).sort(),
+    );
+    assert.ok(geometry.getAttribute('nightLight').array.every((level) => level === 0));
 });
 
 test('other buildings light some of their rooms', () => {
