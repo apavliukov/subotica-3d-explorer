@@ -16,10 +16,17 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 
 // Two feeding spots on the paving between the garden rail and the fountain.
+// In winter the tent stands between them and the south-west.
 const roosts = [
-    [-28.5, -50],
-    [-31.5, -58.5],
+    [-27.4, -50.2],
+    [-30.6, -59.3],
 ];
+// Disturbed birds climb away from the tent and swing along its side.
+const escape = [
+    [0.93, 0.37],
+    [0.82, -0.57],
+];
+const swing = [0.57, 0.82];
 function encounter(index) {
     const [x, z] = roosts[index];
     let start = -Infinity;
@@ -96,8 +103,11 @@ function location(t, i, group) {
     const u = clamp(elapsed / 4.4);
     const arc = u === 1 ? 0 : Math.sin(Math.PI * u);
     p.x += group.from + (group.to - group.from) * smooth(u);
-    p.x += group.direction * (3.5 + 0.24 * (i % 3)) * Math.sin(tau * u) * arc;
-    p.z += (i < 6 ? 1 : -1) * 4.8 * arc;
+    const away = 4.8 * arc;
+    const sideways = group.direction * (3.5 + 0.24 * (i % 3)) * Math.sin(tau * u) * arc;
+    const [east, south] = escape[i < 6 ? 0 : 1];
+    p.x += east * away + swing[0] * sideways;
+    p.z += south * away + swing[1] * sideways;
     p.y = (3.3 + 0.32 * (i % 4)) * arc;
     const landing = smooth(clamp((t - (i < 6 ? -4.3 : 1.7) - (i % 6) * 0.1) / 3.6));
     if (landing < 1) p.lerp(orbit(t, i), 1 - landing);

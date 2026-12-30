@@ -26,13 +26,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const waterTime = { value: 0 };
 
-// Bounding spheres of animated water, registered as fountains are built.
+// Bounding spheres of the water that runs now. Fountains rest in winter.
+/** @type {Sphere[]} */
 export const waterBounds = [];
 // Beyond this, ripples and bands are too small to read and the walk idles.
 export const WATER_VIEW_DISTANCE = 70;
 
+/** @returns {() => void} Lets the walk idle there again. */
 export function registerWater(center, radius) {
-    waterBounds.push(new Sphere(new Vector3(...center), radius));
+    const sphere = new Sphere(new Vector3(...center), radius);
+    waterBounds.push(sphere);
+    return () => {
+        waterBounds.splice(waterBounds.indexOf(sphere), 1);
+    };
 }
 
 // True while any registered water is near `camera` and inside its view.
