@@ -1,19 +1,8 @@
 import { addSnowfall } from '../render/snowfall.js';
-import { currentLanguage, onLanguageChange } from './i18n.js';
+import { onLanguageChange, t } from './i18n.js';
 import { element } from './element.js';
 
 export const SNOWFALL_KEY = 'J';
-
-const labels = {
-    en: 'Snowfall',
-    hu: 'Havazás',
-    sr: 'Снег',
-    'sr-Latn': 'Sneg',
-    hr: 'Snijeg',
-    bs: 'Snijeg',
-    cnr: 'Snijeg',
-    ru: 'Снегопад',
-};
 
 /**
  * The season owns the snow cover. The visitor can switch the flakes on
@@ -38,7 +27,7 @@ export function createSnowControls(scene, clock, cover, redraw, touch) {
         <path transform="rotate(-60 12 12)" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3" />
     </svg>`;
     function translate() {
-        button.dataset.tip = labels[currentLanguage()];
+        button.dataset.tip = t('snowfall');
         button.setAttribute('aria-label', button.dataset.tip);
     }
     translate();
@@ -76,6 +65,9 @@ export function createSnowControls(scene, clock, cover, redraw, touch) {
         setWinter(enabled) {
             winter = enabled;
             button.hidden = !walk || !winter;
+            for (const row of document.querySelectorAll('#walk-help .snowfall')) {
+                row.toggleAttribute('hidden', !winter);
+            }
             if (!winter) setFalling(false);
             return cover(enabled);
         },

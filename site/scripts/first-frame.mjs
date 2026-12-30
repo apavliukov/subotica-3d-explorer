@@ -17,6 +17,8 @@ const CODE = `
 export { createWorld, EYE_HEIGHT } from '/src/world.js';
 export { addLivingSquare } from '/src/environment/living-square.js';
 export { addWinterLights } from '/src/environment/winter-lights.js';
+export { addWinterDecorations } from '/src/environment/winter-decorations.js';
+export { createLazyModels } from '/src/render/lazy-models.js';
 export { addSnow } from '/src/render/snow.js';
 export { addDaylight } from '/src/render/daylight.js';
 export { fogAt } from '/src/render/camera-flight.js';
@@ -51,6 +53,17 @@ export async function firstFrameFingerprint(scenePath) {
             },
         })
     );
+    // Poster capture waits for deferred models too. Check the actual bundle so
+    // a new scene import in main.js cannot silently bypass the fingerprint.
+    const main = new URL('../src/main.js', import.meta.url);
+    const modules = new Set(
+        result.output.flatMap((file) => (file.type === 'chunk' ? file.moduleIds : [])),
+    );
+    const deferred = /\bimport\(['"](\.\/(?:environment|render|finds)\/[^'"]+)['"]\)/g;
+    for (const [, path] of (await readFile(main, 'utf8')).matchAll(deferred)) {
+        if (!modules.has(fileURLToPath(new URL(path, main))))
+            throw new Error(`Missing deferred scene module in first-frame fingerprint: ${path}`);
+    }
     const hash = createHash('sha256').update(await readFile(scenePath));
     // The welcome image also supplies the shield on the entrance gable.
     hash.update(

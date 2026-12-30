@@ -143,9 +143,12 @@ function autumnTrees(scene) {
     return { sway, dispose: () => remove(scene, trunks, crowns) };
 }
 
+// Evening lights prepare materials once, even when the walk starts in winter.
+export const leafMaterial = new MeshLambertMaterial({ side: DoubleSide });
+leafMaterial.userData.snowless = true;
+
 function fallingLeaves(scene) {
-    const material = new MeshLambertMaterial({ side: DoubleSide });
-    const leaves = new InstancedMesh(new PlaneGeometry(0.095, 0.155), material, 32);
+    const leaves = new InstancedMesh(new PlaneGeometry(0.095, 0.155), leafMaterial, 32);
     leaves.name = 'Windblown leaves';
     leaves.frustumCulled = false;
     leaves.visible = false;
@@ -183,7 +186,7 @@ function fallingLeaves(scene) {
         drop,
         dispose() {
             remove(scene, leaves);
-            material.dispose();
+            leafMaterial.dispose();
         },
     };
 }

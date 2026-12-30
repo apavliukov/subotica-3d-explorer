@@ -20,8 +20,11 @@ stubCanvas();
 const { createWorld } = await import('../src/world.js');
 const { addWinterLights } = await import('../src/environment/winter-lights.js');
 const { createLazyModels } = await import('../src/render/lazy-models.js');
-const root = createWorld(scene);
-addWinterLights(root);
+const { createSeason } = await import('../src/environment/season.js');
+const { addWinterDecorations } = await import('../src/environment/winter-decorations.js');
+const winter = createSeason();
+const root = createWorld(scene, undefined, undefined, winter, undefined, addWinterDecorations);
+addWinterLights(root, winter);
 await createLazyModels(root).start();
 
 const bytes = (array) => Buffer.from(array.buffer, array.byteOffset, array.byteLength);
