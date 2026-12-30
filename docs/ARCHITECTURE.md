@@ -112,7 +112,7 @@ nothing. On a change every part first frees what it built, and only then the new
 is built, so one season at a time takes memory. `main.js` then redraws the kept sun
 shadows and warms up the next frame behind the same fade as a change of light.
 
-The garden trees, crowns, falling leaves and snow follow it. Winter enables the
+The garden trees, crowns, falling leaves, snow and both fountains follow it. Winter enables the
 cover shader on opaque Lambert and Standard materials. Set `material.userData.snowless`
 on a separate material for exceptions such as signs, people, flags and water. Two
 rules for new parts:
@@ -123,6 +123,64 @@ rules for new parts:
   frame.
 
 `SEASONS` in `presets.js` lists the seasons that the interface and the link offer.
+
+A mesh with shaders of its own joins the scene at the start and only switches `visible`,
+as the fountains do. Set `mesh.userData.seasonal`: the warm-up frame then compiles its
+shaders while it waits, and the sky shading, one volume for the whole year, leaves it out.
+Call `geometry.dispose()` when hiding it, to free its GPU memory.
+
+#### Seasonal obstacles
+
+[seasonal-obstacles.js](../site/src/environment/seasonal-obstacles.js) holds what blocks the
+way in one season only. `main.js` creates one list next to the season and passes both to
+`createWorld`. A part adds a check and returns the removal as its clean-up:
+
+```js
+season.subscribe((name) => {
+    if (name !== 'winter') return;
+    return obstacles.add((x, z, clearance) => hitsStall(x, z, clearance));
+});
+```
+
+After a change `stepAside` moves a visitor who now stands inside something to the nearest
+free place. Walkers, riders, pigeons and finds follow fixed routes that no check moves, so
+keep new things off those routes; `fountain-tent.test.js` shows how to test that.
+
+#### Fountains in winter
+
+[fountain-tent.js](../site/src/environment/fountain-tent.js) covers the Blue Fountain with a
+closed white tent, 30.4 m long, 8.1 m wide and 3.2 m high, with a low vault over each side
+pool. The size is fitted to field frames 086 and 087 and can be off by about 10%.
+
+The New Fountain is a dry pad.
+[winter-new-fountain.js](../site/src/environment/winter-new-fountain.js) puts nine jets of metal
+frame and diodes on it, 4.65 m high, and three tinsel swans on a frame between the benches,
+fitted to field frames D48–D51 with the same tolerance. Their colours at night are a guess. Water is neither drawn nor heard in winter, and its recording
+downloads when it first runs.
+
+#### Glowing decorations
+
+[glow.js](../site/src/kit/glow.js) makes strings of diodes and other shapes that shine after
+sunset. No Three.js light is involved. Each part names its day colour and, if it shines, its
+light as linear red, green and blue up to 2:
+
+```js
+const strings = [[[0, 0, 0], [0, 2, 0]]];
+const mesh = new Mesh(
+    glowGeometry([
+        [wireGeometry(strings, 0.004), '#a3a8a6', [0.2, 0.18, 0.13]],
+        [diodeGeometry(strings, { spacing: 0.11, radius: 0.011 }), '#f1eedd', [2, 1.75, 1.3]],
+    ]),
+    glowMaterial,
+);
+```
+
+`glowGeometry` stores the light in the `nightLight` attribute that windows and lanterns use, so
+`evening-lights.js` switches it on with them. Use `glowMaterial` for every such mesh: one
+shader serves them all, and snow stays off. A faint light on the wire holds the shape together
+from far away, where single diodes are smaller than a pixel. The parts do not light the
+ground. Add the mesh to the scene before the evening lights are prepared, hidden if its season
+has not come.
 
 ### Sky shading
 

@@ -19,6 +19,7 @@ import {
     Vector3,
 } from 'three';
 import { chainShader } from '../kit/chain-shader.js';
+import { GLOW_RANGE as RANGE } from '../kit/glow.js';
 import { streetLamps } from './street-lamps.js';
 import { glazing, masonry } from '../kit/materials.js';
 
@@ -136,9 +137,6 @@ function roomLight(x, y, z, nx, nz) {
     const level = 0.32 + 0.45 * noise(seed + 0.25);
     return /** @type {NightLight} */ ([r * level, g * level, b * level, 0]);
 }
-
-// Levels above one share the byte range of the attribute.
-const RANGE = 2;
 
 /** @param {Mesh} mesh */
 function addNightLight(mesh) {
@@ -358,6 +356,8 @@ export function eveningLights(scene) {
             addNightLight(mesh);
             sources.add(mesh.material);
         }
+        // Decorations bring their own light, see kit/glow.js.
+        else if (mesh.geometry.hasAttribute('nightLight')) sources.add(mesh.material);
         for (const material of [mesh.material].flat()) {
             if (material instanceof MeshStandardMaterial || material instanceof MeshLambertMaterial)
                 materials.add(material);

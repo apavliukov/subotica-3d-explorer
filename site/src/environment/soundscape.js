@@ -6,7 +6,8 @@ import { suboticaTime } from './subotica-time.js';
 // download once sound is on. Until they arrive, or if they fail to, the Web
 // Audio API synthesizes the same sources.
 //
-// - Fountains: running water placed at each basin, fading with distance.
+// - Fountains: running water placed at each basin, fading with distance. They
+//   rest in winter, and the water downloads when it first runs.
 // - City Hall clock: bell strikes on the hour and a short chime as the
 //   opening flight lands.
 // - Ambience: a low city bed and occasional birds.
@@ -234,6 +235,7 @@ function setPosition(node, prefix, [x, y, z], time) {
  * @property {(id: any) => void} [clearTimer]
  * @property {boolean} [muted]
  * @property {boolean} [active]
+ * @property {boolean} [water] Whether the fountains run.
  * @property {typeof WEDDING_BAND | null} [band] Leave out where no band is seen.
  * @property {(url: string) => Promise<ArrayBuffer>} [load]
  */
@@ -263,6 +265,7 @@ export function createSoundscape({
     clearTimer = (id) => clearTimeout(id),
     muted: initiallyMuted = false,
     active: initiallyActive = true,
+    water: initialWater = true,
     band = null,
     load = async (url) => {
         const response = await fetch(url);
@@ -275,6 +278,9 @@ export function createSoundscape({
     let muted = initiallyMuted;
     let hidden = false;
     let active = initiallyActive;
+    let flowing = initialWater;
+    /** @type {(() => void)[]} Silence each fountain that runs now. */
+    let taps = [];
     /** @type {unknown} */
     let hourTimer = null;
     /** @type {unknown} */
@@ -312,11 +318,8 @@ export function createSoundscape({
         scene.connect(master);
         graph = { context, master, scene, noise: noiseBuffer(context, 2), samples: {} };
 
-        const built = graph;
-        loadSamples(
-            built,
-            FOUNTAIN_SOURCES.map((source) => addFountain(built, source)),
-        );
+        for (const name of Object.keys(SAMPLES)) if (name !== 'water') loadSample(graph, name);
+        startWater();
         addCityBed(graph);
         if (band) addBand(graph, band);
         scheduleHour();
@@ -361,20 +364,34 @@ export function createSoundscape({
         return node;
     }
 
-    /**
-     * @param {AudioGraph} target
-     * @param {((buffer: AudioBuffer) => void)[]} fountains Switch each basin to the sample.
-     */
-    function loadSamples(target, fountains) {
-        for (const [name, { url }] of Object.entries(SAMPLES)) {
-            fetchBuffer(target, url)
-                .then((buffer) => {
-                    if (graph !== target) return;
-                    target.samples[name] = buffer;
-                    if (name === 'water') for (const play of fountains) play(buffer);
-                })
-                .catch((error) => console.warn(`The ${name} stay synthesized.`, error));
-        }
+    /** @param {AudioGraph} target @param {string} name @param {(buffer: AudioBuffer) => void} [onLoad] */
+    function loadSample(target, name, onLoad) {
+        fetchBuffer(target, SAMPLES[name].url)
+            .then((buffer) => {
+                if (graph !== target) return;
+                target.samples[name] = buffer;
+                onLoad?.(buffer);
+            })
+            .catch((error) => console.warn(`The ${name} stay synthesized.`, error));
+    }
+
+    function startWater() {
+        if (!graph || !flowing || taps.length) return;
+        const target = graph;
+        const fountains = FOUNTAIN_SOURCES.map((source) => addFountain(target, source));
+        const running = fountains.map(({ stop }) => stop);
+        taps = running;
+        const play = (buffer) => {
+            for (const fountain of fountains) fountain.play(buffer);
+        };
+        if (target.samples.water) play(target.samples.water);
+        // Another season may have begun while the file was on its way.
+        else loadSample(target, 'water', (buffer) => taps === running && play(buffer));
+    }
+
+    function stopWater() {
+        for (const stop of taps) stop();
+        taps = [];
     }
 
     /** @param {AudioGraph} target @param {string} url */
@@ -382,7 +399,7 @@ export function createSoundscape({
         return context.decodeAudioData(await load(url));
     }
 
-    // Starts with synthesized water and returns the switch to the sample.
+    // Starts with synthesized water; `play` switches to the sample.
     /** @param {AudioGraph} target @param {typeof FOUNTAIN_SOURCES[number]} source */
     function addFountain({ context, scene, noise }, source) {
         const band = context.createBiquadFilter();
@@ -402,11 +419,14 @@ export function createSoundscape({
         wobble.connect(depth).connect(gain.gain);
         wobble.start();
         const out = panner(context, source.position, source.refDistance, 1, source.maxDistance);
-        out.connect(scene);
+        const tap = context.createGain();
+        out.connect(tap).connect(scene);
         const synthesized = loop(context, noise);
         const fade = context.createGain();
         synthesized.connect(band).connect(air).connect(gain).connect(fade).connect(out);
-        return (buffer) => {
+        /** @type {AudioScheduledSourceNode[]} */
+        let players = [synthesized, wobble];
+        function play(buffer) {
             const { gain: factor, loopStart, loopEnd } = SAMPLES.water;
             const water = context.createBufferSource();
             water.buffer = buffer;
@@ -422,9 +442,17 @@ export function createSoundscape({
             water.connect(level).connect(out);
             // The two bowls must not splash in step.
             water.start(0, loopStart + random() * (loopEnd - loopStart));
-            synthesized.stop(time + 10 * FADE);
-            wobble.stop(time + 10 * FADE);
-        };
+            for (const player of players) player.stop(time + 10 * FADE);
+            players = [water];
+        }
+        function stop() {
+            const time = context.currentTime;
+            // A suspended context would play the fade when it resumes.
+            if (!audible()) tap.disconnect();
+            tap.gain.setTargetAtTime(0, time, FADE);
+            for (const player of players) player.stop(time + 10 * FADE);
+        }
+        return { play, stop };
     }
 
     /** @param {AudioGraph} target @param {typeof WEDDING_BAND} source */
@@ -677,6 +705,12 @@ export function createSoundscape({
             active = value;
             applyState();
         },
+        /** @param {boolean} value Whether the fountains run. */
+        setWater(value) {
+            flowing = value;
+            if (value) startWater();
+            else stopWater();
+        },
         /** @param {number | null} seconds Into the turn of the band, or null while it rests. */
         setBand(seconds) {
             bandTurn = seconds;
@@ -740,6 +774,7 @@ export function createSoundscape({
             clearTimer(birdTimer);
             clearTimer(chimeTimer);
             ringing = null;
+            taps = [];
             music = null;
             bandstand = null;
             graph?.context.close();
