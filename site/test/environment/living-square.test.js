@@ -202,3 +202,22 @@ test('the autumn opening gust moves crowns, drops leaves and leaves the flag att
     life.show(null, false, false, eye);
     assert.ok(!leaves.visible && !clock.active);
 });
+
+test('falling leaves follow the street lights on every return to autumn', () => {
+    for (const initial of ['winter', 'autumn']) {
+        const scene = new Scene();
+        const season = createSeason(initial);
+        const life = addLivingSquare(scene, createAnimationClock(), season);
+        for (let visit = 0; visit < 2; visit++) {
+            life.light('night');
+            season.set('autumn');
+            const leaves = scene.getObjectByName('Windblown leaves');
+            assert.ok(leaves instanceof InstancedMesh);
+            assert.match(leaves.material.customProgramCacheKey(), /night /);
+            life.light('noon');
+            assert.doesNotMatch(leaves.material.customProgramCacheKey(), /night /);
+            season.set('winter');
+            assert.equal(scene.getObjectByName('Windblown leaves'), undefined);
+        }
+    }
+});

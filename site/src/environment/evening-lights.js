@@ -320,15 +320,16 @@ const powers = {
 /**
  * Prepares the electric light of the whole scene. It starts switched off.
  * @param {import('three').Scene} scene
+ * @param {import('three').Material[]} [seasonal] Materials absent from the initial scene.
  * @returns {(time: string) => void} Sets the light for a time preset.
  */
-export function eveningLights(scene) {
+export function eveningLights(scene, seasonal = []) {
     const lamps = [];
     const walls = [];
     /** @type {Set<import('three').Material>} */
     const sources = new Set();
     /** @type {Set<import('three').Material>} */
-    const materials = new Set();
+    const materials = new Set(seasonal);
     /** @type {{ color: Color, day: Color }[]} */
     const splashes = [];
     /** @type {import('three').Material | undefined} */
