@@ -41,7 +41,7 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 | `W` `A` `S` `D` or arrows | Walk |
 | `Caps Lock` | Walk 4× faster |
 | `Tab` | Open or close the tool menu |
-| `T` | Next time of day |
+| `G` / `T` | Next season / next time of day |
 | `C` | Open or close photo mode |
 | `M` | Open or close the overhead map |
 | `N` | Show or hide the minimap |
@@ -53,11 +53,12 @@ The look is stylized on purpose: geographically accurate, not photorealistic.
 On a phone, drag on the left half to walk and on the right half to look.
 
 The camera button in the tool menu freezes the square. Drag to frame the
-shot, adjust the field of view and light, then save a PNG. The thirds grid
+shot, adjust the field of view, season and light, then save a PNG. The thirds grid
 stays out of the image. Closing photo mode restores the walking field of view
-and keeps the chosen direction and light.
+and keeps the chosen direction, season and light.
 
-The walk opens in winter at golden hour. Combine `?season=autumn` with
+The walk opens in winter at golden hour. Change both on the welcome card, with
+the season and light button in the tool menu, or in a link: combine `?season=autumn` with
 `&time=noon`, `&time=dusk` or `&time=night` to change both independently. Add `&mute=1`
 to start with sound off.
 

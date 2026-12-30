@@ -103,6 +103,25 @@ keeps the fog color, and behind the City Hall tower.
 another one at random; `?clouds=mixed`, `cirrus`, `cumulus`, `mackerel` or `broken`
 fixes one. Posters use `mixed`.
 
+### Seasons
+
+[season.js](../site/src/environment/season.js) holds the season of the walk as one
+value. A seasonal part of the scene subscribes with a function that builds it for a
+season and returns how to remove it; a part that only switches something returns
+nothing. On a change every part first frees what it built, and only then the new season
+is built, so one season at a time takes memory. `main.js` then redraws the kept sun
+shadows and warms up the next frame behind the same fade as a change of light.
+
+The garden trees, crowns and falling leaves of `square-breeze.js` follow it today. Two
+rules for new parts:
+
+- Build with shared materials where possible. A material created after the start misses
+  the sky shading, which prepares the materials it finds in the scene once.
+- Pose everything while building it. Photo mode draws a new season without an animated
+  frame.
+
+`SEASONS` in `presets.js` lists the seasons that the interface and the link offer.
+
 ### Sky shading
 
 An optional setting: walls and ground that see less of the sky receive less of

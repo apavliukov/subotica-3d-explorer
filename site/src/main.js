@@ -19,12 +19,13 @@ import { createLanguageMenu } from './ui/language-menu.js';
 import { SERBIA } from './ui/flags.js';
 import { createMapPlaces } from './ui/map-places.js';
 import { createMinimap } from './ui/minimap.js';
+import { createSeason } from './environment/season.js';
 import { addFoodKiosks } from './environment/food-kiosks.js';
 import { addParkedCars } from './environment/parked-cars.js';
 import { createFurnitureCollisionCheck } from './environment/street-furniture.js';
 import {
+    nextSeason,
     nextTime,
-    readSeason,
     readSettings,
     resolvePresets,
     settingsSearch,
@@ -70,7 +71,7 @@ const start = element('#start');
 /** @type {HTMLButtonElement} */
 const intro = element('#intro');
 /** @type {HTMLFieldSetElement} */
-const welcomeTime = element('#welcome-time');
+const welcomeLook = element('#welcome-look');
 /** @type {HTMLButtonElement} */
 const reset = element('#reset');
 /** @type {HTMLButtonElement} */
@@ -106,6 +107,9 @@ const placeCard = element('#place-card');
 const photoToggle = element('#photo-toggle');
 const menuToggle = element('#menu-toggle');
 const settingsPanel = element('#settings');
+/** @type {HTMLButtonElement} */
+const lookToggle = element('#look-toggle');
+const lookPanel = element('#look');
 const flightOverlay = element('#flight');
 // The arrows walk too: the Desktop layout of a Steam Deck has no letter keys.
 const WALK_KEYS = {
@@ -188,7 +192,7 @@ async function initialize() {
         report('webgl-unavailable');
         // The card stays, because its text says what the place is. Search
         // engines see this branch: Googlebot renders pages without WebGL.
-        welcomeTime.hidden = true;
+        welcomeLook.hidden = true;
         element('.welcome .actions').replaceChildren(status);
         showStatus('needsWebgl');
         return;
@@ -403,14 +407,10 @@ async function initialize() {
     // which the settings panel can change at any time.
     const clock = createAnimationClock();
     const moveClouds = createCloudMotion(clock);
+    // Everything seasonal subscribes to this one state, see season.js.
+    const season = createSeason(presets.season);
     const life = squareModule
-        ? (await squareModule)?.addLivingSquare(
-              scene,
-              clock,
-              readSeason(location.search),
-              await decodedFlag,
-              cityArms,
-          )
+        ? (await squareModule)?.addLivingSquare(scene, clock, season, await decodedFlag, cityArms)
         : null;
     const finds = life
         ? await import('./finds/index.js')
@@ -569,8 +569,9 @@ async function initialize() {
         const previousRatio = presets.maxPixelRatio;
         const previousTime = presets.time;
         const changingLight = settings.time !== previousTime;
+        const changingSeason = settings.season !== presets.season;
         if (
-            changingLight &&
+            (changingLight || changingSeason) &&
             currentView === 'walk' &&
             drawn &&
             !contextLost &&
@@ -583,8 +584,13 @@ async function initialize() {
         setTime(presets.time);
         kiosks.light(presets.time);
         life?.light(presets.time);
-        // Sun shadows and the sky change the material programs.
-        if (changingLight) warmUp = true;
+        if (changingSeason) {
+            season.set(presets.season);
+            setTime.refreshShadows();
+        }
+        // Sun shadows and the sky change the material programs, and a new season
+        // brings new ones.
+        if (changingLight || changingSeason) warmUp = true;
         applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
@@ -598,7 +604,8 @@ async function initialize() {
             resize();
         }
         effectsReady = applyEffects();
-        if (changingLight) lightTransition.afterEffects(effectsReady, requestFrame);
+        if (changingLight || changingSeason)
+            lightTransition.afterEffects(effectsReady, requestFrame);
         perf.setEnabled(presets.perf);
         updateControls();
         sound.setMuted(presets.mute);
@@ -710,7 +717,8 @@ async function initialize() {
         if (
             !toolMenu.hidden &&
             !tools.contains(/** @type {Node} */ (event.target)) &&
-            !settingsPanel.contains(/** @type {Node} */ (event.target))
+            !settingsPanel.contains(/** @type {Node} */ (event.target)) &&
+            !lookPanel.contains(/** @type {Node} */ (event.target))
         ) {
             setMenuOpen(false);
         }
@@ -810,15 +818,17 @@ async function initialize() {
         KeyM: toggleMap,
         KeyN: toggleMinimap,
         KeyT: () => panel.set('time', nextTime(presets.time)),
+        KeyG: () => panel.set('season', nextSeason(presets.season)),
         KeyV: () => panel.set('mute', !presets.mute),
         KeyH: toggleLegend,
         KeyF: toggleFullscreen,
         KeyP: () => panel.set('perf', !presets.perf),
     };
 
-    // What the gamepad can move through: the settings, or else the welcome card.
+    // What the gamepad can move through: an open panel, or else the welcome card.
     function gamepadMenu() {
         if (!settingsPanel.hidden) return settingsPanel;
+        if (!lookPanel.hidden) return lookPanel;
         return welcome.hidden ? null : welcome;
     }
 
@@ -843,7 +853,7 @@ async function initialize() {
         const menu = gamepadMenu();
         const focused = /** @type {HTMLElement} */ (document.activeElement);
         if (menu && focused !== start && menuControls(menu).includes(focused)) focused.click();
-        else if (menu !== settingsPanel) beginGamepadWalk();
+        else if (!menu || menu === welcome) beginGamepadWalk();
     }
 
     function toggleSettings() {
@@ -858,6 +868,7 @@ async function initialize() {
         a: pressFocused,
         b() {
             if (!settingsPanel.hidden) toggleSettings();
+            else if (!lookPanel.hidden) panel.close();
             else if (currentView !== 'walk') toggleMap();
         },
         x: toggleSettings,
@@ -882,6 +893,7 @@ async function initialize() {
         down() {
             if (currentView === 'walk') resetView();
         },
+        left: toggleKeys.KeyG,
         right: toggleKeys.KeyP,
     };
 
@@ -921,12 +933,17 @@ async function initialize() {
     });
     window.addEventListener('keydown', (event) => {
         if (placeCard.open) return;
+        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         if (photo.active) {
-            if (
+            // Escape closes one layer at a time.
+            if (event.key === 'Escape' && !lookPanel.hidden) panel.close();
+            else if (
                 event.key === 'Escape' ||
                 (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey)
             )
                 photo.close();
+            else if ((event.code === 'KeyG' || event.code === 'KeyT') && plain && !event.repeat)
+                toggleKeys[event.code]();
             return;
         }
         setGamepadUsed(false);
@@ -934,13 +951,15 @@ async function initialize() {
             if (!event.repeat) flight.skip();
             return;
         }
-        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         const toggle = toggleKeys[event.code];
         if (
             toggle &&
             plain &&
             !event.repeat &&
-            !(event.target instanceof Element && event.target.closest('input, textarea, select'))
+            !(
+                event.target instanceof Element &&
+                event.target.closest('input:not([type=radio]), textarea, select')
+            )
         ) {
             if (event.code !== 'KeyR' || currentView === 'walk') toggle();
             return;
@@ -1081,7 +1100,7 @@ async function initialize() {
     resize();
     showStatus();
     updateControls();
-    for (const control of [start, intro, welcomeTime, reset, speed, mapToggle])
+    for (const control of [start, intro, welcomeLook, lookToggle, reset, speed, mapToggle])
         control.disabled = false;
 
     // Adaptive resolution while frames follow each other; a frame drawn this
