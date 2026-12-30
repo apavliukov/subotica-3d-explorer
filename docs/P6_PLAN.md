@@ -375,6 +375,7 @@ the continuous window surrounds deferred.
 ## December 28 — next changes
 
 - [ ] **Winter fair on Liberty Square.** Shown only with the winter season.
+  - Planned for 1.3, see the [specification](V1_3_FAIR.md).
   - Huts in three variations, instanced, with string lights, standing
     visitors and steam. No brand names. Keep the walking routes open and add
     collisions.
