@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-30 | 536420e + winter decorations | [Theatre fir, sleigh and Santa](audits/2026-12-30-winter-decorations/README.md) | Four winter meshes, 34,854 triangles on shared materials. Season checks on UHD 620. Iris Xe and Samsung pending. |
 | 2026-12-30 | ece9370 + fixed canvas | [Resolution stall](audits/2026-12-30-resolution-stall/README.md) | All 43 gaps in the 1.2 Iris Xe recordings follow a canvas resize. Steps now resize only the effect chain: gaps from 95 ms fall from 157 to 2 there, but about 50 ms remain at the third frame, from resizing the effect targets. |
 | 2026-12-30 | c6da6ed + paving | [City Hall paving](audits/2026-12-30-paving/README.md) | Six more static meshes and 3,603 more triangles before culling. Same walking mask. UHD 620 visual check only. Iris Xe and Samsung pending. |
 | 2026-12-30 | 9a5f86e + theatre | [National Theatre portico](audits/2026-12-30-theatre/README.md) | 2,375 more triangles in the same draw. Autumn and snow checked on UHD 620. Iris Xe and Samsung unmeasured. |

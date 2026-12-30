@@ -77,6 +77,7 @@ function buildingGeometry(building, height = building.height_m.value) {
  * @param {((update: (date: Date) => void) => void)} [registerClock]
  * @param {import('./environment/season.js').SeasonState} [season]
  * @param {import('./environment/seasonal-obstacles.js').SeasonalObstacles} [obstacles]
+ * @param {typeof import("./environment/winter-decorations.js").addWinterDecorations} [addWinterDecorations]
  */
 export function createWorld(
     data,
@@ -84,6 +85,7 @@ export function createWorld(
     registerClock = undefined,
     season = undefined,
     obstacles = undefined,
+    addWinterDecorations = undefined,
 ) {
     const scene = new Scene();
 
@@ -118,6 +120,7 @@ export function createWorld(
         scene.add(paving);
     }
     addStreetFurniture(scene, data);
+    addWinterDecorations?.(scene, season, obstacles);
 
     const contextColors = [new Color(0x777e71), new Color(0x9a9e8e)];
     const hallWall = new MeshStandardMaterial({ color: masonry.civicWall, roughness: 0.88 });
