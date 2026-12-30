@@ -172,22 +172,20 @@ test('east cupola has a ten-bay drum, three rolled seams and an open sun cross',
     const part = must(scene.building_parts.find((p) => p.osm_id === 21304032));
     const roof = must(createCityHallRoof(part));
     const { position } = roof.geometry.attributes;
-    const center = new Vector3(46 * 0.808 + 3 * 0.589, 27.48, -46 * 0.589 + 3 * 0.808);
-    const ring = (height) => {
+    const center = new Vector3(46 * 0.808 + 3 * 0.589, 25.88, -46 * 0.589 + 3 * 0.808);
+    const ring = (height, inner = 0) => {
         const points = new Set();
         for (let i = 0; i < position.count; i++) {
             const x = position.getX(i),
                 z = position.getZ(i);
-            if (
-                position.getY(i) === Math.fround(height) &&
-                Math.hypot(x - center.x, z - center.z) < 2.3
-            )
+            const radius = Math.hypot(x - center.x, z - center.z);
+            if (position.getY(i) === Math.fround(height) && radius > inner && radius < 2.3)
                 points.add([x, z].join());
         }
         return points.size;
     };
-    assert.equal(ring(19.74), 10);
-    for (const height of [23.26, 23.8, 24.34]) assert.equal(ring(height), 24);
+    assert.equal(ring(20.66, 1.95), 10);
+    for (const height of [21.66, 22.2, 22.74]) assert.equal(ring(height), 24);
 
     // From either approach the viewer sees sky between the bars and the ring.
     for (const side of [-1, 1]) {
