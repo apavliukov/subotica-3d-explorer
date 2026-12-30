@@ -213,6 +213,10 @@ async function initialize() {
                   return null;
               })
             : null;
+    const winterLights = import('./environment/winter-lights.js').catch((error) => {
+        console.warn('Winter decorations unavailable, continuing without.', error);
+        return null;
+    });
     const decorations = import('./environment/winter-decorations.js').catch((error) => {
         console.warn('Winter decorations unavailable.', error);
     });
@@ -250,6 +254,8 @@ async function initialize() {
         obstacles,
         (await decorations)?.addWinterDecorations,
     );
+    // Before the light and the snow, which prepare the scene once.
+    (await winterLights)?.addWinterLights(scene, season);
     // Keep the poster still through welcome redraws, including the full-resolution frame.
     let onPoster = Boolean(document.documentElement.dataset.poster);
     const query = new URLSearchParams(location.search);

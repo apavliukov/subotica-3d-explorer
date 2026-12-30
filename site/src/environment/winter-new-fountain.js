@@ -4,7 +4,14 @@
 // be off by about 10%. No frame shows them lit, so the glow is a guess.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Matrix4, Mesh, Vector3 } from 'three';
 import { taperedRod } from '../kit/detail-mesh.js';
-import { diodeGeometry, glowGeometry, glowMaterial, wireGeometry } from '../kit/glow.js';
+import {
+    diodeGeometry,
+    dimmed,
+    glowGeometry,
+    glowMaterial,
+    warmWhite,
+    wireGeometry,
+} from '../kit/glow.js';
 import { hitsRectangle } from './collision.js';
 
 /** @import { Glow, GlowPart, Point } from '../kit/glow.js' */
@@ -14,12 +21,7 @@ const metal = '#82888d';
 const clearWire = '#a3a8a6';
 const clearDiode = '#f1eedd';
 /** @type {Glow} */
-const warmWhite = [2, 1.75, 1.3];
-/** @type {Glow} */
 const blue = [0.25, 0.5, 2];
-/** A wire between bright diodes catches some of their light. */
-const dimmed = (/** @type {Glow} */ [r, g, b], level) =>
-    /** @type {Glow} */ ([r * level, g * level, b * level]);
 
 // The wire fountain has three jets of each kind, 120 degrees apart. A jet is a
 // pair of nested parabolas in one upright plane, with strings between them.

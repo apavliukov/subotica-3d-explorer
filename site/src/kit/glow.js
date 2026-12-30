@@ -13,6 +13,14 @@ import { detailGeometry } from './detail-mesh.js';
 /** Levels above one share the byte range of the `nightLight` attribute. */
 export const GLOW_RANGE = 2;
 
+/** @type {Glow} */
+export const warmWhite = [2, 1.75, 1.3];
+/** @type {Glow} */
+export const coolWhite = [1.6, 1.85, 2];
+/** A wire between bright diodes catches some of their light. */
+export const dimmed = (/** @type {Glow} */ [r, g, b], level) =>
+    /** @type {Glow} */ ([r * level, g * level, b * level]);
+
 // Snow does not settle on thin wire.
 export const glowMaterial = new MeshLambertMaterial({ vertexColors: true });
 glowMaterial.userData.snowless = true;

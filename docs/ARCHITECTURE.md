@@ -127,7 +127,9 @@ rules for new parts:
 A mesh with shaders of its own joins the scene at the start and only switches `visible`,
 as the fountains do. Set `mesh.userData.seasonal`: the warm-up frame then compiles its
 shaders while it waits, and the sky shading, one volume for the whole year, leaves it out.
-Call `geometry.dispose()` when hiding it, to free its GPU memory.
+Call `geometry.dispose()` when hiding it, to free its GPU memory. `standInWinter` in
+[seasonal-parts.js](../site/src/environment/seasonal-parts.js) does all this for winter
+meshes and, if asked, puts them in the way.
 
 #### Seasonal obstacles
 
@@ -181,6 +183,26 @@ shader serves them all, and snow stays off. A faint light on the wire holds the 
 from far away, where single diodes are smaller than a pixel. The parts do not light the
 ground. Add the mesh to the scene before the evening lights are prepared, hidden if its season
 has not come.
+
+`warmWhite` and `coolWhite` are the two lights that the owner approved, and `dimmed` makes a
+fainter one.
+
+#### Wire and diode decorations
+
+[winter-lights.js](../site/src/environment/winter-lights.js) adds what hangs or stands around City
+Hall in winter. All of it is fitted to field frames with a tolerance of about 10%:
+
+- [winter-deer.js](../site/src/environment/winter-deer.js): a stag 5.8 m tall and a fawn of 2.2 m with
+  a red nose on the north lawn. They need no obstacle, because the lawn is closed all year.
+- [winter-tubes.js](../site/src/environment/winter-tubes.js): a snowflake on both facade lamps, stars on
+  six other lamps and "2027" between two trees north of the kiosks. They hang above 2.4 m.
+  The photos show stars near these six places, but not always on the very lamp. "2027" hangs about 7 m
+  nearer to the kiosks than in the photo, because its ropes reach trees that the scene has. Its
+  tubes are thicker than the real ones, so that the digits hold together from Liberty Square.
+
+`main.js` downloads this module beside the main bundle, which has no room for it under the start-up
+limit, and adds the meshes before the evening lights and the snow prepare the scene. If the
+download fails, the walk starts without the decorations.
 
 ### Sky shading
 
