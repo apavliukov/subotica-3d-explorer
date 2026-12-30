@@ -174,6 +174,7 @@ const surfaceColors = {
         pavers: '#9b9386',
         cobbles: '#787977',
         brick: '#ebc96e',
+        band: '#ebc96e',
     },
     path: {
         crossing: '#f5f4e9',
@@ -289,7 +290,7 @@ export function createSurfaceMaterials() {
     const materials = new Map();
     return (surface) => {
         const color = surfaceColor(surface);
-        let kind = surface.material;
+        let kind = surface.material === 'band' ? 'brick' : surface.material;
         if (kind === 'stone') kind = surface.kind === 'road' ? 'pavers' : 'slabs';
         const dimensions = paving.get(kind);
         const key = `${color}/${kind}`;

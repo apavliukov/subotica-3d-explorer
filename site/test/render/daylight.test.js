@@ -118,6 +118,7 @@ test('Liberty Square shares the interlocking finish and uses finer stone inside 
     assert.equal(plaza('asphalt').map, null);
     assert.deepEqual(plaza('cobbles').map.repeat.toArray(), [1 / 0.88, 1 / 0.8]);
     assert.deepEqual(plaza('brick').map.repeat.toArray(), [1 / 1.6, 1 / 0.8]);
+    assert.equal(plaza('band'), plaza('brick'));
 });
 
 test('evening changes reuse the lights and refresh the shadow only when needed', () => {
