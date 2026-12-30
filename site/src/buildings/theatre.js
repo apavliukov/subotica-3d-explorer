@@ -20,14 +20,23 @@ import { pinnedRing, sameRing } from '../kit/pinned-footprint.js';
 const square = 22.43;
 const korzo = 18.3;
 const eaves = 9;
-const ridge = 10.85;
+// ADR 0003: visual estimate from the December 29 field views, not a survey.
+// D40: ground to apex ~201 px against ~188 px across the 14.9 m cornice.
+// Perspective and the assumed span leave roughly ±2 m uncertainty. D42 puts
+// the pediment rise at ~60/450 of the span and the frieze at ~70/450.
+const ridge = 15.9;
+const cornice = 13.8;
+const beam = 11.4;
+const ochre = '#dfbd82';
+const wood = '#c58d52';
 const roof = '#8d9fa8';
 const limestone = '#eee5d2';
 const plaster = '#d9c5a1';
 const frames = '#39494e';
 const porticoWidth = 14.9;
 const recess = 3.2;
-const wingHeight = 8.1;
+const wingHeight = 9.5;
+const hipHeight = 10.4;
 const setback = 4.65;
 const columns = Array.from({ length: 6 }, (_, k) => 0.75 + (k * (porticoWidth - 1.5)) / 5);
 
@@ -90,8 +99,8 @@ function historicWall(length, rect, polygon) {
     rect(0, 3.85, length, 0.19, limestone, 0.06);
     rect(0, 8.22, length, 0.12, masonry.stone, 0.05);
     rect(0, 8.42, length, 0.58, limestone, 0.09);
-    // Frames 100–102 show a banded base and smooth pale upper plaster.
-    rect(0, 4.04, length, 4.18, '#efe9d9', 0.01);
+    // Frames 100–102 show a banded base and smooth upper plaster.
+    rect(0, 4.04, length, 4.18, ochre, 0.01);
     for (let y = 0.6; y < 3.85; y += 0.28) rect(0, y, length, 0.022, '#aa9475', 0.02);
     const bays = Math.round(length / 2.65);
     for (let k = 0; k < bays; k++) {
@@ -100,8 +109,8 @@ function historicWall(length, rect, polygon) {
             const height = y === 1 ? 2 : 2.65;
             rect(x - 0.76, y - 0.13, 1.52, height + 0.26, limestone, 0.04);
             rect(x - 0.61, y, 1.22, height, masonry.glass, 0.065);
-            rect(x - 0.04, y, 0.08, height, masonry.wood, 0.085);
-            rect(x - 0.61, y + height * 0.7, 1.22, 0.08, masonry.wood, 0.085);
+            rect(x - 0.04, y, 0.08, height, wood, 0.085);
+            rect(x - 0.61, y + height * 0.7, 1.22, 0.08, wood, 0.085);
             if (y > 1)
                 polygon(
                     [
@@ -239,26 +248,103 @@ function korzoFront(length, rect, polygon) {
     }
 }
 
+// Stroke paths on a 4 × 6 grid, with two extra rows for accents.
+// Keep the three inscriptions in the same opaque batch as the stone.
+const letters = {
+    Н: '0006 4046 0343',
+    А: '002640 1232',
+    Р: '00063645443303',
+    О: '103041453616050110',
+    Т: '0646 2620',
+    Е: '46060040 0333',
+    H: '0006 4046 0343',
+    A: '002640 1232',
+    P: '00063645443303',
+    O: '103041453616050110',
+    Д: '01163641 0141 0100 4140',
+    П: '00064640',
+    З: '05163645443313 334241301001',
+    И: '06004640',
+    Ш: '06004046 2026',
+    T: '0646 2620',
+    E: '46060040 0333',
+    N: '00064046',
+    É: '46060040 0333 1738',
+    S: '453616050413334241301001',
+    Z: '06460040',
+    Í: '0646 2620 0040 1738',
+    Á: '002640 1232 1738',
+    R: '00063645443303 2340',
+    D: '00062645412000',
+    K: '0006 4602 1340',
+    L: '060040',
+    I: '0646 2620 0040',
+    Š: '453616050413334241301001 082748',
+};
+
+function inscription(polygon) {
+    const lines = ['НАРОДНО ПОЗОРИШТЕ', 'NÉPSZÍNHÁZ', 'NARODNO KAZALIŠTE'];
+    const pitch = 0.59;
+    for (const [row, line] of lines.entries()) {
+        const bottom = beam + 0.14 + (2 - row) * 0.72;
+        for (const [i, letter] of [...line].entries()) {
+            if (letter === ' ') continue;
+            const x = porticoWidth / 2 + (i - (line.length - 1) / 2) * pitch;
+            for (const path of letters[letter].split(' ')) {
+                for (let j = 2; j < path.length; j += 2) {
+                    const a = x + (path[j - 2] - 2) * 0.095;
+                    const b = bottom + path[j - 1] * 0.071;
+                    const u = x + (path[j] - 2) * 0.095;
+                    const v = bottom + path[j + 1] * 0.071;
+                    const scale = 0.044 / Math.hypot(u - a, v - b);
+                    const dx = (u - a) * scale,
+                        dy = (v - b) * scale;
+                    polygon(
+                        [
+                            [a - dx + dy, b - dy - dx],
+                            [u + dx + dy, v + dy - dx],
+                            [u + dx - dy, v + dy + dx],
+                            [a - dx - dy, b - dy + dx],
+                        ],
+                        '#30272a',
+                        0.1,
+                    );
+                }
+            }
+        }
+    }
+}
+
 function entrance(_, rect, polygon) {
     const span = porticoWidth;
     const mid = span / 2;
-    rect(0, 0, span, 7.85, '#96764f', -recess);
+    rect(0, 0, span, beam, plaster, -recess);
+    rect(0, 4.4, span, beam - 4.4, ochre, 0.01 - recess);
+    rect(0, 4.22, span, 0.2, limestone, 0.13 - recess);
     for (let k = 1; k < columns.length; k++) {
         const x = (columns[k - 1] + columns[k]) / 2;
-        rect(x - 0.97, 0, 1.94, 3.2, masonry.stone, 0.04 - recess);
-        rect(x - 0.83, 0, 1.66, 3, masonry.shadow, 0.08 - recess);
-        rect(x - 0.045, 0, 0.09, 3, masonry.wood, 0.1 - recess);
-        polygon(arch(x, 4, 1.52, 6.55, 0.72), masonry.glass, 0.07 - recess);
-        rect(x - 0.04, 4, 0.08, 3.23, masonry.wood, 0.1 - recess);
-        for (const y of [5.25, 6.5]) rect(x - 0.76, y, 1.52, 0.08, masonry.wood, 0.1 - recess);
+        rect(x - 0.97, 0, 1.94, 3.2, limestone, 0.04 - recess);
+        rect(x - 0.83, 0, 1.66, 3, wood, 0.08 - recess);
+        for (const offset of [-0.72, 0.06]) {
+            rect(x + offset, 0.69, 0.66, 2.18, masonry.shadow, 0.1 - recess);
+            rect(x + offset, 0.12, 0.66, 0.45, '#986738', 0.1 - recess);
+        }
+        polygon(arch(x, 5, 1.78, 9.06, 0.89), limestone, 0.04 - recess);
+        polygon(arch(x, 5.12, 1.56, 9.06, 0.78), wood, 0.07 - recess);
+        polygon(arch(x, 5.23, 1.34, 9.06, 0.67), masonry.glass, 0.09 - recess);
+        rect(x - 0.055, 5.2, 0.11, 4.5, wood, 0.11 - recess);
+        for (const y of [6.48, 7.75, 9.02]) rect(x - 0.75, y, 1.5, 0.11, wood, 0.11 - recess);
     }
-    rect(0, 7.85, span, 1.15, limestone, 0);
-    rect(0, 8.08, span, 0.09, masonry.stone, 0.04);
-    rect(0, 8.82, span, 0.18, masonry.stone, 0.09);
+    rect(0, beam, span, cornice - beam, limestone, 0);
+    inscription(polygon);
+    rect(0, cornice - 0.27, span, 0.12, masonry.stone, 0.04);
+    rect(0, cornice - 0.15, span, 0.15, limestone, 0.13);
+    for (let x = 0.14; x < span - 0.14; x += 0.43)
+        rect(x, cornice - 0.34, 0.18, 0.19, limestone, 0.1);
     polygon(
         [
-            [0, 9],
-            [span, 9],
+            [0, cornice],
+            [span, cornice],
             [mid, ridge],
         ],
         limestone,
@@ -266,39 +352,67 @@ function entrance(_, rect, polygon) {
     );
     polygon(
         [
-            [1.15, 9.16],
-            [span - 1.15, 9.16],
-            [mid, 10.55],
+            [0.9, cornice + 0.1],
+            [span - 0.9, cornice + 0.1],
+            [mid, ridge - 0.2],
         ],
-        masonry.stone,
+        '#c6bdab',
         0.02,
     );
     polygon(
         [
-            [0, 7.85, 0],
-            [0, 7.85, -recess],
-            [span, 7.85, -recess],
-            [span, 7.85, 0],
+            [0, beam, 0],
+            [0, beam, -recess],
+            [span, beam, -recess],
+            [span, beam, 0],
         ],
         masonry.stone,
     );
-    // The side of the porch is open below the entablature (frame 100).
     polygon(
         [
-            [span, 7.85, 0],
-            [span, 7.85, -recess],
-            [span, eaves, -recess],
-            [span, eaves, 0],
+            [span, beam, 0],
+            [span, beam, -recess],
+            [span, cornice, -recess],
+            [span, cornice, 0],
         ],
         limestone,
     );
+}
+
+// Two staggered crowns of folded acanthus leaves and projecting scrolls.
+// Each leaf has a raised centre rib and a tip curled back over the bell.
+/** @type {Draw} */
+function capitals(_, rect, polygon) {
+    for (const u of columns) {
+        for (let i = 0; i < 8; i++) {
+            const angle = (i * Math.PI) / 4;
+            for (const upper of [false, true]) {
+                const theta = angle + (upper ? Math.PI / 8 : 0);
+                const point = (offset, radius, height) => [
+                    u + radius * Math.sin(theta + offset),
+                    height + (upper ? 0.39 : 0),
+                    -0.61 + radius * Math.cos(theta + offset),
+                ];
+                const root = point(0, upper ? 0.46 : 0.4, 10.17);
+                const left = point(-0.36, 0.55, 10.51);
+                const right = point(0.36, 0.55, 10.51);
+                const rib = point(0, 0.64, 10.56);
+                const tip = point(0, 0.58, 10.81);
+                polygon([root, rib, left], masonry.archStone);
+                polygon([root, right, rib], limestone);
+                polygon([left, rib, tip], limestone);
+                polygon([rib, right, tip], '#d1c4ac');
+            }
+        }
+        rect(u - 0.69, 11.23, 1.38, beam - 11.23, limestone, 0.06);
+    }
 }
 
 // Frames 048 and 101–102. The first upper surround on the long side
 // is blind. The notice case below the fourth bay is also opaque.
 function wingWall(length, rect, bays) {
     rect(0, 0, length, 3.94, plaster, 0);
-    rect(0, 3.94, length, wingHeight - 3.94, '#efe9d9', 0);
+    rect(0, 3.94, length, wingHeight - 3.94, ochre, 0);
     rect(0, 0, length, 0.4, masonry.stone, 0.03);
     for (let y = 0.55; y < 3.9; y += 0.31) rect(0, y, length, 0.023, '#aa9475', 0.02);
     rect(0, 3.86, length, 0.16, limestone, 0.08);
@@ -307,22 +421,22 @@ function wingWall(length, rect, bays) {
         const x = (length * (k + 0.5)) / bays;
         const door = bays === 5 && [1, 2, 4].includes(k);
         for (const upper of [false, true]) {
-            const bottom = upper ? 4.8 : door ? 0.08 : 1.02;
-            const top = upper ? 6.94 : 2.75;
+            const bottom = upper ? 5.1 : door ? 0.08 : 1.02;
+            const top = upper ? 7.95 : 2.75;
             const height = top - bottom;
             rect(x - 0.67, bottom - 0.06, 1.34, height + 0.12, limestone, 0.04);
             rect(x - 0.78, top + 0.08, 1.56, 0.14, limestone, 0.1);
             if (upper && bays === 5 && k === 0) {
                 rect(x - 0.53, bottom, 1.06, height, '#ded8c9', 0.06);
             } else if (!upper && k === 3) {
-                rect(x - 0.53, bottom, 1.06, height, masonry.wood, 0.06);
+                rect(x - 0.53, bottom, 1.06, height, wood, 0.06);
                 rect(x - 0.45, bottom + 0.08, 0.9, height - 0.16, plaster, 0.08);
             } else {
-                rect(x - 0.55, bottom, 1.1, height, masonry.wood, 0.06);
+                rect(x - 0.55, bottom, 1.1, height, wood, 0.06);
                 rect(x - 0.47, bottom + 0.08, 0.94, height - 0.16, masonry.glass, 0.08);
-                rect(x - 0.035, bottom, 0.07, height, masonry.wood, 0.1);
-                rect(x - 0.5, top - 0.54, 1, 0.075, masonry.wood, 0.1);
-                if (!upper && door) rect(x - 0.5, bottom, 1, 0.52, masonry.wood, 0.11);
+                rect(x - 0.035, bottom, 0.07, height, wood, 0.1);
+                rect(x - 0.5, top - 0.54, 1, 0.075, wood, 0.1);
+                if (!upper && door) rect(x - 0.5, bottom, 1, 0.52, wood, 0.11);
             }
         }
     }
@@ -407,10 +521,22 @@ export function createTheatre(building) {
             [column(0.31, 0.4, 0.55, 0.46), limestone],
             [column(0.4, 0.51, 0.46, 0.43), masonry.stone],
             [column(0.51, 0.58, 0.43, 0.5), limestone],
-            [column(0.58, 0.66, 0.5, 0.4), limestone],
-            [column(0.66, 7.42, 0.4, 0.32), limestone],
-            [column(7.42, 7.85, 0.34, 0.55), limestone],
+            [column(0.58, 0.66, 0.5, 0.48), limestone],
+            [column(0.66, 10.1, 0.48, 0.39), limestone],
+            [column(10.1, 10.2, 0.44, 0.44), masonry.archStone],
+            [column(10.2, 11.23, 0.4, 0.58), limestone],
+            [column(11.23, beam, 0.66, 0.66), limestone],
         );
+        for (const side of [-1, 1]) {
+            const scroll = (offset, depth) => {
+                const [x, z] = inset(u + side * offset, depth);
+                return [x, 11.06, z];
+            };
+            parts.push(
+                [taperedRod(scroll(0.34, 0.38), scroll(0.48, 0.08), 0.12, 0.18, 8), limestone],
+                [taperedRod(scroll(0.48, 0.1), scroll(0.48, 0.02), 0.1, 0.09, 8), masonry.stone],
+            );
+        }
     }
 
     // Clip the pediment slopes to the glazed wall.
@@ -433,15 +559,15 @@ export function createTheatre(building) {
         /** @param {readonly number[]} point */
         const low = ([x, z]) => [x, wingHeight, z];
         /** @param {readonly number[]} point */
-        const high = ([x, z]) => [x, eaves, z];
+        const high = ([x, z]) => [x, hipHeight, z];
         polygon([low(inner), low(corner), high(hip)], roof);
         polygon([high(hip), low(corner), low(join), high(roofJoin)], roof);
     };
     const pitchedRoof = (_, rect, polygon) => {
         const mid = porticoWidth / 2;
         for (const [left, right, low, high] of [
-            [0, mid, eaves, ridge],
-            [mid, porticoWidth, ridge, eaves],
+            [0, mid, cornice, ridge],
+            [mid, porticoWidth, ridge, cornice],
         ]) {
             polygon(
                 [
@@ -457,33 +583,20 @@ export function createTheatre(building) {
     const walls = reliefGeometry([
         [a, b, pitchedRoof],
         [a, b, entrance],
+        [a, b, capitals],
         [porch, inner, (length, rect) => wingWall(length, rect, 0)],
         [inner, corner, (length, rect) => wingWall(length, rect, 1)],
         [corner, join, (length, rect) => wingWall(length, rect, 5)],
-        [porch, roofJoin, wall(eaves, limestone, wingHeight)],
+        [porch, roofJoin, wall(cornice, limestone, wingHeight)],
         [[0, 0], [1, 0], wingRoof],
-        [
-            roofJoin,
-            join,
-            (length, rect, polygon) => {
-                polygon(
-                    [
-                        [0, eaves],
-                        [length, wingHeight],
-                        [length, eaves],
-                    ],
-                    limestone,
-                    0,
-                );
-            },
-        ],
         [join, e, (length, rect) => cladding(length, rect)],
         [e, f, wall(square, limestone, korzo)],
         [f, k, wall(square, limestone, korzo)],
         [g, h, historicWall],
         [h, i, historicWall],
         [i, inset(0, recess), historicWall],
-        [inset(0, recess), a, wall(eaves, limestone, 7.85)],
+        [j, inset(0, recess), wall(cornice, limestone, eaves)],
+        [inset(0, recess), a, wall(cornice, limestone, beam)],
         [k, peak, glazing(eaves, square, '#52727e')],
         [
             peak,
