@@ -27,7 +27,8 @@ const CENTER = { x: 96.1, z: -9.64 };
 const THIRD = (2 * Math.PI) / 3;
 const radians = (degrees) => (degrees * Math.PI) / 180;
 /**
- * `apex` and `foot` are distances from the axis, inside and outside the strings.
+ * `apex` is the distance of the tops from the axis. The feet stand `out` beyond it
+ * and `back` towards the axis.
  * @typedef {{ turn: number, apex: number, outer: { height: number, out: number, back: number },
  *   inner: { height: number, out: number, back: number }, braces: number[] }} Jet
  */
