@@ -19,6 +19,7 @@ import { createFountainCeramic, masonry } from '../kit/materials.js';
 import { createFountainTent } from './fountain-tent.js';
 import { createSeasonalObstacles } from './seasonal-obstacles.js';
 import { createSeason } from './season.js';
+import { createWinterNewFountain } from './winter-new-fountain.js';
 import {
     createJetMaterial,
     createSplashes,
@@ -103,6 +104,23 @@ function runOutsideWinter(season, parts, bounds) {
         return () => {
             for (const stop of stops) stop();
         };
+    });
+}
+
+/**
+ * @param {import('three').Scene} scene
+ * @param {import('./season.js').SeasonState} season
+ * @param {import('./seasonal-obstacles.js').SeasonalObstacles} obstacles
+ * @param {Mesh[]} parts Seen in winter only.
+ * @param {import('./seasonal-obstacles.js').Obstacle} hits
+ */
+function standInWinter(scene, season, obstacles, parts, hits) {
+    for (const part of parts) part.userData.seasonal = true;
+    scene.add(...parts);
+    season.subscribe((name) => {
+        const winter = name === 'winter';
+        setShown(parts, winter);
+        if (winter) return obstacles.add(hits);
     });
 }
 
@@ -285,16 +303,10 @@ function blueFountain(scene, outline, season, obstacles) {
     ]);
 
     const tent = createFountainTent(x, z, angle);
-    tent.mesh.userData.seasonal = true;
-    scene.add(tent.mesh);
-    season.subscribe((name) => {
-        const winter = name === 'winter';
-        setShown([tent.mesh], winter);
-        if (winter) return obstacles.add(tent.hits);
-    });
+    standInWinter(scene, season, obstacles, [tent.mesh], tent.hits);
 }
 
-function newFountain(scene, shape, paving, season) {
+function newFountain(scene, shape, paving, season, obstacles) {
     const [x, z] = modern.center;
     const pad = flatSurface(shape, paving);
     pad.name = 'New Fountain paving';
@@ -341,10 +353,12 @@ function newFountain(scene, shape, paving, season) {
     const nozzles = new Mesh(detailGeometry(plates), detailMaterial);
     nozzles.name = 'New Fountain nozzles';
     scene.add(nozzles);
-    // Winter leaves the dry pad with its nozzle plates.
     const streams = createStreams('New Fountain', jets, splashes, 0.1);
     scene.add(...streams);
     runOutsideWinter(season, streams, [[[x, 1, z], 7]]);
+    // Winter leaves the dry pad with its nozzle plates to the decorations.
+    const winter = createWinterNewFountain();
+    standInWinter(scene, season, obstacles, winter.meshes, winter.hits);
 }
 
 export function addFountains(
@@ -360,7 +374,7 @@ export function addFountains(
         if (surface.sources.includes('way/470321158'))
             blueFountain(scene, shape.getPoints(), season, obstacles);
         else if (surface.sources.includes('way/1088742036'))
-            newFountain(scene, shape, material, season);
+            newFountain(scene, shape, material, season, obstacles);
         else scene.add(flatSurface(shape, material));
     }
 }

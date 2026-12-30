@@ -58,11 +58,14 @@ test('winter shows the tent and a dry pad, autumn the running fountains', () => 
     assert.ok(
         winter.includes('Blue Fountain winter tent') && winter.includes('New Fountain nozzles'),
     );
+    const decorations = ['New Fountain light frames', 'New Fountain swans'];
+    assert.ok(decorations.every((name) => winter.includes(name)));
     assert.ok(!winter.some((name) => /(jets|splashes|water|basin|cascades)$/.test(name)));
     assert.equal(waterBounds.length, 0, 'nothing keeps a winter walk drawing');
     season.set('autumn');
     const autumn = seen();
     assert.ok(!autumn.includes('Blue Fountain winter tent'));
+    assert.ok(!decorations.some((name) => autumn.includes(name)));
     assert.equal(
         autumn.filter((name) => /(jets|splashes|water|basin|cascades)$/.test(name)).length,
         7,
@@ -112,6 +115,14 @@ test('the tent blocks the way in winter only', () => {
     assert.ok(blocked(x, z));
 });
 
+test('the swans block the way in winter only', () => {
+    const [x, z] = [98.6, -21.2];
+    assert.ok(blocked(x, z) && !blocked(98.6, -19.6));
+    season.set('autumn');
+    assert.ok(!blocked(x, z));
+    season.set('winter');
+});
+
 test('whoever stands there as winter begins steps out onto paving that leads away', () => {
     const cell = 0.6;
     const key = (i, j) => `${i} ${j}`;
@@ -126,7 +137,7 @@ test('whoever stands there as winter begins steps out onto paving that leads awa
             [i, j + 1],
             [i, j - 1],
         ]) {
-            if (reached.has(key(a, b)) || Math.hypot(a - si, b - sj) > 65 || !open(a, b)) continue;
+            if (reached.has(key(a, b)) || Math.hypot(a - si, b - sj) > 240 || !open(a, b)) continue;
             reached.add(key(a, b));
             queue.push([a, b]);
         }
@@ -138,6 +149,10 @@ test('whoever stands there as winter begins steps out onto paving that leads awa
             const [x, z] = at(along, across);
             if (!blocked(x, z)) trapped.push({ x, z });
         }
+    }
+    // The swans between the benches.
+    for (let x = 95.8; x <= 101; x += 0.4) {
+        for (let z = -24; z <= -20; z += 0.4) if (!blocked(x, z)) trapped.push({ x, z });
     }
     season.set('winter');
     let moved = 0;
