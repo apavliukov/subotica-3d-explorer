@@ -75,6 +75,13 @@ the surfaces on the 1 cm grid. The walking mask is unchanged. The movement
 test follows the turn both ways. Import checks cover the crossing, road
 width, sidewalks, nearby tree pits and paving at the shops.
 
+### December 30 follow-up
+
+At the owner's direction, continue from node 6119198911 along way 652826617
+to the west boundary beside the shops. Keep the coloured crossing at node
+6119198910. Frame 141 shows the yellow frontage but does not establish the
+markings. The branch towards it on way 652826616 remains unrendered.
+
 ## 2. Music school and south garden
 
 - [x] [00:24:23](00-24-23.png) · Face down Албе Малагурског between

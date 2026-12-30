@@ -184,7 +184,9 @@ def west_streets(square, ways):
     corner = box(-135, -19, -128, -14)
     inset = roads.difference(shoulder).buffer(-3).buffer(3)
     roads = roads.difference(shoulder).difference(corner.difference(inset))
-    track = union_all([cycle.buffer(1.25), mapped["way/1028186306"],
+    # At node 6119198911 follow the shops to the west edge. Leave the
+    # branch towards the yellow frontage (652826616) under the paving.
+    track = union_all([mapped["way/652826617"], cycle.buffer(1.25), mapped["way/1028186306"],
                        mapped["way/1028186304"],
                        mapped["way/1028186305"].intersection(box(-127, -20, 0, 30)),
                        turn.buffer(1.25)])
@@ -197,7 +199,7 @@ def west_streets(square, ways):
                        (-91, 32), (-98, 35), (-114, 35), (-109, 20),
                        (-129.74, -7), (-150, 9)])
     sidewalk = union_all([bend.buffer(11), hotel.buffer(11), avenue.buffer(12),
-                          # The park track ends inside the tile apron at ref 68.
+                          # Tile apron around the cycleway at ref 68.
                           Polygon([(-150, -52), (-142, -56), (-136, -46), (-150, -39)]),
                           cycle.buffer(4), Polygon([(-110, -87), (-66, -125),
                                                     (-46, -103), (-67, -86), (-79, -76)]),
@@ -216,7 +218,7 @@ def west_streets(square, ways):
 
     return [
         layer("path", "crossing", [], union_all(stripes)),
-        layer("cycleway", "asphalt", [875457899, 1028186308, 1028186306, 1028186304,
+        layer("cycleway", "asphalt", [652826617, 875457899, 1028186308, 1028186306, 1028186304,
                                       1028186305, 1028371879], track),
         layer("road", "asphalt", [75683518, 953832743, 75682138, 1087959169,
                                  652826622, 75682156, 652826620, 1430702616], roads),
@@ -431,7 +433,7 @@ def south_garden(layer, mapped, plots, side, office):
 def check_curbs(ways, corrections, surfaces, exported):
     """Compare final meshes to the intended carriageways before layer priority."""
     # Use the corrected curb lines, including the offset past the school trees.
-    # These two unverified service ways retain their existing shared paving.
+    # Keep the closed end of the frontage lane and the hotel yard as drawn.
     shared = {"way/473411717", "way/738622852"}
     roads = [(ids, area) for kind, material, ids, area in corrections
              if kind == "road" and material != "paint"]
@@ -489,6 +491,9 @@ def check_strosmajerova(surfaces, exported):
                         (-125.69, -11.9), (-127.6, -13.02), (-129.6, -13.46),
                         (-131.5, -12.74), (-133.3, -11.6), (-150, 1.53)])
     track = finish("cycleway", "asphalt")
+    shops = LineString([(-151, -42.3), (-144.03, -47.03), (-137.94, -41.38)])
+    if not track.covers(shops.buffer(1.1).intersection(box(*BOUNDS))):
+        raise ValueError("Interrupted cycleway between the shops and the roundabout crossing")
     if not track.covers(route.buffer(1.1).intersection(box(*BOUNDS))):
         raise ValueError("Interrupted cycle crossing or left turn on Штросмајерова")
     road = finish("road", "asphalt")
@@ -505,7 +510,8 @@ def check_strosmajerova(surfaces, exported):
         pit = Point(x, z).buffer(0.57)
         if road.intersects(pit) or track.intersects(pit):
             raise ValueError(f"Tree pit in traffic at {(x, z)}")
-    if not finish("path", "stone").covers(box(-150, -47, -147, -43)):
+    tiles = finish("path", "stone")
+    if not tiles.union(track).covers(box(-150, -47, -147, -43)) or not tiles.covers(Point(-150, -46)):
         raise ValueError("Missing paving at the west edge beside ref 68")
     sidewalk = finish("path", "asphalt")
     for start, end in [((-109, 34), (-104.9, 23)), ((-99, 34), (-95, 28)),
