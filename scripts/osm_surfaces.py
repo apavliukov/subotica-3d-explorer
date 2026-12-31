@@ -2,10 +2,10 @@
 
 import json
 import re
-from pathlib import Path
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import atan2, pi
+from pathlib import Path
 
 from osm_geometry import tags, validate
 from shapely import (
@@ -335,7 +335,12 @@ def square_paving(lawns):
     corner = LineString([(29, -51), (62, -9), (54, -3)])
     apron = Polygon([*corner.coords, (21, -46)])
     seam = SECTION["footway"]
+    # D33. A single course runs from the end of the asphalt under Bíró.
+    # Its direction is provisional, like the nearby rail corner.
+    statue = Point(13.59, -68.21)
+    feet = SECTION["cos"] * statue.y - SECTION["sin"] * statue.x - SECTION["wall"]
     bands = [ladder((-51, -9), -36.2, 18), courses,
+             street_frame(box(end, feet - 0.1, -5, feet + 0.1)),
              street_frame(box(start, seam - 0.1, end, seam + 0.1)),
              curve.buffer(0.16, cap_style="flat"), corner.buffer(0.1, cap_style="flat", join_style="mitre")]
 

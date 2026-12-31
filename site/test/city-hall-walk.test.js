@@ -421,6 +421,7 @@ test('low vegetation and furniture stay inside their walking obstacles', () => {
         'South garden busts',
         'Jovan Nenad monument',
         'Square trees',
+        'Tree pits',
         'Square lamps',
         'Entrance lamps',
         'Road lamps',
@@ -611,6 +612,15 @@ test('black railings follow the north and south lawns and leave the jug approach
 test('the two tree rows follow the main front and leave the promenade and parasols clear', () => {
     const group = new Group();
     addStreetFurniture(group, scene);
+    const pits = /** @type {InstancedMesh} */ (group.getObjectByName('Tree pits'));
+    const rims = Array.from({ length: pits.count }, (_, i) => {
+        const m = new Matrix4();
+        pits.getMatrixAt(i, m);
+        return {
+            centre: new Vector3().setFromMatrixPosition(m),
+            radius: 0.57 * new Vector3().setFromMatrixScale(m).x,
+        };
+    });
     const parasols = cafeTerrace(scene).filter((table) => table.parasol);
     const matrix = new Matrix4();
     const front = [];
@@ -628,7 +638,9 @@ test('the two tree rows follow the main front and leave the promenade and paraso
                 if (Math.abs(distance - 4.2) < 0.01) houses++;
                 else if (Math.abs(distance - 15.8) < 0.01) lawn++;
                 else continue;
-                const pit = 0.57 * new Vector3().setFromMatrixScale(matrix).x;
+                const pit = must(
+                    rims.find(({ centre }) => centre.x === x && centre.z === z),
+                ).radius;
                 assert.ok(pit > 0.78 && pit < 0.87);
                 const clearance = pit + scene.player_radius_m;
                 assert.ok(hitsFurniture(x + clearance - 0.01, z));
@@ -803,4 +815,29 @@ test('the middle bench section has a dry floor below the stone rim', () => {
     for (const z of [-26.86, -23.65]) {
         assert.ok(Math.abs(height(98, z) - 0.38) < 0.001);
     }
+});
+
+test('the snow map sees paving on the old grass and a single brick course under Bíró', () => {
+    function covers(material, x, z) {
+        return scene.surfaces.some(
+            (s) =>
+                s.kind === 'plaza' &&
+                s.material === material &&
+                !createCollisionCheck({ ...scene, walkable: s.geometry })(x, z),
+        );
+    }
+    for (const x of [-44, -31, -11, 5]) {
+        const at = (d) => (d - 85.8 + 0.282 * x) / 0.9594;
+        assert.ok(covers('asphalt', x, at(17.5)));
+        assert.ok(covers('pavers', x, at(15)));
+        assert.ok(covers('band', x, at(13.7)));
+        assert.ok(covers('band', x, at(3.8)));
+    }
+    assert.ok(covers('band', 13.59, -68.21));
+    assert.ok(!covers('band', 13.59, -68));
+});
+
+test('the visitor remains visible from the marked viewpoint past the eastern lamp', () => {
+    const solid = createFurnitureCollisionCheck({ ...scene, player_radius_m: 0 });
+    for (let i = 0; i <= 100; i++) assert.ok(!solid((2 * i) / 100, -77 - (3 * i) / 100));
 });

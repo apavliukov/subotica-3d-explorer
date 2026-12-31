@@ -10,6 +10,8 @@ import {
 } from '../../src/render/camera-flight.js';
 import { monumentObstacle } from '../../src/environment/jovan-nenad.js';
 import { addStreetFurniture } from '../../src/environment/street-furniture.js';
+import { squareBreeze } from '../../src/environment/square-breeze.js';
+import { createSeason } from '../../src/environment/season.js';
 import { OPENING_TARGET } from '../../src/render/walk-view.js';
 import { CITY_HALL, EYE_HEIGHT, polygons } from '../../src/world.js';
 
@@ -51,18 +53,21 @@ const footprints = [...scene.buildings, ...scene.building_parts].flatMap((featur
 function tallFurniture() {
     const group = new Group();
     addStreetFurniture(group, scene);
+    squareBreeze(group, createSeason('autumn'));
     const obstacles = [];
     const matrix = new Matrix4();
     const at = new Vector3();
     group.traverse((object) => {
-        if (!(object instanceof InstancedMesh) || !/trees|lamps|parasols/i.test(object.name))
+        if (!(object instanceof InstancedMesh) || !/trees|lamps|parasols|crowns/i.test(object.name))
             return;
         const box = new Box3().setFromBufferAttribute(object.geometry.attributes.position);
         const reach = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z);
         for (let i = 0; i < object.count; i++) {
             object.getMatrixAt(i, matrix);
             at.setFromMatrixPosition(matrix);
-            obstacles.push({ x: at.x, z: at.z, reach, top: box.max.y });
+            // Measure the rendered instance, including the different tree heights.
+            const size = new Vector3().setFromMatrixScale(matrix);
+            obstacles.push({ x: at.x, z: at.z, reach: reach * size.x, top: box.max.y * size.y });
         }
     });
     const [x, z, limit] = monumentObstacle(0);

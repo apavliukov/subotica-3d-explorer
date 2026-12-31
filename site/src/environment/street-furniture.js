@@ -79,13 +79,20 @@ const promenadeTrees = [
     ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [
         ...promenadePoint(x, section.width - section.treesFromRail),
         i,
+        // Lower crowns under the opening flight as it descends to the court.
+        [1.4, 1.35, 0.54, 0.56, 0.65, 0.74, 0.9][i],
     ]),
     ...[-46.5, -39.6, -34, -28.5, -23, -17, -10.5, -4, 1, 8].map((x, i) => [
         ...promenadePoint(x, section.houseTrees),
         2.4 * i,
     ]),
-    // D80. Scale the whole instance, including its collision circle, to a ~1.65 m pit.
-].map(([x, z, yaw], i) => [x, z, yaw, (0.825 + 0.04 * Math.sin(i * 2.4)) / treeRadius]);
+].map(([x, z, yaw, height = 1.65], i) => [
+    x,
+    z,
+    yaw,
+    (0.825 + 0.04 * Math.sin(i * 2.4)) / treeRadius,
+    height,
+]);
 
 const squares = [
     {
@@ -434,7 +441,7 @@ function treeParts(park) {
             masonry.plinth,
         ],
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
-        ...bareTreeParts(),
+        ...(park ? [] : bareTreeParts()),
     ];
     if (park) {
         // D80. The dark rim shows through the joints between ochre bricks.
@@ -530,13 +537,21 @@ export function addStreetFurniture(scene, data) {
     const benchMaterial = detailMaterial.clone();
     benchMaterial.userData.snowRim = true;
     const bench = detailGeometry(benchParts());
-    const parkTree = detailGeometry(treeParts(true));
+    // D80. Batch the two parks together so their pits and trunks can scale independently.
+    const park = squares.filter((square) => square.park).flatMap((square) => square.trees);
+    addInstances(scene, 'Tree pits', park, detailGeometry(treeParts(true)));
+    addInstances(
+        scene,
+        'Square trees',
+        park.map(([x, z, yaw, , height]) => [x, z, yaw, height]),
+        detailGeometry(bareTreeParts()),
+    );
     const plazaTree = detailGeometry(treeParts(false));
     for (const square of squares) {
         addInstances(scene, 'Square benches', square.benches, bench, benchMaterial);
         addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
-        if (square.trees.length)
-            addInstances(scene, 'Square trees', square.trees, square.park ? parkTree : plazaTree);
+        if (!square.park && square.trees.length)
+            addInstances(scene, 'Square trees', square.trees, plazaTree);
     }
     const trees = new InstancedMesh(
         detailGeometry(bareTreeParts()),
