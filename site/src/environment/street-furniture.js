@@ -125,6 +125,7 @@ const squares = [
             [-98, -14, 5],
             ...promenadeTrees,
         ],
+        separatePits: true,
         park: true,
     },
     {
@@ -430,7 +431,7 @@ function lampParts(park) {
     return parts;
 }
 
-function treeParts(park) {
+function treePit(park) {
     // Inscribe the square planter in the same collision circle as the park edging.
     const sides = park ? 12 : 4;
     const rim = park ? 0.08 : 0.32;
@@ -441,7 +442,6 @@ function treeParts(park) {
             masonry.plinth,
         ],
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
-        ...(park ? [] : bareTreeParts()),
     ];
     if (park) {
         // D80. The dark rim shows through the joints between ochre bricks.
@@ -537,21 +537,25 @@ export function addStreetFurniture(scene, data) {
     const benchMaterial = detailMaterial.clone();
     benchMaterial.userData.snowRim = true;
     const bench = detailGeometry(benchParts());
-    // D80. Batch the two parks together so their pits and trunks can scale independently.
-    const park = squares.filter((square) => square.park).flatMap((square) => square.trees);
-    addInstances(scene, 'Tree pits', park, detailGeometry(treeParts(true)));
-    addInstances(
-        scene,
-        'Square trees',
-        park.map(([x, z, yaw, , height]) => [x, z, yaw, height]),
-        detailGeometry(bareTreeParts()),
-    );
-    const plazaTree = detailGeometry(treeParts(false));
     for (const square of squares) {
         addInstances(scene, 'Square benches', square.benches, bench, benchMaterial);
         addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
-        if (!square.park && square.trees.length)
-            addInstances(scene, 'Square trees', square.trees, plazaTree);
+        if (!square.trees.length) continue;
+        // Only the northern park needs independent pit and trunk scales.
+        // Keep the southern trees in their own batch for frustum culling.
+        const pit = treePit(square.park);
+        if (square.separatePits) {
+            addInstances(scene, 'Tree pits', square.trees, detailGeometry(pit));
+            const trunks = square.trees.map(([x, z, yaw, , height]) => [x, z, yaw, height]);
+            addInstances(scene, 'Square trees', trunks, detailGeometry(bareTreeParts()));
+        } else {
+            addInstances(
+                scene,
+                'Square trees',
+                square.trees,
+                detailGeometry([...pit, ...bareTreeParts()]),
+            );
+        }
     }
     const trees = new InstancedMesh(
         detailGeometry(bareTreeParts()),

@@ -49,6 +49,12 @@ the build.
   and fenced garden lawns from the square, reserves clearance
   for the 0.3 m player radius and keeps the component reachable from spawn.
 
+The importer and street furniture share the [Трг републике section](../site/src/environment/promenade.json).
+Distances start at the house wall except for the lawn band and trunks, which
+follow the rail when the width changes. The fountain court and the cut beside
+Bíró stay fixed. The northern tree pits have their own instance scales so
+lower crowns along the opening flight keep the same paving clearance.
+
 `make import` writes `scene.json`, `quality-report.json` and `overhead.svg`
 to `build/import/`. Only the scene enters the site build. Survey notes and
 review decisions stay out of the public building records. The footer links
