@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Color } from 'three';
+import { Color, Raycaster, Vector3 } from 'three';
 import scene from '../../../build/import/scene.json' with { type: 'json' };
 import { createCityHallFacade, createTowerGeometry } from '../../src/buildings/city-hall-facade.js';
 import { masonry } from '../../src/kit/materials.js';
@@ -94,5 +94,56 @@ test('all four dials follow Belgrade time through summer and winter', () => {
         // The minute hand points down and the hour hand has passed three.
         assert.ok(Math.abs(position.getY(start + 2) - 49.91) < 0.001);
         assert.ok(position.getY(start + 8) < 51);
+    }
+});
+
+test('east shops, upper panels and bow follow the survey across the bend', () => {
+    const facade = must(createCityHallFacade(block));
+    const ring = block.geometry.coordinates[0];
+    const bend = Math.hypot(16.16, 21.52);
+    const colors = facade.geometry.attributes.color;
+    function sample(station, y, shade) {
+        const edge = station < bend ? 11 : 12;
+        const [x, z] = ring[edge];
+        const [u, v] = ring[edge + 1];
+        const along = new Vector3(u - x, 0, v - z).normalize();
+        const inward = new Vector3(along.z, 0, -along.x);
+        const origin = new Vector3(x, y, z)
+            .addScaledVector(along, station - (edge === 11 ? 0 : bend))
+            .addScaledVector(inward, -2);
+        const hit = must(new Raycaster(origin, inward, 0, 2).intersectObject(facade)[0]);
+        assert.equal(
+            new Color().fromBufferAttribute(colors, must(hit.face).a).getHex(),
+            new Color(shade).getHex(),
+            'station ' + station + ' at ' + y,
+        );
+        return 2 - hit.distance;
+    }
+    const grey = '#58575a';
+    for (const s of [2, 8, 12, 36, 40, 45]) sample(s, 4.3, grey);
+    for (const s of [17, 24, 26.85, 27, 31, 48]) sample(s, 4.3, masonry.archStone);
+    for (const s of [2, 17, 26.85, 27, 31, 40, 45]) {
+        sample(s, 4.76, grey);
+        sample(s, 8.5, masonry.civicWall);
+        sample(s, 11.94, s > 14 && s < 34 ? masonry.stone : grey);
+    }
+    for (const s of [5.46, 20.04, 28.56, 38.03, 46.97]) sample(s, 8.5, grey);
+    sample(17.5, 1, masonry.shadow);
+    sample(24.6, 1, masonry.glass);
+    for (const y of [6, 10]) {
+        for (const s of [17.5, 22.4, 24.6, 26.75, 31.7, 36.4]) sample(s, y, masonry.glass);
+        sample(50.7, y, y === 6 ? masonry.glass : masonry.copper);
+    }
+    assert.ok(sample(51.1, 6, masonry.glass) > 1.25);
+    sample(50.9, 2, masonry.shadow);
+    assert.equal(facade.geometry.groups.length, 0);
+    assert.ok(facade.geometry.attributes.position.count / 3 <= 7860 + 2100);
+});
+
+test('the east wall requires both surveyed edges', () => {
+    for (const index of [11, 12, 13]) {
+        const changed = structuredClone(block);
+        changed.geometry.coordinates[0][index][0] += 0.1;
+        assert.equal(createCityHallFacade(changed), null);
     }
 });

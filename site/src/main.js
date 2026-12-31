@@ -45,17 +45,17 @@ import { WEDDING_BAND, createSoundscape } from './environment/soundscape.js';
 import { createBandTurns } from './finds/band-turns.js';
 import { eventsRun } from './environment/square-events.js';
 import { waterInView, waterTime } from './environment/water.js';
-import { createPerfOverlay } from './ui/perf-overlay.js';
 import { createWalkCamera, createWalkRenderer, OPENING_TARGET } from './render/walk-view.js';
 import { createRenderScale, effectsRatio, frameRatios } from './render/render-scale.js';
 import { createTouchControls, lookAngles } from './ui/touch-controls.js';
 import { createGamepadControls, turnAngles } from './ui/gamepad-controls.js';
 import { createLazyModels } from './render/lazy-models.js';
 import { drawEverything } from './render/warm-up.js';
-import { addSkyShading, loadSkyVolume } from './render/sky-shading.js';
 import skyVolumeUrl from 'virtual:sky-volume';
 import { keepView } from './dev/keep-view.js';
 
+/** @import { createPerfOverlay } from './ui/perf-overlay.js' */
+/** @import { addSkyShading } from './render/sky-shading.js' */
 /** @import { createWalkComposer } from './render/postprocessing.js' */
 /** @import { StringKey } from './ui/strings.js' */
 
@@ -225,8 +225,19 @@ async function initialize() {
     // Count every pass of a frame, postprocessing included; render() resets.
     renderer.info.autoReset = false;
     worldElement.append(canvas);
-    const perf = createPerfOverlay(worldElement.parentElement);
-    perf.setEnabled(presets.perf);
+    /** @type {ReturnType<typeof createPerfOverlay> | undefined} */
+    let perf;
+    async function updateOverlay() {
+        if (presets.perf && !perf) {
+            const overlay = await import('./ui/perf-overlay.js').catch((error) => {
+                console.warn('Performance overlay unavailable.', error);
+            });
+            if (!overlay) return;
+            perf ??= overlay.createPerfOverlay(worldElement.parentElement);
+        }
+        perf?.setEnabled(presets.perf);
+    }
+    await updateOverlay();
     // Decode the state flag alongside the welcome card’s City Hall shield.
     const stateFlag = new Image();
     stateFlag.src = SERBIA;
@@ -322,9 +333,13 @@ async function initialize() {
     // The volume downloads the first time the shading is on.
     async function applySkyShading() {
         if (presets.sky && !setSkyShading) {
-            const volume = await loadSkyVolume(skyVolumeUrl);
+            const sky = await import('./render/sky-shading.js').catch((error) => {
+                console.warn('Sky shading unavailable.', error);
+            });
+            if (!sky) return;
+            const volume = await sky.loadSkyVolume(skyVolumeUrl);
             // A second switch during the download may have finished first.
-            if (volume) setSkyShading ??= addSkyShading(scene, volume);
+            if (volume) setSkyShading ??= sky.addSkyShading(scene, volume);
         }
         if (setSkyShading?.(presets.sky)) warmUp = true;
     }
@@ -637,7 +652,7 @@ async function initialize() {
         effectsReady = applyEffects();
         if (changingLight || changingSeason)
             lightTransition.afterEffects(effectsReady, requestFrame);
-        perf.setEnabled(presets.perf);
+        updateOverlay();
         updateControls();
         sound.setMuted(presets.mute);
         if (!presets.mute) sound.resume();
@@ -1293,7 +1308,7 @@ async function initialize() {
                 for (const poster of worldElement.querySelectorAll('.poster')) poster.remove();
             }, 1000);
         }
-        if (perf.enabled) {
+        if (perf?.enabled) {
             const reason = [
                 moving && 'walking',
                 turning && 'turning',
