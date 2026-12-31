@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Winter fair map</title><style>
+:root{--foreground:#222;--secondary:#ccc;--font-sans:sans-serif}body{background:#fff}
+.w{overflow-x:auto}svg{display:block;width:100%;min-width:640px}text{fill:var(--foreground);font:12px var(--font-sans)}.n{fill:#fff;font-weight:700;font-size:13px}.h{font-weight:600;font-size:15px}
+.l{columns:2 280px;font:13px/1.5 var(--font-sans);margin-top:8px}.l p{margin:0;break-inside:avoid}.l b{display:inline-block;min-width:24px}.l h4{margin:10px 0 2px;break-after:avoid}
+</style></head><body><div class="w"><svg id="s" viewBox="0 0 1000 975" role="img" aria-label="Map of the fair"></svg></div><div class="l" id="l"></div><script>
+const F='#b4552d',G='#3f6fb5';let o='',n=0,L='';
+const P={S:[-84,-88,12.2,0,30],A:[-112,-78,11,0,435],C:[-14,-93,9.6,480,435]};let p;
+const X=u=>p[3]+(u-p[0])*p[2],Y=v=>p[4]+(v-p[1])*p[2];
+const poly=(a,c,s='none')=>o+=`<polygon points="${a.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}" fill="${c}" stroke="${s}"/>`;
+const t=(u,v,x,c='',a='middle')=>o+=`<text x="${X(u)}" y="${Y(v)}" text-anchor="${a}" class="${c}">${x}</text>`;
+const dot=(u,v,r,c)=>o+=`<circle cx="${X(u)}" cy="${Y(v)}" r="${r*p[2]}" fill="${c}"/>`;
+const H=(u,v,name,c,o1=0,w=3,r=0,d=2.4)=>{n++;const k=p[2];o+=`<g transform="translate(${X(u)} ${Y(v)}) rotate(${r})"><rect x="${-w*k/2}" y="${-d*k/2}" width="${w*k}" height="${d*k}" rx="2" fill="${c}" ${o1?'stroke="#f0b429" stroke-width="4"':''}/><text y="5" text-anchor="middle" class="n" transform="rotate(${-r})">${n}</text></g>`;L+=`<p><b>${n}</b> ${name}</p>`};
+const cap=x=>L+=`<h4>${x}</h4>`;
+const B='var(--secondary)',Q='#4d7a4c',T='#7a6a55';
+// street
+p=P.S;t(-83.6,-89,'Main row. Holy Trinity and the shopping street to the left, City Hall and the theatre to the right','h','start');
+poly([[-84,-88],[-2,-88],[-2,-85.8],[-79,-85.8],[-81,-88]],B);t(-45,-86.4,'long house');
+poly([[-73,-66.8],[-11,-66.8],[-11,-62],[-66,-62]],Q);t(-40,-64,'lawn, Blue Fountain beyond');t(-79,-64,'way to the fountain');
+[-72.6,-65.4,-59.6,-53.9,-48.1,-41.9,-35.1,-28.3,-23.1,-15.8].forEach(u=>dot(u,-81.9,.45,T));
+[-76.2,-67.9,-59.5,-51.2,-42.8,-34.5,-26.2].forEach(u=>dot(u,-69.6,.45,T));
+[-66.4,-43.7,-20.9].forEach(u=>dot(u,-75.7,.25,'var(--foreground)'));t(-55,-74,'aisle, about 8 m');
+dot(-6.2,-69.3,.6,'var(--foreground)');t(-6.2,-67.6,'Bíró');
+cap('Main row, house side');
+[['Pottery',G,1],['Books',G],['Scarves, lavender, soap',G],['Gloves and hats',G],['Waffles and strudel',F],['Figurines and bells',G],['Honey',F],['Poppy rolls',F],['Hot cherry wine and chocolate, with its board',F,1],['Sweet rolls',F],['Lollipops and sweets',F],['Table linen',G],['Nativity',G,1],['Knitwear',G,1],['Sprouted wheat, gnomes',G]].forEach((h,i)=>H(-80.3+4*i,-79.5,h[0],h[1],h[2]));
+H(-17.8,-79.4,'Burger trailer',F,1,5.2);H(-11.6,-79.4,'Bar trailer',F,0,5.2);
+cap('Main row, lawn side');
+[['Mulled wine',F],['Pickles, fruit, sausages',F],['Chimney cakes',F,1],['Poppy and walnut pastries',F],['Toys',G,1],['Honey',F,1],['Slippers and sheepskin',G],['Cured meat and cheese',F,1],['Dolls, flowers, gifts',G],['Lanterns, clocks, gnomes',G],['Leather goods',G],['Wreaths and jewellery',G,1]].forEach((h,i)=>{const g=[-72,-63.7,-55.35,-47,-38.65,-30.35][i>>1];H(g+(i%2?1.7:-1.7),-69,h[0],h[1],h[2])});
+H(-16.5,-69,'Honey and spirits',F);
+// trinity
+p=P.A;t(-111.5,-79.5,'By the Holy Trinity: grills and tables','h','start');
+poly([[-87.5,-68],[-88.7,-56],[-86.7,-42],[-84,-34],[-78,-34],[-78,-60]],Q);t(-81.8,-46,'lawn');t(-83.6,-70.5,'way to the fountain');
+dot(-93.1,-39.3,1.3,'var(--foreground)');t(-93.1,-36.6,'Holy Trinity');
+[[-104.4,-56],[-101.4,-60.2],[-98.2,-63.7]].forEach(b=>{o+=`<rect x="${X(b[0])-10}" y="${Y(b[1])-3}" width="20" height="6" fill="${T}" transform="rotate(-50 ${X(b[0])} ${Y(b[1])})"/>`});t(-103.5,-62.5,'benches');
+[[-98,-54],[-96,-50],[-101,-51],[-97,-58]].forEach(b=>dot(b[0],b[1],.7,'#c98f8f'));t(-105.5,-52.5,'tables');
+cap('By the Holy Trinity');H(-93.4,-72,'Pancakes and fried dough',F,0,3,75);H(-92.3,-66.8,'Red grill, tent',F,0,4,82);H(-91.8,-62.4,'Red grill, tables inside',F,0,4,82);H(-91.2,-56.5,'Doughnuts',F,0,3,88);H(-94.5,-44.5,'Grill by the monument',F,0,4.2);H(-102,-44.8,'Grill under a white canopy',F,0,4,20);H(-107,-47.8,'Timber grill hut',F,0,3,35);
+// city hall
+p=P.C;t(-13.5,-94.5,'By City Hall and the kiosks','h','start');
+poly([[-13.5,-92],[-13.5,-85.8],[-1.4,-85.8],[2,-92]],B);t(-7.5,-88.5,'house');
+poly([[9,-58.6],[-.1,-47.1],[6,-39],[33,-39],[31.3,-41.8]],'#8c4a40');o+=`<text x="${X(13)}" y="${Y(-46)}" class="n" text-anchor="middle">City Hall</text>`;
+poly([[-14,-66.8],[-10.7,-66.8],[-8.7,-60],[-14,-56]],Q);dot(-6.2,-69.3,.6,'var(--foreground)');t(-6.2,-71,'Bíró');
+dot(23.9,-88,1.6,B);dot(31.5,-90,1.6,B);t(27.7,-85.2,'gyros and pizza kiosks');dot(17.1,-85.4,.4,'#c22');t(17.3,-83.6,'post box');t(27,-67,'to the theatre →');
+cap('By the kiosks');H(4,-86.6,'Hot wine',F);H(8.4,-87.4,'Mulled wine and chocolate',F);H(12.8,-88.2,'Regional food',F);
+cap('By City Hall');H(2.6,-53.8,'Two carved cabins: gifts and toys',G,0,3.6,-52,1.8);
+[['Photo booth',G,5],['Lángos, coffee, tea',F,10],['Mulled wine',F,15],['Icons',G,19.5],['Closed hut with firs',G,26]].forEach(h=>H(9+.8*h[2]+1.9,-58.6+.6*h[2]-2.6,h[0],h[1],0,h[2]==5?2:3,37));
+o+=`<rect x="0" y="372" width="16" height="12" fill="${F}"/><text x="22" y="383">food and drink</text><rect x="130" y="372" width="16" height="12" fill="${G}"/><text x="152" y="383">goods and other</text><rect x="272" y="371" width="16" height="13" fill="none" stroke="#f0b429" stroke-width="4"/><text x="296" y="383">first ten</text><circle cx="406" cy="378" r="5" fill="${T}"/><text x="416" y="383">trees</text><circle cx="486" cy="378" r="3" fill="var(--foreground)"/><text x="496" y="383">lamps</text>`;
+document.getElementById('s').innerHTML=o;document.getElementById('l').innerHTML=L;
+</script></body></html>
