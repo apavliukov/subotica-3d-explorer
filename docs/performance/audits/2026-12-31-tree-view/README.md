@@ -52,3 +52,21 @@ All 12 RGBA image pairs matched pixel for pixel with animation and cloud time
 frozen. Reviewed the three views in autumn at golden hour and in winter at
 noon, golden hour and night. The first comparison let clouds advance between
 draws and showed sky differences in autumn. Screenshots stay local.
+
+## After widening the street
+
+Repeated the same protocol on d9535df plus the order change after the
+street merge (scene SHA-256 starts with 6d1f52ee). Entry gzip 274,505 bytes.
+[Raw samples](widened.txt). The cloud clock was fixed for the pictures only.
+
+| Winter view | Five paired savings (ms) | Median | Draws / triangles, both |
+| --- | --- | ---: | ---: |
+| Golden, standing | 1.92, 0.76, 0.66, 0.67, 1.15 | 0.76 | 187 / 493770 |
+| Golden, midpoint | 1.61, -0.18, 1.19, 0.50, 1.02 | 1.02 | 154 / 457640 |
+| Golden, end | 1.09, 0.73, 1.00, -0.09, 1.72 | 1.00 | 146 / 446422 |
+| Night, standing | 2.05, 0.10, 0.69, -0.04, 1.24 | 0.69 | 175 / 472472 |
+| Night, midpoint | 0.70, -0.84, 0.69, 1.01, 0.96 | 0.70 | 155 / 453162 |
+| Night, end | 1.13, 0.05, 1.34, -0.36, 0.91 | 0.91 | 147 / 441944 |
+
+25 of 30 pairs improved.
+All 12 frozen image pairs still matched. Individual runs varied enough that the size of the gain remains uncertain.
