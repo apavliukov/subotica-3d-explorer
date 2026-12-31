@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-31 | 7f57744 + east wall | [City Hall east wall](audits/2026-12-31-city-hall-walls/README.md) | 1,592 more triangles on the same facade draw. Iris Xe and Samsung unmeasured. |
 | 2026-12-31 | d9535df + ground order | [Republic Square trees](audits/2026-12-31-tree-view/README.md) | UHD 620 median savings of 0.69–1.02 ms per view by drawing the base plane after paving. All 12 image pairs match. Iris Xe and Samsung unmeasured. |
 | 2026-12-31 | 24c2100 | [Republic Square width](audits/2026-12-31-street-width/README.md) | One more draw and 914 fewer triangles in four local views. Iris Xe and Samsung unmeasured. |
 | 2026-12-30 | 5403621 (1.2.0) vs ca25066 (1.3) | [Release 1.3](audits/2026-12-30-release-1.3/README.md) | Whole routes on Iris Xe lose up to 4.0%. The main front at night loses 12.2% and five more sections are over 5%: accepted by the owner for 1.3.0, to be optimized in 1.5. No gaps over 100 ms. The 150 m rule for the library figures saves nothing. Samsung holds 60 FPS. |

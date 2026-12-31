@@ -20,6 +20,7 @@ export { addWinterLights } from '/src/environment/winter-lights.js';
 export { addWinterDecorations } from '/src/environment/winter-decorations.js';
 export { createLazyModels } from '/src/render/lazy-models.js';
 export { addSnow } from '/src/render/snow.js';
+export { addSkyShading } from '/src/render/sky-shading.js';
 export { addDaylight } from '/src/render/daylight.js';
 export { fogAt } from '/src/render/camera-flight.js';
 export { createWalkComposer } from '/src/render/postprocessing.js';
