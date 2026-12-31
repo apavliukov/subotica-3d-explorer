@@ -467,10 +467,16 @@ test('northwest lawns and jug seats block shortcuts while the paved circle stays
         [-95, -20],
         [-89, -50],
         [-20, -68],
-        [-11, -74],
+        [-11, -72],
         [-40, -80],
     ]) {
         assert.ok(outsideWalkable(x, z), `lawn at ${x}, ${z}`);
+    }
+    assert.ok(!outsideWalkable(-11, -74));
+    for (let x = -51; x < 8; x += 0.5) {
+        const edge = (-66.8 + 0.282 * x) / 0.9594;
+        assert.ok(outsideWalkable(x, edge + 0.5));
+        assert.ok(!blocked(x, edge - 0.55));
     }
     assert.ok(hitsFurniture(-99.06, -33.94));
     for (let i = 0; i < 64; i++) {
@@ -557,13 +563,37 @@ test('black railings follow the north and south lawns and leave the jug approach
         assert.ok(Math.hypot(x + 99.06, z + 33.94) > 7, 'open flower border');
         positions.push([x, z]);
     }
+    // Follow both closed outlines, including the court arcs and all four returns.
+    const banks = scene.surfaces
+        .filter((s) => s.kind === 'grass')
+        .flatMap((s) => polygons(s.geometry))
+        .filter(([ring]) =>
+            ring.some(([x, z]) => Math.abs(Math.hypot(x + 40.82, z + 58.8) - 17.5) < 0.01),
+        );
+    assert.equal(banks.length, 2);
+    for (const [ring] of banks) {
+        for (let i = 1; i < ring.length; i++) {
+            const [x, z] = ring[i - 1];
+            const [dx, dz] = [ring[i][0] - x, ring[i][1] - z];
+            const steps = Math.ceil(Math.hypot(dx, dz) / 0.25);
+            for (let j = 0; j < steps; j++) {
+                const a = x + (dx * j) / steps,
+                    b = z + (dz * j) / steps;
+                assert.ok(
+                    positions.some(([u, v]) => Math.hypot(u - a, v - b) < 1.1),
+                    `rail gap at ${a}, ${b}`,
+                );
+            }
+        }
+    }
     for (const [x, z] of [
         [-103, -14.3],
         [-127, -35.5],
         [-94, -80],
         [-70, -41],
-        [-5, -76],
-        [8.59, -68.21],
+        [-5, -71.1],
+        [8.59, -67.1],
+        [-52.48, -85.05],
         [-23.3, -58.8],
         [-58.3, -58.8],
         [48, 36.9],
@@ -584,7 +614,8 @@ test('the two tree rows follow the main front and leave the promenade and paraso
     const parasols = cafeTerrace(scene).filter((table) => table.parasol);
     const matrix = new Matrix4();
     const front = [];
-    let houses = 0;
+    let houses = 0,
+        lawn = 0;
     for (const mesh of group.children) {
         if (!(mesh instanceof InstancedMesh) || mesh.name !== 'Square trees') continue;
         for (let i = 0; i < mesh.count; i++) {
@@ -592,23 +623,29 @@ test('the two tree rows follow the main front and leave the promenade and paraso
             const { x, z } = new Vector3().setFromMatrixPosition(matrix);
             if (x < -53 || x > 11) continue;
             if (Math.abs(z + 0.731 * x + 49.95) < 0.1) front.push(x);
-            else if (Math.abs(z - 0.294 * x + 85.7) < 0.1) {
+            else {
+                const distance = 85.8 + 0.9594 * z - 0.282 * x;
+                if (Math.abs(distance - 4.2) < 0.01) houses++;
+                else if (Math.abs(distance - 15.8) < 0.01) lawn++;
+                else continue;
+                const pit = 0.57 * new Vector3().setFromMatrixScale(matrix).x;
+                assert.ok(pit > 0.78 && pit < 0.87);
+                const clearance = pit + scene.player_radius_m;
+                assert.ok(hitsFurniture(x + clearance - 0.01, z));
+                assert.ok(!hitsFurniture(x + clearance + 0.01, z));
                 for (const table of parasols) assert.ok(Math.hypot(x - table.x, z - table.z) > 2.4);
-                houses++;
-            } else continue;
+            }
             assert.ok(!outsideWalkable(x, z) && hitsFurniture(x, z));
         }
     }
     assert.equal(front.length, 5);
     assert.equal(houses, 10);
-    for (let x = -50; x <= 8; x += 0.25) {
-        for (const offset of [-1, 0, 1])
-            assert.ok(!blocked(x, 0.294 * x - 81.85 + offset), 'central aisle at ' + x);
-    }
+    assert.equal(lawn, 7);
 });
 
 test('the lawn stops five metres west of Bíró and leaves the column accessible', () => {
-    assert.ok(outsideWalkable(8.5, -68.21));
+    assert.ok(!blocked(8.5, -68.21));
+    assert.ok(outsideWalkable(8.5, -66.5));
     assert.ok(hitsFurniture(9.12, -65.5), 'bench against the rail');
     assert.ok(hitsFurniture(11.1, -65.5), 'city model in front of the bench');
     assert.ok(!blocked(11.1, -67), 'between the model and the column');
