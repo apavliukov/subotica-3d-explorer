@@ -9,6 +9,7 @@ Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2026-12-31 | 7f57744 + season preparation | [First season change](audits/2026-12-31-season-pause/README.md) | No program links on season changes on UHD 620. Iris Xe and Samsung unmeasured. |
 | 2026-12-31 | 7f57744 + east wall | [City Hall east wall](audits/2026-12-31-city-hall-walls/README.md) | 1,592 more triangles on the same facade draw. Iris Xe and Samsung unmeasured. |
 | 2026-12-31 | d9535df + ground order | [Republic Square trees](audits/2026-12-31-tree-view/README.md) | UHD 620 median savings of 0.69–1.02 ms per view by drawing the base plane after paving. All 12 image pairs match. Iris Xe and Samsung unmeasured. |
 | 2026-12-31 | 24c2100 | [Republic Square width](audits/2026-12-31-street-width/README.md) | One more draw and 914 fewer triangles in four local views. Iris Xe and Samsung unmeasured. |

@@ -1,5 +1,5 @@
 import { createSeason } from './season.js';
-import { leafMaterial, squareBreeze } from './square-breeze.js';
+import { leafMaterial, leafMesh, squareBreeze } from './square-breeze.js';
 import { eveningLights } from './evening-lights.js';
 import { cyclists } from './cyclists.js';
 import { makeFlock } from './flock.js';
@@ -20,6 +20,17 @@ export function addLivingSquare(
     let stop;
     return {
         light: eveningLights(scene, [leafMaterial]),
+        // Compile against the same lights and output as the walk, without a draw.
+        prepareLeaves(renderer, camera, target) {
+            if (season.value !== 'winter') return;
+            const previous = renderer.getRenderTarget();
+            renderer.setRenderTarget(target);
+            try {
+                renderer.compile(leafMesh(), camera, scene);
+            } finally {
+                renderer.setRenderTarget(previous);
+            }
+        },
         // A skip and a complete flight both open on the same crossing.
         reset(secondsToLanding = 0) {
             landing = clock.elapsed.value + secondsToLanding;
