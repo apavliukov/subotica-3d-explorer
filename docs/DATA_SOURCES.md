@@ -50,8 +50,14 @@ The owner's 2026-12-29 photo D33 shows the rail, bench and city model beside
 the statue. The corner is partly hidden. The owner estimated about 5 m
 from the figure to the lawn and selected the straight cut in option 1.
 This supersedes the [earlier estimate opposite refs 11 and 5](p5/README.md).
-Extending the two sides to (8.59, −59.96) and (8.59, −72.47) adds about
+The first model extended the two sides to (8.59, −59.96) and (8.59, −72.47), adding about
 374 m² in the model. The endpoints and angles are inferred, not surveyed.
+
+The [working section for Трг републике](v1.4/WIDTH.md) now places the rail
+19 m from the wall, pending field measurement. The plausible range is
+17–21 m. The cut stays at x = 8.59 and now meets the rail at z = −67.10.
+This corner remains provisional because D33 suggests a narrower street here.
+The lawn row has lower crowns along the opening flight. Heights are estimates.
 
 D33 also shows the stride, folded coat, dark bronze with worn highlights,
 small uneven footplate and separate domed column. The figure stands at
