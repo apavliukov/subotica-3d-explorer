@@ -8,6 +8,7 @@ FROM python AS import-buildings
 COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements.txt
 COPY scripts/import_buildings.py scripts/osm_geometry.py scripts/osm_surfaces.py scripts/
+COPY site/src/environment/promenade.json site/src/environment/
 COPY docs/survey/buildings.csv docs/survey/
 ENTRYPOINT ["python", "-B", "scripts/import_buildings.py"]
 

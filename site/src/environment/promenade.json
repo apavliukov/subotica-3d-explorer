@@ -1,0 +1,12 @@
+{
+    "wall": -85.8,
+    "cos": 0.9594,
+    "sin": 0.282,
+    "width": 19,
+    "footway": 3.8,
+    "houseTrees": 4.2,
+    "houseBand": 6.6,
+    "lamps": 10.1,
+    "bandFromRail": 5.3,
+    "treesFromRail": 3.2
+}

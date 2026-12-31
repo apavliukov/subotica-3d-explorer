@@ -19,6 +19,8 @@ import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.j
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
+import section from './promenade.json' with { type: 'json' };
+import { promenadePoint } from './promenade.js';
 import { streetLampRadius, streetLamps } from './street-lamps.js';
 import { hitsRectangle } from './collision.js';
 
@@ -74,13 +76,16 @@ function fountainBenches() {
 // D09, D21–23 and D78–80. The two rows flank the brick courses.
 // Estimate the house-side spacing between the lamps, leaving the footway clear.
 const promenadeTrees = [
-    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [
+        ...promenadePoint(x, section.width - section.treesFromRail),
+        i,
+    ]),
     ...[-46.5, -39.6, -34, -28.5, -23, -17, -10.5, -4, 1, 8].map((x, i) => [
-        x,
-        0.294 * x - 85.7,
+        ...promenadePoint(x, section.houseTrees),
         2.4 * i,
     ]),
-].map(([x, z, yaw], i) => [x, z, yaw, 1.69 + 0.09 * Math.sin(i * 2.4)]);
+    // D80. Scale the whole instance, including its collision circle, to a ~1.65 m pit.
+].map(([x, z, yaw], i) => [x, z, yaw, (0.825 + 0.04 * Math.sin(i * 2.4)) / treeRadius]);
 
 const squares = [
     {

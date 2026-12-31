@@ -1,6 +1,8 @@
 """Build the rendered surfaces and the connected walking area for the study square."""
 
+import json
 import re
+from pathlib import Path
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import atan2, pi
@@ -292,6 +294,22 @@ def south_parking(ways, outline):
             ("path", "stone", source, set_precision(apron, GRID)), bays)
 
 
+# Трг републике, docs/v1.4/WIDTH.md. Distances run from the wall towards
+# City Hall. The client uses the same section for the two rows and the lamps.
+SECTION = json.loads((Path(__file__).resolve().parents[1] /
+                      "site/src/environment/promenade.json").read_text())
+WIDTH = SECTION["width"]
+
+
+def rail_at(x):
+    return x, (SECTION["wall"] + WIDTH + SECTION["sin"] * x) / SECTION["cos"]
+
+
+def street_frame(area):
+    c, s, wall = SECTION["cos"], SECTION["sin"], SECTION["wall"]
+    return affine_transform(area, [c, -s, s, c, -s * wall, c * wall])
+
+
 def square_paving(lawns):
     """December 29. Band widths, spacing and ends are estimates in metres."""
     def ladder(start, angle, bays):
@@ -301,13 +319,24 @@ def square_paving(lawns):
         bricks = outline.difference(union_all(openings))
         return translate(rotate(bricks, angle, origin=(0, 0)), *start)
 
-    # D16. Round the bend west of Holy Trinity, leaving the benches inside.
+    # D09, D27. Double longitudinal courses, alternating single and
+    # double cross courses every 2.5 m. Keep the openings as real holes.
+    house, lawn = SECTION["houseBand"], WIDTH - SECTION["bandFromRail"]
+    start, end = -83, -8
+    rungs = [(start + 2.5 * i, 0.1 if i % 2 else 0.2) for i in range(31)]
+    field = box(start - 0.2, house - 0.2, end + 0.2, lawn + 0.2)
+    openings = [box(a + left, house + 0.2, b - right, lawn - 0.2)
+                for (a, left), (b, right) in zip(rungs, rungs[1:])]
+    courses = street_frame(field.difference(union_all(openings)))
+    # D16. Meet the first rung then turn west around Holy Trinity.
     bend = LineString([(-55, -94), (-78, -65), (-73, -61)])
-    curve = bend.offset_curve(5.7)
+    curve = LineString([street_frame(Point(start, house)).coords[0], *bend.offset_curve(5.7).coords])
     # D59. A single course separates the grey corner from the interlocking field.
     corner = LineString([(29, -51), (62, -9), (54, -3)])
     apron = Polygon([*corner.coords, (21, -46)])
-    bands = [ladder((-51, -9), -36.2, 18), ladder((-58, -99), 16.4, 15),
+    seam = SECTION["footway"]
+    bands = [ladder((-51, -9), -36.2, 18), courses,
+             street_frame(box(start, seam - 0.1, end, seam + 0.1)),
              curve.buffer(0.16, cap_style="flat"), corner.buffer(0.1, cap_style="flat", join_style="mitre")]
 
     # D58–62. Each crossing has two courses in each direction. Stop at the
@@ -317,10 +346,10 @@ def square_paving(lawns):
     east = Polygon([(25, -55), (49, -48), (78, -45), (91, -23),
                     (83, 0), (71, 2), (53, -3)])
     diagonals = east.difference(disk.union(apron))
-    for start, end in [((32, -52), (78, 8)), ((49, -49), (84, -4)),
+    for first, last in [((32, -52), (78, 8)), ((49, -49), (84, -4)),
                        ((43, -19), (81, -48)), ((54, -5), (90, -32)),
                        ((64, 5), (85, -11))]:
-        axis = LineString([start, end])
+        axis = LineString([first, last])
         for offset in (-0.42, 0.42):
             stripe = axis.offset_curve(offset).buffer(0.1, cap_style="flat")
             bands.append(stripe.intersection(diagonals))
@@ -329,15 +358,17 @@ def square_paving(lawns):
     rings = union_all([centre.buffer(r + 0.1, quad_segs=32).difference(
         centre.buffer(r - 0.1, quad_segs=32)) for r in (8, 10, 12, 14)])
     promenade = Polygon([(-69, -92), (-59, -104), (15, -85), (25, -70), (11, -60),
-                          (-57, -90), (-72, -52), (-87, -64)])
+                          rail_at(-57), (-72, -52), (-87, -64)])
     front = Polygon([(-63, -7), (24, -71), (33, -47), (-42, 14)])
     # D78. The house-side sidewalk runs outside the market aisle.
-    sidewalk = Polygon([(-59, -106), (16, -85), (16, -81), (-60, -102)])
+    sidewalk = street_frame(box(start, -1, end, seam))
+    rear = street_frame(box(start + 5, WIDTH - SECTION["treesFromRail"], end, WIDTH))
+    promenade = promenade.union(street_frame(box(start, seam, end, WIDTH)))
     # Keep the new edges off the surveyed lawn and circle boundaries. Even
     # hidden intersections would insert rounded vertices during partitioning.
     keep = lawns.buffer(0.12).union(Point(52, -61).buffer(16.3, quad_segs=36))
     return [("plaza", finish, [], set_precision(area.difference(keep), GRID)) for finish, area in [
-        ("asphalt", sidewalk), ("band", union_all(bands)), ("stone", apron),
+        ("band", union_all(bands)), ("asphalt", sidewalk.union(rear)), ("stone", apron),
         ("cobbles", rings), ("stone", disk), ("pavers", union_all([front, promenade, east]))]]
 
 
@@ -689,9 +720,9 @@ def northwest_garden(ways, cycle_clearance):
     # Blue Fountain. The northeast edge parallels the houses on Трг републике.
     # Extend both sides to 5 m west of Bíró Károly (owner estimate, frame D33).
     park = Polygon([(-71.37, -17.6), (-70.6, -12.9), (-67, -4.7),
-                    (-13.65, -43.7), (8.59, -59.96), (8.59, -72.47),
-                    (-4.7, -76.38), (-57.23, -91.83),
-                    (-64, -90.2), (-69.1, -78.9), (-71.3, -65),
+                    (-13.65, -43.7), (8.59, -59.96), rail_at(8.59),
+                    rail_at(-4.7), rail_at(-57.23),
+                    rail_at(-64), (-69.1, -78.9), (-71.3, -65),
                     (-69.5, -41.1)])
     court = Point(-40.82, -58.8).buffer(17.5, quad_segs=24)
     entrances = LineString([(-67, -96.2), (-21, -30.49)]).buffer(5.5, cap_style="flat")
@@ -699,10 +730,10 @@ def northwest_garden(ways, cycle_clearance):
     lawns = set_precision(west.union(fountain_lawns), GRID)
     border = lawns.buffer(0.19).difference(lawns)
     # Pave the tree row and the strip between the trunks and the fence.
-    promenade = Polygon([(-57.23, -91.83), (-4.7, -76.38), (0, -89.68), (-53, -104)])
+    promenade = Polygon([rail_at(-57.23), rail_at(-4.7), (0, -89.68), (-53, -104)])
     # Leave open paving at the east end around Bíró Károly. Fill the notch
     # in the Liberty Square outline up to its edge at (24.55, -71.4).
-    square = Polygon([(-13.65, -43.7), (-4.7, -76.38), (0, -89.68),
+    square = Polygon([(-13.65, -43.7), rail_at(-4.7), (0, -89.68),
                       (14.56, -85.18), (15.47, -74.15), (24.55, -71.4),
                       (16.22, -65.07)])
     stone = union_all([boundary, circle, park, promenade, square, court, entrances])
@@ -904,7 +935,8 @@ def build_surfaces(root, geometry, buildings):
     bands = next(area for (_, material, *_), area in zip(surfaces, exported) if material == "band")
     # Both ladders must survive the lawn, facade and sidewalk cuts.
     paving_bays = {len(part.interiors) for part in get_parts(bands)}
-    if not {15, 18}.issubset(paving_bays):
+    if not {30, 18}.issubset(paving_bays) or not all(
+            bands.covers(street_frame(Point(-83 + 2.5 * i, 10))) for i in range(31)):
         raise ValueError("Interrupted yellow bays beside City Hall or on Трг републике")
     rings = union_all([area for (_, material, *_), area in zip(surfaces, exported)
                        if material == "cobbles"])

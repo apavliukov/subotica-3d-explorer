@@ -88,7 +88,7 @@ function addRails(parts, data) {
             const indexOf = ([x, z]) => ring.findIndex(([u, v]) => Math.hypot(x - u, z - v) < 0.1);
             // Fence the two whole lawns flanking the Blue Fountain, including
             // the circular edges and both sides of each straight entrance.
-            const fountain = indexOf([-71.37, -17.6]) >= 0 || indexOf([-4.7, -76.38]) >= 0;
+            const fountain = indexOf([-71.37, -17.6]) >= 0 || indexOf([8.59, -59.96]) >= 0;
             const closed = fountain || lawn.sources.includes('way/77856819');
             for (const [start, end] of closed ? [[ring[0], ring[0]]] : railRuns) {
                 let i = indexOf(start);
