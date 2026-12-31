@@ -3,6 +3,7 @@
 // types and which streets have them. Exact positions, spacing and dimensions
 // are estimates. See docs/WALK.md.
 import { CylinderGeometry } from 'three';
+import { promenadeLamps } from './promenade.js';
 import { taperedRod } from '../kit/detail-mesh.js';
 
 /** @import { DetailPart } from '../kit/detail-mesh.js' */
@@ -184,9 +185,7 @@ export const streetLamps = [
             [117, -66.6],
             [138, -70.6],
             // Republic Square and the edge of the western garden.
-            [-41, -96],
-            [-19.2, -89.7],
-            [2.8, -83.7],
+            ...promenadeLamps,
             [-72, -92],
             [-78, -55],
             [-76.5, -9],
