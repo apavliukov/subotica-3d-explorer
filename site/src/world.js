@@ -96,6 +96,9 @@ export function createWorld(
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
+    // Draw after opaque streets and buildings, before the sky (order 1).
+    // Depth testing then skips snow and lighting on the ground they hide.
+    ground.renderOrder = 0.5;
     ground.userData.surface = 'ground';
     /** @type {Set<import('three').Object3D>} */
     const flatSurfaces = new Set([ground]);
