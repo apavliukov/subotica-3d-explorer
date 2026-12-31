@@ -194,13 +194,152 @@ function squareDoor(x, rectangle, polygon) {
     rectangle(x - 0.045, 0.05, 0.09, 1.98, masonry.wood, 0.15);
 }
 
+// Seven glazed facets follow a half ellipse. Course offsets scale the same
+// outline about the wall, closing the underside and tapering the copper cap.
+function oriel(x, polygon) {
+    for (let i = 0; i < 7; i++) {
+        function point(t, y, scale) {
+            const angle = ((i + t) * Math.PI) / 7;
+            return [x - 2.05 * scale * Math.cos(angle), y, -0.01 + 1.35 * scale * Math.sin(angle)];
+        }
+        function strip(bottom, top, from, to, shade, left = 0, right = 1) {
+            polygon(
+                [
+                    point(left, bottom, from),
+                    point(right, bottom, from),
+                    point(right, top, to),
+                    point(left, top, to),
+                ],
+                shade,
+            );
+        }
+        const { stone, trim, copper, glass, wood, plinth } = masonry;
+        polygon([[x, 4.4, 0], point(1, 4.4, 0.45), point(0, 4.4, 0.45)], plinth);
+        strip(4.4, 4.65, 0.45, 0.94, plinth);
+        strip(4.65, 4.88, 0.94, 1, stone);
+        strip(4.88, 4.95, 1, 0.96, plinth);
+        strip(4.95, 5.2, 0.96, 1.04, trim);
+        strip(5.2, 5.28, 1.04, 1, stone);
+        strip(5.28, 7.8, 1, 1, stone);
+        strip(5.29, 7.77, 1.02, 1.02, glass, 0.12, 0.88);
+        strip(5.29, 7.77, 1.04, 1.04, wood, 0.46, 0.54);
+        strip(7, 7.1, 1.06, 1.06, wood, 0.12, 0.88);
+        strip(7.8, 8, 1, 1.07, trim);
+        strip(8, 8.22, 1.07, 1, stone);
+        strip(8.22, 8.3, 1, 1.1, copper);
+        strip(8.3, 9, 1.1, 0.9, copper);
+        polygon([point(0, 9, 0.9), point(1, 9, 0.9), [x, 10.5, 0]], copper);
+        strip(8.3, 9, 1.12, 0.92, masonry.towerRoof, 0, 0.05);
+        polygon([point(0, 9, 0.92), point(0.05, 9, 0.92), [x, 10.5, 0]], masonry.towerRoof);
+    }
+}
+
+// Stations from the park return. Only the backgrounds bend at vertex 12.
+// The broad shop and its three lights share one axis across that joint.
+const stations = [0, 5.46, 10.05, 14.37, 20.04, 28.56, 34.27, 38.03, 42.42, 46.97, 54.83];
+const charcoal = '#58575a';
+
+/** @returns {Draw} */
+function eastWall(origin) {
+    return (length, rectangle, polygon) => {
+        const { plinth, stone, archStone, civicWall, trim, shadow } = masonry;
+        for (let i = 0; i < stations.length - 1; i++) {
+            const start = stations[i] - origin;
+            const end = stations[i + 1] - origin;
+            const left = Math.max(0, start);
+            const right = i === 9 ? length : Math.min(length, end);
+            if (right <= left) continue;
+            const width = end - start;
+            const x = (start + end) / 2;
+            const pale = i >= 3 && i <= 5;
+            const corner = i === 9;
+            rectangle(left, 0.03, right - left, 1.62, plinth, 0.012);
+            rectangle(left, 1.65, right - left, 3, pale || corner ? archStone : charcoal, 0.012);
+            rectangle(left, 4.65, right - left, 8.55, charcoal, 0.012);
+            const inset = Math.max(0, start + 0.45);
+            rectangle(inset, 6.55, Math.min(length, end - 0.45) - inset, 5.35, civicWall, 0.023);
+            if (x < 0 || x >= length) continue;
+            if (corner) {
+                // Temporary closed end under the bow, independent of the shell.
+                polygon(arch(x, 0.04, 5.25, 2.2, 2.15), plinth, 0.04);
+                polygon(arch(x, 0.05, 4.15, 2.2, 1.6), shadow, 0.06);
+                oriel(x, polygon);
+                continue;
+            }
+            if (i === 3) {
+                squareDoor(x, rectangle, polygon);
+                for (let j = -6; j <= 6; j++)
+                    rectangle(
+                        x + j * 0.28 - 0.03,
+                        2.34,
+                        0.06,
+                        1.43 * Math.sqrt(1 - (j / 7) ** 2),
+                        plinth,
+                        0.1,
+                    );
+            } else {
+                const span = width * 0.83;
+                addStorefront(x, span, rectangle, polygon);
+                // Iron fanlight within the inner arch.
+                for (let j = -7; j <= 7; j++) {
+                    const t = j / 8;
+                    rectangle(
+                        x + (t * (span - 0.48)) / 2 - 0.02,
+                        2.49,
+                        0.04,
+                        0.97 * Math.sqrt(1 - t * t),
+                        masonry.wood,
+                        0.08,
+                    );
+                }
+            }
+            windowBank(x, width, i === 4 ? 3 : 1, rectangle, polygon);
+            if (i === 4) pediment(x, 6.64, rectangle, polygon);
+            for (const side of [-1, 1]) {
+                const edge = x + side * (width / 2 - 0.45);
+                oval(edge, 7.68, 0.29, 0.46, civicWall, polygon);
+                rectangle(edge - 0.025, 6.55, 0.05, 5.35, trim, 0.034);
+                for (let j = 0; j < 44; j++) {
+                    const y = 6.55 + j * 0.12;
+                    polygon(
+                        [
+                            [edge, y],
+                            [edge + 0.12, y + 0.06],
+                            [edge, y + 0.12],
+                        ],
+                        trim,
+                        0.032,
+                    );
+                }
+            }
+            for (const j of [-1, 0, 1])
+                rectangle(x + j * width * 0.22 - 0.09, 4.62, 0.18, 0.27, stone, 0.06);
+            if (i === 3 || i === 5) {
+                const u = x + (i === 3 ? -1 : 1) * (width / 2 - 0.45);
+                rectangle(u - 0.42, 4.65, 0.84, 2.1, archStone, 0.035);
+                polygon(
+                    [
+                        [u - 0.3, 5.5],
+                        [u, 5.24],
+                        [u + 0.3, 5.5],
+                        [u + 0.3, 6.28],
+                        [u - 0.3, 6.28],
+                    ],
+                    stone,
+                    0.048,
+                );
+            }
+        }
+    };
+}
+
 /**
  * @param {number} bays
- * @param {{ gable?: number, portal?: number, door?: number, corner?: number, pale?: boolean }} [features]
- *   Bay indices of the gable, park portal, square door and corner bay.
+ * @param {{ gable?: number, portal?: number, corner?: number, pale?: boolean }} [features]
+ *   Bay indices of the gable, park portal, and corner bay.
  * @returns {Draw}
  */
-function elevation(bays, { gable, portal, door, corner, pale = false } = {}) {
+function elevation(bays, { gable, portal, corner, pale = false } = {}) {
     return (length, rectangle, polygon) => {
         rectangle(0, 0.03, length, 4.14, masonry.plinth, 0.015);
         rectangle(0, 4.17, length, 0.16, masonry.stone, 0.025);
@@ -212,8 +351,6 @@ function elevation(bays, { gable, portal, door, corner, pale = false } = {}) {
             if (pale) rectangle(x - width * 0.45, 4.34, width * 0.9, 7.54, masonry.trim, 0.022);
             if (i === portal) {
                 parkPortal(x, rectangle, polygon);
-            } else if (i === door) {
-                squareDoor(x, rectangle, polygon);
             } else {
                 addStorefront(x, width * 0.83, rectangle, polygon);
             }
@@ -238,8 +375,8 @@ const elevations = [
     [[34.24, 3.87], [46.69, -4.71], elevation(3)],
     [[48.07, -2.73], [57.98, -9.77], elevation(3, { pale: true })],
     // Liberty Square, frames 076–085.
-    [[57.98, -9.77], [41.82, -31.29], elevation(5, { gable: 3, door: 3 })],
-    [[41.82, -31.29], [25.12, -53.66], elevation(5, { corner: 4 })],
+    [[57.98, -9.77], [41.82, -31.29], eastWall(0)],
+    [[41.82, -31.29], [25.12, -53.66], eastWall(Math.hypot(16.16, 21.52))],
 ];
 
 // North returns, frames 002, 005–007 and 009–010. The two middle
