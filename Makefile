@@ -7,7 +7,7 @@ PYTHON ?= python3
 WRANGLER ?= npx --yes wrangler@4.176.0
 
 # Everything that goes into the generated scene.
-SCENE_INPUTS := Dockerfile requirements.txt $(wildcard scripts/*.py) \
+SCENE_INPUTS := site/src/environment/promenade.json Dockerfile requirements.txt $(wildcard scripts/*.py) \
   docs/survey/buildings.csv docs/survey/subotica-2026-12-18.osm.gz
 
 .PHONY: help check-snapshot import lint test posters bundle build serve run dev verify deploy-dry-run deploy check-live

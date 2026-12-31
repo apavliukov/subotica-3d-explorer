@@ -19,6 +19,8 @@ import { detailGeometry, detailMaterial, taperedRod } from '../kit/detail-mesh.j
 import { cafeTerrace } from '../buildings/hausbrandt.js';
 import { terraceObstacles, terraceSet } from './hausbrandt-terrace.js';
 import { masonry } from '../kit/materials.js';
+import section from './promenade.json' with { type: 'json' };
+import { promenadePoint } from './promenade.js';
 import { streetLampRadius, streetLamps } from './street-lamps.js';
 import { hitsRectangle } from './collision.js';
 
@@ -74,13 +76,23 @@ function fountainBenches() {
 // D09, D21–23 and D78–80. The two rows flank the brick courses.
 // Estimate the house-side spacing between the lamps, leaving the footway clear.
 const promenadeTrees = [
-    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [x, 0.294 * x - 78, i]),
+    ...[-52, -44, -36, -28, -20, -12, -4].map((x, i) => [
+        ...promenadePoint(x, section.width - section.treesFromRail),
+        i,
+        // Lower crowns under the opening flight as it descends to the court.
+        [1.4, 1.35, 0.54, 0.56, 0.65, 0.74, 0.9][i],
+    ]),
     ...[-46.5, -39.6, -34, -28.5, -23, -17, -10.5, -4, 1, 8].map((x, i) => [
-        x,
-        0.294 * x - 85.7,
+        ...promenadePoint(x, section.houseTrees),
         2.4 * i,
     ]),
-].map(([x, z, yaw], i) => [x, z, yaw, 1.69 + 0.09 * Math.sin(i * 2.4)]);
+].map(([x, z, yaw, height = 1.65], i) => [
+    x,
+    z,
+    yaw,
+    (0.825 + 0.04 * Math.sin(i * 2.4)) / treeRadius,
+    height,
+]);
 
 const squares = [
     {
@@ -113,6 +125,7 @@ const squares = [
             [-98, -14, 5],
             ...promenadeTrees,
         ],
+        separatePits: true,
         park: true,
     },
     {
@@ -418,7 +431,7 @@ function lampParts(park) {
     return parts;
 }
 
-function treeParts(park) {
+function treePit(park) {
     // Inscribe the square planter in the same collision circle as the park edging.
     const sides = park ? 12 : 4;
     const rim = park ? 0.08 : 0.32;
@@ -429,7 +442,6 @@ function treeParts(park) {
             masonry.plinth,
         ],
         [new CylinderGeometry(0.47, 0.47, 0.012, sides).translate(0, rim + 0.003, 0), '#514a3d'],
-        ...bareTreeParts(),
     ];
     if (park) {
         // D80. The dark rim shows through the joints between ochre bricks.
@@ -525,13 +537,25 @@ export function addStreetFurniture(scene, data) {
     const benchMaterial = detailMaterial.clone();
     benchMaterial.userData.snowRim = true;
     const bench = detailGeometry(benchParts());
-    const parkTree = detailGeometry(treeParts(true));
-    const plazaTree = detailGeometry(treeParts(false));
     for (const square of squares) {
         addInstances(scene, 'Square benches', square.benches, bench, benchMaterial);
         addInstances(scene, 'Square lamps', square.lamps, detailGeometry(lampParts(square.park)));
-        if (square.trees.length)
-            addInstances(scene, 'Square trees', square.trees, square.park ? parkTree : plazaTree);
+        if (!square.trees.length) continue;
+        // Only the northern park needs independent pit and trunk scales.
+        // Keep the southern trees in their own batch for frustum culling.
+        const pit = treePit(square.park);
+        if (square.separatePits) {
+            addInstances(scene, 'Tree pits', square.trees, detailGeometry(pit));
+            const trunks = square.trees.map(([x, z, yaw, , height]) => [x, z, yaw, height]);
+            addInstances(scene, 'Square trees', trunks, detailGeometry(bareTreeParts()));
+        } else {
+            addInstances(
+                scene,
+                'Square trees',
+                square.trees,
+                detailGeometry([...pit, ...bareTreeParts()]),
+            );
+        }
     }
     const trees = new InstancedMesh(
         detailGeometry(bareTreeParts()),

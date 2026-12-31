@@ -242,3 +242,34 @@ test('seasonal obstacles come and go one by one', () => {
     removeTree();
     assert.ok(!list.hits(2, 0, 0));
 });
+
+test('Republic Square has a clear aisle, crossings and terrace access in both seasons', () => {
+    function clear(x, z) {
+        assert.ok(!blocked(x, z), `${season.value} at ${x}, ${z}`);
+    }
+    function street(u, distance) {
+        const v = distance - 85.8;
+        clear(0.9594 * u - 0.282 * v, 0.282 * u + 0.9594 * v);
+    }
+    for (const name of ['autumn', 'winter']) {
+        season.set(name);
+        // Footway, house side of the lamps, central aisle and rear service gap.
+        for (const d of [2, 8.5, 10.8, 11.8, 12.8, 18.5])
+            for (let u = -81; u <= -13; u += 0.2) street(u, d);
+        for (const u of [-62, -45, -38, -30, -19])
+            for (let d = 0.8; d <= 18.5; d += 0.1) street(u, d);
+        for (let d = 0.5; d <= 6; d += 0.1) clear(-52.33 - 0.95 * d, -106.24 + 0.313 * d);
+        for (let d = -1; d <= 16; d += 0.1) clear(-51.71 + 0.966 * d, -102.16 + 0.26 * d);
+        // Walk to the visitor from the viewpoint, passing west of the last lamp.
+        for (let i = 0; i <= 30; i++) {
+            clear(2 - i / 15, -80);
+            clear(0, -80 + i / 10);
+            const angle = (i * Math.PI) / 15;
+            for (const [x, z, r] of [
+                [0, -77, 1.23],
+                [-53, -72, 0.87],
+            ])
+                clear(x + r * Math.sin(angle), z + r * Math.cos(angle));
+        }
+    }
+});

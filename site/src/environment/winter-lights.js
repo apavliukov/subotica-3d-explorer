@@ -7,6 +7,7 @@ import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 import { glowGeometry, glowMaterial } from '../kit/glow.js';
 import { createSeason } from './season.js';
 import { standInWinter } from './seasonal-parts.js';
+import { promenadeLamps } from './promenade.js';
 import { streetLamps } from './street-lamps.js';
 import { lawnDeer } from './winter-deer.js';
 import { hangingYear, lampSnowflake, lampStars } from './winter-tubes.js';
@@ -27,7 +28,7 @@ export const starLamps = [
     // Republic Square and the edge of the western garden.
     [-72, -92, 0.6, 3.05],
     [-78, -55, 0.9, 3.05],
-    [-41, -96, -0.29, 3.05],
+    [...promenadeLamps[0], -0.29, 3.05],
     // Liberty Square, east of City Hall.
     [58.1, -22.2, -0.78, 3.05],
     [82, -22, -0.78, 3.22],
