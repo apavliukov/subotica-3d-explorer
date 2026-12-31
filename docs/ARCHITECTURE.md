@@ -239,8 +239,7 @@ waits for under 275 KB with gzip.
   lazy model must bring what they add to a vertex: `applyFinishes` and `nightLight`.
   Changes to a shared material reach it by themselves.
 - The sun shadows are kept between frames, so they are redrawn when a model arrives.
-- Beyond its `range` a model is left out of walking frames. Frames that redraw the
-  shadows, the map and photo mode always include it.
+- Once loaded, the model draws at any distance.
 - The profiler waits for every model before it records, and a photo waits up to three seconds.
 
 ### Loading posters

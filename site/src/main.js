@@ -589,11 +589,6 @@ async function initialize() {
     }
 
     function drawScene() {
-        // The sun shadows outlast this frame, and a photo or the map can show far models.
-        lazyModels.show(
-            walking.position,
-            currentView !== 'walk' || photographing || setTime.shadowsPending(),
-        );
         if (composer && currentView === 'walk') composer.render();
         else renderer.render(scene, currentView === 'walk' ? walking : overhead);
     }

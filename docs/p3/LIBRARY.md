@@ -84,10 +84,8 @@ file. A test compares the recorded hash of the strokes.
 | Vertices | 5,106 | 17,839 |
 | Download with gzip | in the main bundle | 358 KB, after the first frame |
 
-There is no distant version. A walking frame leaves the figures out beyond 150 m,
-where they are at most 10 pixels tall in a window 800 pixels high. The opening view, 183 m
-away behind City Hall, then draws 34,100 fewer triangles. The effect on Iris Xe is
-measured in the release 1.3 run, which decides whether the distance rule stays.
+The same figures draw at every distance once loaded. The 150 m cutoff reduced GPU time in only four of eight rounds in the
+[release 1.3 run](../performance/audits/2026-12-30-release-1.3/README.md#library-figures-issue-25), short of the seven needed to keep it.
 
 ## Walk comparison
 
