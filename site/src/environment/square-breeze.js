@@ -147,15 +147,21 @@ function autumnTrees(scene) {
 export const leafMaterial = new MeshLambertMaterial({ side: DoubleSide });
 leafMaterial.userData.snowless = true;
 
-function fallingLeaves(scene) {
+export function leafMesh() {
     const leaves = new InstancedMesh(new PlaneGeometry(0.095, 0.155), leafMaterial, 32);
     leaves.name = 'Windblown leaves';
     leaves.frustumCulled = false;
     leaves.visible = false;
-    const part = new Object3D();
-    scene.add(leaves);
+
     for (let i = 0; i < leaves.count; i++)
         leaves.setColorAt(i, new Color([0xda7624, 0xe6b939, 0xad5526, 0xb4ab39][i % 4]));
+    return leaves;
+}
+
+function fallingLeaves(scene) {
+    const leaves = leafMesh();
+    const part = new Object3D();
+    scene.add(leaves);
     const drop = (t, roots, warm) => {
         leaves.count = 0;
         for (const root of roots) {
@@ -185,8 +191,8 @@ function fallingLeaves(scene) {
     return {
         drop,
         dispose() {
+            // Keep the shared material and its compiled programs for the next autumn.
             remove(scene, leaves);
-            leafMaterial.dispose();
         },
     };
 }

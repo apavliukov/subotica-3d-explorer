@@ -116,7 +116,13 @@ value. A seasonal part of the scene subscribes with a function that builds it fo
 season and returns how to remove it; a part that only switches something returns
 nothing. On a change every part first frees what it built, and only then the new season
 is built, so one season at a time takes memory. `main.js` then redraws the kept sun
-shadows and warms up the next frame behind the same fade as a change of light.
+shadows behind the same fade as a change of light. A season change alone draws the
+normal view. Repeating the whole warm-up would upload the hidden season again.
+
+The falling leaves have their own instanced material. In winter, after the warm-up
+frame, the walk asks the renderer to compile it against the current scene and output
+target. This needs no extra frame. Removing the leaves frees their buffers but keeps
+the material, so later autumns reuse its program. See the [switch measurements](performance/audits/2026-12-31-season-pause/README.md).
 
 The garden trees, crowns, falling leaves, snow and both fountains follow it. Winter enables the
 cover shader on opaque Lambert and Standard materials. Set `material.userData.snowless`

@@ -620,9 +620,8 @@ async function initialize() {
             if (!flight) stepAside(walking.position, blocked);
             setTime.refreshShadows();
         }
-        // Sun shadows and the sky change the material programs, and a new season
-        // brings new ones.
-        if (changingLight || changingSeason) warmUp = true;
+        // A season reuses the programs prepared for this light.
+        if (changingLight) warmUp = true;
         applySkyShading().then(requestFrame);
         requestFrame();
         history.replaceState(
@@ -1273,6 +1272,12 @@ async function initialize() {
         if (warmUp && !isOverhead) {
             warmUp = false;
             drawEverything(scene, drawScene);
+            // Start the missing autumn program after presenting the warm-up frame.
+            if (life)
+                setTimeout(() => {
+                    if (!contextLost)
+                        life.prepareLeaves(renderer, walking, composer?.readBuffer ?? null);
+                });
         } else {
             drawScene();
         }

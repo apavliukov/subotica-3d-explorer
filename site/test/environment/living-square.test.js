@@ -203,6 +203,50 @@ test('the autumn opening gust moves crowns, drops leaves and leaves the flag att
     assert.ok(!leaves.visible && !clock.active);
 });
 
+test('winter prepares the autumn leaf program without adding leaves or changing the target', () => {
+    const scene = new Scene();
+    const season = createSeason();
+    const life = addLivingSquare(scene, createAnimationClock(), season);
+    const camera = createWalkCamera();
+    const screen = {};
+    const buffer = {};
+    let target = screen;
+    let compiled;
+    let disposed = false;
+    const renderer = {
+        getRenderTarget: () => target,
+        setRenderTarget: (value) => (target = value),
+        compile(mesh, view, world) {
+            assert.equal(target, buffer);
+            assert.equal(view, camera);
+            assert.equal(world, scene);
+            assert.ok(mesh instanceof InstancedMesh && mesh.instanceColor);
+            assert.equal(mesh.parent, null);
+            compiled = mesh.material;
+            compiled.addEventListener('dispose', onDispose);
+        },
+    };
+    function onDispose() {
+        disposed = true;
+    }
+    life.prepareLeaves(renderer, camera, buffer);
+    assert.equal(target, screen);
+    assert.ok(compiled);
+    try {
+        for (let i = 0; i < 2; i++) {
+            season.set('autumn');
+            const leaves = scene.getObjectByName('Windblown leaves');
+            assert.ok(leaves instanceof InstancedMesh);
+            assert.equal(leaves.material, compiled);
+            life.prepareLeaves(renderer, camera, null);
+            season.set('winter');
+            assert.equal(disposed, false);
+        }
+    } finally {
+        compiled.removeEventListener('dispose', onDispose);
+    }
+});
+
 test('falling leaves follow the street lights on every return to autumn', () => {
     for (const initial of ['winter', 'autumn']) {
         const scene = new Scene();
