@@ -42,8 +42,7 @@ The flag only bypasses the UHD 620 hardware guard. Keep Xvfb results separate fr
 
 ## Other devices
 
-Only the dispatcher thread runs these. Others send a request to the
-[run queue](RUN-QUEUE.md).
+Only a [runner](RUN-QUEUE.md#runner-rules) runs these, for one agreed plan.
 
 ```sh
 make benchmark DEVICE=iris SCREENS=full

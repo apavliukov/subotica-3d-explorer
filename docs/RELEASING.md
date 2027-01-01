@@ -40,7 +40,7 @@ Everything made for a release carries its number:
 | Worktree folder | `1.2.0-parked-cars`, or the name T3 makes from the branch |
 
 The run marks go after the number: `[1.2.0] ⏳ <name>: ждёт прогона (<device>)`.
-Work without a release and the shared threads "Оркестратор" and "Прогоны" have no
+Work without a release and the shared thread "Оркестратор" have no
 number. When a task moves to another release, rename its thread. Branches made
 before this rule keep their names, and so does a branch that is already in use.
 
@@ -49,19 +49,23 @@ before this rule keep their names, and so does a branch that is already in use.
 - **The owner** picks the contents, accepts the look and says when to publish. The owner
   talks in the threads, not on GitHub: their word in the thread is the approval.
   Do not wait for a GitHub review or ask for a comment there.
-- **The release manager**, the T3 thread titled "Оркестратор", cuts the release branch,
-  finishes it, opens its pull request into `main`, merges it and tags.
-- **The dispatcher**, the thread titled "Прогоны", measures the release. See
+- **The orchestrator**, the T3 thread titled "Оркестратор", agrees the contents of releases
+  with the owner, cuts the release branch, merges it into `main` and tags.
+- **The release manager**, one thread per release such as `[1.4.0] Релиз`, coordinates the
+  work threads, finishes the branch, opens its pull request into `main` and requests the run.
+- **A runner**, one thread per run, measures the release. See
   [RUN-QUEUE.md](performance/RUN-QUEUE.md).
 - **Work threads** finish their branches and take them into the release branch.
+
+[TEAM.md](agents/TEAM.md) says how long their sessions live and where they keep their state.
 
 | Step | Who | Needs the owner's word |
 | --- | --- | --- |
 | Push a task branch, open its pull request into `release/**` | Work thread | No |
 | Review and CI | Agents and GitHub | No |
 | Merge into `release/**` | Work thread | Yes, in that thread |
-| Push the run report to the release branch, set the device checks | Dispatcher | No |
-| Merge the release into `main`, tag | Release manager | Yes, in "Оркестратор" |
+| Push the run report to the release branch, set the device checks | Runner | No |
+| Merge the release into `main`, tag | Orchestrator | Yes, in "Оркестратор" |
 
 The repository is public. Pushed branches, pull requests and their pictures are visible
 to everyone, so keep private data out of them.
@@ -119,8 +123,9 @@ then shows only its own changes.
 
 8. When CI is green, publish the notes of this version with
    `gh release create vX.Y.Z --verify-tag --notes-file <file>`.
-9. When the release is live and checked, the release manager removes its worktrees:
-   the task ones and `release/X.Y`. See [Cleaning up worktrees](#cleaning-up-worktrees).
+9. When the release is live and checked, the release manager passes open debts to the
+   orchestrator and removes the worktrees: the task ones and `release/X.Y`. See
+   [Cleaning up worktrees](#cleaning-up-worktrees).
 
 GitHub protects `main`: a pull request, the full CI check, both device checks, and a
 branch that is up to date with `main`. The merged code is then exactly the measured code.
@@ -155,7 +160,7 @@ from the device run is fixed there. Then remove each one that passes these check
 
 Use `git worktree remove <path>` without `--force`, so Git refuses if something is left.
 Keep the branches. Leave unmerged work, such as research, and tell the owner about it.
-Ask the dispatcher to clear old recordings in `build/bench`.
+Clear old recordings in `build/bench` after the owner agrees.
 
 ## Going back
 

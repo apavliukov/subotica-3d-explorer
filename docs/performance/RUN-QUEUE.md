@@ -1,14 +1,15 @@
-# Device run queue
+# Device runs
 
 Several agent threads work in parallel, each in its own worktree. The
 Iris Xe laptop and the Samsung phone can record one build at a time, and the
-owner also uses them. One T3 thread, the dispatcher ("Прогоны"), runs both
-devices for everyone. The owner agreed to this scheme on 28 December 2026, and
-the same day limited runs to the last check before a release.
+owner also uses them. Each run has its own thread, the runner, which takes the device,
+measures one plan, writes the report and is archived. The owner limited runs to the last
+check before a release on 28 December 2026, and replaced the permanent dispatcher
+with runners on 1 January 2027.
 
 [BENCHMARK.md](BENCHMARK.md) explains the commands and
 [README.md](README.md#acceptance-budget-v2) the budget. This file covers who
-runs what, and when.
+runs what, and when. [TEAM.md](../agents/TEAM.md) describes the roles.
 
 ## When a run happens
 
@@ -18,7 +19,7 @@ It does not follow each change or each task pull request.
 1. Task pull requests are reviewed, accepted by the owner and merged into the release branch.
 2. The release manager finishes the branch and opens its pull request into `main`.
 3. The release manager requests the run of that commit.
-4. The dispatcher measures it against `main`, which is the previous release.
+4. A runner measures it against `main`, which is the previous release.
 5. No regression: the owner releases. A regression: investigate the cause, fix it in a
    task pull request, and run again.
 
@@ -61,26 +62,33 @@ needs the phone check when one of these risks applies, unless the owner waives i
 
 ## Requesting a run
 
-The release manager requests the run of a release. A work thread requests only an early
-run that the owner asked for.
+The release manager requests every run: that of the release, and an early one that the
+owner asked for. A work thread passes the owner's wish on to the release manager.
 
 1. Check that the work is committed and pushed, CI is green and the owner has explicitly
-   accepted it. Otherwise do not send a request.
-2. Find the dispatcher with `t3_thread_list` and `titleContains` "Прогоны".
-3. Send it one message with `t3_thread_send`:
+   accepted it. Otherwise do not start a run.
+2. Launch a thread with `t3_thread_launch` in the main checkout, on Sonnet, titled
+   `[1.4.0] Прогон: Iris`, `Прогон: Samsung` or `Прогон: Iris и Samsung`.
+   The owner's word for the run covers the new thread. The first message is the plan:
 
    ```text
-   Run request
+   Run plan. Follow "Runner rules" in docs/performance/RUN-QUEUE.md of the release branch:
+   git show origin/release/X.Y:docs/performance/RUN-QUEUE.md
    Pull request, branch and commit:
+   Compare with: main, or which build
+   Devices:
    Phone risk: none, or which one from the list above
    Risky places: where a visitor sees the change, with coordinates if possible
    Settings: lights and URL parameters that matter
    Accepted by the owner: when, and in which thread
    Tests: result
+   Report to: link of the release manager's thread
    ```
 
-4. Set the thread's own title and end the turn. Do not wait, poll or start
-   a device run.
+3. Note the run in the state file, set the title mark and end the turn. Do not wait, poll
+   or start a device run.
+4. When the result arrives, check that the report is pushed, record the result and archive
+   the runner's thread.
 
 ## Checks in the pull request
 
@@ -95,15 +103,15 @@ gh api "repos/apavliukov/subotica-3d-explorer/statuses/<full commit SHA>" \
 
 | Result | State | Description | Set by |
 | --- | --- | --- | --- |
-| Queued or being measured | `pending` | `Waiting for the device` | Dispatcher |
-| Measured, no regression | `success` | `No regression, measured on <commit>` | Dispatcher |
-| Regression | `failure` | What got slower, and where | Dispatcher |
+| Queued or being measured | `pending` | `Waiting for the device` | Runner |
+| Measured, no regression | `success` | `No regression, measured on <commit>` | Runner |
+| Regression | `failure` | What got slower, and where | Runner |
 | No risk for this device | `success` | `Not needed: <reason>` | Release manager |
 | The owner waived the run | `success` | `Waived by the owner on <date>` | Whoever got the owner's word |
 
 Never write "no regression" for a run that did not happen.
 
-A status belongs to one commit, so any new commit opens both checks again. The dispatcher
+A status belongs to one commit, so any new commit opens both checks again. The runner
 commits the report and its files under `docs/performance/` to the release branch,
 pushes, and sets the statuses on that new commit. Carry a result over to a later commit
 only when nothing that a visitor downloads has changed:
@@ -120,8 +128,8 @@ of the places it touches, or the owner's waiver.
 T3 has no custom statuses, so the title shows the state. Keep the plain
 name of the thread after the mark, and the release number such as `[1.2.0]`
 before it. T3 itself shows when a thread is done or
-needs input, so there is no mark for that. The marks go on the thread that requested
-the run: the release manager's for a release, a work thread's for an early run.
+needs input, so there is no mark for that. The marks go on the thread of the release
+manager.
 
 | Title | Meaning |
 | --- | --- |
@@ -130,58 +138,62 @@ the run: the release manager's for a release, a work thread's for an early run.
 | `❗ <name>: просадка` | The run found a regression |
 | `<name>` | At work, or waiting for the owner's review |
 
-A work thread removes its own mark when it starts changing the code again:
-the request or result no longer fits. If the change needs a run, the owner accepts
-it first, then the thread sends a new request.
+The release manager removes the mark when the code changes again: the result no longer
+fits. If the change needs a run, the owner accepts it first, then a new run starts.
 
-The dispatcher uses its own title and updates it at every change:
-
-| Title | Meaning |
-| --- | --- |
-| `▶️ Прогоны: идёт <device> · ждут N` | Recording. Leave the device alone |
-| `📱 Прогоны: подключи телефон · ждут N` | Needs the phone |
-| `💻 Прогоны: подключи Iris · ждут N` | Needs the laptop |
-| `Прогоны: очередь пуста` | Nothing to do |
-
-N counts accepted requests that are waiting, not those being measured.
+The runner keeps its title. It adds `📱` or `💻` after the release number while it waits
+for the owner to connect the phone or the laptop.
 
 ## What the owner says
 
-The owner answers in the dispatcher thread.
-
-| Answer | Effect |
-| --- | --- |
-| "телефон готов" or "ноутбук готов" | Starts the queue on that device |
-| "выпускаем без прогона" | Sets the checks to "Waived by the owner" and records the run as debt. It is measured on `main` after the release |
-| "позже" | Leaves the queue as it is |
+| Answer | Where | Effect |
+| --- | --- | --- |
+| "телефон готов" or "ноутбук готов" | Runner | Starts the run on that device |
+| "позже" | Runner | The plan waits. The runner releases the device |
+| "выпускаем без прогона" | Release manager | Sets the checks to "Waived by the owner" and records the run as debt in `build/state/project.md`, through the orchestrator. It is measured on `main` after the release |
 
 A waived run never waives tests or the visual review. The owner alone
 decides on merge and release.
 
-## Dispatcher rules
+## Runner rules
 
-- Only the dispatcher runs Iris and Samsung.
-- Refuse a request without the owner's explicit acceptance. Do not queue it or build
-  it. Answer once with what is missing.
-- Measure a release once, from its pull request into `main`.
-- Check the device first. If it is not ready, name it in the title and stop.
+- Only a runner touches Iris and Samsung, and only for its own plan.
+- Without the owner's explicit acceptance in the plan, do not start. Answer once with
+  what is missing.
+- Take the device before anything else, see [Device lock](#device-lock).
+- Check the device. If it is not ready, mark the title, release the lock and end the turn.
   Do not poll: the owner writes when it is ready.
 - By default compare the pull request's commit with `main`, three rounds, reversing the
   order every other round. Build in a temporary clone, never in a work tree.
-- After a regression, find the cause from the section and light that
-  regressed. If that is not enough, measure the merge commits of the tasks one by one on
-  Iris, on that section only. Do not measure branches alone in advance, unless the owner asks.
+- After a regression, name the section and light that regressed and finish. The release
+  manager gives the cause to a work thread. If that thread needs the merge commits of the
+  tasks measured one by one, on that section only, this is a new plan for a new runner.
+  Do not measure branches alone in advance, unless the owner asks.
 - Check that the route reaches the risky places. The classic route misses
   much of the square. State what the run did not cover.
 - A result is valid for the commit it measured. See
   [the checks](#checks-in-the-pull-request) for later commits.
 - Push only the report to the release branch, nothing else.
-- Send the requesting thread its result once and update its title. Use ✅ when
-  there is no regression. After an early run of unaccepted work use the
-  plain name and say that the review is open.
-- Keep the live queue in `build/bench/queue.md` of the main checkout:
-  requests, state, results and debts. Git ignores it. It is the record to
-  read after a context compaction.
+- Write everything that matters into the report: the context of this thread is not kept.
+  If nothing is pushed, as after an early run, send the numbers in the result.
+- Release the lock, clear the temporary clone and the profiles, and name the folder with the
+  raw data.
+- Send the release manager the result once, with the report and the commit that carries
+  the statuses. The release manager updates its own title.
+
+## Device lock
+
+The locks are `build/state/iris.lock` and `build/state/samsung.lock` in the main checkout.
+Take one in a single step, which fails if it exists:
+
+```sh
+mkdir -p build/state
+(set -o noclobber; echo "<thread link>, <commit>, $(date -Is)" > build/state/iris.lock)
+```
+
+If it is taken, say by whom, and end the turn. Remove only your own lock, also after a
+failed run. A lock whose thread is finished or archived is stale: ask the owner before you
+remove it.
 
 One recording takes about six minutes on the classic route, so three rounds of
 two builds take about 35 minutes on Iris. Extra routes add to that. The phone can

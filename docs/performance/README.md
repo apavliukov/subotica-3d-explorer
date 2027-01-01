@@ -3,7 +3,7 @@
 The walk must remain accessible in a browser. Use the [two budgets](#acceptance-budget-v2) for new detail. Start with the [living square](LIVING-SQUARE.md). The [city research brief](PETERSBURG.md) runs separately. The [five-stage plan](PLAN.md) records earlier work.
 Keep new measurements, trade-offs and decisions in this directory.
 See [make benchmark](BENCHMARK.md) for paired runs and [progress](PROGRESS.md) for the current checkpoint.
-Request laptop and phone runs through the [run queue](RUN-QUEUE.md).
+Request laptop and phone runs by the [device run rules](RUN-QUEUE.md).
 
 ## Audit archive
 
@@ -259,7 +259,7 @@ triangles is a reference point only. Keep startup within the existing
 
 Device runs in steps 2 and 3 happen once, as the last check before a release and
 after the owner accepts the work. They do not follow each change. See the
-[run queue](RUN-QUEUE.md#when-a-run-happens).
+[device run rules](RUN-QUEUE.md#when-a-run-happens).
 
 1. State the hypothesis, expected visible gain, affected views and one
    change to test. Use a production control and candidate with the same
