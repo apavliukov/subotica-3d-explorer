@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, MeshLambertMaterial, MeshStandardMaterial, Scene } from 'three';
+import { stalls } from '../../src/environment/winter-fair-layout.js';
 import { createPlaceSigns } from '../../src/environment/place-sign.js';
 import { detailMaterial } from '../../src/kit/detail-mesh.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
@@ -28,7 +29,19 @@ test('cover switches in place, reuses the map and respects material exceptions',
             target = next;
         },
         clear() {},
-        render() {
+        render(source) {
+            if (passes === 0) {
+                // No fair mesh has arrived yet. Each roof must already shelter its own paving.
+                for (const { x, z, width, depth, height, turn } of stalls) {
+                    const proxy = source.children.find(
+                        (part) => part.position.x === x && part.position.z === z,
+                    );
+                    assert.ok(proxy instanceof Mesh);
+                    assert.equal(proxy.position.y, height);
+                    assert.equal(proxy.rotation.y, turn);
+                    assert.deepEqual(proxy.scale.toArray(), [width, 1, depth]);
+                }
+            }
             passes++;
         },
     });

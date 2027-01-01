@@ -73,11 +73,13 @@ Cut in this order: small goods, standing visitors, garlands between crowns, furn
 New Fountain surroundings (D47–D54), conifers, clipped bushes and hedges (D01–D05), car park islands (D56, D57), relief and floodlights of
 the yellow house (D64–D66), figures on the Lilly corner (D67–D70), roof pigeons (D34, D44, D45, D64–D66).
 
+## Street width
+
+The owner chose [19.2 m from wall to rail](v1.4/WIDTH.md#agreed-working-section) as the working estimate for the straight stretch.
+The grey boxes still use 19 m. The separate monument-to-wall discrepancy at Bíró remains open.
+
 ## Not confirmed
 
-- The width is 19 m from photos, plausibly 17–21 m, against 13.8 m in 1.3. The owner may measure it. The rail near Bíró does not fit
-  the same line and stays provisional.
-- The gap between the lawn stalls and the rail is about 1 m from the owner's memory and 1.8 ± 0.8 m from photos. Use 1 m.
 - Places at the Holy Trinity, the kiosks and City Hall are approximate.
 - The [night survey](v1.4/NIGHT.md) shows trading after dark, lit counters and overhead swags. Closing time is unknown.
 - No frame shows cheese for certain. Its display is our addition.

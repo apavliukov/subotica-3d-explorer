@@ -18,6 +18,7 @@ import {
     ShaderMaterial,
     WebGLRenderTarget,
 } from 'three';
+import { stalls } from '../environment/winter-fair-layout.js';
 import { chainShader } from '../kit/chain-shader.js';
 
 // The cover map: half of its side in metres, texels per side, and the height
@@ -227,6 +228,17 @@ function coverMap(scene, renderer) {
         )
             add(above, mesh, height);
     });
+    // The fair arrives after this bake. Keep its exact footprint in green:
+    // the two-texel erosion for ledges would clear most of a small roof.
+    const roof = new PlaneGeometry().rotateX(-Math.PI / 2);
+    const shelter = flat(`0.0, vHeight / ${HEIGHT.toFixed(1)}, 0.0, 1.0`);
+    for (const stall of stalls) {
+        const proxy = new Mesh(roof, shelter);
+        proxy.position.set(stall.x, stall.height, stall.z);
+        proxy.rotation.y = stall.turn;
+        proxy.scale.set(stall.width, 1, stall.depth);
+        above.add(proxy);
+    }
     const blend = new Scene();
     const quad = new Mesh(
         new PlaneGeometry(2, 2),
@@ -248,7 +260,7 @@ void main() {
     depth += w * texelFetch(ground, p, 0).r;
     weight += w;
   }
-  gl_FragColor = vec4(roof, depth / weight, 0.0, 1.0);
+  gl_FragColor = vec4(max(roof, texelFetch(roofs, at, 0).g), depth / weight, 0.0, 1.0);
 }`,
             depthTest: false,
             depthWrite: false,
@@ -271,6 +283,8 @@ void main() {
         roofs.dispose();
         ground.dispose();
         height.dispose();
+        roof.dispose();
+        shelter.dispose();
         for (const material of surfaces.values()) material.dispose();
         quad.geometry.dispose();
         quad.material.dispose();

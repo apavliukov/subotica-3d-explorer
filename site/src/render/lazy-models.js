@@ -55,7 +55,7 @@ export function createLazyModels(scene, onAdded = () => {}, models = MODELS) {
         /** Resolves when every model has arrived or failed. It never rejects. */
         ready,
         /** Loads the models. Call it once, after the first drawn frame. */
-        async start() {
+        async start(other = Promise.resolve()) {
             for (const model of models) {
                 try {
                     await add(model);
@@ -63,6 +63,7 @@ export function createLazyModels(scene, onAdded = () => {}, models = MODELS) {
                     console.warn(`${model.name} unavailable, continuing without.`, error);
                 }
             }
+            await other;
             finish();
         },
     };

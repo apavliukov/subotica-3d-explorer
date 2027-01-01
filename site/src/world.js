@@ -279,3 +279,13 @@ export function movePlayer(position, dx, dz, blocked) {
         if (!blocked(position.x, position.z + dz)) position.z += dz;
     }
 }
+
+/** @param {Parameters<typeof import('./environment/winter-fair.js').addWinterFair>} args */
+export async function loadWinterFair(...args) {
+    try {
+        const { addWinterFair } = await import('./environment/winter-fair.js');
+        await addWinterFair(...args);
+    } catch (error) {
+        console.warn('Winter fair unavailable, continuing without.', error);
+    }
+}
