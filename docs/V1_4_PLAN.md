@@ -10,7 +10,7 @@ the main part. D-numbers are frames of the [photo review](V1_3_PHOTOS.md). Photo
 - The fair shows variety. Sellers change each year, so an exact copy is not needed.
 - The [map of 46 places](v1.4/fair-map.png) is approved. The first ten are outlined on it.
 - Stalls carry strings of light like the lamp decorations. Some strings cross the aisle and hang between trees. The Holy Trinity is not lit.
-- One early Iris Xe run after the first ten stalls. The dispatcher does it on request, when the work is ready.
+- One early Iris Xe run after the first ten stalls. A runner does it on request, when the work is ready.
 - The 150 m rule for the library figures goes ([issue 25](https://github.com/apavliukov/subotica-3d-explorer/issues/25)). They still load after the start.
 
 ## Order and owners
