@@ -611,7 +611,7 @@ async function initialize() {
     }
     const lightTransition = createLightTransition(worldElement, canvas, drawScene);
 
-    function applySettings(settings) {
+    function applySettings(settings, justDrawn = false) {
         const previousRatio = presets.maxPixelRatio;
         const previousTime = presets.time;
         const changingLight = settings.time !== previousTime;
@@ -624,7 +624,7 @@ async function initialize() {
             !profiler &&
             !flight
         )
-            lightTransition.capture();
+            lightTransition.capture(justDrawn);
         presets = resolvePresets(settings);
         if (changingLight) onPoster = false;
         setTime(presets.time);
@@ -709,7 +709,18 @@ async function initialize() {
         start.focus();
     }
 
-    onSettings = applySettings;
+    // During a walk the next frame already draws the old season. Copy it
+    // before presentation instead of drawing the same view twice for the fade.
+    /** @type {ReturnType<typeof readSettings> | undefined} */
+    let pendingSeason;
+    onSettings = (settings) => {
+        if (frame !== null && isPlaying() && settings.season !== presets.season) {
+            pendingSeason = settings;
+            return;
+        }
+        pendingSeason = undefined;
+        applySettings(settings);
+    };
 
     const photo = createPhotoMode({
         viewport,
@@ -1299,6 +1310,11 @@ async function initialize() {
             drawScene();
         }
         lightTransition.afterDraw();
+        if (pendingSeason) {
+            const next = pendingSeason;
+            pendingSeason = undefined;
+            applySettings(next, true);
+        }
         if (!drawn) {
             drawn = true;
             photoToggle.disabled = isOverhead || Boolean(flight);

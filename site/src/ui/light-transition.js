@@ -1,5 +1,5 @@
-// WebGL discards the drawing buffer after presentation. Redraw only on a light
-// change, then let the browser fade the copy without driving the walk clock.
+// WebGL discards the drawing buffer after presentation. Redraw if no frame
+// is available, then let the browser fade the copy without driving the walk clock.
 export function createLightTransition(world, canvas, draw) {
     let cover;
     let ready = false;
@@ -10,7 +10,7 @@ export function createLightTransition(world, canvas, draw) {
     }
     return {
         clear,
-        capture() {
+        capture(justDrawn = false) {
             clear();
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const copy = document.createElement('canvas');
@@ -18,7 +18,7 @@ export function createLightTransition(world, canvas, draw) {
             copy.height = canvas.height;
             const context = copy.getContext('2d');
             if (!context) return;
-            draw();
+            if (!justDrawn) draw();
             context.drawImage(canvas, 0, 0);
             copy.style.pointerEvents = 'none';
             copy.setAttribute('aria-hidden', 'true');
