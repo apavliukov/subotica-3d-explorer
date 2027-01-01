@@ -20,6 +20,7 @@ import { createSeasonalObstacles, stepAside } from '../../src/environment/season
 import { bicyclePose, population, pose } from '../../src/environment/square-paths.js';
 import { createFurnitureCollisionCheck } from '../../src/environment/street-furniture.js';
 import { waterBounds } from '../../src/environment/water.js';
+import { hitsFair } from '../../src/environment/winter-fair.js';
 import { definitions } from '../../src/finds/index.js';
 import { createFlightPath } from '../../src/render/camera-flight.js';
 import { OPENING_TARGET } from '../../src/render/walk-view.js';
@@ -30,6 +31,7 @@ import { withoutCanvas } from '../without-canvas.js';
 
 const season = createSeason('winter');
 const obstacles = createSeasonalObstacles();
+season.subscribe((name) => (name === 'winter' ? obstacles.add(hitsFair) : undefined));
 const world = new Scene();
 withoutCanvas(() => {
     for (const surface of data.surfaces.filter(({ kind }) => kind === 'fountain')) {

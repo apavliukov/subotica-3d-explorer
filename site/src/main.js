@@ -8,6 +8,7 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import {
     createCollisionCheck,
     createWorld,
+    loadWinterFair,
     EYE_HEIGHT,
     movePlayer,
     studyOutline,
@@ -284,10 +285,11 @@ async function initialize() {
     let effectsReady = Promise.resolve();
     // The next frame draws the whole scene to upload and compile everything.
     let warmUp = true;
-    const lazyModels = createLazyModels(scene, () => {
+    const modelAdded = () => {
         setTime.refreshShadows();
         requestFrame();
-    });
+    };
+    const lazyModels = createLazyModels(scene, modelAdded);
 
     function disposeComposer(target) {
         if (!target) return;
@@ -1303,7 +1305,11 @@ async function initialize() {
             // Fades the scene in over the loading poster (style.css).
             worldElement.classList.add('drawn');
             // The class tells photo-studio.mjs that nothing is missing any more.
-            lazyModels.start().then(() => worldElement.classList.add('complete'));
+            const fair = loadWinterFair(scene, season, obstacles, () => {
+                if (!flight) stepAside(walking.position, blocked);
+                modelAdded();
+            });
+            lazyModels.start(fair).then(() => worldElement.classList.add('complete'));
             setTimeout(() => {
                 for (const poster of worldElement.querySelectorAll('.poster')) poster.remove();
             }, 1000);
