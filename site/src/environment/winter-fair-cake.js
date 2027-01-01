@@ -60,7 +60,7 @@ export function cakePorch(b, trim) {
         b.box(trim, s * (x - 0.115), 0.95, z - 0.685, 0.23, 0.06, 0.73);
         for (let i = 0; i < 7; i++)
             b.box(chestnut, s * (x - 0.04), 0.49, z - 0.12 - i * 0.14, 0.06, 0.9, 0.136);
-        b.box(0xf0cf9a, s * (x - 0.27), 1.43, z - 1.037, 0.29, 0.55, 0.02);
+        b.box(0xf0cf9a, s * (x - 0.27), 1.43, z - 1.043, 0.29, 0.55, 0.02);
         b.box(trim, s * (x - 0.04), 2.04, z - 0.52, 0.1, 0.115, 1.1);
     }
     const pitch = (2 * x) / 21;

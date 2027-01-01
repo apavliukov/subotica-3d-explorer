@@ -235,7 +235,7 @@ function hut(b, type, variant, colours) {
             boards(x - 0.034, z - 0.06, 0, 0.12, 0.06, edge);
             for (const t of sides) {
                 b.box(trim, x - 0.03, 1.07, centre + t * 0.36, 0.091, 2.1, 0.064);
-                b.rod(iron, [x, 1.57, centre + t * 0.336], [x + 0.37, 1.925, centre + t * 0.336]);
+                b.rod(iron, [x, 1.57, centre + t * 0.336], [x + 0.37, 1.947, centre + t * 0.336]);
             }
             b.box(wood, x + 0.19, 1.93, centre, 0.44, 0.05, 0.8, 0.09);
             b.box(wood, x, 0.57, centre, 0.046, 0.68, 0.69);
@@ -304,6 +304,8 @@ function tent(b, nativity, colours) {
         b.box(pine, s * (x - 0.45), 1.06, -z + 0.025, 0.065, 2.08, 0.05);
         for (const y of [0.15, 0.95, 1.36, 2.04])
             b.box(pine, s * (x - 0.019), y, 0, 0.045, 0.063, 2 * z - 0.13);
+        b.box(pine, 0, 2.088, s * z, 2 * x + 0.135, 0.022, 0.13);
+        b.box(pine, s * x, 2.087, 0, 0.13, 0.022, 2 * z - 0.13);
         b.box(cloth, 0, 2.05, s * (z + 0.067), 2 * x + 0.16, 0.1, 0.026);
         b.box(cloth, s * (x + 0.067), 2.05, 0, 0.026, 0.1, 2 * z + 0.11);
     }
@@ -362,7 +364,7 @@ function grill(b, colours) {
     b.box(fold, -x + 0.65, 1.27, -z, 0.045, 2.54, 0.022);
     b.box(red, 0, 0.48, z - 0.03, 2 * x, 0.96, 0.06);
     b.box(colours.roof ?? red, 0, 2.595, 0.035, 2 * x + 0.1, 0.11, 2 * z + 0.17);
-    b.box(red, 0, 2.275, z + 0.09, 2 * x + 0.094, 0.56, 0.06);
+    b.box(red, 0, 2.275, z + 0.085, 2 * x + 0.094, 0.56, 0.06);
     for (const s of sides) {
         b.box(red, s * (x - 0.029), 1.275, 0, 0.052, 2.55, 2 * z - 0.09);
         b.box(fold, s * (x - 0.07), 1.28, z - 0.075, 0.11, 2.56, 0.12);
@@ -371,14 +373,14 @@ function grill(b, colours) {
                 i % 2 ? fold : red,
                 s * (x - 0.15 - i * 0.044),
                 1.47,
-                z - 0.052,
+                z - 0.052 - 0.003 * i,
                 0.057,
                 1.1,
                 0.071,
                 -s * 0.14,
             );
         }
-        b.box(0xf2c14f, 0, 2.275 + s * 0.23, z + 0.121, 2 * x - 0.05, 0.016, 0.01);
+        b.box(0xf2c14f, 0, 2.275 + s * 0.23, z + 0.116, 2 * x - 0.05, 0.016, 0.01);
     }
     for (let i = -5; i <= 5; i++) {
         b.box(fold, i * 0.3, 0.47, z + 0.003, 0.014, 0.94, 0.012);
