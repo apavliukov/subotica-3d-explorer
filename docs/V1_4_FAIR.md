@@ -21,7 +21,7 @@ measurement between them, because it is the most expensive addition planned with
 The owner approved the [map](v1.4/fair-map.html) on 30 December 2026. Counts are estimates from photos. D-numbers are frames of the
 [photo review](V1_3_PHOTOS.md). Drawings: [stall bodies](v1.4/STALLS.md), [goods, furniture, lights and people](v1.4/GOODS.md).
 
-The research in `docs/v1.4/` was written before the map and numbers the stalls in its own way (H1, L3). Where it differs, this
+The earlier stall and goods research was written before the map and numbers the stalls in its own way (H1, L3). Where it differs, this
 specification and the map decide.
 
 | Stretch | Places on the map | Step |
@@ -46,7 +46,9 @@ specification and the map decide.
   two price boards. On the counter: finished cakes in paper and trays of coatings, such as cinnamon,
   sugar and poppy seed. A small grill turns the dough on spits. A work table at the back. Keep it this simple.
 - **Between the stalls:** parasols, tables in black covers, barrel tables with checked cloths, gas
-  heaters, crates. Garlands on the stalls and between tree crowns, a few across the aisle.
+  heaters, crates. Warm scalloped strings cross the aisle between tree crowns. Mix warm trim with
+  cool counter lights and leave some fir dark. See the [night survey](v1.4/NIGHT.md).
+- The hut with firs (46), closed in the day survey, has an open hatch with bottles and urns in N11.
 - **People:** sellers and standing visitors from the existing figure kit.
 - Stalls have a modelled back, because visitors walk behind them.
 - No brand names. Signs name the goods or use our own lettering. The sign over the chimney cakes says "Kürtőskalács".

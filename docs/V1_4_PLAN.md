@@ -81,5 +81,5 @@ The grey boxes still use 19 m. The separate monument-to-wall discrepancy at Bír
 ## Not confirmed
 
 - Places at the Holy Trinity, the kiosks and City Hall are approximate.
-- No frame shows the fair at night. The owner recalls only strings of light on the stalls.
+- The [night survey](v1.4/NIGHT.md) shows trading after dark, lit counters and overhead swags. Closing time is unknown.
 - No frame shows cheese for certain. Its display is our addition.
