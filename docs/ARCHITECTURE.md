@@ -116,7 +116,8 @@ value. A seasonal part of the scene subscribes with a function that builds it fo
 season and returns how to remove it; a part that only switches something returns
 nothing. On a change every part first frees what it built, and only then the new season
 is built, so one season at a time takes memory. `main.js` then redraws the kept sun
-shadows behind the same fade as a change of light. A season change alone draws the
+shadows behind the same fade as a change of light. During an active walk a pending frame supplies the old picture for the fade before WebGL discards it.
+A season change alone draws the
 normal view. Repeating the whole warm-up would upload the hidden season again.
 
 The falling leaves have their own instanced material. In winter, after the warm-up
@@ -159,6 +160,35 @@ season.subscribe((name) => {
 After a change `stepAside` moves a visitor who now stands inside something to the nearest
 free place. Walkers, riders, pigeons and finds follow fixed routes that no check moves, so
 keep new things off those routes; `fountain-tent.test.js` shows how to test that.
+
+#### Winter fair
+
+[The stall list](../site/src/environment/winter-fair-layout.js) is shared by the snow bake and
+the lazy fair. Keep one entry per map number. Stations run east along the facade. The two
+rows face each other, with backs 5.1 m from the house or 1 m from the lawn rail. The wall,
+rotation and rail follow the shared promenade section. Width, depth and full height are in
+metres. These boxes block the body only. Add separate rectangles for projecting counters
+and hitches when those parts are built.
+
+The body builder contract is `buildBody(stall) => DetailPart[]`. Replace the grey builder
+in [winter-fair.js](../site/src/environment/winter-fair.js) with an import from
+`winter-fair-bodies.js`. Each pair is a fresh BufferGeometry and a colour for
+`detailGeometry`. Build in local metres, origin at the ground centre of the body, +y up,
++z towards the customer, +x to the customer's right. Reverse the depth sign of the
+[kit drawings](v1.4/STALLS.md). The caller rotates by `turn` radians about y, translates to
+`(x, 0, z)` and merges across stalls by shared material. Keep other materials in separate
+batches and moving parts out of the static geometry.
+
+After the first frame the fair subscribes to the current season. Five bodies per frame
+build off scene. Install the batch and obstacles together, check the visitor again and
+refresh shadows. Leaving winter cancels pending work, unregisters collisions and disposes
+the merged geometry. The initial load joins the photo readiness check.
+
+The snow bake uses temporary horizontal roof planes even on an autumn start. The green
+channel of the intermediate roof target carries their height through the erosion pass
+that would otherwise shrink the shelter. The final cover uses the higher of that height
+and the eroded city cover. Replace the planes with matching roof surfaces when adding
+slopes and overhangs so that lower roof edges still receive snow.
 
 #### Fountains in winter
 
@@ -241,7 +271,7 @@ show the shading.
 A heavy model that the first frame cannot show does not belong in the main bundle.
 [lazy-models.js](../site/src/render/lazy-models.js) lists such models and loads them
 with a dynamic `import()` one after another, once the first frame is drawn. The library
-[sculptures](p3/LIBRARY.md) are the only one so far. A test keeps the code that the start
+[sculptures](p3/LIBRARY.md) load alongside the seasonal fair. A test keeps the code that the start
 waits for under 275 KB with gzip.
 
 - A model names its parent object. Without the parent, for example after an OSM edit

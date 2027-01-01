@@ -376,13 +376,10 @@ the continuous window surrounds deferred.
 
 - [ ] **Winter fair on Liberty Square.** Shown only with the winter season.
   - Planned for 1.4, see the [specification](V1_4_FAIR.md).
-  - Huts in three variations, instanced, with string lights, standing
-    visitors and steam. No brand names. Keep the walking routes open and add
-    collisions.
-  - Waits for the owner's reference frames of the fair: photos and stills
-    from public videos. Keep them outside the repository and record sources.
-  - Also needs the season mode and the night preset in `main`.
-  - New module `environment/winter-fair.js`. The two
+  - Ten grey boxes on Трг републике establish the positions, winter collisions,
+    roof cover and [body builder contract](ARCHITECTURE.md#winter-fair).
+    Detailed bodies, goods, lights and people follow separately.
+  - The two
     [food kiosks](DATA_SOURCES.md#food-kiosks-by-city-hall) are done and stay
     in every season.
 - [ ] **Events for the night.** The daytime events below stop at night. Think
