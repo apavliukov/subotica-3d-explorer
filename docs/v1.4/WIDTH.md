@@ -1,6 +1,27 @@
 # Трг републике · a working section for 1.4
 
-Use **19 m from wall to rail** for the first fit, with a plausible range of **17–21 m**. Derived from separate views, pending field measurement. This adds D 5.2 m to the old 13.8 m, mostly on the lawn side. Reaching 22 m requires stacking generous estimates. The eastern corner has a separate unresolved discrepancy in D33, discussed below. No photograph measures the whole section in one plane.
+## Agreed working section
+
+On 1 January 2027 the owner chose **19.2 m from the house wall to the lawn rail** for the straight stretch. The plausible range remains **17–21 m**. No single photo shows the whole width in one plane. The extra decimal records the sum of estimates, not survey precision.
+
+| Across the street, in metres | Daylight estimate | Current grey boxes |
+| --- | ---: | ---: |
+| House wall to stall backs | 5.1 | 5.1 |
+| Typical house stall | 2.4 | 2.4 |
+| Front to front, before displays | 7.5 ± 0.9 | 8.1 |
+| Typical lawn stall | 2.4 | 2.4 |
+| Stall backs to rail | 1.8 ± 0.8 | 1.0 |
+| **Wall to rail** | **19.2** | **19.0** |
+
+- **House side, D78 and D80.** The trunk centres are about 4.2 m from the wall. The stall backs sit about 0.9 m farther towards the aisle, beyond the tree pits.
+- **Lawn side, D08, D20 and D26.** Stalls fit between trunks. The estimated 3.4 m from the rail to the trunk centres overlaps the stall depth. It adds no separate strip. The 1 m gap in the scene came from the owner's recollection.
+- **Aisle, D22 and D27.** The estimates of 7.3–7.7 m and about 7.4 m support a working 7.5 m. At typical depth the lawn row would sit 0.6 m nearer the houses than in the scene, even though the rail would move 0.2 m away. Neither move has been applied.
+- **Field check.** The owner counted roughly 60–70 steps from rail to house. The stepping method and length are unconfirmed, so this count cannot yet establish a metric width.
+- **Bíró corner, D33.** The owner's map estimate from the monument to the wall is 22–23 m. The scene gives 16.4 m from the statue centre to the closest segment of building way 77765203, a difference of about 5.6–6.6 m. The long rail ends before the statue. The map endpoints and direction need checking before comparing that distance with the straight wall-to-rail section.
+
+## Original 19 m fit
+
+The table and construction coordinates below document the first photo fit, before the grey boxes and the revised aisle estimate. The first fit added 5.2 m to the 13.8 m in 1.3. The [scene section](../../site/src/environment/promenade.json) still uses 19 m.
 
 M = measured in images or mapped coordinates, D = derived with scale assumptions, G = design guess. Scene metres, u east along the street, v towards City Hall. The errors below are working tolerances on each interval, not independent confidence limits. Positions are rounded design targets.
 
