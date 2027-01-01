@@ -79,5 +79,5 @@ the yellow house (D64–D66), figures on the Lilly corner (D67–D70), roof pige
   the same line and stays provisional.
 - The gap between the lawn stalls and the rail is about 1 m from the owner's memory and 1.8 ± 0.8 m from photos. Use 1 m.
 - Places at the Holy Trinity, the kiosks and City Hall are approximate.
-- No frame shows the fair at night. The owner recalls only strings of light on the stalls.
+- The [night survey](v1.4/NIGHT.md) shows trading after dark, lit counters and overhead swags. Closing time is unknown.
 - No frame shows cheese for certain. Its display is our addition.
