@@ -1,3 +1,4 @@
+import { addLightSticks } from './light-sticks.js';
 import { createSeason } from './season.js';
 import { leafMaterial, leafMesh, squareBreeze } from './square-breeze.js';
 import { eveningLights } from './evening-lights.js';
@@ -16,10 +17,15 @@ export function addLivingSquare(
     const birds = makeFlock(scene);
     const riders = cyclists(scene);
     const breeze = squareBreeze(scene, season, stateFlag, cityArms);
+    const sticks = addLightSticks(scene, season, clock);
+    const light = eveningLights(scene, [leafMaterial]);
     let landing = clock.elapsed.value;
     let stop;
     return {
-        light: eveningLights(scene, [leafMaterial]),
+        light(time) {
+            light(time);
+            sticks(time);
+        },
         // Compile against the same lights and output as the walk, without a draw.
         prepareLeaves(renderer, camera, target) {
             if (season.value !== 'winter') return;

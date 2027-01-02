@@ -296,8 +296,7 @@ const kioskTrees = [
     [63, -88, 0.4, 1.65, 0.14],
     [62.5, -94, -0.2, 1.5, 0.09],
 ];
-const matureTrees = [
-    ...kioskTrees,
+export const frontTrees = [
     // D01. Parallel to the front, ending level with the cut by Bíró.
     [-16, -38.25, 1.8, 1.56, 0.08],
     [-10, -42.64, 4.2, 1.69, 0.1],
@@ -305,6 +304,14 @@ const matureTrees = [
     [4.5, -53.24, 0.5, 1.72, 0.12],
     [10, -57.26, 3.6, 1.54, 0.1],
 ];
+
+const matureTrees = [...kioskTrees, ...frontTrees];
+
+/** @param {number[]} tree */
+export function maturePose([x, z, yaw, scale, tilt]) {
+    const pose = new Matrix4().makeRotationY(yaw).multiply(new Matrix4().makeRotationZ(tilt));
+    return pose.scale(new Vector3(scale, scale, scale)).setPosition(x, -0.16, z);
+}
 
 function bollardParts() {
     // Frame 055 shows a bolted footplate and two pale reflective bands.
@@ -458,6 +465,22 @@ function treePit(park) {
     return parts;
 }
 
+export function bareBranch(i) {
+    const angle = i * 2.4;
+    const y = 1.92 + i * 0.37;
+    const point = (distance, height, turn = 0) => [
+        Math.cos(angle + turn) * distance,
+        height,
+        Math.sin(angle + turn) * distance,
+    ];
+    const t = (y - 2.7) / 3.2;
+    const joint = y < 2.7 ? [0.09, y, 0.06] : [0.12 - 0.31 * t, y, 0.08 - 0.21 * t];
+    const fork = point(0.94 + 0.19 * Math.cos(i * 3), y + 1.19);
+    const spur = point(1.42, y + 2.39, -0.4);
+    const twig = point(1.78, y + 2.14, 0.16);
+    return { joint, fork, twig, spur, point, y };
+}
+
 export function bareTreeParts() {
     /** @type {DetailPart[]} */
     const parts = [
@@ -465,18 +488,7 @@ export function bareTreeParts() {
         [taperedRod([0.12, 2.7, 0.08], [-0.19, 5.9, -0.13], 0.11, 0.024), bark],
     ];
     for (let i = 0; i < 7; i++) {
-        const angle = i * 2.4;
-        const y = 1.92 + i * 0.37;
-        const point = (distance, height, turn = 0) => [
-            Math.cos(angle + turn) * distance,
-            height,
-            Math.sin(angle + turn) * distance,
-        ];
-        const t = (y - 2.7) / 3.2;
-        const joint = y < 2.7 ? [0.09, y, 0.06] : [0.12 - 0.31 * t, y, 0.08 - 0.21 * t];
-        const fork = point(0.94 + 0.19 * Math.cos(i * 3), y + 1.19);
-        const spur = point(1.42, y + 2.39, -0.4);
-        const twig = point(1.78, y + 2.14, 0.16);
+        const { joint, fork, twig, spur, point, y } = bareBranch(i);
         parts.push(
             [taperedRod(joint, fork, 0.072, 0.044), bark],
             [taperedRod(fork, twig, 0.044, 0.012, 5), bark],
@@ -563,10 +575,8 @@ export function addStreetFurniture(scene, data) {
         matureTrees.length,
     );
     trees.name = 'Square trees';
-    for (const [i, [x, z, yaw, scale, tilt]] of matureTrees.entries()) {
-        const pose = new Matrix4().makeRotationY(yaw).multiply(new Matrix4().makeRotationZ(tilt));
-        pose.scale(new Vector3(scale, scale, scale)).setPosition(x, -0.16, z);
-        trees.setMatrixAt(i, pose);
+    for (const [i, tree] of matureTrees.entries()) {
+        trees.setMatrixAt(i, maturePose(tree));
         if (i >= kioskTrees.length) trees.setColorAt(i, matureTint);
     }
     scene.add(trees);
