@@ -32,9 +32,9 @@ specification and the map decide.
 | By the kiosks | 38–40 | 2 |
 | City Hall, arcade and east front | 41–46 | 2 |
 
-- **Across the street.** The [working section](v1.4/WIDTH.md#agreed-working-section) is 19.2 m from house wall to lawn rail.
-  House stalls stand beyond the trees, 5.1–7.5 m from the wall. Lawn stalls fit between trunks, 15.0–17.4 m from the wall.
-  This leaves 7.5 m between typical bodies and 1.8 m behind the lawn row. The current 19 m scene leaves 8.1 m and 1 m respectively.
+- **Across the street.** The [working section](v1.4/WIDTH.md#agreed-working-section) in the scene is 19 m from house wall to lawn rail.
+  Typical house stalls span 5.1–7.5 m from the wall and lawn stalls span 15.0–17.4 m.
+  This leaves 7.5 m between fronts before displays and 1.6 m behind the lawn row.
 - The stand with hot cherry wine and chocolate (9) is in the middle of the house side, with its advertising board (D22, D81) in our own lettering.
 - Grills at the Holy Trinity are trailers and tents with tables, not huts, except the timber hut (37) and the doughnuts (34).
 - **Four stall bodies:** log hut with a pink or grey roof, plank hut, wooden frame with a white

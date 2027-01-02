@@ -75,8 +75,9 @@ the yellow house (D64–D66), figures on the Lilly corner (D67–D70), roof pige
 
 ## Street width
 
-The owner chose [19.2 m from wall to rail](v1.4/WIDTH.md#agreed-working-section) as the working estimate for the straight stretch.
-The grey boxes still use 19 m. The separate monument-to-wall discrepancy at Bíró remains open.
+The [scene section](v1.4/WIDTH.md#agreed-working-section) keeps 19 m from wall to rail.
+Moving the lawn row 0.6 m towards the houses leaves 7.5 m between typical fronts and 1.6 m behind the stalls.
+The separate monument-to-wall discrepancy at Bíró remains open.
 
 ## Not confirmed
 

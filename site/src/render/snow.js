@@ -2,8 +2,10 @@
 // geometry. Roofs, ledges, benches, branches and cars follow their normals; the
 // ground follows a map of how much snow each kind of surface keeps.
 import {
+    BufferGeometry,
     DataTexture,
     DoubleSide,
+    Float32BufferAttribute,
     InstancedMesh,
     LinearFilter,
     LinearMipmapLinearFilter,
@@ -18,8 +20,58 @@ import {
     ShaderMaterial,
     WebGLRenderTarget,
 } from 'three';
-import { stalls } from '../environment/winter-fair-layout.js';
+import { gables, stalls } from '../environment/winter-fair-layout.js';
 import { chainShader } from '../kit/chain-shader.js';
+
+// One temporary batch for the winter cover, even on an autumn start.
+function fairRoofGeometry() {
+    const vertices = [];
+    for (const { body, width, depth, height, turn, x, z } of stalls) {
+        const w = width / 2,
+            d = depth / 2;
+        const point = (u, y, v) => [
+            x + u * Math.cos(turn) + v * Math.sin(turn),
+            y,
+            z - u * Math.sin(turn) + v * Math.cos(turn),
+        ];
+        function strip(left, low, right, high, back, front) {
+            const a = point(left, low, back),
+                b = point(right, high, front);
+            vertices.push(
+                ...a,
+                ...point(left, low, front),
+                ...b,
+                ...a,
+                ...b,
+                ...point(right, high, back),
+            );
+        }
+        if (body === 'trailer') {
+            strip(-w - 0.03, height, w + 0.03, height, -d - 0.03, d + 0.03);
+            strip(-1.38, 2.31, 1.38, 2.31, d - 0.03, d + 0.95);
+        } else if (body === 'tent' || body === 'nativity') {
+            for (const s of [-1, 1]) {
+                const a = s * (w + 0.08),
+                    b = s * (d + 0.08);
+                const tip = point(0, height, 0),
+                    corner = point(a, 2.1, b);
+                vertices.push(
+                    ...tip,
+                    ...corner,
+                    ...point(-a, 2.1, b),
+                    ...tip,
+                    ...point(a, 2.1, -b),
+                    ...corner,
+                );
+            }
+        } else {
+            const [edge, peak, side, front, rear] = gables[body];
+            for (const s of [-1, 1]) strip(0, peak, s * (w + side), edge, -d - rear, d + front);
+            if (body === 'plank') strip(w - 0.03, 1.935, w + 0.41, 1.975, d - 0.88, d - 0.08);
+        }
+    }
+    return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(vertices, 3));
+}
 
 // The cover map: half of its side in metres, texels per side, and the height
 // that the full 8 bits stand for.
@@ -230,15 +282,10 @@ function coverMap(scene, renderer) {
     });
     // The fair arrives after this bake. Keep its exact footprint in green:
     // the two-texel erosion for ledges would clear most of a small roof.
-    const roof = new PlaneGeometry().rotateX(-Math.PI / 2);
     const shelter = flat(`0.0, vHeight / ${HEIGHT.toFixed(1)}, 0.0, 1.0`);
-    for (const stall of stalls) {
-        const proxy = new Mesh(roof, shelter);
-        proxy.position.set(stall.x, stall.height, stall.z);
-        proxy.rotation.y = stall.turn;
-        proxy.scale.set(stall.width, 1, stall.depth);
-        above.add(proxy);
-    }
+    shelter.side = DoubleSide;
+    const roof = fairRoofGeometry();
+    above.add(new Mesh(roof, shelter));
     const blend = new Scene();
     const quad = new Mesh(
         new PlaneGeometry(2, 2),

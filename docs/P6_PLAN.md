@@ -376,9 +376,8 @@ the continuous window surrounds deferred.
 
 - [ ] **Winter fair on Liberty Square.** Shown only with the winter season.
   - Planned for 1.4, see the [specification](V1_4_FAIR.md).
-  - Ten grey boxes on Трг републике establish the positions, winter collisions,
-    roof cover and [body builder contract](ARCHITECTURE.md#winter-fair).
-    Detailed bodies, goods, lights and people follow separately.
+  - Ten [stall bodies](ARCHITECTURE.md#winter-fair) on Трг републике share a winter batch,
+    with collision checks and roof cover. Goods, lights and people follow separately.
   - The two
     [food kiosks](DATA_SOURCES.md#food-kiosks-by-city-hall) are done and stay
     in every season.
