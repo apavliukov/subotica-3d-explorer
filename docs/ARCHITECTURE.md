@@ -165,30 +165,26 @@ keep new things off those routes; `fountain-tent.test.js` shows how to test that
 
 [The stall list](../site/src/environment/winter-fair-layout.js) is shared by the snow bake and
 the lazy fair. Keep one entry per map number. Stations run east along the facade. The two
-rows face each other, with backs 5.1 m from the house or 1 m from the lawn rail. The wall,
-rotation and rail follow the shared promenade section. Width, depth and full height are in
-metres. These boxes block the body only. Add separate rectangles for projecting counters
-and hitches when those parts are built.
+rows face each other, with backs 5.1 m from the house or 1.6 m from the lawn rail.
+The 19 m section leaves 7.5 m between typical fronts. Collision rectangles cover the
+body including any porch, projecting counters, interlocks, side hatch and tow bar.
+Apply the visitor radius once to each rectangle.
 
-The body builder contract is `buildBody(stall) => DetailPart[]`. Replace the grey builder
-in [winter-fair.js](../site/src/environment/winter-fair.js) with an import from
-`winter-fair-bodies.js`. Each pair is a fresh BufferGeometry and a colour for
-`detailGeometry`. Build in local metres, origin at the ground centre of the body, +y up,
-+z towards the customer, +x to the customer's right. Reverse the depth sign of the
-[kit drawings](v1.4/STALLS.md). The caller rotates by `turn` radians about y, translates to
-`(x, 0, z)` and merges across stalls by shared material. Keep other materials in separate
-batches and moving parts out of the static geometry.
+After the first frame [the lazy fair](../site/src/environment/winter-fair.js) subscribes
+to the season. Each winter it calls `buildFairBody` once per frame. The optional fifth
+argument of `addWinterFair`, `onBody(stall, anchors)`, receives the local `goods` and
+`sign` points and the `lights` path before batching. The origin is the ground centre,
++y up, +z towards the aisle and +x to the customer's right. Rotate by `stall.turn`
+about y and translate by `(stall.x, 0, stall.z)`. Keep moving parts separate.
 
-After the first frame the fair subscribes to the current season. Five bodies per frame
-build off scene. Install the batch and obstacles together, check the visitor again and
+The shared detail mesh and obstacles appear together. Check the visitor again and
 refresh shadows. Leaving winter cancels pending work, unregisters collisions and disposes
-the merged geometry. The initial load joins the photo readiness check.
+the geometry. The initial load joins the photo readiness check.
 
-The snow bake uses temporary horizontal roof planes even on an autumn start. The green
-channel of the intermediate roof target carries their height through the erosion pass
-that would otherwise shrink the shelter. The final cover uses the higher of that height
-and the eroded city cover. Replace the planes with matching roof surfaces when adding
-slopes and overhangs so that lower roof edges still receive snow.
+The snow bake uses a temporary mesh of gables, tent hips, trailer roof and raised
+hatches even on an autumn start. The green channel of the intermediate target keeps
+their heights through the erosion pass. The final cover takes the higher of this
+height and the eroded city cover.
 
 #### Fountains in winter
 

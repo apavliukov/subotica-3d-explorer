@@ -5,7 +5,7 @@ import section from './promenade.json' with { type: 'json' };
 const angle = Math.atan2(section.sin, section.cos);
 function stall(number, body, u, width, depth, height) {
     const lawn = number >= 18;
-    const v = section.wall + (lawn ? section.width - 1 - depth / 2 : 5.1 + depth / 2);
+    const v = section.wall + (lawn ? section.width - 1.6 - depth / 2 : 5.1 + depth / 2);
     return {
         number,
         body,
@@ -32,3 +32,10 @@ export const stalls = [
     stall(29, 'log', -27.9, 2.8, 2.4, 2.79),
 ];
 /** @typedef {typeof stalls[number]} Stall */
+
+// Eave, ridge, side, front and rear overhangs in metres.
+export const gables = {
+    log: [2.14, 2.79, 0.12, 0.48, 0.1],
+    cake: [2.08, 2.68, 0.18, 0.16, 0.12],
+    plank: [2.12, 2.7, 0.14, 0.3, 0.12],
+};

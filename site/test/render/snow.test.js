@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, MeshLambertMaterial, MeshStandardMaterial, Scene } from 'three';
+import { Mesh, MeshLambertMaterial, MeshStandardMaterial, Raycaster, Scene, Vector3 } from 'three';
+import { buildFairBody } from '../../src/environment/winter-fair-bodies.js';
 import { stalls } from '../../src/environment/winter-fair-layout.js';
 import { createPlaceSigns } from '../../src/environment/place-sign.js';
-import { detailMaterial } from '../../src/kit/detail-mesh.js';
+import { detailGeometry, detailMaterial } from '../../src/kit/detail-mesh.js';
 import { createAnimationClock } from '../../src/render/animation-clock.js';
 import { addSnow } from '../../src/render/snow.js';
 import { addSnowfall } from '../../src/render/snowfall.js';
@@ -32,14 +33,43 @@ test('cover switches in place, reuses the map and respects material exceptions',
         render(source) {
             if (passes === 0) {
                 // No fair mesh has arrived yet. Each roof must already shelter its own paving.
-                for (const { x, z, width, depth, height, turn } of stalls) {
-                    const proxy = source.children.find(
-                        (part) => part.position.x === x && part.position.z === z,
+                const proxy = source.children.at(-1);
+                assert.ok(proxy instanceof Mesh);
+                for (const stall of stalls) {
+                    const { x, z, width, depth, turn } = stall;
+                    const body = new Mesh(
+                        detailGeometry(buildFairBody(stall).parts),
+                        detailMaterial,
                     );
-                    assert.ok(proxy instanceof Mesh);
-                    assert.equal(proxy.position.y, height);
-                    assert.equal(proxy.rotation.y, turn);
-                    assert.deepEqual(proxy.scale.toArray(), [width, 1, depth]);
+                    body.position.set(x, 0, z);
+                    body.rotation.y = turn;
+                    body.updateMatrixWorld();
+                    // Sample slopes, eaves, both open hatches and the paving past them.
+                    const w = width / 2,
+                        d = depth / 2;
+                    for (const [u, v] of [
+                        [0, 0],
+                        [-w * 0.8, 0],
+                        [0, -d + 0.1],
+                        [w + 0.06, 0],
+                        [w + 0.3, d - 0.48],
+                        [w + 0.5, d - 0.48],
+                        [0, d + 0.25],
+                        [0, d + 0.41],
+                        [0, d + 0.8],
+                        [0, d + 1.05],
+                    ]) {
+                        const ray = new Raycaster(
+                            body.localToWorld(new Vector3(u, 5, v)),
+                            new Vector3(0, -1, 0),
+                        );
+                        const height = (mesh) => ray.intersectObject(mesh)[0]?.point.y ?? 0;
+                        const actual = height(body);
+                        assert.ok(
+                            Math.abs(height(proxy) - (actual > 1.8 ? actual : 0)) < 0.04,
+                            `stall ${stall.number} at ${u}, ${v}`,
+                        );
+                    }
                 }
             }
             passes++;
