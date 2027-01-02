@@ -9,6 +9,7 @@ Request laptop and phone runs by the [device run rules](RUN-QUEUE.md).
 
 | Date | Build | Evidence | Decision |
 | --- | --- | --- | --- |
+| 2027-01-02 | 61eb447 + strings of light | [Winter fair strings](audits/2027-01-02-fair-garlands/README.md) | One draw, 6,852 triangles and 1,352 bytes gzip in the lazy fair. Night cost under the noise on UHD 620, no new programs on a season change. Iris Xe and Samsung unmeasured. |
 | 2027-01-02 | a8dc434 + falling lights | [North walk lights](audits/2027-01-02-light-sticks/README.md) | One draw, 48 triangles, isolated median 0.011 ms on UHD 620. Whole-frame change unresolved. Iris Xe and Samsung unmeasured. |
 | 2027-01-02 | a8dc434 + stall bodies | [Winter fair stalls](audits/2027-01-02-fair-models/README.md) | One draw, 18,659 triangles and 5,087 bytes gzip. First autumn 133 ms on UHD 620. Iris Xe and Samsung unmeasured. |
 | 2027-01-01 | 4591102 | [Winter fair boxes](audits/2027-01-01-fair-boxes/README.md) | One draw and 120 triangles. First autumn 83–233 ms on UHD 620. Iris Xe and Samsung unmeasured. |

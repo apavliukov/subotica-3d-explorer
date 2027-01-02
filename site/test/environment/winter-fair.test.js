@@ -37,11 +37,15 @@ for (const start of ['winter', 'autumn']) {
             outside(x, z) || furniture(x, z) || obstacles.hits(x, z, data.player_radius_m);
         const visitor = { x: stalls[0].x, z: stalls[0].z };
         const displays = new Map();
+        let reported = 0;
         const ready = addWinterFair(
             scene,
             season,
             obstacles,
-            () => stepAside(visitor, blocked),
+            () => {
+                reported = scene.children.length;
+                stepAside(visitor, blocked);
+            },
             (stall, anchors) => displays.set(stall.number, anchors),
         );
         if (start === 'autumn') {
@@ -59,15 +63,25 @@ for (const start of ['winter', 'autumn']) {
         for (let i = 0; i < stalls.length; i++) advance();
         assert.equal(displays.size, stalls.length);
         assert.equal(displays.get(13).goods[1], 0.09);
-        await ready;
         assert.equal(scene.children.length, 1);
-        const mesh = scene.children[0];
+        // The caller redraws when the fair reports itself, so the strings must be up by then.
+        assert.equal(reported, 0);
+        advance();
+        assert.equal(reported, 2);
+        await ready;
+        assert.deepEqual(
+            scene.children.map(({ name }) => name),
+            ['Winter fair garlands', 'Winter fair'],
+        );
+        const [strings, mesh] = scene.children;
+        assert.ok(strings instanceof Mesh);
         assert.ok(mesh instanceof Mesh);
         assert.equal(mesh.material, detailMaterial);
         assert.ok(mesh.castShadow && mesh.receiveShadow);
         assert.ok(!blocked(visitor.x, visitor.z));
-        let disposed = false;
-        mesh.geometry.addEventListener('dispose', () => (disposed = true));
+        const disposed = new Set();
+        for (const part of [mesh, strings])
+            part.geometry.addEventListener('dispose', () => disposed.add(part));
         for (const { number, x, z, height } of stalls) {
             assert.ok(obstacles.hits(x, z, 0.01), String(number));
             const ray = new Raycaster(new Vector3(x, 6, z), new Vector3(0, -1, 0));
@@ -78,7 +92,7 @@ for (const start of ['winter', 'autumn']) {
             assert.ok(!blocked(person.x, person.z) && Math.hypot(person.x - x, person.z - z) < 3);
         }
         season.set('autumn');
-        assert.ok(disposed);
+        assert.equal(disposed.size, 2);
         assert.equal(scene.children.length, 0);
         for (const { x, z } of stalls) assert.ok(!obstacles.hits(x, z, 0.3));
         season.set('winter');
@@ -87,10 +101,17 @@ for (const start of ['winter', 'autumn']) {
         advance();
         assert.equal(frames.size, 0);
         assert.equal(scene.children.length, 0);
+        // Leaving between the strings and the merge cancels both.
         season.set('winter');
         for (let i = 0; i <= stalls.length; i++) advance();
         assert.equal(scene.children.length, 1);
-        assert.notEqual(scene.children[0], mesh);
+        season.set('autumn');
+        advance();
+        assert.equal(scene.children.length, 0);
+        season.set('winter');
+        for (let i = 0; i <= stalls.length + 1; i++) advance();
+        assert.equal(scene.children.length, 2);
+        assert.ok(!scene.children.includes(mesh) && !scene.children.includes(strings));
     });
 }
 
