@@ -82,6 +82,25 @@ M appearances relative to nearby lanterns. D source locations where the fitting 
 | N05, N07–N09, N13, N15–N20 | Single lanterns and multi-head clusters have white cores and warm pools. Four diminishing warm outline stars curve beside a lantern in N19. Fans repeat along the theatre and garden. Large warm flakes hang under the tall Hall lamps. N13 also has sparse blue-white points on vertical drops high in bare branches. Low path lights are isolated white dots. Only nearby foliage and narrow strips of grass catch strong light. Conifer interiors, upper crowns and hedges remain dark. |
 | N18–N20 | **Holy Trinity shows no dedicated lighting on the visible stone.** Warm side spill from the left lantern, darker relief and shaft, cold paving towards the tables. No upward beam or bright base. Top cropped. The nearby bust is almost black against a lamp-lit lawn. Across the street warm lower arches and shop windows sit below a much dimmer upper floor. |
 
+## Falling lights at City Hall
+
+**M** N13 looks past the entrance flags with the Blue Fountain cover on the right.
+I count twelve blue-white highlights at different levels on thin vertical tubes,
+plus at least ten dark tubes. They stand apart from the warm flakes on the lamps.
+D06 shows pale unlit tubes fixed to small branches. D01 shows the trunk row.
+N08, N09 and N11 face the east side. N15–N17 give no reliable count from the lawn.
+
+**D** The cluster sits over the north walk, beyond the first crown from Bíró.
+The drops span roughly 35–55 pixels in N13. Against the lanterns and pedestrians
+at similar depth this suggests about half a metre, several metres above head height.
+Overlapping branches obscure the split between trees and the spacing.
+
+**G** Use the middle three of the five mature trees along the front, eight tubes
+per tree, 0.58 m long. Branch joints put their tops 6.9–10.5 m above paving,
+with nearest neighbours about 1–2.7 m apart. The owner saw light run down the tubes.
+The stills give no timing. Start each pass at a different phase, taking one second
+to descend, then let the tail clear and pause for 0.38 s.
+
 ## Comparison with the walk
 
 Local Chrome, muted, winter night at `4b3d60a`, 720 × 360. Camera positions below are scene x,z in
