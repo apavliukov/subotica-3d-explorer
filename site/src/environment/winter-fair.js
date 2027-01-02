@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailGeometry, detailMaterial } from '../kit/detail-mesh.js';
 import { hitsRectangle } from './collision.js';
 import { buildFairBody } from './winter-fair-bodies.js';
+import { fairGarlands } from './winter-fair-garlands.js';
 import { stalls } from './winter-fair-layout.js';
 
 /** @import { Stall } from './winter-fair-layout.js' */
@@ -84,6 +85,7 @@ export function addWinterFair(scene, season, obstacles, installed, onBody) {
         }
         /** @type {import('three').BufferGeometry[]} */
         const parts = [];
+        const garlands = fairGarlands(scene);
         let index = 0;
         /** @type {Mesh | undefined} */
         let mesh;
@@ -97,9 +99,16 @@ export function addWinterFair(scene, season, obstacles, installed, onBody) {
             if (index < stalls.length) {
                 const stall = stalls[index++];
                 const body = buildFairBody({ ...stall, ...finishes[stall.number] });
+                garlands.dress(stall, body.anchors);
                 onBody?.(stall, body.anchors);
                 const geometry = detailGeometry(body.parts);
                 parts.push(geometry.rotateY(stall.turn).translate(stall.x, 0, stall.z));
+                frame = requestAnimationFrame(build);
+                return;
+            }
+            // The strings take a frame of their own before the merge, which reports the fair.
+            if (index++ === stalls.length) {
+                garlands.hang();
                 frame = requestAnimationFrame(build);
                 return;
             }
@@ -118,6 +127,7 @@ export function addWinterFair(scene, season, obstacles, installed, onBody) {
             releaseParts();
             ready();
             remove?.();
+            garlands.remove();
             mesh?.removeFromParent();
             mesh?.geometry.dispose();
         };
