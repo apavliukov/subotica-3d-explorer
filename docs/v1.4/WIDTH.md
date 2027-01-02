@@ -2,20 +2,20 @@
 
 ## Agreed working section
 
-On 1 January 2027 the owner chose **19.2 m from the house wall to the lawn rail** for the straight stretch. The plausible range remains **17–21 m**. No single photo shows the whole width in one plane. The extra decimal records the sum of estimates, not survey precision.
+On 2 January 2027 the owner approved keeping **19 m from house wall to lawn rail** in the scene and moving only the lawn row 0.6 m towards the houses. This gives **7.5 m between typical fronts** and **1.6 m behind the lawn row**. The daylight estimate remains 19.2 m. The plausible range remains **17–21 m**. No single photo shows the whole width in one plane. The extra decimal records the sum of estimates, not survey precision.
 
-| Across the street, in metres | Daylight estimate | Current grey boxes |
+| Across the street, in metres | Daylight estimate | Scene |
 | --- | ---: | ---: |
 | House wall to stall backs | 5.1 | 5.1 |
 | Typical house stall | 2.4 | 2.4 |
-| Front to front, before displays | 7.5 ± 0.9 | 8.1 |
+| Front to front, before displays | 7.5 ± 0.9 | 7.5 |
 | Typical lawn stall | 2.4 | 2.4 |
-| Stall backs to rail | 1.8 ± 0.8 | 1.0 |
+| Stall backs to rail | 1.8 ± 0.8 | 1.6 |
 | **Wall to rail** | **19.2** | **19.0** |
 
 - **House side, D78 and D80.** The trunk centres are about 4.2 m from the wall. The stall backs sit about 0.9 m farther towards the aisle, beyond the tree pits.
-- **Lawn side, D08, D20 and D26.** Stalls fit between trunks. The estimated 3.4 m from the rail to the trunk centres overlaps the stall depth. It adds no separate strip. The 1 m gap in the scene came from the owner's recollection.
-- **Aisle, D22 and D27.** The estimates of 7.3–7.7 m and about 7.4 m support a working 7.5 m. At typical depth the lawn row would sit 0.6 m nearer the houses than in the scene, even though the rail would move 0.2 m away. Neither move has been applied.
+- **Lawn side, D08, D20 and D26.** Stalls fit between trunks. The estimated 3.4 m from the rail to the trunk centres overlaps the stall depth. It adds no separate strip.
+- **Aisle, D22 and D27.** The estimates of 7.3–7.7 m and about 7.4 m support a working 7.5 m.
 - **Field check.** The owner counted roughly 60–70 steps from rail to house. The stepping method and length are unconfirmed, so this count cannot yet establish a metric width.
 - **Bíró corner, D33.** The owner's map estimate from the monument to the wall is 22–23 m. The scene gives 16.4 m from the statue centre to the closest segment of building way 77765203, a difference of about 5.6–6.6 m. The long rail ends before the statue. The map endpoints and direction need checking before comparing that distance with the straight wall-to-rail section.
 

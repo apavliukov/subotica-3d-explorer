@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { detailMaterial, taperedRod } from '../kit/detail-mesh.js';
 
+import { gables } from './winter-fair-layout.js';
 import { cakePorch } from './winter-fair-cake.js';
 
 // Width and depth at the walls, excluding overhangs, shelves and the tow bar.
@@ -158,11 +159,7 @@ function hut(b, type, variant, colours) {
     const roof =
         colours.roof ??
         (log ? (variant === 'grey' ? 0x979798 : 0xb54e70) : cake ? 0x52786b : 0xc0bebb);
-    const [edge, peak, side, front, rear] = log
-        ? [2.14, 2.79, 0.12, 0.48, 0.1]
-        : cake
-          ? [2.08, 2.68, 0.18, 0.16, 0.12]
-          : [2.12, 2.7, 0.14, 0.3, 0.12];
+    const [edge, peak, side, front, rear] = gables[type];
     const opening = log ? 1.85 : cake ? 1.95 : 1.7;
     const sill = log ? 0.93 : cake ? 0.98 : 0.92;
     const porch = cake ? 1.05 : 0;
